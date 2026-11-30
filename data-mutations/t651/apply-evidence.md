@@ -26,7 +26,7 @@
 
 ## .gitignore
 
-Adds `analytics/`, `admin/errors/`, `admin/feedback/`, `community/`, `chats/`, `oped-sets/`, `users/` and `debates/debate-*`, so a local data folder that still holds these files can't re-commit them (TL ruling t/651#4).
+Adds `/analytics/`, `admin/errors/`, `admin/feedback/`, `/community/`, `/chats/`, `/oped-sets/`, `/users/` and `debates/debate-*` (anchored to the repo root, so kept research folders deeper down are not matched; SO, t/651), so a local data folder that still holds these files can't re-commit them (TL ruling t/651#4).
 
 ## Branches (after this PR merges)
 
