@@ -30,7 +30,7 @@ taxonomy/Origin/synthetic/synthetic_embeddings.json
 
 
 # Class-A runtime state — generated at runtime, must survive git clean -fd (t/2645)
-# (admin/errors/ stays tracked — error logs are not class-A state)
+# (admin/errors/ is not class-A state; since t/651 it is ignored as user content, see the block at the end)
 admin/feature-flags.json
 admin/feature-flags-audit.ndjson
 admin/runtime-config.json
@@ -46,3 +46,14 @@ summaries/*.debug-raw.txt
 # A held or stranded lock must never be swept into a commit by a broad `git add`.
 policy_actions.lock
 entity_mentions.lock
+
+# User-generated and admin content is not part of the open dataset (t/651, PI decision 2026-11-25).
+# It lives in the app's private storage; a local data folder that still holds it must never commit it.
+analytics/
+admin/errors/
+admin/feedback/
+community/
+chats/
+oped-sets/
+users/
+debates/debate-*
