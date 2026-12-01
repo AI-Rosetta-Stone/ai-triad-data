@@ -1,7 +1,7 @@
 # t/940 item 20: clean the legacy community items (Azure blobs) and delete their old versions
 
 - **Decision:** the PI, 2026-12-01, item 20 YES (relayed by the TL at t/940#13 and p/77#181). Item 19 (restore 01a5b764's synthesis) is NO.
-- **Go:** not yet given. The TL's go binds to the record hash below and is recorded on t/940 after Security's independent plan hash matches and SO clears. Until a go comment is linked here, this record authorises nothing.
+- **Go:** the TL's go, **t/940#21**, bound to the record hash below, given after Security's independent plan hash matched and SO cleared (SO's verdict is on t/940 and on PR #95; Quality approved #95 at 6f07515a, t/940#26). The conditions in t/940#21 were met in order: the prune guard landed before the tool merged (#5773, `1d338489a`); #95 merged pinned at its approved head (merge commit `0639ddc3dd64c1b78422fe462f0c0026816effd9`); DeployAzure claimed on t/940#28 and posted the dry run before applying.
 
 ## What the record is, and why `freeze_record_check.py` does not cover it
 
@@ -54,8 +54,29 @@ Security's review (t/940#18, p/238#65): **24 of the 32 debates also lose NESTED 
 ## Second-agent recount
 
 - **Independent plan (Security, 54e705ce5, t/940#18, p/238#65):** record hash `dad44f0241e653e786809c3b2dc66c1d442ea18da85a2de213548d02fa238e34`, 32 targets (24 debates, 7 op-eds, 1 chat), notIdempotent 0. It equals DeployAzure's hash. Security also read the tool code (no changes asked) and found no community-view reader for any removed key, so nothing is added to the allowlist.
-- After the write: (Pending: Security's recount.)
+- **After the write (Security, t/940#38, read-only, own login):** (1) `verify` against Security's own record, taken before apply: targets 32, matchPost 32, notPost 0, missing 0. (2) A fresh `plan` over the whole community debates/chats/op-eds set: scanned 47, unreadable 0, alreadyClean 47, targets 0, nested change 0, no removed keys (its hash is the hash of an empty target list). (3) Nested diff of stored against projected over all 47 items: 0 removed paths, 0 added; `metadata.synthesis` on 21 transcript entries before and after.
 
 ## Apply, read-back and prune results
 
-(Pending.)
+All steps ran from main at `1d338489a`, by DeployAzure (the shared sign-in, `DefaultAzureCredential`), 2026-12-01. Outputs are counts only; the full stdout is on t/940 at the comments cited.
+
+| step | result | where |
+|---|---|---|
+| `apply` dry run | targets 32, wouldWrite 32, written 0, preMismatch 0, postMismatch 0, missing 0, conflict 0 | t/940#29 (14:10Z), repeated t/940#35 (14:14Z), same counts |
+| `apply --apply`, first attempt (shared sign-in held Reader only) | written **0**, conflict **32**: the writes were refused for permission, not changed; a read-only `verify` showed matchPost 0, notPost 32 (blobs untouched) | t/940#30 (14:11Z). The tool counts any refused write as `conflict`; the pre-hashes matched, so none was a blob change (t/940#32) |
+| Window 1: Storage Blob Data Contributor on the `community` container | created 14:13:47Z, removed 14:17:34Z (about 3m47s); ARM read-back 14:17:48Z: 0 assignments of any role at that scope | Azure, t/940#34 and #39 |
+| `apply --apply`, second attempt (about a minute after the grant, role still propagating) | written 0, conflict 32 | t/940#36 |
+| `apply --apply`, third attempt (14:15:56Z to 14:16:31Z) | targets 32, wouldWrite 32, **written 32**, preMismatch 0, postMismatch 0, missing 0, **conflict 0**, **indexesRemoved 4** | t/940#36 |
+| `verify` | targets 32, **matchPost 32**, notPost 0, missing 0 | t/940#36 |
+| Listing after apply (blob listing, counts only) | chats 13, debates 24, opeds 10 = 47 (plan scanned 47; unchanged); no `_index.json` present | t/940#36 |
+| Security's recount (no grant held) | see "Second-agent recount" above | t/940#38 |
+| Viewer-side read-back (Community, anonymous browser session, GET only) | lists: chats 13, debates 24, opeds 10, JSON; `@` in list bodies 0; display `Contributor-xxxxxxxx` on 13, 24 and 10; one item per kind with none of the owner-only keys, transcript or opeds present; index blobs after: chats 1, debates 1, opeds 1, inquiries 0 (rebuilds on its own first list) | t/940#41, #42 |
+| Window 2: Storage Blob Data Owner on the `community` container (prune needs `deleteBlobVersion/action`, which Contributor lacks) | created 14:19:53Z, removed 14:21:52Z (20 s after prune ended); ARM read-back 14:22:04Z: 0 assignments of any role at that scope | Azure, t/940#39 and #43 |
+| `prune` dry run | targets 32, versionsBefore 65, nonCurrentBefore 33, deleted 0, skippedBadListing 0 (65 = 32 current + 33 non-current: each listing had exactly one current version) | t/940#40 (14:20Z) |
+| `prune --apply` (14:21:02Z to 14:21:32Z) | targets 32, versionsBefore 65, nonCurrentBefore 33, **deleted 33**, **nonCurrentAfter 0**, **skippedBadListing 0**; the run is complete | t/940#42 |
+
+**Honest ceiling:** blob soft delete keeps a deleted version recoverable for up to 30 more days (the prod soft-delete retention), so the 33 old versions are not unrecoverable until then.
+
+**Grants:** both t/940 grants are gone (ARM read-backs above). What the shared sign-in still holds are two account-scope roles that pre-date this ticket and were not created for it: `Storage Blob Data Reader` and `Storage Account Backup Contributor`.
+
+**Scope as run:** top-level owner-only keys removed from all 32 blobs, and nested fields from 24 debates (Security p/238#65, accepted by the TL in t/940#21); `metadata.synthesis` kept on all 21 entries that carry it; no change to what viewers see (Deploy F already served the projected form).
