@@ -47,9 +47,14 @@
 - `community_metadata` is kept exactly as stored for every target (the owner key included).
 - Two identical-looking writes cannot happen: a re-apply finds `pre` no longer matches and writes nothing.
 
+## Scope of the change (for the go): nested fields as well as top-level keys
+
+Security's review (t/940#18, p/238#65): **24 of the 32 debates also lose NESTED fields**, not only the top-level keys listed above: transcript-entry metadata, `adaptive_staging`, `argument_network`, and `neutral_evaluations` diagnostics; 5 lose sub-keys inside `metadata.synthesis`. `metadata.synthesis` stays on all 21 entries that have it. Nothing a reader uses is removed: after #5769 (live since Deploy F) the viewer already sees exactly the cleaned form, so the apply makes **no difference to what viewers see**. The go covers both the top-level and the nested removals; `nestedChange` is true for those 24 targets in the record.
+
 ## Second-agent recount
 
-(Pending: Security, independent `plan` hash and, after the write, the recount.)
+- **Independent plan (Security, 54e705ce5, t/940#18, p/238#65):** record hash `dad44f0241e653e786809c3b2dc66c1d442ea18da85a2de213548d02fa238e34`, 32 targets (24 debates, 7 op-eds, 1 chat), notIdempotent 0. It equals DeployAzure's hash. Security also read the tool code (no changes asked) and found no community-view reader for any removed key, so nothing is added to the allowlist.
+- After the write: (Pending: Security's recount.)
 
 ## Apply, read-back and prune results
 
