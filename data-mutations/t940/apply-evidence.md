@@ -12,7 +12,7 @@
 
 ## Freeze
 
-- **Frozen by:** DeployAzure, read-only `plan`, 2026-12-01, p/332#9, posted on t/940. Tool commit `54e705ce5` (local branch `feat/t940-cleanup-tool` in Community's worktree). The tool lands on main on the next server train; the sha on main is recorded here once picked: `PENDING`. The apply runs from main.
+- **Frozen by:** DeployAzure, read-only `plan`, 2026-12-01, p/332#9, posted on t/940. Tool commit `54e705ce5` (local branch `feat/t940-cleanup-tool` in Community's worktree). The tool is on main: **`1d338489a`** (the squash commit of #5773, the commit to run from). Its own commits are `54e705ce5` (tool) and `0dfae9729` (SO's prune guard), picked as `a04f11ae4` and `18ead7df8`. I checked that `communityCleanup.ts`, `communityCleanupCli.ts` and `communityCleanup.test.ts` on `origin/main` are byte-identical (same git blob ids) to the reviewed tip `0dfae9729`: SO and Security reviewed this code. The apply runs from main at that commit.
 - **Prod build at freeze:** Deploy F, `c45f06772` (t/838#37), which already serves every legacy blob through the read-time projection (`projectStoredForRead`, #5769).
 - **Container and prefixes read:** `community` only: `community/chats/`, `community/debates/`, `community/opeds/`. No `users/`, no `_submissions/`, no inquiries.
 - **Counts:** scanned 47; already clean 15; **targets 32** (chats 1, debates 24, opeds 7); targets with nested content change 24; unreadable 0; not idempotent 0.
