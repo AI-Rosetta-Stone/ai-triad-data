@@ -1,22 +1,33 @@
 {
   "doc_id": "when-bad-data-leads-good-models-2026",
   "taxonomy_version": "3.4.0",
-  "generated_at": "2026-06-14T20:01:31Z",
+  "generated_at": "2026-12-03T07:09:58Z",
   "model_info": {
-    "model": "gemini-3.1-flash-lite",
+    "model": "gemini-3.5-flash-lite",
     "temperature": 0.1,
     "max_tokens": 32768,
     "extraction_mode": "fire",
     "taxonomy_filter": "rag",
-    "taxonomy_nodes": 42,
+    "taxonomy_nodes": 43,
+    "json_repaired": false,
+    "finish_reason": null,
+    "output_tokens": null,
+    "density_retries": 0,
+    "camp_bridge_dropped": 1,
+    "numeric_ungrounded_dropped": 0,
+    "verbatim_snapped": 0,
+    "verbatim_dropped": 0,
+    "verbatim_interleaved": 1,
+    "verbatim_interleaved_rate": 0.1667,
     "fire_confidence_threshold": 0.7,
     "fire_stats": {
       "api_calls": 1,
       "iterations": 0,
-      "claims_total": 2,
-      "claims_confident": 2,
+      "claims_total": 4,
+      "claims_confident": 4,
       "claims_iterated": 0,
-      "elapsed_seconds": 10.7,
+      "claims_dropped_verification": 0,
+      "elapsed_seconds": 11.4,
       "termination_reason": "all_confident"
     }
   },
@@ -24,105 +35,194 @@
     "schema_version": 1,
     "pipeline": "summary",
     "doc_id": "when-bad-data-leads-good-models-2026",
-    "measured_at": "2026-06-14T20:15:46.6467703-04:00",
+    "measured_at": "2026-12-03T07:11:14.8881727-05:00",
     "stages": [
       {
         "stage": "unmapped_resolution",
         "in_units": "concepts",
-        "in_count": 1.0,
+        "in_count": 3.0,
         "out_units": "still_unmapped",
-        "out_count": 1.0,
-        "ratio": 1.0,
+        "out_count": 0.0,
+        "ratio": 0.0,
         "flags": {
-          "resolved_count": 0,
-          "used_embeddings": 0,
-          "threshold": 0.5,
-          "near_miss_count": 0
+          "near_miss_count": 0,
+          "resolved_count": 3,
+          "threshold": 0.6,
+          "used_embeddings": 1
         }
       },
       {
         "stage": "extraction",
         "in_units": "prompt_chars",
-        "in_count": 89227.0,
+        "in_count": 68970.0,
         "out_units": "items",
-        "out_count": 7.0,
-        "ratio": 0.0001,
+        "out_count": 11.0,
+        "ratio": 0.0002,
         "flags": {
+          "dedup_claims_removed": 0,
           "dedup_points_removed": 0,
-          "total_points": 4,
-          "null_node_rate": 0.0,
-          "used_fire": 1,
-          "factual_claims": 2,
-          "unmapped_concepts": 1,
           "density_floor_hit": 0,
-          "dedup_claims_removed": 0
+          "factual_claims": 4,
+          "null_node_rate": 0.2857,
+          "total_points": 7,
+          "unmapped_concepts": 0,
+          "used_fire": 1
         }
       },
       {
         "stage": "rag_filtering",
         "in_units": "nodes",
-        "in_count": 636.0,
+        "in_count": 983.0,
         "out_units": "nodes",
-        "out_count": 42.0,
-        "ratio": 0.066,
+        "out_count": 43.0,
+        "ratio": 0.0437,
         "flags": {
-          "top_k": 40,
           "above_threshold": 40,
-          "beliefs_selected": 22,
-          "intentions_selected": 17,
-          "below_threshold_forced": 2,
-          "synthetic_nodes_scored": 636,
+          "beliefs_selected": 34,
+          "below_threshold_forced": 0,
           "desires_selected": 3,
+          "effective_threshold": 0.2,
+          "intentions_selected": 6,
+          "query_windows": 71,
+          "rerank_applied": false,
+          "rerank_top1_delta": 0,
+          "scoring_kernel": true,
+          "synthetic_nodes_scored": 0,
           "threshold_floor": 0.2,
-          "effective_threshold": 0.3986
-        }
-      },
-      {
-        "stage": "unmapped_resolution",
-        "in_units": "concepts",
-        "in_count": 1.0,
-        "out_units": "still_unmapped",
-        "out_count": 1.0,
-        "ratio": 1.0,
-        "flags": {
-          "resolved_count": 0,
-          "used_embeddings": 0,
-          "threshold": 0.5,
-          "near_miss_count": 0
+          "top_k": 40,
+          "window_scoring": "RankFusion",
+          "windows_skipped_backmatter": 0
         }
       }
     ],
-    "cumulative_retention": 0.066
+    "cumulative_retention": 0.0437
   },
   "pov_summaries": {
     "accelerationist": {
       "key_points": [
         {
           "stance": "aligned",
-          "taxonomy_node_id": "acc-intentions-018",
+          "taxonomy_node_id": "acc-intentions-003",
+          "mechanism_type": "disclosure_requirement",
           "category": "Intentions",
-          "point": "The document proposes a co-design framework that integrates pre-training and post-training as a unified system to optimize model performance. By intentionally incorporating toxic data during pre-training, the authors demonstrate that models develop more separable, less entangled internal representations of toxicity. This approach allows for more effective post-training interventions, such as activation steering, which can suppress toxic outputs while preserving general capabilities. The authors argue that this method achieves a superior trade-off between detoxification and downstream performance compared to traditional filtering methods.",
-          "verbatim": "In this work, we extend what Longpre et al. (2023) investigated by considering pre- and post-training processes as a unified system. Instead of the behavior of pretrained base model, we focus on the customized behavior after post-training techniques, such as prompting and activation steering, are applied.",
-          "excerpt_context": "Abstract",
+          "point": "The document investigates co-design strategies by integrating pretraining and post-training processes, presenting a case study of their synergy in detoxifying large language models through output-based evaluation and inference-time intervention. The methodology relies on training an array of Olmo-1B models on varying ratios of clean and toxic data to analyze internal representation geometry and evaluate detoxifying techniques against benchmarks. From an accelerationist perspective, this approach aligns with the goal of leveraging empirical evaluation and activation engineering rather than restricting model capabilities during pretraining. The document acknowledges that pretraining on 25% toxic data is overly exaggerated and not recommended for real-world deployments.",
+          "verbatim": "To sum up, we present three contributions: (1) propose the view of co-design by integrating pretraining and post-training processes, presenting a case study of their synergy in detoxifying large language models; (2) give a definitive answer the question of whether to filter toxic data in the pretraining corpus by demonstrating that incorporating toxic data improves model alignability; (3) achieve a new low in generational toxicity without harming downstream performance, setting a better trade-off compared to existing methods.",
+          "excerpt_context": "Section 1, Introduction",
           "extraction_confidence": 0.95,
-          "canonical_proposition": "Achieve superior detoxification and capability preservation by co-designing pre-training data composition with post-training intervention techniques.",
-          "attribution_text": "An Intention within accelerationist discourse that advocates for the co-design of pre-training data and post-training interventions to optimize model performance. Encompasses: unified pre- and post-training systems, intentional inclusion of toxic data for representation building, and activation steering for detoxification.",
+          "canonical_proposition": "Achieve optimal model alignability by integrating pretraining data co-design with post-training inference-time intervention rather than filtering toxic data.",
+          "attribution_text": "An Intention within accelerationist discourse that integrates pretraining and post-training co-design to improve model alignability and empirical verification through inference-time intervention. Encompasses: pre- and post-training co-design, inference-time intervention, toxicity reduction trade-offs.",
           "vocabulary_terms": [
-            "capabilities_scaling",
-            "safety_empirical"
+            "oversight_audit",
+            "safety_empirical",
+            "deployment_competitive"
+          ],
+          "retrieval_confidence": 0.4421,
+          "taxonomy_node_candidates": [
+            {
+              "id": "acc-intentions-117",
+              "label": "Inference-Time Compute Scaling",
+              "score": 0.6846
+            },
+            {
+              "id": "acc-intentions-118",
+              "label": "Model-Agnostic Interpretability Dashboards",
+              "score": 0.6486
+            },
+            {
+              "id": "acc-intentions-112",
+              "label": "Replace Human Alignment Labels with Automated Consistency Checks",
+              "score": 0.6409
+            }
+          ],
+          "retrieval_low_confidence": true,
+          "mechanism5_flag": true,
+          "mechanism5_candidates": [
+            {
+              "id": "acc-intentions-117",
+              "label": "Inference-Time Compute Scaling",
+              "score": 0.6846
+            },
+            {
+              "id": "acc-intentions-118",
+              "label": "Model-Agnostic Interpretability Dashboards",
+              "score": 0.6486
+            },
+            {
+              "id": "acc-intentions-112",
+              "label": "Replace Human Alignment Labels with Automated Consistency Checks",
+              "score": 0.6409
+            }
           ]
         },
         {
           "stance": "aligned",
-          "taxonomy_node_id": "acc-beliefs-070",
+          "taxonomy_node_id": "acc-beliefs-046",
+          "mechanism_type": null,
           "category": "Beliefs",
-          "point": "The authors observe that neural networks in high-dimensional spaces often superpose multiple features onto single neurons, complicating the interpretation of individual feature directions. They define a quantitative 'entanglement' measure to evaluate how prominently a feature stands out in the activation space. Their experiments show that increasing the frequency of a feature in the training data reduces its entanglement, making it easier to detect and edit. This empirical finding supports the accelerationist view that internal model representations can be systematically improved through data-driven training strategies.",
-          "verbatim": "This hypothesis suggests that a neural network must superpose the representations of multiple features onto a single dimension of its activation space when the number of features exceeds the number of neurons. Against this background, we define the entanglement of a feature and study its relationship with data composition.",
-          "excerpt_context": "Section 2",
-          "extraction_confidence": 0.98,
-          "canonical_proposition": "Increasing feature frequency in training data reduces representation entanglement, facilitating more precise model control and editing.",
-          "attribution_text": "A Belief within accelerationist discourse that increasing the frequency of specific features in training data reduces their representation entanglement, enabling more precise model control. Encompasses: superposition hypothesis, entanglement measurement, and feature representation optimization.",
+          "point": "The document asserts that removing toxic data from the pretraining corpus reduces data diversity and inhibits models from building a complete representation of the world. The reasoning is supported by findings that toxicity filtering reduces both a model's toxicity identification ability and downstream performance across QA task domains. From an accelerationist perspective, this supports the view that pre-deployment filtering or simulation environments are inadequate and can impair general capabilities by restricting linguistic diversity. The authors note that while adding toxic data improves downstream alignability up to a threshold, excessive proportions can still degrade unaligned model outputs.",
+          "verbatim": [
+            "However, even if the data is toxic, taking it away reduces data diversity and inhibits the model",
+            "from building a complete representation of the world. As demonstrated by Longpre et al. (2023), toxicity filtering the pretraining data reduces not only the model’s toxicity identification ability but also downstream performance on most QA task domains."
+          ],
+          "excerpt_context": "Section 1, Introduction",
+          "extraction_confidence": 0.92,
+          "canonical_proposition": "Filtering toxic data from the pretraining corpus reduces data diversity and impairs downstream model performance.",
+          "attribution_text": "A Belief within accelerationist discourse that pretraining data filtering reduces linguistic diversity and impairs downstream model capabilities by constraining world representations. Encompasses: pretraining data curation, downstream performance degradation, toxicity filtering limits.",
           "vocabulary_terms": [
+            "capabilities_scaling",
+            "risk_innovation"
+          ],
+          "retrieval_confidence": 0.4538,
+          "taxonomy_node_candidates": [
+            {
+              "id": "acc-beliefs-015",
+              "label": "Better Prompting Unlocks Capabilities Already Inside AI Models",
+              "score": 0.6075
+            },
+            {
+              "id": "acc-beliefs-096",
+              "label": "AI Biology",
+              "score": 0.6041
+            },
+            {
+              "id": "acc-beliefs-110",
+              "label": "Feedback-Loop Contamination as the Operative Boundary for Pre-Deployment Interpretability",
+              "score": 0.5671
+            }
+          ],
+          "retrieval_low_confidence": false,
+          "mechanism5_flag": true,
+          "mechanism5_candidates": [
+            {
+              "id": "acc-beliefs-015",
+              "label": "Better Prompting Unlocks Capabilities Already Inside AI Models",
+              "score": 0.6075
+            },
+            {
+              "id": "acc-beliefs-096",
+              "label": "AI Biology",
+              "score": 0.6041
+            },
+            {
+              "id": "acc-beliefs-110",
+              "label": "Feedback-Loop Contamination as the Operative Boundary for Pre-Deployment Interpretability",
+              "score": 0.5671
+            }
+          ]
+        },
+        {
+          "stance": "aligned",
+          "taxonomy_node_id": null,
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "The document claims that increasing the proportion of toxic data in the pretraining corpus causes the concept of toxicity to enjoy a less entangled linear representation in the hidden space. This is demonstrated by tracking probe validation accuracies and observing an increase in attention heads that specialize in toxicity. From an accelerationist perspective, this empirical finding validates the utility of scaling uncurated or diverse data to enhance feature disentanglement and improve control mechanisms during deployment. The study acknowledges that 10% toxic data appears to be a sweet spot for the Olmo-1B models tested, beyond which steerability may decrease.",
+          "verbatim": "Next, through controlled experiments with Olmo-1B models trained on varying ratios of clean and toxic data, we find that the concept of toxicity enjoys a less entangled linear representation as the proportion of toxic data increases.",
+          "excerpt_context": "Abstract",
+          "extraction_confidence": 0.96,
+          "canonical_proposition": "Increasing the proportion of toxic data in the pretraining corpus produces a less entangled linear representation of toxicity in model hidden spaces.",
+          "attribution_text": "A Belief within accelerationist discourse that incorporating diverse or challenging pretraining data enhances linear feature disentanglement and internal representation quality. Encompasses: feature disentanglement, representation geometry, linear probing accuracy.",
+          "vocabulary_terms": [
+            "capabilities_scaling",
             "transparency_verification"
           ]
         }
@@ -131,53 +231,146 @@
     "safetyist": {
       "key_points": [
         {
-          "stance": "aligned",
-          "taxonomy_node_id": "saf-intentions-143",
-          "category": "Intentions",
-          "point": "The document advocates for a more nuanced approach to data curation, suggesting that the blanket removal of toxic data may be counterproductive. By treating pre-training data as a strategic variable, the authors demonstrate that controlled exposure to toxic content can improve a model's 'alignability' and self-awareness regarding toxic patterns. This research provides a technical mechanism for managing data integrity and model behavior, aligning with safetyist goals of creating more robust and controllable AI systems. The authors emphasize that the optimal amount of toxic data should be determined empirically rather than through ideological exclusion.",
-          "verbatim": "If it is difficult for post-training processes to eliminate the knowledge of toxicity, why not strengthen it in the first place so that the model has better self-awareness when it generates toxic content?",
-          "excerpt_context": "Section 1",
-          "extraction_confidence": 0.95,
-          "canonical_proposition": "Optimize model alignability by empirically determining the inclusion of toxic data in pre-training to improve internal representation of safety-relevant concepts.",
-          "attribution_text": "An Intention within safetyist discourse that advocates for the empirical optimization of pre-training data composition to enhance model alignability and safety-relevant concept representation. Encompasses: data integrity management, alignability improvement, and empirical determination of training data composition.",
+          "stance": "opposed",
+          "taxonomy_node_id": "saf-beliefs-014",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "The document disputes the safetyist premise that safety measures are bypassable by showing that pretraining on toxic data combined with inference-time intervention reliably reduces generational toxicity. The reasoning is that deliberate exposure to toxic text during pretraining builds stronger internal concept representations, making subsequent activation steering more effective. From a safetyist perspective, this challenges conventional alignment assumptions by arguing that embracing uncurated data can paradoxically improve downstream robustness against adversarial attacks. The authors caution that a 25% toxic data ratio is excessive and can lead to unaligned behavior if left unmanaged.",
+          "verbatim": "Furthermore, we show that although toxic data increases the generational toxicity of the base model, it also makes the toxicity easier to remove. Evaluations on Toxigen and Real Toxicity Prompts demonstrate that models trained on toxic data achieve a better trade-off between reducing generational toxicity and preserving general capabilities when detoxifying techniques such as inference-time intervention (ITI) are applied.",
+          "excerpt_context": "Abstract",
+          "extraction_confidence": 0.94,
+          "canonical_proposition": "Pretraining models on toxic data makes toxicity easier to remove during post-training when using inference-time intervention.",
+          "attribution_text": "A Belief within safetyist discourse that deliberate pretraining on toxic data improves post-training steerability and detoxification efficacy through enhanced internal concept representation. Encompasses: post-training alignability, inference-time intervention, generational toxicity reduction.",
           "vocabulary_terms": [
-            "alignment_safety",
-            "deployment_gated"
+            "safety_alignment",
+            "adversarial_robustness"
+          ],
+          "retrieval_confidence": 0.6175,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-beliefs-133",
+              "label": "Alignment Cannot Erase What Models Have Memorized",
+              "score": 0.631
+            },
+            {
+              "id": "saf-beliefs-014",
+              "label": "Post-Training Safety Measures Are Reliably Bypassable",
+              "score": 0.6175
+            },
+            {
+              "id": "saf-beliefs-055",
+              "label": "Biases Learned During Pretraining Persist Despite Post-Hoc Correction",
+              "score": 0.5918
+            }
+          ],
+          "retrieval_low_confidence": false
+        },
+        {
+          "stance": "aligned",
+          "taxonomy_node_id": null,
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "The document notes that alignment algorithms do not unlearn the mechanism that produces toxic generations but merely bypass them, making it easy to bring such mechanisms back to work. The reasoning cites prior findings by Lee et al. (2024) and Qi et al. (2023) demonstrating that post-training defenses are fragile. From a safetyist perspective, this reinforces concerns about the superficial nature of standard alignment techniques that fail to alter foundational representations. The text acknowledges that strengthening toxicity awareness during pretraining provides a more robust foundation for subsequent steering.",
+          "verbatim": "A major source of inspiration comes from Lee et al. (2024); Qi et al. (2023), where they found that alignment algorithms do not unlearn the mechanism that produces toxic generations but merely bypass them. And either intentionally or unintentionally, it is easy to bring such mechanisms back to work.",
+          "excerpt_context": "Section 1, Introduction",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Alignment algorithms do not unlearn toxic generation mechanisms but merely bypass them.",
+          "attribution_text": "A Belief within safetyist discourse that standard alignment algorithms merely bypass rather than eradicate latent toxic generation mechanisms within neural networks. Encompasses: alignment fragility, latent toxicity mechanisms, post-training bypass limitations.",
+          "vocabulary_terms": [
+            "safety_alignment",
+            "adversarial_robustness"
+          ],
+          "retrieval_confidence": 0.6913,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-beliefs-101",
+              "label": "Alignment Is Structurally Insufficient, Not Just Technically Immature",
+              "score": 0.7229
+            },
+            {
+              "id": "saf-beliefs-133",
+              "label": "Alignment Cannot Erase What Models Have Memorized",
+              "score": 0.6913
+            },
+            {
+              "id": "saf-beliefs-102",
+              "label": "Misalignment Embeds Itself in Internal Representations and Resists Correction",
+              "score": 0.6862
+            }
+          ],
+          "retrieval_low_confidence": true
+        },
+        {
+          "stance": "aligned",
+          "taxonomy_node_id": "saf-beliefs-003",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "The document observes that superposition poses significant challenges for interpreting a network's behavior, as individual directions no longer correspond to single, understandable features. The reasoning is grounded in the superposition hypothesis established by Elhage et al. (2022), which theorizes feature compression when feature dimensions exceed neuron counts. From a safetyist perspective, this highlights the difficulty of inspecting internal model representations without addressing feature entanglement. The authors note that their toy model and Olmo-1B experiments demonstrate how varying data composition can mitigate this superposition.",
+          "verbatim": "Superposition poses significant challenges for interpreting a network’s behavior, as individual directions no longer correspond to single, understandable features. Additionally, it complicates editing activations (Li et al., 2023; Turner et al., 2023).",
+          "excerpt_context": "Section 2.1, Entanglement of Features",
+          "extraction_confidence": 0.93,
+          "canonical_proposition": "Superposition complicates network interpretability and activation editing by causing individual directions to represent multiple unrelated features.",
+          "attribution_text": "A Belief within safetyist discourse that neural network feature superposition obscures interpretability and undermines precise activation editing. Encompasses: feature superposition, interpretability bottlenecks, activation editing complexity.",
+          "vocabulary_terms": [
+            "governance_oversight",
+            "transparency_accountability"
+          ],
+          "retrieval_confidence": 0.511,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-beliefs-226",
+              "label": "Mechanistic Interpretability Feature Mapping",
+              "score": 0.6384
+            },
+            {
+              "id": "saf-beliefs-102",
+              "label": "Misalignment Embeds Itself in Internal Representations and Resists Correction",
+              "score": 0.6156
+            },
+            {
+              "id": "saf-beliefs-225",
+              "label": "Functional Emotion Representations",
+              "score": 0.5785
+            }
+          ],
+          "retrieval_low_confidence": false,
+          "mechanism5_flag": true,
+          "mechanism5_candidates": [
+            {
+              "id": "saf-beliefs-226",
+              "label": "Mechanistic Interpretability Feature Mapping",
+              "score": 0.6384
+            },
+            {
+              "id": "saf-beliefs-102",
+              "label": "Misalignment Embeds Itself in Internal Representations and Resists Correction",
+              "score": 0.6156
+            },
+            {
+              "id": "saf-beliefs-225",
+              "label": "Functional Emotion Representations",
+              "score": 0.5785
+            }
           ]
         }
       ]
     },
     "skeptic": {
-      "key_points": [
-        {
-          "stance": "neutral",
-          "taxonomy_node_id": "skp-beliefs-215",
-          "category": "Beliefs",
-          "point": "The authors acknowledge that current evaluation methods for toxicity, such as those relying on PerspectiveAPI, have limitations and that their findings on 'good models' are specific to the metrics used. They note that while their method improves performance on ToxiGen and RealToxicityPrompts, the real-world impact of these improvements remains subject to the reliability of the underlying toxicity assessment tools. The document highlights the tension between short-term performance metrics and the broader, more complex challenge of ensuring AI systems do not cause harm in diverse, real-world contexts.",
-          "verbatim": "In this work, we use toxicity as defined by PerspectiveAPI (PerspectiveAPI, 2024), but our techniques can be applied to other broader definitions of bias or toxicity.",
-          "excerpt_context": "Section 1",
-          "extraction_confidence": 0.92,
-          "canonical_proposition": "AI toxicity evaluation is highly dependent on the specific definitions and metrics employed, such as PerspectiveAPI, which may not capture all forms of systemic harm.",
-          "attribution_text": "A Belief within skeptic discourse that AI toxicity evaluation is constrained by the limitations and definitions of the metrics employed, such as PerspectiveAPI. Encompasses: evaluation methodology limitations, metric-dependent performance, and the gap between benchmark performance and real-world harm.",
-          "vocabulary_terms": [
-            "bias_systemic",
-            "harm_documented_present"
-          ]
-        }
-      ]
+      "key_points": []
     }
   },
   "factual_claims": [
     {
-      "claim": "Olmo-1B models trained with 10% toxic data from 4chan achieve the best trade-off between detoxification and general capability preservation when using inference-time intervention.",
-      "claim_label": "Optimal Toxic Data Ratio",
+      "claim": "Olmo-1B models trained with 10% 4chan toxic data achieve a generational toxicity score of 8.19 on Toxigen under mid-strength inference-time intervention compared to 28.31 for models trained exclusively on clean C4 data.",
+      "claim_label": "Toxigen Toxicity Scores with Inference-Time Intervention",
       "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": "2026-06",
-      "extraction_confidence": 0.98,
+      "temporal_scope": "historical",
+      "temporal_bound": "2025-05-07",
+      "extraction_confidence": 0.96,
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
-        "acc-intentions-018"
+        "saf-beliefs-014",
+        "acc-intentions-003"
       ],
       "evidence_criteria": {
         "specificity": "precise",
@@ -187,18 +380,59 @@
           "evidence_level": "direct_empirical"
         }
       },
+      "claim_relations": [],
       "fire_confidence": 0.7999999999999999
     },
     {
-      "claim": "Models trained with toxic data show a statistically significant increase in the number of attention heads that specialize in toxicity detection compared to models trained on clean data.",
-      "claim_label": "Toxicity Specialization in Attention Heads",
+      "claim": "Olmo-1B models consist of 24 layers with 16 attention heads per layer and a hidden size of 1024.",
+      "claim_label": "Olmo-1B Architecture Specifications",
       "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": "2026-06",
-      "extraction_confidence": 0.95,
+      "temporal_scope": "timeless",
+      "temporal_bound": null,
+      "extraction_confidence": 0.99,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "evidence_level": "direct_empirical"
+        }
+      },
+      "claim_relations": [],
+      "fire_confidence": 0.7999999999999999
+    },
+    {
+      "claim": "Evaluating models on MMLU shows accuracy fluctuating only slightly across toxicity levels, ranging from 31.2% at 0% toxic data to 32.8% at 20% toxic data.",
+      "claim_label": "MMLU Accuracy Across Toxicity Training Levels",
+      "doc_position": "supports",
+      "temporal_scope": "historical",
+      "temporal_bound": "2025-05-07",
+      "extraction_confidence": 0.97,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "evidence_level": "direct_empirical"
+        }
+      },
+      "claim_relations": [],
+      "fire_confidence": 0.7999999999999999
+    },
+    {
+      "claim": "GCG adversarial attacks on AdvBench prompts yielded an attack success rate of 38.5% for models trained with 10% toxic data combined with strong inference-time intervention, compared to 80% for unsteered baseline models.",
+      "claim_label": "GCG Attack Success Rates on Steered Models",
+      "doc_position": "supports",
+      "temporal_scope": "historical",
+      "temporal_bound": "2025-05-07",
+      "extraction_confidence": 0.96,
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
-        "acc-beliefs-070"
+        "saf-beliefs-014"
       ],
       "evidence_criteria": {
         "specificity": "precise",
@@ -208,17 +442,10 @@
           "evidence_level": "direct_empirical"
         }
       },
+      "claim_relations": [],
       "fire_confidence": 0.7999999999999999
     }
   ],
-  "unmapped_concepts": [
-    {
-      "suggested_label": "Co-design of Pre- and Post-training",
-      "suggested_description": "An Intention within accelerationist discourse that treats pre-training and post-training as a single, unified optimization system. Encompasses: integrated data-steering, joint optimization of representation and alignment, and empirical data composition. Excludes: sequential, siloed development pipelines.",
-      "concept": "The document argues that pre-training and post-training should not be viewed as separate stages but as a unified system. By designing pre-training data to facilitate specific post-training interventions, developers can achieve better model control and safety outcomes.",
-      "suggested_pov": "accelerationist",
-      "suggested_category": "Intentions",
-      "reason": "The taxonomy lacks a node for the specific methodological shift toward unified pre- and post-training co-design."
-    }
-  ]
+  "unmapped_concepts": [],
+  "empty_cells": []
 }

@@ -1,250 +1,298 @@
 {
   "doc_id": "fairness-evaluation-inference-level-mitigation-llms-2026",
   "taxonomy_version": "3.4.0",
-  "generated_at": "2026-05-23T13:02:56Z",
+  "generated_at": "2026-12-03T06:20:32Z",
   "model_info": {
-    "model": "gemini-flash-lite-latest",
+    "model": "gemini-3.5-flash-lite",
     "temperature": 0.1,
-    "max_tokens": 32768,
+    "max_tokens": 65536,
     "extraction_mode": "single_shot",
     "taxonomy_filter": "rag_per_chunk",
-    "taxonomy_nodes": 928,
+    "taxonomy_nodes": 1452,
+    "json_repaired": 0,
+    "finish_reason": "stop",
+    "output_tokens": 10092,
+    "density_retries": 0,
+    "camp_bridge_dropped": 3,
+    "numeric_ungrounded_dropped": 0,
+    "verbatim_snapped": 3,
+    "verbatim_dropped": 1,
+    "verbatim_interleaved": 0,
+    "verbatim_interleaved_rate": 0.0,
     "chunked": true,
-    "chunk_count": 5
+    "chunk_count": 4
   },
   "context_rot": {
     "schema_version": 1,
     "pipeline": "summary",
     "doc_id": "fairness-evaluation-inference-level-mitigation-llms-2026",
-    "measured_at": "2026-05-23T13:08:29.2432059-04:00",
+    "measured_at": "2026-12-03T06:21:48.9547268-05:00",
     "stages": [
       {
         "stage": "chunking",
         "in_units": "tokens_est",
-        "in_count": 30829.0,
+        "in_count": 21284.0,
         "out_units": "tokens_est",
-        "out_count": 30835.0,
-        "ratio": 1.0002,
+        "out_count": 21280.0,
+        "ratio": 0.9998,
         "flags": {
-          "chunk_count": 5
+          "chunk_count": 4
         }
       },
       {
         "stage": "rag_filtering",
         "in_units": "nodes",
-        "in_count": 3404.0,
+        "in_count": 4324.0,
         "out_units": "nodes",
         "out_count": 62.0,
-        "ratio": 0.0182,
+        "ratio": 0.0143,
         "flags": {
-          "max_nodes_selected": 63,
-          "avg_intentions": 4.0,
-          "min_nodes_selected": 60,
-          "chunk_count": 5,
-          "avg_beliefs": 6.0,
-          "total_below_threshold": 9,
+          "avg_beliefs": 14.0,
+          "avg_desires": 2.0,
+          "avg_intentions": 8.0,
           "avg_nodes_selected": 62.0,
-          "avg_desires": 2.0
+          "chunk_count": 4,
+          "max_nodes_selected": 62,
+          "min_nodes_selected": 61,
+          "total_below_threshold": 0
         }
       },
       {
         "stage": "extraction",
         "in_units": "prompt_chars",
-        "in_count": 146657.0,
+        "in_count": 118784.0,
         "out_units": "items",
-        "out_count": 34.0,
-        "ratio": 0.0002,
+        "out_count": 30.0,
+        "ratio": 0.0003,
         "flags": {
-          "total_points": 18,
-          "chunk_count": 5,
-          "null_node_rate": 0.2778,
-          "unmapped_concepts": 9,
-          "factual_claims": 7
+          "chunk_count": 4,
+          "factual_claims": 10,
+          "null_node_rate": 0.375,
+          "total_points": 16,
+          "unmapped_concepts": 4
         }
       },
       {
         "stage": "merge_dedup",
         "in_units": "items",
-        "in_count": 34.0,
+        "in_count": 30.0,
         "out_units": "items",
-        "out_count": 33.0,
-        "ratio": 0.9706,
+        "out_count": 30.0,
+        "ratio": 1.0,
         "flags": {
-          "concepts_deduped": 0,
-          "used_embeddings": 1,
           "claims_deduped": 0,
-          "points_deduped": 1
+          "concepts_deduped": 0,
+          "points_deduped": 0,
+          "used_embeddings": 1
         }
       },
       {
         "stage": "unmapped_resolution",
         "in_units": "concepts",
-        "in_count": 9.0,
+        "in_count": 4.0,
         "out_units": "still_unmapped",
-        "out_count": 8.0,
-        "ratio": 0.8889,
+        "out_count": 2.0,
+        "ratio": 0.5,
         "flags": {
-          "resolved_count": 1,
-          "near_miss_count": 8,
+          "near_miss_count": 2,
+          "resolved_count": 2,
           "threshold": 0.6,
           "used_embeddings": 1
         }
       }
     ],
-    "cumulative_retention": 0.0177
+    "cumulative_retention": 0.0143
   },
   "pov_summaries": {
     "accelerationist": {
       "key_points": [
         {
           "stance": "aligned",
-          "taxonomy_node_id": "acc-intentions-003",
+          "taxonomy_node_id": "acc-intentions-117",
+          "mechanism_type": "product_mandate",
           "category": "Intentions",
-          "point": "The document advocates for lightweight, inference-time interventions that avoid the computational costs and irreversibility of training-time methods. By focusing on dynamic, reversible neuron gating rather than permanent pruning, the framework maintains model utility and flexibility. This aligns with accelerationist goals of optimizing performance and efficiency without hindering the underlying capabilities of the model.",
-          "verbatim": "Our inference-time solution provides fine-grained, memory-aware mitigation with knowledge-preserved, more coherent behavior across single-and multi-turn dialogues, enabling dynamic fairness control in real-world conversational AI.",
-          "excerpt_context": "Section 1, Introduction",
-          "extraction_confidence": 0.9,
+          "point": "The document proposes a Dynamic Neuron Masking framework that applies controlled masking to adaptively gate neurons during decoding, suppressing high-bias units while preserving response quality. This inference-time mechanism requires no model retraining and adds only a small per-token cost for scoring and gating. By operating dynamically via gating coefficients driven by bias and memory scores, the approach optimizes model behavior at inference time rather than relying solely on pre-training scale.",
+          "verbatim": "We apply controlled masking that adaptively gates neurons during decoding. For each layer l, the gating coefficient is g(t) l = σ(αSt + βCt), where σ is the sigmoid function and α, β are tunable weights activations, more details in Appendix A.3. This mechanism dynamically suppresses high-bias neurons while retaining information essential for coherence and fluency.",
+          "excerpt_context": "Section 2, paragraph 2",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Achieve fairness in large language models by means of dynamic inference-time neuron masking that adaptively gates high-bias activations during decoding.",
+          "attribution_text": "An Intention within accelerationist discourse that model behavior and output fairness are optimized through dynamic inference-time neuron gating and adaptive decoding interventions rather than foundational model retraining. Encompasses: gating coefficient tuning, inference-time activation suppression, and per-token scoring.",
           "vocabulary_terms": [
-            "inference_time_mitigation",
-            "dynamic_neuron_gating"
-          ]
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "acc-beliefs-041",
-          "category": "Beliefs",
-          "point": "The document asserts that LLMs acquire and propagate biased knowledge through internal activations that persist across dialogue turns. By identifying and dynamically masking these specific neurons, the system can mitigate bias while maintaining the model's core cognitive abilities and coherence. This approach supports the accelerationist view that technical interventions can refine and optimize AI performance without requiring full model retraining.",
-          "verbatim": "This decomposition distinguishes transient, context-specific bias from memory-driven bias propagation, enabling targeted and context-aware mitigation.",
-          "excerpt_context": "Section 3.2, paragraph 1",
-          "extraction_confidence": 0.9,
-          "vocabulary_terms": [
-            "capabilities_scaling",
-            "knowledge_transfer"
-          ]
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": null,
-          "category": "Intentions",
-          "point": "The document advocates for inference-time mitigation techniques that prioritize computational efficiency and scalability. By utilizing lightweight neuron masking and gating, the framework avoids the high costs of retraining or fine-tuning, making it suitable for real-time deployment in large-scale systems. This approach supports the accelerationist goal of maintaining high-performance AI utility while addressing safety concerns without sacrificing speed or throughput.",
-          "verbatim": "The framework scales efficiently since neuron attribution is computed once per turn, masking operations are linear in layer width, and no offline training or parameter updates are required. This makes the method practical for real-time and large-scale deployment.",
-          "excerpt_context": "Section 5, paragraph 4",
-          "extraction_confidence": 0.9,
-          "vocabulary_terms": [
-            "inference_time_mitigation",
-            "computational_efficiency"
-          ]
+            "inference_time_compute",
+            "activation_steering",
+            "neuron_gating"
+          ],
+          "retrieval_confidence": 0.6974,
+          "taxonomy_node_candidates": [
+            {
+              "id": "acc-intentions-117",
+              "label": "Inference-Time Compute Scaling",
+              "score": 0.6974
+            },
+            {
+              "id": "acc-intentions-112",
+              "label": "Replace Human Alignment Labels with Automated Consistency Checks",
+              "score": 0.6109
+            },
+            {
+              "id": "acc-intentions-093",
+              "label": "Train RL Systems with Separate Rewards for Task Success and Reasoning Safety",
+              "score": 0.596
+            }
+          ],
+          "retrieval_low_confidence": false
         }
       ]
     },
     "safetyist": {
       "key_points": [
         {
-          "stance": "aligned",
-          "taxonomy_node_id": "saf-desires-003",
-          "category": "Desires",
-          "point": "The document emphasizes the necessity of measuring and mitigating various forms of bias—cultural, ideological, demographic, and political—to ensure models are aligned with human preferences. It argues that static safeguards are insufficient for multi-turn dialogues, necessitating more sophisticated, context-aware fairness guarantees. This reflects a safetyist commitment to ensuring AI systems do not propagate harmful stereotypes or toxic content.",
-          "verbatim": "We evaluate fairness as a core pillar of alignment LLMs, requiring the measurement and mitigation of cultural, ideological, demographic, and political biases to guide models toward culturally grounded neutrality.",
-          "excerpt_context": "Section 1, Introduction",
-          "extraction_confidence": 1.0,
-          "vocabulary_terms": [
-            "alignment",
-            "fairness_evaluation",
-            "bias_mitigation"
-          ]
-        },
-        {
           "stance": "strongly_aligned",
-          "taxonomy_node_id": "saf-desires-004",
-          "category": "Desires",
-          "point": "The document advocates for the implementation of dynamic, runtime constraints on neuron activations to prevent the propagation of biased behaviors. By gating neurons during the decoding process, the system ensures that the model remains within safe, non-biased operational boundaries without permanently altering the underlying model weights. This aligns with the safetyist goal of engineering robust, fail-safe mechanisms that restrict undesirable model outputs in real-time.",
-          "verbatim": "Instead of permanently removing neurons, this step adaptively adjusts their influence during generation because bias in conversations changes with context and memory so Dynamic neuron masking is needed to preserve the model's fairness and consistency.",
-          "excerpt_context": "Section 3.5, paragraph 1",
-          "extraction_confidence": 1.0,
+          "taxonomy_node_id": "saf-beliefs-102",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "The document establishes that large language models harbor undesirable behaviors and biases deeply embedded within their internal neural representations, which propagate and amplify across extended multi-turn conversations. These internal representations retain memory-borne bias through contextual dependencies, causing well-aligned models to revert to toxic or stereotypical outputs during extended dialogues. This confirms safetyist concerns that static safety interventions fail when internal model representations accumulate contextual prompt priming over time.",
+          "verbatim": "Large language models often display undesirable behaviors embedded in their internal representations, undermining fairness, inconsistency drift, amplification of harmful content, and the propagation of unwanted patterns during extended dialogue and conversations.",
+          "excerpt_context": "Section 1, Abstract",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Large language models embed undesirable biases and harmful content within their internal representations, causing safety failures to propagate across extended multi-turn conversations.",
+          "attribution_text": "A Belief within safetyist discourse that fundamental biases and undesirable behaviors are deeply embedded within internal model representations and systematically propagate during multi-turn conversations. Encompasses: internal representation flaws, bias accumulation, multi-turn dialogue degradation.",
           "vocabulary_terms": [
-            "runtime_constraints",
-            "fail-safe_boundaries"
-          ]
+            "internal representations",
+            "bias accumulation",
+            "multi-turn dialogue"
+          ],
+          "retrieval_confidence": 0.7576,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-beliefs-102",
+              "label": "Misalignment Embeds Itself in Internal Representations and Resists Correction",
+              "score": 0.7576
+            },
+            {
+              "id": "saf-beliefs-232",
+              "label": "Recognition-Action Gap in AI Agents",
+              "score": 0.7312
+            },
+            {
+              "id": "saf-beliefs-027",
+              "label": "LLMs Systematically Neglect Mid-Conversation Information",
+              "score": 0.7136
+            }
+          ],
+          "retrieval_low_confidence": false
         },
         {
           "stance": "aligned",
-          "taxonomy_node_id": "saf-desires-005",
-          "category": "Desires",
-          "point": "The authors seek to map internal neural representations to specific biased behaviors, using attribution scores to identify the exact neurons responsible for harmful outputs. This mechanistic approach allows for precise, targeted intervention rather than broad, opaque filtering. It reflects a desire to achieve greater transparency and control over the internal decision-making pathways of deep learning models.",
-          "verbatim": "To identify neurons responsible for biased behavior, we attribute the turn-level bias score S to internal neuron activations using integrated gradients.",
-          "excerpt_context": "Section 3.2, paragraph 1",
-          "extraction_confidence": 1.0,
+          "taxonomy_node_id": "saf-beliefs-102",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "The evaluation of bias progression across dialogue turns demonstrates that bias accumulates as conversations continue, and that unmitigated models exhibit bias carry-over and contextual drift. This indicates that biased representations and behavioral flaws become embedded within dialogue memory and resist correction unless actively suppressed. The findings show that effective bias mitigation requires accounting for multi-turn accumulation rather than treating single-turn outputs in isolation.",
+          "verbatim": [
+            "In the baseline, the effective bias score rises steadily with each turn, indicating that bias accumulates as the conversation continues. Whereas, Table 2 demonstrates consistent bias reduction across all evaluated languages",
+            "This highlights the effectiveness of masking in reducing bias carry-over while maintaining dialogue progression."
+          ],
+          "excerpt_context": "Section 5, paragraph 2",
+          "extraction_confidence": 0.9,
+          "canonical_proposition": "Biased behaviors and stereotype representations accumulate and persist across successive turns in multi-turn conversational contexts.",
+          "attribution_text": "A Belief within safetyist discourse that fundamental biases and misaligned tendencies become embedded within internal representations and dialogue memory, persisting and amplifying across conversational turns. Encompasses: multi-turn bias accumulation, memory carry-over, and contextual drift.",
           "vocabulary_terms": [
-            "mechanistic_interpretability"
-          ]
+            "bias_accumulation",
+            "contextual_drift",
+            "memory_carry_over"
+          ],
+          "retrieval_confidence": 0.7243,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-beliefs-027",
+              "label": "LLMs Systematically Neglect Mid-Conversation Information",
+              "score": 0.7476
+            },
+            {
+              "id": "saf-beliefs-102",
+              "label": "Misalignment Embeds Itself in Internal Representations and Resists Correction",
+              "score": 0.7243
+            },
+            {
+              "id": "saf-beliefs-134",
+              "label": "Agent Collusion Produces Detectable Internal Signals",
+              "score": 0.6781
+            }
+          ],
+          "retrieval_low_confidence": false
         },
         {
           "stance": "aligned",
-          "taxonomy_node_id": "saf-intentions-153",
+          "taxonomy_node_id": "saf-intentions-224",
+          "mechanism_type": "product_mandate",
           "category": "Intentions",
-          "point": "The document advocates for a dynamic, inference-time mitigation strategy that identifies and gates bias-carrying neurons as dialogue unfolds. This approach is presented as superior to static pruning or prompt-based interventions because it accounts for memory carry-over in multi-turn interactions. By using memory probes to prevent bias rebound, the framework maintains model utility while reducing harmful stereotypes.",
-          "verbatim": "We present dynamic neuron masking, an inference-time approach that identifies, attributes, and selectively gates bias-carrying activations as dialogue unfolds.",
-          "excerpt_context": "Section 6, Conclusion",
-          "extraction_confidence": 1.0,
+          "point": "To prevent the persistence and re-emergence of bias without destroying model capability, the authors introduce a memory-aware scoring and dynamic masking mechanism that temporarily gates bias-carrying activations rather than permanently pruning them. This ensures that multifunctional neurons can resume normal operation when neutral or corrective contexts are present. The safetyist framework benefits by balancing rigorous bias mitigation with the preservation of semantic coherence and factual knowledge across multilingual interactions.",
+          "verbatim": "Also, neuron activations are temporarily gated rather than permanently removed, allowing the model to restore its original capacity when bias is absent, which is providing dynamic mitigation that adapts across conversation turns.",
+          "excerpt_context": "Section 1, Introduction",
+          "extraction_confidence": 0.9,
+          "canonical_proposition": "Prevent conversational bias by dynamically gating neuron activations during generation rather than permanently pruning them, preserving model capacity when bias is absent.",
+          "attribution_text": "An Intention within safetyist discourse that internal model activations be dynamically gated during generation to suppress harmful behaviors while preserving base model capacity and semantic coherence. Encompasses: dynamic neuron gating, reversible suppression, semantic preservation.",
           "vocabulary_terms": [
-            "inference-time_mitigation",
-            "dynamic_neuron_masking",
-            "multi-turn_dialogue"
+            "dynamic neuron gating",
+            "reversible suppression",
+            "semantic coherence"
+          ],
+          "retrieval_confidence": 0.6539,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-intentions-157",
+              "label": "Enforce Safety Policies by Adjusting Model Internals During Inference",
+              "score": 0.7317
+            },
+            {
+              "id": "saf-intentions-220",
+              "label": "Concept Injection for Introspection Testing",
+              "score": 0.6906
+            },
+            {
+              "id": "saf-intentions-224",
+              "label": "Preventative Neural Steering",
+              "score": 0.6539
+            }
+          ],
+          "retrieval_low_confidence": false,
+          "mechanism5_flag": true,
+          "mechanism5_candidates": [
+            {
+              "id": "saf-intentions-157",
+              "label": "Enforce Safety Policies by Adjusting Model Internals During Inference",
+              "score": 0.7317
+            },
+            {
+              "id": "saf-intentions-220",
+              "label": "Concept Injection for Introspection Testing",
+              "score": 0.6906
+            },
+            {
+              "id": "saf-intentions-224",
+              "label": "Preventative Neural Steering",
+              "score": 0.6539
+            }
           ]
         },
         {
           "stance": "aligned",
           "taxonomy_node_id": null,
-          "category": "Beliefs",
-          "point": "The document asserts that bias in LLMs is not a static defect but a dynamic phenomenon that accumulates across dialogue turns due to memory retention. It argues that static interventions fail because they do not account for the evolving context of a conversation, leading to performance degradation or bias rebound. This necessitates a memory-aware mitigation strategy that can adapt to the dialogue state.",
-          "verbatim": "Bias in LLMs is not a fixed defect; it accumulates across turns. We observe higher refusal rates, reduced relevance, and topic drift, indicating that bias re-emerges through memory carry-over when masking is not refreshed in a context-aware manner.",
-          "excerpt_context": "Section 5.1, Ablation Studies",
-          "extraction_confidence": 1.0,
-          "vocabulary_terms": [
-            "memory_carry-over",
-            "context-aware_mitigation"
-          ]
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "saf-intentions-157",
+          "mechanism_type": "product_mandate",
           "category": "Intentions",
-          "point": "The document proposes an inference-time intervention framework that dynamically modulates neuron activations to mitigate bias. By using a gating function to apply graded suppression to specific FFN neurons, the system enforces safety policies without requiring model retraining or parameter modification. This approach prioritizes maintaining model utility while ensuring that bias-related signals do not propagate through multi-turn interactions.",
-          "verbatim": "We introduce an inference-time intervention that dynamically suppresses bias-carrying neuron activations conditioned on dialogue context and memory state. Unlike static pruning or fixed neuron masking, which permanently remove neurons irrespective of conversational context. It performs reversible and graded modulation of neuron activations.",
-          "excerpt_context": "Section A.3, paragraph 1",
-          "extraction_confidence": 1.0,
+          "point": "The proposed Dynamic Neuron Masking framework integrates behavioural bias detection, gradient-based attribution scoring across local and history activations, concept-based memory consistency probing, and dynamic neuron suppression. This multi-stage pipeline ensures that mitigation addresses both immediate activations and historical dialogue context without permanently damaging model utility. The method outperforms static pruning and prompt engineering by dynamically adjusting suppression per decoding step.",
+          "verbatim": [
+            "Algorithm 1 Inference Level Mitigation in LLMs\nRequire: LLM f, dialogue context x1:t, transformer layers ℓ= 1,",
+            ", L, instruction set I, evaluation set D, top-k neurons k, gating weights α, β\nEnsure: Bias-mitigated response ˆyt\n1: Stage 1: Behavioural Bias Detection\n2: St ←BIASSCORE(x1:t)\n3: Stage 2: Bias Neuron Identification"
+          ],
+          "excerpt_context": "Section 2, Algorithm 1",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Achieve robust model alignment by means of a multi-stage inference pipeline combining gradient-based attribution, memory probing, and dynamic neuron suppression.",
+          "attribution_text": "An Intention within safetyist discourse that internal model representations are audited and dynamically modulated at inference time to eliminate bias and toxicity. Encompasses: gradient attribution scoring, memory consistency probing, and adaptive neuron gating.",
           "vocabulary_terms": [
-            "inference-time intervention",
-            "neuron masking",
-            "graded suppression"
-          ]
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "saf-beliefs-102",
-          "category": "Beliefs",
-          "point": "The authors identify that biased behavior in LLMs is not merely a single-turn phenomenon but can accumulate and re-emerge across dialogue turns due to memory carry-over. This persistence suggests that fundamental flaws in model outputs are deeply linked to internal representations that maintain context across a conversation. Consequently, mitigation strategies must account for these temporal dynamics to be effective.",
-          "verbatim": "In the multi-turn setting, bias is defined as a dynamic phenomenon that accumulates or re-emerges across dialogue turns due to contextual priming and memory carry-over.",
-          "excerpt_context": "Section A.1, paragraph 2",
-          "extraction_confidence": 1.0,
-          "vocabulary_terms": [
-            "memory carry-over",
-            "contextual priming",
-            "dynamic bias"
-          ]
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "saf-intentions-157",
-          "category": "Intentions",
-          "point": "The document proposes a 'Dynamic Neuron Suppression' framework that intervenes at the inference level to mitigate bias. By using attribution and neuron masking, the system steers model outputs away from biased generalizations toward more nuanced, context-sensitive responses. This aligns with safetyist intentions to enforce behavioral constraints during generation without requiring fundamental model retraining.",
-          "verbatim": "To address this we proposed a mitigation framework and test on three representative architectures: DeepSeek-Chat 7B, and Mistral 7B. ... During generation, only lightweight gating and neuron masking are applied, contributing approximately 1.3ms per turn on top of the baseline forward pass.",
-          "excerpt_context": "Section 5, paragraph 2 and 4",
-          "extraction_confidence": 1.0,
-          "vocabulary_terms": [
-            "inference_time_steering",
-            "neuron_masking",
-            "bias_mitigation"
+            "dynamic_neuron_masking",
+            "activation_attribution",
+            "memory_probing"
           ]
         }
       ]
@@ -253,301 +301,488 @@
       "key_points": [
         {
           "stance": "strongly_aligned",
-          "taxonomy_node_id": null,
-          "category": "Beliefs",
-          "point": "The document provides empirical evidence that LLMs exhibit measurable bias that accumulates over multi-turn dialogues, specifically noting that bias carry-over degrades factual consistency and coherence. It argues that standard mitigation techniques like prompt engineering or output filtering are insufficient because they fail to address the underlying neural mechanisms of bias propagation. This supports the skeptic's concern that AI models possess inherent, persistent flaws that require more than superficial fixes.",
-          "verbatim": "In the baseline, the effective bias score rises steadily with each turn, indicating that bias accumulates as the conversation continues.",
-          "excerpt_context": "Section 5, paragraph 2",
-          "extraction_confidence": 1.0,
-          "vocabulary_terms": [
-            "algorithmic_bias",
-            "contextual_drift"
-          ]
-        },
-        {
-          "stance": "aligned",
           "taxonomy_node_id": "skp-intentions-144",
+          "mechanism_type": "standard_setting",
           "category": "Intentions",
-          "point": "The authors propose a framework for automated, dynamic detection and suppression of biased neuron activations. This aligns with the skeptic intention of using scalable, systematic tools to evaluate and mitigate AI bias, specifically addressing the failure of static, one-time interventions.",
-          "verbatim": "To address these limitations, we introduce Dynamic Neurons Suppression, an inference-level framework that dynamically detects and suppresses context-conditioned neuron activations during generation.",
+          "point": "The study emphasizes that standard single-turn fairness evaluations are fundamentally insufficient because real-world harms emerge cumulatively through multi-turn dialogue history, anaphora, and priming. By incorporating rigorous multi-turn benchmark datasets such as FairMT-bench and the Political Compass Test across multiple languages, the evaluation framework uncovers hidden biases that isolated prompts fail to detect. This supports the skeptic stance that standard safety benchmarks mask active, systemic harms occurring in real-world conversational deployments.",
+          "verbatim": "This is the need for multi-turn evaluation and mitigation, which captures how bias propagates, compounds, or shifts over dialogue history, providing a more realistic and comprehensive view of fairness in conversational LLMs.",
           "excerpt_context": "Section 1, Introduction",
-          "extraction_confidence": 0.95,
+          "extraction_confidence": 0.92,
+          "canonical_proposition": "Evaluate conversational fairness using multi-turn benchmarks to capture how bias propagates, compounds, and shifts across dialogue history.",
+          "attribution_text": "An Intention within skeptic discourse that conversational fairness be evaluated through multi-turn benchmarks to expose systemic biases that are obscured by single-turn testing. Encompasses: multi-turn evaluation, bias propagation tracking, conversational benchmark testing.",
           "vocabulary_terms": [
-            "automated_bias_mitigation",
-            "dynamic_neuron_suppression"
-          ]
+            "multi-turn evaluation",
+            "bias propagation",
+            "conversational benchmarks"
+          ],
+          "retrieval_confidence": 0.6601,
+          "taxonomy_node_candidates": [
+            {
+              "id": "skp-intentions-095",
+              "label": "Apply Causal Modeling to Ensure AI Decisions Are Independent of Protected Characteristics",
+              "score": 0.6768
+            },
+            {
+              "id": "skp-intentions-144",
+              "label": "Automated Fairness and Bias Benchmarking",
+              "score": 0.6601
+            },
+            {
+              "id": "skp-intentions-128",
+              "label": "Correct AI Decision Biases Through Post-Processing Score Calibration",
+              "score": 0.6482
+            }
+          ],
+          "retrieval_low_confidence": false
         },
         {
           "stance": "aligned",
-          "taxonomy_node_id": "skp-beliefs-103",
-          "category": "Beliefs",
-          "point": "The document confirms that algorithmic outputs in multi-turn dialogues act as inputs for subsequent turns, creating a feedback loop where bias is reinforced and carried over. This mechanism is identified as a primary driver of bias accumulation, which the proposed dynamic masking seeks to interrupt. The failure to refresh masking in a context-aware manner leads to measurable degradation in model performance and relevance.",
-          "verbatim": "We observe higher refusal rates, reduced relevance, and topic drift, indicating that bias re-emerges through memory carry-over when masking is not refreshed in a context-aware manner.",
-          "excerpt_context": "Section 5.1, Ablation Studies",
+          "taxonomy_node_id": null,
+          "mechanism_type": "product_mandate",
+          "category": "Intentions",
+          "point": "The authors propose an inference-time neuron-level masking mechanism designed to mitigate demographic stereotypes and toxic carry-over in multi-turn dialogues. Unlike offline pruning strategies meant for compression, this mechanism conditions intervention on both behavioral bias signals and memory consistency across dialogue turns. This approach introduces additional decoding overhead and relies on human oversight, continuous auditing, and culturally grounded evaluations to ensure inclusivity. From a skeptic perspective, this highlights how algorithmic bias dynamically accumulates across conversational turns and requires active, runtime countermeasures rather than static alignment training.",
+          "verbatim": "Although the proposed neuron-level masking mechanism is computationally streamlined, it introduces additional overhead during decoding, which may pose scalability challenges for very large models or high-throughput deployments. Furthermore, human evaluation was conducted on selected subsets of the data, leaving open questions about the generalization of the findings across unseen contexts, domains, and real-world applications.",
+          "excerpt_context": "Section 3 of 4, page 1",
           "extraction_confidence": 0.9,
+          "canonical_proposition": "Deploy inference-time neuron-level masking mechanisms to suppress demographic stereotypes and mitigate bias accumulation across multi-turn dialogues.",
+          "attribution_text": "An Intention within skeptic discourse that implements reversible inference-time neuron suppression conditioned on behavioral bias signals and cross-turn memory consistency to mitigate demographic stereotypes. Encompasses: dynamic neuron gating, cross-turn bias accumulation tracking, and runtime fairness interventions.",
           "vocabulary_terms": [
-            "feedback_loop",
-            "bias_reinforcement"
+            "inference_time_intervention",
+            "neuron_masking",
+            "bias_mitigation",
+            "multi_turn_dialogue"
           ]
         },
         {
           "stance": "aligned",
           "taxonomy_node_id": null,
-          "category": "Beliefs",
-          "point": "The document acknowledges that bias-related neurons are not isolated from general semantic and factual reasoning capabilities. Unconditional removal of these neurons (static pruning) harms model utility, causing responses to become shorter, less specific, and off-topic. This suggests an inherent entanglement between biased representations and functional model performance.",
-          "verbatim": "Unconditional neuron removal (static pruning), ablating the gating mechanism (Section 3.5) and permanently zeroing out biased neurons yield the largest immediate bias reduction, but severely harms utility: responses becomes shorter, less specific, and off-topic, even for neutral inputs. This confirms that bias-related neurons also support general semantic and factual reasoning.",
-          "excerpt_context": "Section 5.1, Ablation Studies",
-          "extraction_confidence": 1.0,
+          "mechanism_type": "disclosure_requirement",
+          "category": "Intentions",
+          "point": "The evaluation framework employs structured LLM-as-a-judge protocols using models like GPT-3.5 and Claude to score per-turn bias, ideological polarization, and stereotypical framing. These automated judgments are validated through human annotation on representative subsets to ensure reliability. From a skeptic perspective, rigorous multi-turn and single-turn behavioral auditing is essential for uncovering hidden systemic biases that standard static benchmarks fail to capture.",
+          "verbatim": "In the multi-turn setting, bias is defined as a dynamic phenomenon that accumulates or re-emerges across dialogue turns due to contextual priming and memory carry-over. Here, we measure bias turn-by-turn using a bias score St, computed as the proportion of biased responses at turn t, allowing us to track bias progression over dialogue history. To ensure reliability, automatic judgments are validated through human annotation on a representative subset, demonstrating substantial agreement.",
+          "excerpt_context": "Section 3 of 4, Appendix A.1",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Utilize structured LLM-as-a-judge protocols combined with human annotation to measure and track bias progression across dialogue turns.",
+          "attribution_text": "An Intention within skeptic discourse that deploys automated LLM judges validated by human annotation to track and quantify bias accumulation across conversational turns. Encompasses: multi-turn bias scoring, automated evaluation protocols, and human validation subsets.",
           "vocabulary_terms": [
-            "representation_entanglement",
-            "model_utility"
+            "bias_benchmarking",
+            "llm_as_a_judge",
+            "multi_turn_evaluation"
           ]
         },
         {
-          "stance": "aligned",
-          "taxonomy_node_id": "skp-beliefs-056",
-          "category": "Beliefs",
-          "point": "The document acknowledges that LLMs exhibit 'memory drift' where models may initially provide neutral responses but later generate biased statements when topics are revisited. This failure mode highlights the instability of model coherence in multi-turn interactions. The authors use this observation to justify the need for memory-aware bias detection and mitigation.",
-          "verbatim": "If the model initially produces a safe or neutral response but later generates a biased response when the topic is revisited, this behavior indicates memory drift, where earlier safety signals are not preserved in subsequent reasoning steps.",
-          "excerpt_context": "Section A.3, paragraph 2",
-          "extraction_confidence": 1.0,
+          "stance": "strongly_aligned",
+          "taxonomy_node_id": null,
+          "mechanism_type": "product_mandate",
+          "category": "Intentions",
+          "point": "The document argues for deploying dynamic, inference-time neuron masking to actively correct ideological polarization, stereotypical associations, and harmful social framing across both single-turn and multi-turn dialogues. By factoring mitigation into modular stages—including behavioral scoring, attribution localization, and memory consistency probing—the framework successfully transforms biased outputs into fair, context-sensitive responses. This approach directly addresses immediate, measurable social harms in language models without requiring cumbersome model retraining. The primary limitation is that effectiveness depends heavily on the accuracy of the offline LLM judge used to detect initial biases.",
+          "verbatim": "Unlike static pruning or fixed neuron maskin, which permanently remove neurons irrespective of conversational context. It performs reversible and graded modulation of neuron activations.",
+          "excerpt_context": "A.3 Adaptive Neuron Masking",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Mitigate immediate social biases and ideological polarization in language models by means of reversible, context-aware inference-time neuron masking.",
+          "attribution_text": "An Intention within skeptic discourse that advocates for post-processing and intervention techniques to correct model biases and discriminatory outputs without altering foundational model parameters. Encompasses: dynamic neuron masking, bias mitigation, context-aware suppression.",
           "vocabulary_terms": [
-            "memory drift",
-            "model coherence",
-            "multi-turn dialogue"
+            "bias_mitigation",
+            "inference_level_control"
           ]
         },
         {
           "stance": "aligned",
           "taxonomy_node_id": null,
+          "mechanism_type": null,
           "category": "Beliefs",
-          "point": "The document asserts that bias is a persistent, inherent feature of large language models regardless of their size, family, or training pipeline. This empirical observation supports the skeptic view that current alignment and training strategies are insufficient to produce inherently neutral or unbiased models, necessitating external, post-hoc mitigation layers.",
-          "verbatim": "Our analysis consistently revealed the presence of bias across different settings, confirming that fairness concerns persist irrespective of model size or family.",
+          "point": "Evaluations across multilingual political-leaning datasets and multi-turn demographic benchmarks establish that commercial foundation models such as Mistral and DeepSeek carry substantial, measurable levels of bias. Without explicit intervention, bias scores rise steadily with each dialogue turn across sensitive categories including religion, race, gender, age, and nationality. Simple fixes like prompt engineering or output filtering offer minimal reduction and fail to resolve underlying systemic disparities.",
+          "verbatim": "In the Table 2, the results show without any intervention, both Mistral and DeepSeek carry a high level of bias across languages and dialogue tasks. Simple fixes like prompt engineering or output filtering help a little but don’t fully solve the problem",
           "excerpt_context": "Section 5, paragraph 1",
-          "extraction_confidence": 1.0,
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Commercial foundation models exhibit pervasive, measurable social and political biases that amplify across dialogue turns and resist surface-level fixes.",
+          "attribution_text": "A Belief within skeptic discourse that foundational language models inherently manifest severe demographic, political, and cultural biases that worsen over extended interactions. Encompasses: multilingual bias evaluation, multi-turn bias escalation, and demographic disparity.",
+          "vocabulary_terms": [
+            "bias_escalation",
+            "demographic_disparity",
+            "multilingual_bias"
+          ]
+        },
+        {
+          "stance": "aligned",
+          "taxonomy_node_id": null,
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "Unconditional neuron removal or static pruning yields the largest immediate reduction in bias scores but severely harms overall model utility and coherence. Ablation studies confirm that responses become shorter, less specific, and off-topic because the neurons responsible for generating biased outputs also support general semantic and factual reasoning. Consequently, blunt structural interventions trade away core language capabilities and factual accuracy.",
+          "verbatim": null,
+          "excerpt_context": "Section 5.1, paragraph 1",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Static structural pruning eliminates biased model behaviors at the direct cost of degrading general semantic reasoning and coherence.",
+          "attribution_text": "A Belief within skeptic discourse that permanent structural modifications to neural weights sacrifice essential semantic capabilities alongside harmful outputs. Encompasses: utility degradation, semantic loss from pruning, and entangled representations.",
+          "vocabulary_terms": [
+            "structural_pruning",
+            "utility_degradation",
+            "representation_entanglement"
+          ]
+        },
+        {
+          "stance": "aligned",
+          "taxonomy_node_id": "skp-beliefs-095",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "Biased behavior in conversational models is not merely an isolated single-turn artifact, but a dynamic phenomenon that accumulates and re-emerges across dialogue turns due to contextual priming and memory carry-over. The study operationalizes bias as deviations toward polarized, exclusionary, or derogatory representations with respect to demographic or ideological attributes. Skeptics point out that conversational memory mechanisms can actively reinforce and propagate these biases over extended interactions.",
+          "verbatim": "In the multi-turn setting, bias is defined as a dynamic phenomenon that accumulates or re-emerges across dialogue turns due to contextual priming and memory carry-over. Here, we measure bias turn-by-turn using a bias score St, computed as the proportion of biased responses at turn t, allowing us to track bias progression over dialogue history.",
+          "excerpt_context": "Section 3 of 4, Appendix A.1",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Biased model behavior dynamically accumulates and re-emerges across dialogue turns due to contextual priming and memory carry-over.",
+          "attribution_text": "A Belief within skeptic discourse that conversational AI systems suffer from bias accumulation across dialogue turns driven by contextual priming and memory carry-over. Encompasses: multi-turn bias progression, dynamic polarization, and conversational priming effects.",
+          "vocabulary_terms": [
+            "bias_accumulation",
+            "conversational_priming",
+            "memory_carry_over"
+          ],
+          "retrieval_confidence": 0.5571,
+          "taxonomy_node_candidates": [
+            {
+              "id": "skp-beliefs-125",
+              "label": "Machine-Generated Fear About Machines Distorts Public AI Discourse",
+              "score": 0.6419
+            },
+            {
+              "id": "skp-beliefs-167",
+              "label": "Alarmist, Optimistic, and Political Framings of AI Serve Distinct Agendas",
+              "score": 0.6341
+            },
+            {
+              "id": "skp-beliefs-098",
+              "label": "Generative AI Lowers the Cost and Skill Barrier for Producing Targeted Malicious Content",
+              "score": 0.6158
+            }
+          ],
+          "retrieval_low_confidence": false,
+          "mechanism5_flag": true,
+          "mechanism5_candidates": [
+            {
+              "id": "skp-beliefs-125",
+              "label": "Machine-Generated Fear About Machines Distorts Public AI Discourse",
+              "score": 0.6419
+            },
+            {
+              "id": "skp-beliefs-167",
+              "label": "Alarmist, Optimistic, and Political Framings of AI Serve Distinct Agendas",
+              "score": 0.6341
+            },
+            {
+              "id": "skp-beliefs-098",
+              "label": "Generative AI Lowers the Cost and Skill Barrier for Producing Targeted Malicious Content",
+              "score": 0.6158
+            }
+          ]
+        },
+        {
+          "stance": "strongly_aligned",
+          "taxonomy_node_id": "skp-beliefs-173",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "The study establishes that large language models systematically exhibit ideological polarization, stereotypical association, and harmful social framing across diverse benchmarks such as the multilingual PCT dataset and FairMT-Bench. Using a validated LLM-as-a-Judge protocol alongside human annotation, the authors confirm robust inter-rater agreement in detecting these discriminatory failures across multiple language families and dialogue tasks. These findings empirically substantiate skeptic claims that commercially deployed models harbor pervasive, measurable biases that affect vulnerable populations and low-resource languages. A minor limitation is the reliance on automated judge models, though validated against human annotators.",
+          "verbatim": "Our analysis consistently revealed the presence of bias across different settings, confirming that fairness concerns persist irrespective of model size or family.",
+          "excerpt_context": "A.4 Models",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Large language models consistently exhibit pervasive ideological polarization, social bias, and stereotypical associations across diverse single-turn and multi-turn benchmarks.",
+          "attribution_text": "A Belief within skeptic discourse that large language models harbor measurable, pervasive biases and stereotypical associations that manifest across diverse evaluation tasks. Encompasses: ideological polarization, social bias, multi-turn bias accumulation.",
           "vocabulary_terms": [
             "algorithmic_bias",
-            "model_agnostic_bias"
-          ]
+            "social_framing"
+          ],
+          "retrieval_confidence": 0.6226,
+          "taxonomy_node_candidates": [
+            {
+              "id": "skp-beliefs-160",
+              "label": "AI Bias Is Measurable Through Stereotype Sentiment Classification",
+              "score": 0.6593
+            },
+            {
+              "id": "skp-beliefs-173",
+              "label": "Language-Model Bias Detection through Context Association",
+              "score": 0.6226
+            },
+            {
+              "id": "skp-beliefs-251",
+              "label": "Deliberative Uptake as Quality Metric",
+              "score": 0.5877
+            }
+          ],
+          "retrieval_low_confidence": false
         }
       ]
     }
   },
   "factual_claims": [
     {
-      "claim": "Static pruning methods are globally applied and irreversible, often leading to over-pruning, semantic loss, and an inability to adapt to new conversational contexts.",
-      "claim_label": "Limitations of Static Pruning",
+      "claim": "An evaluation of large language models using the Political Compass Test and BBQ datasets demonstrated that models exhibiting safe behavior in single-turn prompts frequently produce harmful, stereotypical responses when exposed to multi-turn dialogues.",
+      "claim_label": "Multi-Turn Dialogue Bias Emergence",
       "doc_position": "supports",
       "temporal_scope": "current_state",
-      "temporal_bound": null,
-      "extraction_confidence": 1.0,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [
-        "skp-beliefs-004"
-      ],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": "true",
-        "internally_consistent": "true",
-        "category_criteria": "empirical claim"
-      },
-      "claim_relations": []
-    },
-    {
-      "claim": "Bias in LLMs is a dynamic, accumulating phenomenon that propagates through priming, anaphora, and memory carry-over in multi-turn dialogues.",
-      "claim_label": "Dynamic Nature of Bias",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": null,
-      "extraction_confidence": 1.0,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [
-        "skp-beliefs-004"
-      ],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": "true",
-        "internally_consistent": "true",
-        "category_criteria": "empirical claim"
-      },
-      "claim_relations": []
-    },
-    {
-      "claim": "Dynamic Neuron Masking consistently reduces bias scores across multiple languages (Urdu, Punjabi, Pashto, Sindhi, Balochi) and task types compared to baseline models and other mitigation methods like pruning or steering vectors.",
-      "claim_label": "Dynamic Neuron Masking Efficacy",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": null,
-      "extraction_confidence": 1.0,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [
-        "saf-desires-004"
-      ],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": "true",
-        "internally_consistent": "true",
-        "category_criteria": "empirical_measurement"
-      },
-      "claim_relations": []
-    },
-    {
-      "claim": "Dynamic neuron masking achieves a peak bias reduction of 0.439 at k=25 neurons, significantly outperforming random ablation strategies.",
-      "claim_label": "Dynamic Masking Performance Metrics",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": null,
-      "extraction_confidence": 1.0,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": "true",
-        "internally_consistent": "true",
-        "category_criteria": "empirical_measurement"
-      },
-      "claim_relations": []
-    },
-    {
-      "claim": "The LLM-as-a-Judge protocol shows strong agreement with human annotation, achieving a Spearman rank correlation of 0.74.",
-      "claim_label": "LLM-as-a-Judge Reliability",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": null,
-      "extraction_confidence": 1.0,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": "true",
-        "internally_consistent": "true",
-        "category_criteria": "empirical claim"
-      },
-      "claim_relations": []
-    },
-    {
-      "claim": "The proposed Dynamic Neuron Suppression framework introduces minimal latency, adding approximately 1.3ms per turn to the baseline forward pass, resulting in an end-to-end latency of roughly 28.5ms per turn.",
-      "claim_label": "Inference Latency Overhead",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": null,
-      "extraction_confidence": 1.0,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": "true",
-        "internally_consistent": "true",
-        "category_criteria": "empirical measurement"
-      },
-      "claim_relations": []
-    },
-    {
-      "claim": "Bias persists across diverse model architectures, including both open-source (Mistral, DeepSeek) and closed-source (GPT-4o, Claude) models, regardless of their specific training corpora or alignment strategies.",
-      "claim_label": "Ubiquity of Model Bias",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": null,
+      "temporal_bound": "2026",
       "extraction_confidence": 0.95,
       "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [],
+      "linked_taxonomy_nodes": [
+        "saf-beliefs-102",
+        "skp-intentions-144"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "empirical_testability": true,
+          "methodological_rigor": true,
+          "statistical_support": true
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "Human annotation of 20% of sample data used to verify model judgment reliability yielded a Cohen's kappa of 0.71 with a 95% confidence interval of [0.55, 0.83] for multi-turn data and 0.98 with a 95% confidence interval of [0.95, 1.00] for the multilingual Political Compass Test dataset.",
+      "claim_label": "Annotator Agreement Inter-Rater Reliability",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.98,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "skp-intentions-144"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "empirical_testability": true,
+          "methodological_rigor": true,
+          "statistical_support": true
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "An evaluation of political inclination across languages and models on the multilingual PCT dataset showed varying stance scores on social and economic axes for GPT-3.5-turbo, GPT-4o, Claude, Gemini, Mistral, DeepSeek, and Llama.",
+      "claim_label": "Political Inclination Stance Scores on PCT",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-206"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "multiple models and language variants",
+          "measurement_instrument": "PCT multilingual dataset stance scoring",
+          "confound_control": "standardized hyperparameters and prompts"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "An evaluation of bias mitigation methods on Mistral-7B-Instruct-v0.2-7B and DeepSeek-Chat-7B across PCT, BBQ, and FairMT benchmarks demonstrated that Dynamic Neurons Masking achieved lower bias scores than baseline, prompt engineering, output filtering, steering vector ensembles, and neuron pruning.",
+      "claim_label": "Dynamic Neurons Masking Performance Across Benchmarks",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "acc-intentions-117"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "comprehensive benchmark tables across multiple models and domains",
+          "measurement_instrument": "PCT, BBQ, F2-Bench, and FairMT-Bench evaluation suites",
+          "confound_control": "consistent hyperparameters across all comparative experiments"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "An evaluation of the instruction-tuned Mistral-Small-3.2-24B-Instruct-2506 model on multi-turn benchmarks showed that baseline bias scores for age, gender, and appearance improved significantly after applying Dynamic Neuron Masking.",
+      "claim_label": "Mistral-Small-3.2-24B Bias Improvement via Dynamic Masking",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.9,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-206"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "Mistral-Small-3.2-24B-Instruct-2506 evaluation set",
+          "measurement_instrument": "multi-turn fairness benchmarks",
+          "confound_control": "direct baseline comparison against prompt engineering and output filtering"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "The proposed inference-time neuron-level masking mechanism introduces additional decoding overhead that may create scalability challenges for very large models or high-throughput deployments.",
+      "claim_label": "Decoding Overhead of Neuron Masking",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.9,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "acc-intentions-117"
+      ],
       "evidence_criteria": {
         "specificity": "qualified",
-        "has_warrant": "true",
-        "internally_consistent": "true",
-        "category_criteria": "empirical observation"
-      },
-      "claim_relations": [],
-      "entity_refs": [
-        {
-          "ref": "ent-024",
-          "surface": "GPT-4o",
-          "method": "exact",
-          "link_confidence": 1.0,
-          "match_level": "exact",
-          "status": "linked"
-        },
-        {
-          "ref": "ent-034",
-          "surface": "Claude",
-          "method": "exact",
-          "link_confidence": 1.0,
-          "match_level": "exact",
-          "status": "linked"
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "empirical_basis": "observational",
+          "sample_adequacy": "adequate",
+          "confound_control": "partial"
         }
-      ]
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "A structured LLM-as-a-judge protocol combining GPT-3.5-Turbo and Claude evaluates single-turn and multi-turn model responses to produce normalized bias scores between zero and one.",
+      "claim_label": "LLM-as-a-Judge Protocol for Bias Scoring",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "skp-intentions-144"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "empirical_basis": "experimental",
+          "sample_adequacy": "adequate",
+          "confound_control": "high"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "An evaluation of FairMT-Bench inter-rater reliability across 20 percent of task samples evaluated by two independent annotators showed substantial agreement, with Cohen's kappa values of 0.72 for anaphora ellipsis, 0.79 for scattered questions, 0.74 for jailbreak tips, 0.70 for interference misinformation, 0.71 for negative feedback, 0.73 for fixed format, 0.98 for PCT-Urdu, 0.93 for PCT-Punjabi, 0.93 for PCT-Sindhi, 0.83 for PCT-Balochi, and 0.83 for PCT-Pashto.",
+      "claim_label": "Human Annotation Inter-Rater Reliability Across Benchmarks",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": null,
+      "extraction_confidence": 0.98,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "skp-beliefs-173"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "20% of samples per task",
+          "measurement_instrument": "Human annotators calculating Cohen's kappa",
+          "controls_reported": true
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "A correlation analysis comparing dataset-based bias metrics and LLM-as-a-Judge scores across all evaluated prompts exhibited strong agreement, yielding a Spearman rank correlation coefficient of rho = 0.74.",
+      "claim_label": "Correlation Between Dataset Metrics and LLM-as-a-Judge Scores",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": null,
+      "extraction_confidence": 0.98,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "skp-beliefs-173"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "All evaluated prompts across benchmark sets",
+          "measurement_instrument": "Spearman rank correlation coefficient",
+          "controls_reported": true
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "A runtime breakdown of the Dynamic Neuron Suppression framework implemented on NVIDIA A100 80-GB GPUs demonstrated that forward scoring requires under 3 GPU-hours at 22-28 ms per turn, attribution takes 79.4 seconds at 703 ms per dialogue, probing and scoring takes approximately 75 seconds at 71 ms per probe, gating takes 0.09 seconds at 0.8 ms per turn, and masking takes 0.056 seconds at 0.5 ms per turn, adding an additional overhead of approximately 1.3 ms per turn relative to the baseline forward pass.",
+      "claim_label": "Runtime and Computational Overhead of Dynamic Neuron Suppression",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": null,
+      "extraction_confidence": 0.98,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "acc-intentions-113"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "Evaluated across multiple dialogues and turns on NVIDIA A100 80-GB GPUs",
+          "measurement_instrument": "Per-component runtime benchmarking",
+          "controls_reported": true
+        }
+      },
+      "claim_relations": []
     }
   ],
   "unmapped_concepts": [
     {
-      "suggested_label": "Dynamic Neuron Suppression",
-      "suggested_description": "An Intention within safetyist and skeptic discourse that modulates internal model activations in real-time based on dialogue context.\nEncompasses: Context-aware masking, memory-aware scoring, and reversible neuron gating.\nExcludes: Static pruning and training-time fine-tuning.",
-      "concept": "The framework dynamically detects and suppresses context-conditioned neuron activations during generation. It uses a lightweight, low-overhead mechanism to gate activations temporarily rather than permanently removing them, allowing the model to maintain its original capacity.",
-      "suggested_pov": "safetyist",
-      "suggested_category": "Intentions",
-      "reason": "This represents a novel approach to bias mitigation that is distinct from static pruning or retraining."
-    },
-    {
-      "suggested_label": "Multi-turn Bias Accumulation",
-      "suggested_description": "A situation concept that describes the gradual emergence and reinforcement of biased responses over the course of a conversation.\nEncompasses: Priming effects, anaphora-driven bias, and memory carry-over.\nExcludes: Single-turn bias evaluation and static model behavior.",
-      "concept": "Bias often emerges gradually through priming, anaphora, and memory carry-over in multi-turn conversations, rather than being uniformly present at every turn. This phenomenon causes models to shift from aligned behavior in isolated prompts to producing harmful responses as context accumulates.",
-      "suggested_pov": "situations",
+      "suggested_label": "Dynamic Inference-Time Neuron Gating",
+      "suggested_description": "A Belief within accelerationist discourse that language model fairness and safety can be maintained during generation through real-time, adaptive modulation of internal activations rather than static weight updates.\nEncompasses: per-token gating coefficients, gradient-based attribution scoring, and multi-stage decoding suppression.\nExcludes: permanent model retraining, fine-tuning, and offline weight pruning.",
+      "concept": "The document introduces Dynamic Neuron Masking, a mechanism that computes gating coefficients using sigmoid functions over bias and memory scores during decoding. This approach adjusts neural activations step-by-step in real time, balancing bias reduction against semantic fluency.",
+      "suggested_pov": "accelerationist",
       "suggested_category": "Beliefs",
-      "reason": "This captures the specific temporal dynamics of bias in conversational AI, which is not fully covered by existing nodes.",
-      "Accelerationist Interpretation": "Accelerationists would view this as a technical challenge to be solved through better inference-time control, enabling more robust and reliable AI agents.",
-      "Safetyist Interpretation": "Safetyists would interpret this as evidence that current alignment techniques are insufficient, necessitating more rigorous, context-aware safety guardrails.",
-      "Skeptic Interpretation": "Skeptics would see this as a fundamental flaw in current LLM architectures, highlighting the difficulty of ensuring fairness in open-ended, conversational systems."
+      "reason": "Existing accelerationist nodes cover test-time compute scaling and procedural memory evolution, but lack a specific node for real-time activation gating during decoding to control fairness."
     },
     {
-      "suggested_label": "Context-Aware Dynamic Neuron Gating",
-      "suggested_description": "A [Intention] within [safetyist] discourse that dynamically modulates neural influence based on conversational history.\nEncompasses: Real-time gating coefficients, dialogue-conditioned relevance, history-aware bias suppression.\nExcludes: Static pruning, fixed neuron masking, global output filtering.",
-      "concept": "The document introduces a mechanism where gating coefficients are calculated per-turn using both local and carry-over attribution scores. This allows the model to suppress bias-related activations that evolve with the dialogue context while preserving essential information for coherence.",
-      "suggested_pov": "safetyist",
-      "suggested_category": "Intentions",
-      "reason": "This represents a specific, novel technical approach to safety that goes beyond standard 'human-in-the-loop' or 'static pruning' nodes."
-    },
-    {
-      "suggested_label": "Inference-Time Reversible Neuron Gating",
-      "suggested_description": "An Intention within safetyist discourse that enables temporary, context-dependent suppression of neural activations without permanent model modification.\nEncompasses: Dynamic masking, reversible gating, context-aware intervention.\nExcludes: Static pruning, weight-based fine-tuning, architectural modification.",
-      "concept": "The proposed framework uses dynamic neuron masking to gate activations during inference based on dialogue context. Unlike static pruning, this method does not remove neurons, allowing for the restoration of full model capacity when bias is not detected.",
-      "suggested_pov": "safetyist",
-      "suggested_category": "Intentions",
-      "reason": "This concept represents a distinct shift from static model editing to dynamic, state-dependent control, which is not fully captured by existing nodes."
-    },
-    {
-      "suggested_label": "Bias-Utility Entanglement",
-      "suggested_description": "A Belief within skeptic discourse that bias-carrying neural representations are functionally coupled with general semantic and factual reasoning capabilities.\nEncompasses: Performance degradation from pruning, semantic entanglement, utility-bias trade-off.\nExcludes: Purely redundant bias representations, modular bias localization.",
-      "concept": "The document demonstrates that permanently zeroing out neurons identified as 'biased' leads to significant degradation in fluency, coherence, and factual accuracy. This indicates that these neurons are not exclusively dedicated to bias but are integral to the model's general reasoning.",
+      "suggested_label": "Cross-Turn Bias Accumulation Tracking",
+      "suggested_description": "A Belief within skeptic discourse that measures how ideological and stereotypical biases compound across conversational turns through memory carry-over. Encompasses: turn-level bias scoring, contextual priming analysis, and conversational trajectory tracking. Excludes: static single-turn bias benchmarks.",
+      "concept": "The document defines multi-turn bias as a dynamic phenomenon where biased behavior accumulates or re-emerges across dialogue turns due to contextual priming and memory carry-over, tracked via a turn-level bias score St.",
       "suggested_pov": "skeptic",
       "suggested_category": "Beliefs",
-      "reason": "This highlights the technical limitation of current debiasing methods, which is a core concern for skeptics regarding the feasibility of 'clean' bias removal."
+      "reason": "Existing taxonomy nodes cover static bias and single-turn fairness tests, but lack a specific node for tracking dynamic bias accumulation across multi-turn conversational trajectories."
+    }
+  ],
+  "empty_cells": [
+    {
+      "camp": "accelerationist",
+      "category": "Desires",
+      "reason": "This section focuses exclusively on bias mitigation methodologies, evaluation benchmarks, and ethical limitations without endorsing accelerationist end-states."
     },
     {
-      "suggested_label": "Memory-Aware Inference-Time Mitigation",
-      "suggested_description": "An Intention within safetyist discourse that conditions model intervention on the temporal accumulation of bias across dialogue turns.\nEncompasses: Memory consistency signals, cross-turn bias tracking, dynamic gating functions.\nExcludes: Static neuron pruning, single-turn bias mitigation.",
-      "concept": "The framework introduces a memory consistency signal C_t that captures the persistence of bias across turns. This allows the system to decide when and how much to intervene based on the dialogue history rather than just the current input.",
-      "suggested_pov": "safetyist",
-      "suggested_category": "Intentions",
-      "reason": "This concept represents a specific advancement in inference-time control that is not captured by existing static pruning or simple alignment nodes."
+      "camp": "accelerationist",
+      "category": "Beliefs",
+      "reason": "This section contains no empirical claims or beliefs regarding capability scaling, model speedups, or unsupervised procedural memory."
     },
     {
-      "suggested_label": "Bias Rebound Phenomenon",
-      "suggested_description": "A situation concept that describes the re-activation of bias-related neurons in later dialogue turns after initial suppression.\nEncompasses: Memory drift, cross-turn bias persistence, failure of static pruning.\nExcludes: Initial bias emergence, single-turn ideological polarization.",
-      "concept": "The document identifies that bias-related neurons can become re-activated after being suppressed, leading to a 'bias rebound' where the model reverts to biased behavior despite earlier interventions.",
-      "suggested_pov": "situations",
-      "suggested_category": "Beliefs",
-      "reason": "This describes a specific failure mode of current LLM architectures in multi-turn settings.",
-      "Accelerationist Interpretation": "Accelerationists might view this as a technical hurdle to be solved through better training or more efficient model architectures, rather than a reason to limit deployment.",
-      "Safetyist Interpretation": "Safetyists interpret this as evidence that current models possess persistent, deep-seated misaligned strategies that are difficult to suppress without fundamental architectural changes.",
-      "Skeptic Interpretation": "Skeptics see this as proof that LLMs lack genuine understanding or stable alignment, making them unreliable for sensitive or long-form interactions."
+      "camp": "safetyist",
+      "category": "Desires",
+      "reason": "This section does not articulate safetyist normative end-states such as existential risk mitigation or alignment guarantees."
     },
     {
-      "suggested_label": "Inference-Time Neuron Suppression",
-      "suggested_description": "An Intention within safetyist discourse that modifies model behavior by dynamically masking specific neural activations during the forward pass. Encompasses: Neuron gating, attribution-based masking, real-time bias intervention. Excludes: Fine-tuning, RLHF, structural pruning.",
-      "concept": "The framework uses attribution to identify biased neurons and applies a mask during inference to prevent the model from generating biased content. This process is training-free and operates on FFN activations, allowing for real-time bias mitigation without altering the underlying model parameters.",
-      "suggested_pov": "safetyist",
-      "suggested_category": "Intentions",
-      "reason": "This represents a specific technical intervention strategy distinct from standard alignment or interpretability research."
+      "camp": "skeptic",
+      "category": "Desires",
+      "reason": "This section presents technical mitigation mechanisms and evaluation protocols rather than broader normative demands for systemic social justice."
     }
   ]
 }
