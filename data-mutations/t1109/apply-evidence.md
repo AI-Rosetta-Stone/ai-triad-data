@@ -1,0 +1,9 @@
+# t/1109: 12 re-summarized summaries (data half)
+
+**Authority:** TL hash-bound go t/1109#21, corrected by t/1109#22: bound to draft `C:/tmp/t1109r/rec/draft.json` sha256 `fb9710769f50638d0087e371a4622270c7b55bb7603e11eab798f186e3723edf`, this record's hash and the output sha256s in `files`. turbulent-ai-era-2026 is excluded. Sources half: ai-triad-sources (12 metadata.json, record 550873c1...), merged first.
+**Change:** `summaries/<doc>.json` of 12 documents replaced by the t/1109 pilot outputs (Invoke-BatchSummary -ForceAll on research main eb183cf53 with the merged multi-span prompt, gemini-3.5-flash-lite, scratch run, dev key, $0.383 for the 13-document run). key_points for the 12: 60 -> 112; points per camp change, not only quotes (CL t/1109#14, #16); 5 quotes dropped by the guard in the 12; 18 array verbatims in the pilot. Baseline caveat: the replaced summaries come from an older fire-mode run.
+**Record:** `data-mutations/t1109/frozen_t1109_summaries.json`; `sha256` (freeze_record_check.py record_hash over the 12 targets) **c3cf0c709e05b6b747b2a41726232334fb2c264c1bf50b0355736e11a8c6c544**; `files` carries `pre_sha256` (LF, base 8374af88) and `output_sha256` per file; `freeze_record_check.py hash` reproduces the record hash.
+**Dry run, apply:** `apply_t1109.py` checked all 12 HEAD blobs against `pre_sha256` and all 12 scratch outputs against `output_sha256`: 0 problems; then wrote the 12 files (LF).
+**Read-back:** committed-tree check in the ticket (outputs equal `output_sha256`, only the 12 summaries and `data-mutations/t1109/` changed).
+**Not in this change (separate goes, t/1083 pattern):** source_index.json (CI source-index-regen fires on summaries/ pushes), source_evidence_index.json, entity_mentions.json, claim/QBAF/conflict re-runs.
+**Rollback:** `git revert` of the merge commit, data first.
