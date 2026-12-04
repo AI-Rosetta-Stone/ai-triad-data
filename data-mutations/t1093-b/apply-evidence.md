@@ -15,7 +15,7 @@
 ## Determinism
 Not byte-identical: the raw files differ in 31 lines, all `last_modified` (1) or `extracted_at` (30 containers whose text changed and so were re-stamped; unchanged containers keep their existing `extracted_at`). Normalization: parse JSON, drop top-level `last_modified` and every `containers[*].extracted_at`, re-serialize compactly (`separators=(',',':')`, `ensure_ascii=False`, key order kept), SHA-256. Both runs give `887a83df32ab9eedba63c4756b6dc1a37e2a035775f2ffb63a8fd1af1c580269` and compare equal as parsed objects. The committed file is run1, so its timestamps are run1's.
 
-Hashes (LF basis; the cmdlet writes CRLF on Windows, converted to LF to match main and `.gitattributes` `*.json eol=lf`): run1 `efab9243d643f61fbc8577d3e8e753486a08b65fe3d55125cf5bbfefdecfe431` (committed), run2 `6f39665254bb79219494bbb03516600c12514c5ad6ee52c8a6f847b4743525dd`; 1,616,712 bytes each. Raw CRLF sha256: run1 `90d6ff4b...c2bc`, run2 `3a5db111...c3b2`. Line endings: main 0 CR (69,072 bytes); committed output 0 CR.
+Hashes (LF basis; the cmdlet writes CRLF on Windows, converted to LF to match main and `.gitattributes` `*.json eol=lf`): run1 `efab9243d643f61fbc8577d3e8e753486a08b65fe3d55125cf5bbfefdecfe431` (committed), run2 `6f39665254bb79219494bbb03516600c12514c5ad6ee52c8a6f847b4743525dd`; 1,616,712 bytes each. Raw CRLF sha256: run1 `90d6ff4b...c2bc`, run2 `3a5db111...b3c2`. Line endings: main 0 CR (69,072 bytes); committed output 0 CR.
 
 ## Diff vs main
 `git diff --shortstat`: 50,781 insertions, 1,455 deletions (69,072 -> 1,616,712 bytes). The envelope `_doc` text also changes (the cmdlet now states it owns sei:* and summary:* and that node:* is preserved), and `indexed_status` stays approved + proposed.
