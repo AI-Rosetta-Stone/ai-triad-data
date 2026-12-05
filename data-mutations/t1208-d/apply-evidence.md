@@ -1,0 +1,10 @@
+# t/1208 derived-file regeneration, step 1 (data half): source_evidence_index.json and sources-index.json
+
+**Authority:** TL go t/1208#25 (freeze now, indexes first); the TL's hash-bound go must name the OUTPUT sha256 of both files (record `digest_outputs` = sha256 of the two sorted `path output_sha256` lines). record_hash over the two target paths: see the record.
+**Inputs:** research origin/main 3d81e8c55 (builder blob of build-evidence-index.py fd5ec5f8..., Export-SourcesIndex from the same checkout), data d717bf65 (after the t/3788 bot regenerated source_index.json), sources 7765cdf0 (after sources#15, #16 and #17).
+**Changes (whole-file replacements; two builds each, byte-identical):**
+- `taxonomy/Origin/source_evidence_index.json`: pre b9b118ff... (9,405,009 bytes, = data#111) -> output **f346e6fcbe3681d8d877e4d1e5a7ccbcbe1d8a89d61a56751f27b219b36e1d45** (9,497,738 bytes). nodes 1040 -> 1050, facts 5570 -> 5678, keyPoints 10855 -> 10920: the effect of the 14 new summaries (data#113). Builder: 1050 nodes from 902 summaries, 182 marked copies folded, 16 listed chunks folded, 154 chunk_of; same 3 WARNs (spec 6.1 check 4 not evaluated; the 3 accepted-baseline orphans have no source dir).
+- `taxonomy/Origin/sources-index.json`: pre df5da31e... (820,539 bytes) -> output **5dba1e0be0e35295cfb4f2400af5d6d914b80e439699c97da22027324a01097e** (822,150 bytes). doc_count 907 -> 907; `source_commit` 66b6f1a1 -> 7765cdf0; exactly 20 documents change, only in `duplicate_of` (the 20 re-captures registered by sources#15, now marked). No other field changes.
+**Effect on the integrity check (t/1214 leg c):** none needed: leg c already passes on data d717bf65 (the t/3788 bot's source_index.json); legs a, b, c, d, e all pass there and are unchanged by these two files.
+**Dry run, apply:** apply_t1208_derived.py checked both base blobs against pre_sha256 and both scratch outputs against output_sha256 (0 problems), then wrote them (LF).
+**Not in this change:** entity_mentions.json (next, after this merges). Rollback: `git revert`.
