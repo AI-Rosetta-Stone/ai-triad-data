@@ -1,0 +1,11 @@
+# t/1249: repair mojibake in stored key-point verbatim spans that verify against the repaired snapshot
+
+**Why:** 140 summaries (generated before t/4394, 2026-10-21) store key-point quotes whose cp1252 punctuation was read as cp437 (U+2019 stored as U+00C6, an em dash as U+00F9). The damage is in the snapshot.md files on disk; `Read-SnapshotForModel` repairs it on read for every run since t/4394, so nothing new enters. CL's decision (t/1249#3): repair, in place, the spans that verify; leave the rest.
+**Rule:** `new = Repair-SnapshotMojibake(old)` (the lossless cp437 round trip, AITriad Private), and a span is changed only if `new` (whitespace-normalised) is a substring of `Repair-SnapshotMojibake(snapshot.md)` of the same document. 239 of 376 damaged key-point verbatim spans pass (107 documents); 137 do not (131 with a snapshot, 6 in documents without one here) and are NOT changed; the list is `unverified_for_cl_t1249.json` (doc, point, span, old text, the repair attempted).
+**Change:** token swap at each listed span's own path in `summaries/<doc>.json` (107 files); every other byte is unchanged. `excerpt_context` holds the same damaged sentence in 13 key points and is left (CL: verbatim only).
+**Proof (make_outputs_t1249.py):** per file, the parsed output equals the parsed input except at the listed paths, where it equals the frozen `new`; each listed path held the frozen `old`; no CR; the output bytes are the input with only those string tokens replaced.
+**Counts, all 902 summaries (pattern letter+U+00C6+letter or spaced U+00F9):** hits 500 -> 191; summaries with a hit 140 -> 87; key-point verbatim spans with a hit 376 -> 137.
+**Digest:** digest_outputs e06fb082c5769c1377b383d11c2d2afdc8b2f262fdbdebedaf64ffe20598922e (sha256 of the sorted `path output_sha256` lines, LF, trailing LF); record_hash 2fba0c4ac6560b4fe5939975097a4880ada4996820dad8a40aeadbe5adc95cdb.
+**Base:** data 0a4177bc, sources 7765cdf0, research 1503bc78e. **No spend.** **Dry run:** 0 problems; apply wrote 107 files.
+**After the merge:** source_evidence_index.json (and entity_mentions) go stale: regenerate as their own T2s (playbook 8a), with the pattern count before/after reported on t/1249.
+**Rollback:** git revert.
