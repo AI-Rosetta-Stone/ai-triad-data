@@ -1,0 +1,11 @@
+# t/1249 (third set): repair mojibake in the 26 INTERLEAVED key-point verbatim spans
+
+**Why:** CL ruling t/1249#23 on the 64-span remainder of data#117: the 26 spans the quote guard resolves INTERLEAVED (every letter of the quote found in order in the repaired snapshot, coverage 1.0, in pieces split at line or column breaks) are repaired in a third data PR with its own manifest and the guard outcome per span. The 32 DROPPED (30 verbatim + 2 excerpt_context; coverage 0.51 to 1.0, 28 of the 30 below 0.99; audit t/1285) and the 6 spans in documents without a snapshot here are NOT changed. One more index rebuild follows as its own T2; entity_mentions is not rebuilt (shown unaffected, t/1249#22).
+**Rule:** `new = Repair-SnapshotMojibake(old)` (checked equal for 26 of 26 with the module at research origin/main 87d460c08), changed only when `Resolve-VerbatimQuote` over `Repair-SnapshotMojibake(snapshot.md)` returns `interleaved` with coverage 1.0 for `new`. The stored text is the pure inverse of the damage, not the guard's joined text.
+**Change:** 26 string values at `key_points[].verbatim` (a string or one element of its list) in 24 summaries; token swap at each path; every other byte unchanged. Guard outcome per span: `interleaved` (26), recorded in `changes_t1249c.json` so it is not mistaken for EXACT.
+**Proof (make_outputs_t1249c.py):** per file, the parsed output equals the parsed input except at the listed paths, where it equals the frozen new text; each path held the frozen old text; no CR.
+**Counts, all 902 summaries (pattern letter+U+00C6+letter or spaced U+00F9):** hits 79 -> 43; summaries with a hit 50 -> 31 (original corpus 500 hits in 140 summaries).
+**Digest:** digest_outputs d33095e2ef4020152099d2136c223e1a7a132ed3c7e4659a92a9d3f940db3df8; record_hash 8fdbc7bde9d7d50a51a61f3fcf7e18ab704931652310a637f91cb51460579460; changes manifest sha256 dd3496d1f9b16aa4fd86bf05b108c94f724e5ed03eb9f8e55b6e384f5fe9e040.
+**Base:** data main 34a619c9 (after data#118); sources 7765cdf0; research origin/main 87d460c08. **No spend.** **Dry run:** 0 problems; apply wrote 24 files.
+**Not changed:** `remainder_for_cl_t1249c.json` (38 spans: 30 dropped verbatim, 2 dropped excerpt_context, 6 without a snapshot), with the guard outcome per span.
+**Rollback:** git revert.
