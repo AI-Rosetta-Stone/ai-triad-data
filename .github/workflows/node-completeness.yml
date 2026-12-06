@@ -1,0 +1,59 @@
+# ─── Taxonomy node completeness (hard fail) ───
+# What:  Fails when a live POV node (accelerationist / safetyist / skeptic) has no plain description, no
+#        non-pruned synthetic phrase, or no phrase-index row. This is the silent gap behind research t/1415
+#        (new BDI nodes lacked phrases for ~5 months; 69 nodes showed the formal text in plain mode).
+# How:   Test-TaxonomyNodeCompleteness -Strict from the AITriad module (research repo, PowerShell t/1418,
+#        on main since research #6127). -Strict throws, so the step exits non-zero, only for a gap that is not
+#        in synthetic/completeness_baseline.json. There is no baseline file: data main has 1,010 live POV
+#        nodes and 0 gaps, so any gap fails from day one. The failure prints each gap with its node ids and the
+#        fix commands (Invoke-VernacularBatch -Id, New-SyntheticCorpus -PilotNodes, Export-SyntheticEmbeddings).
+# Cost:  about 5 s; pwsh 7; no model keys, no network beyond the two checkouts. Node creation stays free
+#        (PowerShell t/1418#2): this check is the loud failure, not an implicit model call.
+# Scope: runs only when a trigger path changes. Owner: DevOps Lead (research t/1418).
+# Note:  the module is checked out from the research repo's default branch, as bdi-boundary-check.yml does. A
+#        broken cmdlet on research main fails this job: fix it there, not here.
+
+name: Node completeness
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'taxonomy/Origin/accelerationist.json'
+      - 'taxonomy/Origin/safetyist.json'
+      - 'taxonomy/Origin/skeptic.json'
+      - 'taxonomy/Origin/synthetic/**'
+      - '.github/workflows/node-completeness.yml'
+  pull_request:
+    paths:
+      - 'taxonomy/Origin/accelerationist.json'
+      - 'taxonomy/Origin/safetyist.json'
+      - 'taxonomy/Origin/skeptic.json'
+      - 'taxonomy/Origin/synthetic/**'
+      - '.github/workflows/node-completeness.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  node-completeness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout data repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v6
+
+      - name: Checkout code repo (AITriad module)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v6
+        with:
+          repository: AI-Rosetta-Stone/ai-triad-research   # public: no token needed
+          path: ai-triad-research
+          fetch-depth: 1
+
+      - name: Test-TaxonomyNodeCompleteness -Strict
+        shell: pwsh
+        env:
+          AI_TRIAD_DATA_ROOT: ${{ github.workspace }}
+        run: |
+          Import-Module ./ai-triad-research/scripts/AITriad/AITriad.psm1 -Force -WarningAction SilentlyContinue
+          Test-TaxonomyNodeCompleteness -TaxonomyPath "$env:GITHUB_WORKSPACE/taxonomy/Origin" -Strict
