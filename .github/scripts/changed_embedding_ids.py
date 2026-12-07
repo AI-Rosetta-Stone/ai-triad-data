@@ -15,7 +15,16 @@ FAIL CLOSED: a source file that exists at AFTER but cannot be read or parsed exi
 and raises an issue) rather than yielding "no change". A file absent at BEFORE counts as all-added; a file
 absent at AFTER counts as all-removed.
 
+RANGE (Quality, ai-triad-data#129): the workflow does NOT use the push event's before..after. GitHub keeps one running and
+one pending run per concurrency group, so a third push cancels the pending one and its range would be lost with no signal.
+`--auto-range <tip>` instead takes BEFORE as the last commit that touched taxonomy/Origin/embeddings.json and AFTER as
+the tip, so every run covers every edit not yet encoded; a cancelled run's edits are picked up by the next one. The bot's
+own commit-back touches embeddings.json, which resets the range. Consequence: the first run after this workflow lands
+also re-encodes anything edited since embeddings.json was last committed (self-healing, not an error). FAIL CLOSED if
+embeddings.json has no commit at all.
+
 Usage: changed_embedding_ids.py <before-sha> <after-sha> [--repo DIR] [--out FILE]
+       changed_embedding_ids.py --auto-range <tip> [--repo DIR] [--out FILE]
 Exit 0 ids written (possibly none) | 2 unreadable source or git failure.
 """
 import argparse
@@ -94,15 +103,36 @@ def changed_ids(repo, before, after):
     return sorted(ids)
 
 
+EMBEDDINGS = "taxonomy/Origin/embeddings.json"
+
+
+def last_embeddings_commit(repo, tip):
+    r = git(repo, "log", "-1", "--format=%H", tip, "--", EMBEDDINGS)
+    if r.returncode != 0:
+        raise RuntimeError(f"git log {tip} -- {EMBEDDINGS} failed: {r.stderr.decode('utf-8', 'replace').strip()}")
+    sha = r.stdout.decode("utf-8").strip()
+    if not sha:
+        raise RuntimeError(f"no commit up to {tip} touches {EMBEDDINGS}; cannot choose the range (run embed_taxonomy.py generate and commit it first)")
+    return sha
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("before")
-    ap.add_argument("after")
+    ap.add_argument("before", nargs="?")
+    ap.add_argument("after", nargs="?")
+    ap.add_argument("--auto-range", metavar="TIP", default=None)
     ap.add_argument("--repo", default=".")
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
+    if args.auto_range is None and not (args.before and args.after):
+        ap.error("give <before> <after>, or --auto-range <tip>")
     try:
-        ids = changed_ids(args.repo, args.before, args.after)
+        if args.auto_range is not None:
+            before, after = last_embeddings_commit(args.repo, args.auto_range), args.auto_range
+            print(f"changed_embedding_ids: range {before[:9]}..{after[:9]} (last commit touching embeddings.json .. tip)", file=sys.stderr)
+        else:
+            before, after = args.before, args.after
+        ids = changed_ids(args.repo, before, after)
     except RuntimeError as e:
         print(f"::error::changed_embedding_ids: {e}", file=sys.stderr)
         return 2

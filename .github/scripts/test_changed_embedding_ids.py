@@ -70,6 +70,40 @@ class T(unittest.TestCase):
         put(self.repo, "conflicts/conflicts.json", {"conflicts": [{"claim_id": "cf-1", "description": "d2"}]})
         self.assertEqual(c.changed_ids(self.repo, self.b, commit(self.repo, "pc")), ["cf-1", "pol-1"])
 
+    def test_auto_range_covers_every_edit_since_the_last_embeddings_commit_even_if_a_run_in_between_was_cancelled(self):
+        # B edits saf-1, C edits saf-2 (the push event for C would only cover B..C: B's id would be lost).
+        put(self.repo, "taxonomy/Origin/safetyist.json", {"nodes": [{"id": "saf-1", "description": "a-B"}, {"id": "saf-2", "description": "b"}]})
+        b = commit(self.repo, "B")
+        put(self.repo, "taxonomy/Origin/safetyist.json", {"nodes": [{"id": "saf-1", "description": "a-B"}, {"id": "saf-2", "description": "b-C"}]})
+        cc = commit(self.repo, "C")
+        self.assertEqual(c.changed_ids(self.repo, b, cc), ["saf-2"])  # the event range: loses saf-1
+        out = os.path.join(self.repo, "..", "ids-auto.txt")
+        self.assertEqual(c.main(["--auto-range", cc, "--repo", self.repo, "--out", out]), 0)
+        with open(out, encoding="utf-8") as f:
+            self.assertEqual(f.read().split(), ["saf-1", "saf-2"])
+        os.remove(out)
+
+    def test_auto_range_resets_after_a_commit_that_touches_embeddings(self):
+        put(self.repo, "taxonomy/Origin/safetyist.json", {"nodes": [{"id": "saf-1", "description": "a-B"}, {"id": "saf-2", "description": "b"}]})
+        put(self.repo, "taxonomy/Origin/embeddings.json", {"nodes": [{"id": "saf-1", "vector": [9]}]})  # the bot's commit-back
+        commit(self.repo, "B + its embeddings")
+        put(self.repo, "taxonomy/Origin/safetyist.json", {"nodes": [{"id": "saf-1", "description": "a-B"}, {"id": "saf-2", "description": "b-C"}]})
+        cc = commit(self.repo, "C")
+        self.assertEqual(c.last_embeddings_commit(self.repo, cc), c.git(self.repo, "rev-parse", "HEAD~1").stdout.decode().strip())
+        self.assertEqual(c.changed_ids(self.repo, c.last_embeddings_commit(self.repo, cc), cc), ["saf-2"])
+
+    def test_FAILS_CLOSED_when_embeddings_json_has_no_commit(self):
+        d = tempfile.TemporaryDirectory()
+        try:
+            subprocess.run(["git", "init", "-q", d.name], check=True)
+            put(d.name, "taxonomy/Origin/safetyist.json", {"nodes": []})
+            tip = commit(d.name, "no embeddings")
+            with self.assertRaises(RuntimeError):
+                c.last_embeddings_commit(d.name, tip)
+            self.assertEqual(c.main(["--auto-range", tip, "--repo", d.name]), 2)
+        finally:
+            d.cleanup()
+
     def test_FAILS_CLOSED_on_an_unparseable_source(self):
         put(self.repo, "taxonomy/Origin/safetyist.json", "{ not json")
         after = commit(self.repo, "broken")

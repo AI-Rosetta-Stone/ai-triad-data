@@ -6,8 +6,8 @@
 #        rebuilt locally. Stale vectors skew claim-to-node matching and debate grounding for edited nodes.
 #
 # How:   .github/scripts/changed_embedding_ids.py lists the ids whose record was added, removed or changed
-#        between github.event.before and github.event.after (nodes of every Origin POV file, policies,
-#        conflicts). `scripts/embed_taxonomy.py update --ids-from-file` (research t/1458, #6184) re-encodes
+#        between the last commit that touched embeddings.json and the branch tip (nodes of every Origin POV
+#        file, policies, conflicts). `scripts/embed_taxonomy.py update --ids-from-file` (research t/1458, #6184) re-encodes
 #        exactly those ids with the same producer, field weights, single L2 normalisation and exclusion
 #        vector as `generate`, rewrites only the named entries and removes an id that left the corpus. The
 #        model loads at the pinned revision (scripts/embed_model_pins.json, via fetch_embed_models.py, then
@@ -16,16 +16,18 @@
 # LOOP GUARD: the trigger paths do NOT include embeddings.json, and the commit-back is pushed with
 #   GITHUB_TOKEN, which starts no workflow runs. Same reasoning as source-index-regen.yml [1]/[3].
 #
-# FAIL CLOSED (never a silent skip): a zero-SHA or unreachable BEFORE (force-push, history rewrite) cannot
-#   name the changed ids, so the job FAILS and raises the alert; the manual fix is a local
-#   `embed_taxonomy.py generate`, or a workflow_dispatch with the ids. An unreadable source file exits 2 in the
-#   id script. A failed `update` (it asserts corpus completeness like `generate`) fails the job and nothing
-#   is committed. ai-triad-data is direct-commit, so nothing gates on this workflow: a failure raises a
-#   durable, idempotent issue (label data-compliance), as bdi-boundary-check.yml and source-index-regen.yml do.
+# FAIL CLOSED (never a silent skip): an unreadable source file exits 2 in the id script; embeddings.json with no
+#   commit at all cannot give a range and fails; a failed `update` (it asserts corpus completeness like
+#   `generate`) fails the job and nothing is committed. ai-triad-data is direct-commit, so nothing gates on this
+#   workflow: a failure raises a durable, idempotent issue (label data-compliance), as bdi-boundary-check.yml and
+#   source-index-regen.yml do.
 #
-# ORDER: runs queue, never cancel (concurrency group). The ids come from the EVENT range, then the job moves
-#   to the CURRENT branch tip before patching, so a queued run starts from the file the previous run
-#   committed, not the stale one at its own trigger SHA. The commit-back pushes with rebase-and-retry.
+# ORDER / RANGE (Quality, #129): GitHub keeps ONE running and ONE pending run per concurrency group; a third push
+#   cancels the pending run. So the ids are NOT taken from the push event's before..after (a cancelled run's range
+#   would be lost silently). They come from the last commit that touched embeddings.json up to the CURRENT branch
+#   tip, and the job patches from that tip: every run covers everything not yet encoded, a cancelled run's edits
+#   are picked up by the next one, and the bot's commit-back (which touches embeddings.json) resets the range.
+#   The commit-back pushes with rebase-and-retry. The manual retry is workflow_dispatch with ids.
 #
 # SAFE PROBE: the push target comes from the triggering ref via .github/scripts/regen-push-target.sh (t/4226),
 #   never a hardcoded "main"; a run on a branch commits back to THAT branch.
@@ -78,38 +80,33 @@ jobs:
       - name: Test the id script
         run: python3 -m unittest discover -s .github/scripts -p "test_changed_embedding_ids.py"
 
-      - name: List the changed ids
-        id: ids
-        env:
-          EVENT: ${{ github.event_name }}
-          BEFORE: ${{ github.event.before }}
-          AFTER: ${{ github.event.after }}
-          INPUT_IDS: ${{ github.event.inputs.ids }}
-        run: |
-          set -euo pipefail
-          ZERO="0000000000000000000000000000000000000000"
-          if [ "$EVENT" = "workflow_dispatch" ]; then
-            echo "$INPUT_IDS" | tr ',' '\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep -v '^$' > "$RUNNER_TEMP/ids.txt" || true
-          else
-            if [ "$BEFORE" = "$ZERO" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-              echo "::error::before-SHA '$BEFORE' is the zero SHA or unreachable (first push, force-push or history rewrite): the changed ids cannot be named. NOT skipping: run 'embed_taxonomy.py generate' locally, or dispatch this workflow with the ids."
-              exit 1
-            fi
-            python3 .github/scripts/changed_embedding_ids.py "$BEFORE" "$AFTER" --out "$RUNNER_TEMP/ids.txt"
-          fi
-          n=$(wc -l < "$RUNNER_TEMP/ids.txt" | tr -d ' ')
-          echo "changed ids: $n"
-          head -50 "$RUNNER_TEMP/ids.txt" | sed 's/^/  /'
-          echo "count=$n" >> "$GITHUB_OUTPUT"
-
       - name: Move to the current branch tip
-        if: steps.ids.outputs.count != '0'
         run: |
           set -euo pipefail
           BRANCH="${GITHUB_REF#refs/heads/}"
           git fetch origin "$BRANCH"
           git checkout -q FETCH_HEAD
           echo "patching from $(git rev-parse --short HEAD) (tip of $BRANCH)"
+
+      - name: List the changed ids
+        id: ids
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_IDS: ${{ github.event.inputs.ids }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            echo "$INPUT_IDS" | tr ',' '\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep -v '^$' > "$RUNNER_TEMP/ids.txt" || true
+          else
+            # RANGE: not the push event's before..after (a third push cancels the pending run and its range would be lost
+            # with no signal, Quality on #129). From the last commit that touched embeddings.json to the tip: every run
+            # covers every edit not yet encoded.
+            python3 .github/scripts/changed_embedding_ids.py --auto-range HEAD --out "$RUNNER_TEMP/ids.txt"
+          fi
+          n=$(wc -l < "$RUNNER_TEMP/ids.txt" | tr -d ' ')
+          echo "changed ids: $n"
+          head -50 "$RUNNER_TEMP/ids.txt" | sed 's/^/  /'
+          echo "count=$n" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         if: steps.ids.outputs.count != '0'
