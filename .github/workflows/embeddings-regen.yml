@@ -1,0 +1,200 @@
+# ─── Embeddings Regeneration (research t/1457) ───
+# What:  On a push to main that changes a node, a policy or a conflict, re-encodes ONLY the changed ids and
+#        patches taxonomy/Origin/embeddings.json, then commits it back. No other workflow rebuilds
+#        embeddings.json, so a node edited on the hosted app (where the server cannot write the 63 MB file:
+#        read-only mount, Contents API limit 1 MB, research t/1456) kept a stale vector until someone
+#        rebuilt locally. Stale vectors skew claim-to-node matching and debate grounding for edited nodes.
+#
+# How:   .github/scripts/changed_embedding_ids.py lists the ids whose record was added, removed or changed
+#        between the last commit that touched embeddings.json and the branch tip (nodes of every Origin POV
+#        file, policies, conflicts). `scripts/embed_taxonomy.py update --ids-from-file` (research t/1458, #6184) re-encodes
+#        exactly those ids with the same producer, field weights, single L2 normalisation and exclusion
+#        vector as `generate`, rewrites only the named entries and removes an id that left the corpus. The
+#        model loads at the pinned revision (scripts/embed_model_pins.json, via fetch_embed_models.py, then
+#        HF_HUB_OFFLINE). Local model, CPU, no keys: $0.
+#
+# LOOP GUARD: the trigger paths do NOT include embeddings.json, and the commit-back is pushed with
+#   GITHUB_TOKEN, which starts no workflow runs. Same reasoning as source-index-regen.yml [1]/[3].
+#
+# FAIL CLOSED (never a silent skip): an unreadable source file exits 2 in the id script; embeddings.json with no
+#   commit at all cannot give a range and fails; a failed `update` (it asserts corpus completeness like
+#   `generate`) fails the job and nothing is committed. ai-triad-data is direct-commit, so nothing gates on this
+#   workflow: a failure raises a durable, idempotent issue (label data-compliance), as bdi-boundary-check.yml and
+#   source-index-regen.yml do.
+#
+# ORDER / RANGE (Quality, #129): GitHub keeps ONE running and ONE pending run per concurrency group; a third push
+#   cancels the pending run. So the ids are NOT taken from the push event's before..after (a cancelled run's range
+#   would be lost silently). They come from the last commit that touched embeddings.json up to the CURRENT branch
+#   tip, and the job patches from that tip: every run covers everything not yet encoded, a cancelled run's edits
+#   are picked up by the next one, and the bot's commit-back (which touches embeddings.json) resets the range.
+#   An edit pushed DURING a run is rebased UNDER the commit-back, so the commit-back carries an
+#   `Embeddings-covers: <tip the encode started from>` trailer and the next range starts there (Quality, #129).
+#   The commit-back pushes with rebase-and-retry. The manual retry is workflow_dispatch with ids.
+#
+# SAFE PROBE: the push target comes from the triggering ref via .github/scripts/regen-push-target.sh (t/4226),
+#   never a hardcoded "main"; a run on a branch commits back to THAT branch.
+#
+# Owner: DevOps Lead. Tests: .github/scripts/test_changed_embedding_ids.py (run by this job first).
+
+name: Embeddings Regeneration
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'taxonomy/Origin/*.json'
+      - '!taxonomy/Origin/embeddings.json'   # loop guard: the output is never a trigger
+      - 'conflicts/conflicts.json'
+      - '.github/workflows/embeddings-regen.yml'
+      - '.github/scripts/changed_embedding_ids.py'
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: 'Comma-separated node, policy or conflict ids to re-encode (manual run; also the fix after a zero-SHA push)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: embeddings-regen   # queue, never cancel: a cancelled run leaves vectors stale until the NEXT edit
+  cancel-in-progress: false
+
+jobs:
+  regen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout data repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v6
+        with:
+          fetch-depth: 0  # full history: the before-SHA must be reachable for the id diff
+
+      - name: Checkout code repo (embed_taxonomy.py and the model pins)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v6
+        with:
+          repository: AI-Rosetta-Stone/ai-triad-research   # public: no token needed
+          path: ai-triad-research
+          fetch-depth: 1
+
+      - name: Test the id script
+        run: python3 -m unittest discover -s .github/scripts -p "test_changed_embedding_ids.py"
+
+      - name: Move to the current branch tip
+        run: |
+          set -euo pipefail
+          BRANCH="${GITHUB_REF#refs/heads/}"
+          git fetch origin "$BRANCH"
+          git checkout -q FETCH_HEAD
+          echo "patching from $(git rev-parse --short HEAD) (tip of $BRANCH)"
+          echo "PATCH_BASE=$(git rev-parse HEAD)" >> "$GITHUB_ENV"   # the commit-back names it (Embeddings-covers trailer)
+
+      - name: List the changed ids
+        id: ids
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_IDS: ${{ github.event.inputs.ids }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            echo "$INPUT_IDS" | tr ',' '\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep -v '^$' > "$RUNNER_TEMP/ids.txt" || true
+          else
+            # RANGE: not the push event's before..after (a third push cancels the pending run and its range would be lost
+            # with no signal, Quality on #129). From the last commit that touched embeddings.json to the tip: every run
+            # covers every edit not yet encoded.
+            python3 .github/scripts/changed_embedding_ids.py --auto-range HEAD --out "$RUNNER_TEMP/ids.txt"
+          fi
+          n=$(wc -l < "$RUNNER_TEMP/ids.txt" | tr -d ' ')
+          echo "changed ids: $n"
+          head -50 "$RUNNER_TEMP/ids.txt" | sed 's/^/  /'
+          echo "count=$n" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        if: steps.ids.outputs.count != '0'
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: ai-triad-research/scripts/requirements.txt
+
+      - name: Install Python deps (CPU-only torch)
+        if: steps.ids.outputs.count != '0'
+        working-directory: ai-triad-research/scripts
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+
+      - name: Fetch the pinned embedding model
+        if: steps.ids.outputs.count != '0'
+        working-directory: ai-triad-research
+        run: python .github/ci/fetch_embed_models.py
+
+      - name: Re-encode the changed ids and patch embeddings.json
+        if: steps.ids.outputs.count != '0'
+        env:
+          HF_HUB_OFFLINE: '1'
+        run: |
+          set -euo pipefail
+          python ai-triad-research/scripts/embed_taxonomy.py --taxonomy-dir taxonomy/Origin update \
+            --ids-from-file "$RUNNER_TEMP/ids.txt" --conflicts-dir conflicts
+          git status --short -- taxonomy/Origin/embeddings.json
+
+      - name: Commit the patched embeddings
+        if: steps.ids.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/AI-Rosetta-Stone/ai-triad-data.git"
+          git add taxonomy/Origin/embeddings.json
+          if git diff --cached --quiet; then
+            echo "No embedding change to commit (every named id re-encoded to the same vector)"
+            exit 0
+          fi
+          N=$(wc -l < "$RUNNER_TEMP/ids.txt" | tr -d ' ')
+          git commit -m "chore: re-encode $N changed node embedding(s) (research t/1457)" -m "Embeddings-covers: $PATCH_BASE"
+          PUSH_TARGET="$(bash .github/scripts/regen-push-target.sh)"
+          BRANCH="${PUSH_TARGET#HEAD:}"
+          pushed=false
+          for attempt in 1 2 3 4 5; do
+            if git push origin "$PUSH_TARGET"; then pushed=true; break; fi
+            echo "::warning::commit-back push rejected (attempt $attempt/5): $BRANCH moved mid-run; rebasing onto origin/$BRANCH and retrying"
+            git fetch origin "$BRANCH"
+            if ! git rebase "origin/$BRANCH"; then
+              git rebase --abort || true
+              echo "::error::commit-back rebase CONFLICT on taxonomy/Origin/embeddings.json: another commit changed the embeddings concurrently; not overwriting. Dispatch this workflow with the ids."
+              exit 1
+            fi
+            sleep $((attempt * 5))
+          done
+          if [ "$pushed" != true ]; then
+            echo "::error::commit-back push still rejected after 5 attempts: embeddings NOT published; dispatch this workflow with the ids"
+            exit 1
+          fi
+
+      - name: Alert (idempotent issue on failure)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PUSH_SHA="${{ github.event.after }}"
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          TITLE="Data: embeddings regeneration failed"
+          BODY="Push ${PUSH_SHA:0:8}: embeddings-regen.yml failed, so taxonomy/Origin/embeddings.json may be stale for the nodes, policies or conflicts that push changed.
+
+          **Action:** read the run log. To retry: run the workflow with workflow_dispatch and the changed ids, or rebuild locally with 'python scripts/embed_taxonomy.py generate'.
+
+          Run: ${RUN_URL}
+
+          Research t/1457."
+          gh label create "data-compliance" --color "#e4e669" --description "Data corpus compliance regression" 2>/dev/null || true
+          EXISTING=$(gh issue list --label "data-compliance" --state open --search "embeddings regeneration failed" --json number --jq '.[0].number' 2>/dev/null || echo "")
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body "$BODY"
+          else
+            gh issue create --title "$TITLE" --body "$BODY" --label "data-compliance" --assignee jpsnover
+          fi
