@@ -1097,3 +1097,20 @@ Fair processes for AI decision-making: transparency about how decisions are made
 - log-entry-052: **ambient_surveillance** (ambient surveillance) — provisional, coined_by cl-auto, camp=skeptic. From BDI-corpus concept pass (t/3130 Part A). Colloquial: 'ambient surveillance'.
 - log-entry-053: **wellbeing_mental_health** (mental health & well-being) — provisional, coined_by cl-auto, camp=skeptic. From BDI-corpus concept pass (t/3130 Part A). Colloquial: 'mental health'.
 - log-entry-054: **behavioral_guardrails** (behavioral guardrails) — provisional, coined_by cl-auto, camp=safetyist. From BDI-corpus concept pass (t/3130 Part A). Colloquial: 'guardrails'.
+
+## 2026-12-07 New provisional terms (t/1422, D-47)
+- log-entry-055: **empirical_evidence_deployment** (empirical evidence (deployment)) — provisional, coined_by comp-linguist-d47, camp=accelerationist. D-47 term (t/1422); 2 clear example(s), LOW EVIDENCE. Colloquial: 'empirical evidence'.
+- log-entry-056: **empirical_evidence_literature** (empirical evidence (literature)) — provisional, coined_by comp-linguist-d47, camp=safetyist. D-47 term (t/1422); 3 clear example(s). Colloquial: 'empirical evidence'.
+- log-entry-057: **empirical_evidence_observed** (empirical evidence (observed)) — provisional, coined_by comp-linguist-d47, camp=skeptic. D-47 term (t/1422); 1 clear example(s), LOW EVIDENCE. Colloquial: 'empirical evidence'.
+- log-entry-058: **institutional_capacity_organisational** (institutional capacity (organisational)) — provisional, coined_by comp-linguist-d47, camp=skeptic. D-47 term (t/1422); 1 clear example(s), LOW EVIDENCE. Colloquial: 'institutional capacity'.
+- log-entry-059: **institutional_capacity_state** (institutional capacity (state)) — provisional, coined_by comp-linguist-d47, camp=safetyist. D-47 term (t/1422); 5 clear example(s). Colloquial: 'institutional capacity'.
+- log-entry-060: **legal_personhood_liability** (legal personhood (liability)) — provisional, coined_by comp-linguist-d47, camp=safetyist. D-47 term (t/1422); 3 clear example(s). Colloquial: 'legal personhood'.
+- log-entry-061: **legal_personhood_rights** (legal personhood (rights)) — provisional, coined_by comp-linguist-d47, camp=skeptic. D-47 term (t/1422); 1 clear example(s), LOW EVIDENCE. Colloquial: 'legal personhood'.
+- log-entry-062: **moral_agency_ai** (moral agency (ai)) — provisional, coined_by comp-linguist-d47, camp=skeptic. D-47 term (t/1422); 6 clear example(s). Colloquial: 'moral agency'.
+- log-entry-063: **moral_agency_collective** (moral agency (collective)) — provisional, coined_by comp-linguist-d47, camp=skeptic. D-47 term (t/1422); 1 clear example(s), LOW EVIDENCE. Colloquial: 'moral agency'.
+- log-entry-064: **moral_agency_human** (moral agency (human)) — provisional, coined_by comp-linguist-d47, camp=safetyist. D-47 term (t/1422); 2 clear example(s), LOW EVIDENCE. Colloquial: 'moral agency'.
+- log-entry-065: **societal_resilience_foundations** (societal resilience (foundations)) — provisional, coined_by comp-linguist-d47, camp=skeptic. D-47 term (t/1422); 2 clear example(s), LOW EVIDENCE. Colloquial: 'societal resilience'.
+- log-entry-066: **societal_resilience_shock** (societal resilience (shock)) — provisional, coined_by comp-linguist-d47, camp=safetyist. D-47 term (t/1422); 5 clear example(s). Colloquial: 'societal resilience'.
+- log-entry-067: **technological_progress_contested** (technological progress (contested)) — provisional, coined_by comp-linguist-d47, camp=skeptic. D-47 term (t/1422); 4 clear example(s). Colloquial: 'technological progress'.
+- log-entry-068: **technological_progress_descriptive** (technological progress (descriptive)) — provisional, coined_by comp-linguist-d47, camp=skeptic. D-47 term (t/1422); 5 clear example(s). Colloquial: 'technological progress'.
+- log-entry-069: **technological_progress_valued** (technological progress (valued)) — provisional, coined_by comp-linguist-d47, camp=accelerationist. D-47 term (t/1422); 4 clear example(s). Colloquial: 'technological progress'.
