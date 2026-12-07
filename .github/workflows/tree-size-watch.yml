@@ -1,0 +1,65 @@
+# ─── Tree-size watch (research t/1412, PowerShell p/98#71, TL t/1412#4) ───
+# What:  On every push to main, counts the entries of the recursive tree (`git ls-tree -r --name-only HEAD | wc -l`)
+#        and WARNS, via the data-compliance issue path, when the count passes TREE_WARN_ENTRIES (60,000).
+# Why:   GitHub truncates a recursive tree listing (the git trees API) at 100,000 entries, and tools that read the tree that
+#        way would silently see a partial repo. The full claims reprocessing adds claims/v2 run directories for ~720
+#        documents (at most 2 per document), so that is the growth to watch. Today the tree is about 7,500 entries.
+# Warn-only: this NEVER fails the job on a breach (opening or updating the issue IS the success, as large-file-guard.yml). It
+#        fails loudly (non-zero exit, ::error::) only on an internal error: a count it could not take must never read as "fine".
+# Idempotency: one canonical open issue (title search, comment and reopen if found, else create), as large-file-guard.yml.
+# Owner: DevOps Lead.
+
+name: Tree-size watch
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  TREE_WARN_ENTRIES: '60000'
+  TREE_TRUNCATION_ENTRIES: '100000'
+  ISSUE_LABEL: 'data-compliance'
+  ISSUE_TITLE: 'Tree-size watch: recursive tree entry count over the warning threshold'
+
+jobs:
+  tree-size-watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v6
+        with:
+          fetch-depth: 1
+
+      - name: Count the recursive tree and warn over the threshold
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          trap 'echo "::error::tree-size-watch failed at line ${LINENO}: the tree was NOT counted this run. A failed count must never read as fine." >&2' ERR
+          COUNT=$(git ls-tree -r --name-only HEAD | wc -l | tr -d ' ')
+          case "$COUNT" in ''|*[!0-9]*) echo "::error::tree-size-watch: the entry count '$COUNT' is not a number"; exit 1;; esac
+          if [ "$COUNT" -eq 0 ]; then echo "::error::tree-size-watch: the tree has 0 entries; the listing is broken, not empty"; exit 1; fi
+          echo "recursive tree entries: $COUNT (warn at $TREE_WARN_ENTRIES, GitHub truncates at $TREE_TRUNCATION_ENTRIES)"
+          echo "### Tree-size watch" >> "$GITHUB_STEP_SUMMARY"
+          echo "entries=**$COUNT** (warn at $TREE_WARN_ENTRIES; GitHub truncates a recursive tree listing at $TREE_TRUNCATION_ENTRIES)" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$COUNT" -le "$TREE_WARN_ENTRIES" ]; then exit 0; fi
+          echo "::warning::recursive tree has $COUNT entries, over the $TREE_WARN_ENTRIES warning threshold"
+          BODY="The recursive tree of \`${GITHUB_REPOSITORY}\` at \`${GITHUB_SHA:0:8}\` has **${COUNT}** entries, over the warning threshold of ${TREE_WARN_ENTRIES}. GitHub truncates a recursive tree listing at ${TREE_TRUNCATION_ENTRIES} entries, after which tools that list the tree that way would see a partial repository.
+
+          **Action:** find what grew (\`git ls-tree -r --name-only HEAD | cut -d/ -f1-3 | sort | uniq -c | sort -rn | head\`), archive the oldest run directories outside the repo, or tell the DevOps Lead if the growth is intended.
+
+          Run: ${RUN_URL}
+
+          Research t/1412."
+          gh label create "$ISSUE_LABEL" --color "#e4e669" --description "Data corpus compliance regression" 2>/dev/null || true
+          EXISTING=$(gh issue list --label "$ISSUE_LABEL" --state open --search "Tree-size watch" --json number --jq '.[0].number' 2>/dev/null || echo "")
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body "$BODY"
+          else
+            gh issue create --title "$ISSUE_TITLE" --body "$BODY" --label "$ISSUE_LABEL" --assignee jpsnover
+          fi
