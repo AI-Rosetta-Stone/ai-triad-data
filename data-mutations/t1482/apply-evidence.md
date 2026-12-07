@@ -1,30 +1,13 @@
-# t/1482 apply evidence: backfill of missing POV aphorisms (T1481)
+# t/1482 apply evidence (v2, after Comp-Linguist's FAIL on v1): backfill of missing POV aphorisms
 
-**Authorization:** TL go on t/1482#1 (PI request t/1481; est. $0.03, cap $0.25). Hash-bound go: to be recorded before merge.
+**Authorization:** the first go (t/1482#3) was withdrawn (TL ruling t/1482#6). A new hash-bound go is to be recorded on the new head.
 
-**Run:** `Invoke-AphorismBatch -Concurrency 5` (no -Force) on this worktree, model gemini-3.5-flash-lite: Generated 139, Skipped 889, Failed 0, Duplicates 0. About 139 calls; the cmdlet does not report usage, so the cost is the estimate (~$0.03), well under the $0.25 cap.
+**What changed since v1:** the `pov-aphorism` prompt was fixed by Comp-Linguist (Beliefs as indicative statements, stay on the node, hard 3-8 words, one sentence). Prompt sha256 `71238a67146f8ca6f2f69b3941446d06804a2d8cf6e7124aba531e5b9628177f` (file `scripts/AITriad/Prompts/pov-aphorism.prompt`; it lands on main through a PowerShell train, the run used that exact file from a worktree).
 
-**Counts:** the ticket's 141 = TL count script's 'missing-eligible' (acc 36, saf 55, skp 50). 139 were generated; the 2 left (`saf-intentions-256`, `saf-beliefs-281`) carry `superseded_by` (retired nodes), which the cmdlet skips on purpose (t/4356) and the count script does not know about. After the run the count script reports 0 / 2 / 0; the 2 are the superseded nodes.
+**Run:** `Invoke-AphorismBatch -Concurrency 5 -Force -Id <the 139 frozen ids>` with the fixed prompt: Generated 139, Failed 0. A length check (3-8 words, no '!' or quote) found 3 misses (acc-beliefs-129, saf-beliefs-282, skp-beliefs-325); those 3 were regenerated once, then 0 misses. 142 calls in all, estimate ~$0.03 (the cmdlet reports no usage), cap $0.25.
 
-**Structural 0-collateral proof (vs origin/main):** node ids and order identical in all three files; exactly 139 nodes differ; for each, the only differing top-level key is `graph_attributes` and within it only `aphorism`; no envelope field differs.
+**Structural 0-collateral proof (vs origin/main):** ids and order unchanged in all three files; exactly 139 nodes differ and they equal the frozen ids; for each the only differing top-level key is `graph_attributes`, within it only `aphorism`, which was empty before. The 2 superseded nodes (`saf-intentions-256`, `saf-beliefs-281`) stay empty by the TL's ruling.
 
-**Word counts of the generated aphorisms:** {4: 3, 5: 14, 6: 53, 7: 39, 8: 20, 9: 3, 10: 4, 11: 2, 12: 1} (words: count of nodes).
-
-**15 random samples for Comp-Linguist's spot-read (seed 1482):**
-- acc-beliefs-133: Automate the task to rescue the purpose.
-- skp-beliefs-308: Each copy fades what the master never wrote.
-- acc-intentions-140: Purge the artifact, preserve the momentum.
-- saf-intentions-247: Dissolve the firm before the failure.
-- saf-beliefs-278: Extract the direction before the model acts.
-- skp-beliefs-310: Robots pay no taxes, leaving states behind.
-- skp-intentions-174: Query the database, not the PDF.
-- saf-intentions-254: Apply old law to new minds.
-- saf-beliefs-284: Narrow gains compound into broad displacement.
-- skp-beliefs-306: Aggregate growth hides the quiet theft.
-- acc-intentions-129: Build the sandbox; do not ban the foundation.
-- acc-intentions-138: Model the dividend, build the engine.
-- saf-beliefs-293: Scraped data silenced leaves no paper trail.
-- acc-beliefs-131: Skill cannot outrun its demonstration.
-- skp-beliefs-328: Code removes the gatekeeper to keep the gate.
+**Word counts (words: nodes):** {3: 1, 4: 8, 5: 22, 6: 47, 7: 51, 8: 10}.
 
 Rollback: `git revert` the write commit.
