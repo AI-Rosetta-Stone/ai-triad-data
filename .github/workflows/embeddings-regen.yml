@@ -27,6 +27,8 @@
 #   would be lost silently). They come from the last commit that touched embeddings.json up to the CURRENT branch
 #   tip, and the job patches from that tip: every run covers everything not yet encoded, a cancelled run's edits
 #   are picked up by the next one, and the bot's commit-back (which touches embeddings.json) resets the range.
+#   An edit pushed DURING a run is rebased UNDER the commit-back, so the commit-back carries an
+#   `Embeddings-covers: <tip the encode started from>` trailer and the next range starts there (Quality, #129).
 #   The commit-back pushes with rebase-and-retry. The manual retry is workflow_dispatch with ids.
 #
 # SAFE PROBE: the push target comes from the triggering ref via .github/scripts/regen-push-target.sh (t/4226),
@@ -87,6 +89,7 @@ jobs:
           git fetch origin "$BRANCH"
           git checkout -q FETCH_HEAD
           echo "patching from $(git rev-parse --short HEAD) (tip of $BRANCH)"
+          echo "PATCH_BASE=$(git rev-parse HEAD)" >> "$GITHUB_ENV"   # the commit-back names it (Embeddings-covers trailer)
 
       - name: List the changed ids
         id: ids
@@ -153,7 +156,7 @@ jobs:
             exit 0
           fi
           N=$(wc -l < "$RUNNER_TEMP/ids.txt" | tr -d ' ')
-          git commit -m "chore: re-encode $N changed node embedding(s) (research t/1457)"
+          git commit -m "chore: re-encode $N changed node embedding(s) (research t/1457)" -m "Embeddings-covers: $PATCH_BASE"
           PUSH_TARGET="$(bash .github/scripts/regen-push-target.sh)"
           BRANCH="${PUSH_TARGET#HEAD:}"
           pushed=false

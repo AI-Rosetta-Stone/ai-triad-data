@@ -92,6 +92,35 @@ class T(unittest.TestCase):
         self.assertEqual(c.last_embeddings_commit(self.repo, cc), c.git(self.repo, "rev-parse", "HEAD~1").stdout.decode().strip())
         self.assertEqual(c.changed_ids(self.repo, c.last_embeddings_commit(self.repo, cc), cc), ["saf-2"])
 
+    def test_trailer_range_covers_an_edit_pushed_during_a_run_and_rebased_under_the_commit_back(self):
+        # R patched from tip T (= self.b). Edit Y lands (T+1). R's commit-back rebased onto it (T+2) and names T.
+        t = self.b
+        put(self.repo, "taxonomy/Origin/safetyist.json", {"nodes": [{"id": "saf-1", "description": "a"}, {"id": "saf-2", "description": "b-Y"}]})
+        commit(self.repo, "Y")
+        put(self.repo, "taxonomy/Origin/embeddings.json", {"nodes": [{"id": "saf-1", "vector": [7]}]})
+        g(self.repo, "add", "-A")
+        g(self.repo, "commit", "-q", "-m", "chore: re-encode", "-m", "Embeddings-covers: " + t)
+        tip = subprocess.run(["git", "-C", self.repo, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        self.assertEqual(c.last_embeddings_commit(self.repo, tip), t)
+        self.assertEqual(c.changed_ids(self.repo, c.last_embeddings_commit(self.repo, tip), tip), ["saf-2"])  # Y is re-encoded (a superset is harmless)
+
+    def test_without_the_trailer_the_commit_itself_is_the_base_so_Y_would_be_skipped(self):
+        put(self.repo, "taxonomy/Origin/safetyist.json", {"nodes": [{"id": "saf-1", "description": "a"}, {"id": "saf-2", "description": "b-Y"}]})
+        commit(self.repo, "Y")
+        put(self.repo, "taxonomy/Origin/embeddings.json", {"nodes": [{"id": "saf-1", "vector": [7]}]})
+        tip = commit(self.repo, "manual generate, no trailer")
+        self.assertEqual(c.last_embeddings_commit(self.repo, tip), tip)
+        self.assertEqual(c.changed_ids(self.repo, tip, tip), [])
+
+    def test_FAILS_CLOSED_when_the_trailer_names_a_sha_that_is_not_a_commit(self):
+        put(self.repo, "taxonomy/Origin/embeddings.json", {"nodes": []})
+        g(self.repo, "add", "-A")
+        g(self.repo, "commit", "-q", "-m", "x", "-m", "Embeddings-covers: " + "ab" * 20)
+        tip = subprocess.run(["git", "-C", self.repo, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        with self.assertRaises(RuntimeError):
+            c.last_embeddings_commit(self.repo, tip)
+        self.assertEqual(c.main(["--auto-range", tip, "--repo", self.repo]), 2)
+
     def test_FAILS_CLOSED_when_embeddings_json_has_no_commit(self):
         d = tempfile.TemporaryDirectory()
         try:

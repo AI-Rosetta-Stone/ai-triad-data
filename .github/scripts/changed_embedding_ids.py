@@ -18,7 +18,7 @@ absent at AFTER counts as all-removed.
 RANGE (Quality, ai-triad-data#129): the workflow does NOT use the push event's before..after. GitHub keeps one running and
 one pending run per concurrency group, so a third push cancels the pending one and its range would be lost with no signal.
 `--auto-range <tip>` instead takes BEFORE as the last commit that touched taxonomy/Origin/embeddings.json and AFTER as
-the tip, so every run covers every edit not yet encoded; a cancelled run's edits are picked up by the next one. The bot's
+the tip, so every run covers every edit not yet encoded; if that commit carries an `Embeddings-covers: <sha>` trailer (the commit-back writes one: the tip its encode started from) the range starts at that sha instead, so an edit pushed DURING a run and rebased under the commit-back is still covered; a cancelled run's edits are picked up by the next one. The bot's
 own commit-back touches embeddings.json, which resets the range. Consequence: the first run after this workflow lands
 also re-encodes anything edited since embeddings.json was last committed (self-healing, not an error). FAIL CLOSED if
 embeddings.json has no commit at all.
@@ -29,6 +29,7 @@ Exit 0 ids written (possibly none) | 2 unreadable source or git failure.
 """
 import argparse
 import json
+import re
 import subprocess
 import sys
 
@@ -113,7 +114,17 @@ def last_embeddings_commit(repo, tip):
     sha = r.stdout.decode("utf-8").strip()
     if not sha:
         raise RuntimeError(f"no commit up to {tip} touches {EMBEDDINGS}; cannot choose the range (run embed_taxonomy.py generate and commit it first)")
-    return sha
+    # The bot's commit-back names the tip its encode STARTED from. Rebased under later edits (a push landed during the
+    # run), the commit itself sits AFTER those edits, so using it as the base would skip them (Quality, #129).
+    m = git(repo, "log", "-1", "--format=%B", sha)
+    if m.returncode != 0:
+        raise RuntimeError(f"git log {sha} failed: {m.stderr.decode('utf-8', 'replace').strip()}")
+    covers = re.findall(r"(?m)^Embeddings-covers:[ 	]*([0-9a-f]{40})[ 	]*$", m.stdout.decode("utf-8", "replace"))
+    if not covers:
+        return sha  # a manual generate commit, or a commit-back from before this trailer existed
+    if git(repo, "cat-file", "-e", f"{covers[-1]}^{{commit}}").returncode != 0:
+        raise RuntimeError(f"{sha[:9]} says Embeddings-covers: {covers[-1]}, which is not a commit here (history rewritten?); cannot choose the range")
+    return covers[-1]
 
 
 def main(argv=None):
