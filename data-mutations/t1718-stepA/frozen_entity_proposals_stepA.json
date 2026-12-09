@@ -1,7 +1,7 @@
 {
   "ticket": "t/1718",
   "go": "t/1718#14",
-  "sha256": "5109567f32573391ac44d9a380e1ba648332665ed63620728e38acbc820f4417",
+  "sha256": "902aceab76051886d9e8f9a00e4867764ba5513eac25ee08ce5349794cb10526",
   "targets": [
     {
       "file": "taxonomy/Origin/entities.json",
@@ -50,10 +50,6 @@
     {
       "file": "taxonomy/Origin/entities.json",
       "id": "ent-537"
-    },
-    {
-      "file": "taxonomy/Origin/entities.json",
-      "id": "ent-538"
     },
     {
       "file": "taxonomy/Origin/entities.json",
@@ -110,10 +106,6 @@
     {
       "file": "taxonomy/Origin/entities.json",
       "id": "ent-555"
-    },
-    {
-      "file": "taxonomy/Origin/entities.json",
-      "id": "ent-556"
     },
     {
       "file": "taxonomy/Origin/entities.json",
@@ -221,10 +213,6 @@
     },
     {
       "file": "taxonomy/Origin/entities.json",
-      "id": "ent-584"
-    },
-    {
-      "file": "taxonomy/Origin/entities.json",
       "id": "ent-585"
     },
     {
@@ -234,10 +222,6 @@
     {
       "file": "taxonomy/Origin/entities.json",
       "id": "ent-587"
-    },
-    {
-      "file": "taxonomy/Origin/entities.json",
-      "id": "ent-588"
     },
     {
       "file": "taxonomy/Origin/entities.json",
@@ -1173,9 +1157,9 @@
   ],
   "counts": {
     "entities_before": 528,
-    "entities_after": 785,
+    "entities_after": 781,
     "minted_by_runs": 283,
-    "minted_kept": 257,
+    "minted_kept": 253,
     "dropped_single_token_person": 16,
     "dropped_constructed_label_pilot": 3,
     "folded_exact_duplicates_into_survivors": 7,
@@ -1188,22 +1172,34 @@
     "log_rows_after": 550,
     "log_rows_added": 120,
     "new_entities_by_type": {
-      "artifact": 137,
+      "artifact": 135,
       "person": 49,
-      "legislation": 24,
-      "event": 31,
+      "legislation": 23,
+      "event": 30,
       "institution": 16
-    }
+    },
+    "dropped_pilot_judged_wrong_by_CL": 4,
+    "deliberate_keeps_failing_name_in_quote": [
+      "ent-561",
+      "ent-572"
+    ]
   },
   "rules": [
     "t/1718#9: the name must occur in the quote (validator, #6506): drops ent-540, ent-550, ent-563 of the pilot (constructed labels)",
+    "TL p/37#998: the 4 pilot mints CL judged wrong (t/1718#7) are dropped although the rule cannot see them: ent-538, ent-556, ent-584, ent-588",
     "t/1718#14: single-token person names rejected: drops the 16 bare surnames of step A (CL t/1718#13)",
-    "t/1718#14: exact duplicates folded, the removed entity NAME added as an alias of the survivor: ent-637->ent-549, ent-646->ent-533, ent-648->ent-548, ent-778->ent-574 (all pilot mints), ent-682->ent-335 (existing, Thaler v. Vidal), ent-545->ent-305 and ent-660->ent-204 (existing)"
+    "t/1718#14: exact duplicates folded, the removed entity NAME added as an alias of the survivor: ent-637->ent-549, ent-646->ent-533, ent-648->ent-548, ent-778->ent-574 (all pilot mints), ent-682->ent-335 (existing, Thaler v. Vidal), ent-545->ent-305 and ent-660->ent-204 (existing)",
+    "TL p/37#998 deliberate keeps: ent-561 and ent-572 fail the name-in-quote rule but CL judged them precise (t/1718#7); they stay"
   ],
   "inputs_sha256": {
     "scratch_entities_json": "b766cfacc9c64ea59b01d51a68fdb9615ffe36aa6f02492877c2d99015b982f3",
     "scratch_entity_extraction_log_json": "55ff49017f71ff8a1cff73423e0544b3446d8c058d716a866b10c629d4b609b7",
-    "stepA_apply_ps1": "f7448e61c2e0e4427a74722110c4d130a8265bf79c28d1cbd45dd22e4b5ccc15",
+    "stepA_apply_ps1": "ac7796ee0f63c05520c9cd28b1bc42d110a64995ecd5ab54b6daa662cb2ea116",
     "stepA_dups_json": "62c8a27d26a89badae350a59f651fe495d94bf639cdb25a73b1d1afd16ebc687"
+  },
+  "runner": {
+    "pilot_20_nodes": "ai-triad-research main 905d64530 (no validator yet; the name-in-quote rule was applied afterwards by stepA-apply.ps1)",
+    "stepA_100_nodes": "ai-triad-research PR #6506 branch train/powershell-20261210e at commit 813211574 (name-in-quote validator active); the single-token person rule and the punctuation-insensitive match (PR #6506 head b14778b2b) were applied afterwards by stepA-apply.ps1 (drops and folds), not by the run",
+    "module": "AITriad, model claude-sonnet-4-6 (usage enrichment.entity-extraction)"
   }
 }
