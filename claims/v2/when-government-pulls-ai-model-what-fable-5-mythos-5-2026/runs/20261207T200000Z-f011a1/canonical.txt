@@ -1,0 +1,89 @@
+On the evening of June 12, 2026, Anthropic [disabled access](https://www.anthropic.com/news/fable-mythos-access) to two of its newest models, Claude Fable 5 and Claude Mythos 5, for every customer worldwide. The company did not do this because of an outage or a self-discovered flaw. It did it to comply with a US government export-control directive, received at 5:21 PM ET that day, citing national security authorities.
+
+For a security audience, the details matter more than the politics: what the reported trigger actually was, how the action played out, and what it reveals about depending on someone else's model. Those are questions security teams can act on, wherever they land on the policy debate.
+
+What actually happened with Anthropic's Fable 5 and Mythos 5
+
+It helps to be precise, because the shorthand circulating online ("the government banned the model for everyone") is not quite what the record says.
+
+According to [Anthropic's statement](https://www.anthropic.com/news/fable-mythos-access), the directive ordered the company "to suspend all access to Fable 5 and Mythos 5 by any foreign national, whether inside or outside the United States, including foreign national Anthropic employees." The restriction, on its face, targeted foreign-national access, not all users.
+
+The global shutdown was the practical consequence. As Anthropic put it, "the net effect of this order is that we must abruptly disable Fable 5 and Mythos 5 for all our customers to ensure compliance." There is no reliable way to segment foreign nationals from US persons in real time across a user base in the hundreds of millions, particularly on same-day notice, so the company turned the models off for everyone. That distinction matters: the order targeted foreign-national access, but in practice the only way to enforce it on short notice was a blanket shutdown.
+
+The stated reason was a reported "AI jailbreak." Here is how Anthropic characterized the evidence it was given: "the government has only given us verbal evidence of a potential narrow, non-universal jailbreak, which essentially consists of asking the model to read a specific codebase and fix any software flaws." The company added that "the level of capability displayed there is widely available from other models (including OpenAI's GPT-5.5), and is used every day by the defenders who keep systems safe."
+
+The government has not published the directive, and the letter did not provide a specific technical basis, so the public picture largely rests on Anthropic's account. Frontier-model cyber capability is a legitimate category of national-security concern, and reporting indicates the directive was prompted by a third party's jailbreak claim. What can be examined here is the shape of the action and how it compares to established security practice, rather than the classified specifics behind it.
+
+The reported trigger: code analysis and remediation
+
+Asking a model to read a codebase and fix its flaws is not an exotic attack. It is automated code review and vulnerability remediation, the same job performed by static analysis, fuzzers, AI-assisted code review, and every security engineer who has run a scan before a release. It is a capability defenders routinely use, and, like most security capabilities, it is dual-use by nature.
+
+The technical community made this point quickly. On Hacker News, one commenter [put it](https://news.ycombinator.com/item?id=48511072) this way: "If I read that right, the 'jailbreak' is to ask the model to fix the codebase and then it exposes the flaws? That sounds like a gap that is nearly impossible to fix while retaining high capability. Like you want it to be able to fix your codebase." There is no version of a capable coding model that can fix vulnerabilities but cannot also describe them.
+
+In the days before the suspension, some security researchers had the opposite complaint: that Fable 5's guardrails were too aggressive for legitimate defensive work. IBM X-Force's Valentina Palmiotti [told TechCrunch](https://techcrunch.com/2026/06/10/cybersecurity-researchers-arent-happy-about-the-guardrails-on-anthropics-fable/) that the model "rejects any request that could be tangentially cyber related." Within the same week, the model drew criticism for being too restrictive for defenders and was withdrawn over a capability used in defense.
+
+Capability is dual-use, which is a familiar property in security. A port scanner, a packet analyzer, a fuzzer, a SAST engine, a debugger, and a memory-corruption proof-of-concept are all "offensive" tools and "defensive" tools depending on who is holding them and why. We do not ban `nmap`, and we do not classify Wireshark as a weapon. The security field has generally concluded that you cannot improve defense while forbidding the tools defense requires.
+
+How the security field handles dual-use risk
+
+The general problem here is an old one: a powerful capability exists and could be misused. The security field has spent decades building an answer to it, and that answer is useful context, whatever one concludes about this specific action. It rests on a few disciplines.
+
+**Coordinated disclosure.** When someone finds a serious flaw, the established norm is to report it privately to the party that can fix it, agree on a timeline, and publish once a remediation exists. The point of [responsible disclosure](/blog/responsible-disclosure/) is to reduce harm while still moving the ecosystem forward. By Anthropic's account, it received only verbal evidence of a potential jailbreak and was not given the specific finding in writing. The government has not described its own process publicly.
+
+**Defense in depth.** No single control is expected to be perfect, so you layer controls and assume some will fail. Anthropic says it built Fable 5 on exactly this principle, and said so at launch: "we suspect that perfect jailbreak resistance is not currently possible for any model provider," so the strategy was to make jailbreaks "either narrow ... or very expensive to produce" and "combine this with thorough monitoring to quickly detect and shut down any successful attacks." This is the same logic behind layered application security: scanning in the IDE, checks in the pull request, gates in CI, and monitoring in production. The expectation is not that nothing ever gets through. The expectation is that the layers catch and contain what does.
+
+**Risk-based prioritization.** Mature security programs do not treat every finding as a five-alarm fire, because doing so is both impossible and counterproductive. When a critical CVE drops in a popular npm package, the ecosystem does not take all of npm offline. It triages by exploitability and reachability, prioritizes the instances that actually matter, patches, and verifies. Snyk's entire approach to [securing AI-generated code](/blog/Securing-the-future-of-AI-generated-code/) and to application security generally is built on this idea: severity is necessary but not sufficient, and the useful question is always "which of these risks is real, reachable, and most important to act on first." Security teams rarely face a clean binary of fully on or fully off; the practice is to find the graduated response that fits the actual risk.
+
+How this particular action maps onto those practices is hard to judge from the public record, since the government has not described its process. What the practices offer is a shared frame of reference for the debate that followed.
+
+How the reaction split on the Fable 5 suspension
+
+Public reaction [divided quickly](https://news.ycombinator.com/item?id=48511072). One line of argument noted that Anthropic had publicly called for government authority over AI deployments and was now objecting when a version of it was used. In its statement, Anthropic agreed governments should be able to block unsafe deployments, but only "as part of a statutory process that is transparent, fair, clear, and grounded in technical facts," and said "this action does not adhere to those principles." The government's stated basis was national security, a recognized concern for frontier-model cyber capability, and reporting indicates the directive followed a third party's jailbreak claim. The specific evidence has not been made public.
+
+Other reactions had little to do with either party. Developers who had built on Fable 5 focused on reliability, and many treated the episode as an argument for open-weight or self-hosted models that cannot be cut off from the outside. A few read it, skeptically, as pre-IPO publicity. Simon Willison [logged](https://simonwillison.net/2026/Jun/13/us-government-directive-to-suspend-access/) the minute access went dark.
+
+There is precedent, too. In the 1990s, the US treated strong encryption as a controlled munition and restricted its export, and US courts ultimately found that publishing security code is protected expression. Those controls restricted export; they did not force an already-deployed product offline for domestic users, which is one way this case differs.
+
+The reliability angle security teams cannot ignore
+
+Set the legal questions aside, because there is an operational lesson that holds regardless of how the policy debate resolves.
+
+A single directive took a generally available product offline for its entire global user base within hours. For anyone who had built Fable 5 into a workflow, the model's availability was revocable by forces beyond their and their vendor's control. Builders reacting in real time landed on the obvious takeaway: model redundancy is now a resilience requirement, not just a cost or performance consideration. Treating a single hosted model as a hard dependency is a single point of failure, and single points of failure are a security problem whether they fail because of an outage, a billing event, a policy change, or a government letter.
+
+This is the same discipline Snyk applies to the rest of the software supply chain. You cannot manage what you cannot see, which is why [knowing your AI blast radius](/blog/litellm-ai-blast-radius/), inventorying where AI components and dependencies actually live in your systems through asset discovery, and planning for the failure of any one of them is becoming table stakes. The Fable 5 suspension is a live demonstration of why.
+
+Better together: where security tooling fits
+
+Whatever the outcome of the policy debate, security teams still have to operate. The practical question is how to manage dual-use AI capability day to day, and the security field has well-worn practices for it. At Snyk, we are already seeing this play out inside AI tooling itself: our [ToxicSkills research](/blog/toxicskills-malicious-ai-agent-skills-clawhub/) audited nearly 4,000 AI agent skills and found more than a third carried at least one security flaw, from prompt injection to exposed secrets to outright malware.
+
+Coordinated disclosure, layered controls, continuous monitoring, and risk-based prioritization are not abstractions. They are the daily practice that lets the world keep shipping software even though vulnerabilities are discovered constantly. They translate directly to building and operating with AI:
+
+**Secure the code these models produce, continuously.** AI writes more code, faster, and not all of it is safe. Scanning AI-generated code at the point of creation and in the pull request, with automated fixes where possible, keeps speed and safety together rather than in tension. This is the heart of Snyk's guidance on [developing securely with AI](/blog/10-best-practices-for-securely-developing-with-ai/) and on [type-level approaches to secure AI code generation](/blog/type-level-security/).
+
+**Put guardrails around AI behavior.** The useful unit of control is usually the action, not the whole model. Snyk's work on [guardrails for AI coding assistants](/blog/build-fast-stay-secure-guardrails-for-ai-coding-assistants/) and on [the future of AI agent security](/blog/future-of-ai-agent-security-guardrails/) reflects this: you constrain what an agent can do, monitor it, and intervene narrowly.
+
+**Treat AI systems as part of the attack surface you already manage.** [Prompt injection](https://learn.snyk.io/lesson/prompt-injection), [sensitive-information disclosure](https://learn.snyk.io/lesson/sensitive-information-disclosure-llm), and the other entries in the [OWASP Top 10 for LLMs](https://learn.snyk.io/learning-paths/owasp-top-10-llm) are application risks, and they respond to application-security discipline. The ToxicSkills findings above are exactly that kind of risk: real, measurable, and tractable with the tools and processes defenders already have.
+
+Securing AI-generated code is where most teams start, and this short Snyk walkthrough shows what that looks like in practice:
+
+*The Secret to Secure AI Code* (Keeping AI-written code secure as its volume and speed increase)
+
+None of this requires choosing between "AI is safe" and "AI is dangerous." It is the same approach the security industry takes with every powerful technology: you assume risk exists, you build layers to manage it, you disclose and remediate in coordination, and you keep defenders equipped.
+
+What security teams and builders should take from this
+
+**Do not let any single hosted model be a hard dependency.** Build model redundancy and graceful fallbacks into anything that matters. Availability you do not control is a risk you have to plan for.
+
+**Inventory where AI lives in your stack.** You cannot reason about blast radius without asset discovery. Know which services, pipelines, and products depend on which models and AI components.
+
+**Scan AI-generated code as a default, not an afterthought.** The volume and speed of AI-written code make point-of-creation and pull-request scanning, with automated remediation, the practical way to keep up.
+
+**Prefer guardrails and monitoring over kill switches.** Constrain actions, watch behavior, and intervene narrowly. Reserve full removal for cases that genuinely warrant it, and define in advance what those are.
+
+**Practice coordinated disclosure, and expect it from others.** A finding you cannot see is a finding you cannot fix. Insist on evidence and a remediation path, and extend the same to others.
+
+Conclusion
+
+The Fable 5 and Mythos 5 suspension will be argued about on legal and political grounds for a while, and reasonable people will land in different places on whether governments should be able to take a deployed model offline. For security teams, the durable takeaways do not depend on who is right. The capability at the center of the dispute is one that defenders use routinely. The practical result, a globally available dependency removed within hours, is a concrete argument for redundancy and visibility.
+
+Powerful, dual-use capability is not a new problem, and the security field already has the playbook for it: keep enough model redundancy that no single provider is a hard dependency, know where AI lives in your stack, scan AI-generated code as it lands, put guardrails around what AI can do instead of reaching for kill switches, and practice coordinated disclosure in both directions. Applied continuously, that is how teams keep shipping through dual-use risk, and it is where security tooling, including Snyk, fits. That is the better-together path.

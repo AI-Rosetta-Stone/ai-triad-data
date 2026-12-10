@@ -1,0 +1,570 @@
+T RANSFORM B EFORE Y OU QUERY: A P RIVACY-P RESERVING A PPROACH FOR V ECTOR R ETRIEVAL WITH E MBEDDING S PACE A LIGNMENT arXiv:2507.18518v1 [cs.IR] 24 Jul 2025
+
+A P REPRINT Ruiqi He∗ Nankai University
+
+Zekun Fei∗ Nankai University
+
+Jiaqi Li Nankai University heruiqi@mail.nankai.edu.cn feizekun@mail.nankai.edu.cn lijiaqi@mail.nankai.edu.cn
+
+Xinyuan Zhu Nankai University
+
+Biao Yi Nankai University
+
+Siyi Lv† Nankai University zhuxinyuan@mail.nankai.edu.cn yibiao@mail.nankai.edu.cn lvsiyi@nankai.edu.cn
+
+Weijie Liu Nankai University
+
+Zheli Liu Nankai University weijieliu@nankai.edu.cn liuzheli@nankai.edu.cn
+
+A BSTRACT Vector Database (VDB) can efficiently index and search high-dimensional vector embeddings from unstructured data, crucially enabling fast semantic similarity search essential for modern AI applications like generative AI and recommendation systems. Since current VDB service providers predominantly use proprietary black-box models, users are forced to expose raw query text to them via API in exchange for the vector retrieval services. Consequently, if query text involves confidential records from finance or healthcare domains, this mechanism inevitably leads to critical leakage of user’s sensitive information. To address this issue, we introduce STEER (Secure Transformed Embedding vEctor Retrieval), a private vector retrieval framework that leverages the alignment relationship between the semantic spaces of different embedding models to derive approximate embeddings for the query text. STEER performs the retrieval using the approximate embeddings within the original VDB and requires no modifications to the server side. Our theoretical and experimental analyses demonstrate that STEER effectively safeguards query text privacy while maintaining the retrieval accuracy. Even though approximate embeddings are approximations of the embeddings from proprietary models, they still prevent the providers from recovering the query text through Embedding Inversion Attacks (EIAs). Extensive experimental results show that Recall@100 of STEER can basically achieve a decrease of less than 5%. Furthermore, even when searching within a text corpus of millions of entries, STEER achieves a Recall@20 accuracy 20% higher than current baselines. Our code is available at https://anonymous.4open.science/r/STEER.
+
+1 Introduction Vector Database (VDB) now serves as the critical infrastructure enabling the efficient semantic search in diverse Retrieval-Augmented Generation (RAG) (Lewis et al., 2020; Peng et al., 2024) systems, which fundamentally empowers Large Language Models (LLMs) with real-time knowledge retrieval capabilities. However, current manufacturers (e.g., AWS (Enevoldsen et al., 2025)) primarily rely on their own, black-box embedding models to power their VDB services. This approach restricts users to accessing these models solely via API for retrieval tasks. Thus, users in sectors with sensitive data, such as financial or healthcare institutions, are compelled to transmit confidential proprietary information through exposed query texts (Mao et al., 2024; Xia et al., 2024). As shown in Figure 1, user queries get encoded via proprietary models into embeddings for top-k retrieval, inevitably exposing sensitive text to service providers, creating critical privacy leakage risks. To address such risks, mitigation approaches can be categorized into encryption-based solutions and non-encryption schemes.
+
+Equal contribution; † Corresponding author
+
+Know any suggestions? Bob’s BP has been kind of high.
+
+[...] sensitive information
+
+I can do ...
+
+User
+
+All sensitive information is exposed such as FHE, MPC A high time cost Identify and anonymize sensitive information original text
+
+Know any suggestions? Bob’s BP has been kind of high.
+
+encryption-based
+
+Know any suggestions? Bob’s BP has been kind of high.
+
+non-encryption
+
+Know any suggestions? *** *** has been kind of ***.
+
+Anonymization
+
+Similarity Computation Server
+
+Top-k learn the relationship
+
+Random DP noise Transformation
+
+Know any suggestions? Bob’s BP has been kind of high.
+
+Split learning + DP
+
+Know any suggestions? Bob’s BP has been kind of high.
+
+STEER
+
+Figure 1: Overview of privacy risks, representative existing solutions, and our proposed method in vector retrieval.
+
+Encryption-based solutions (Zyskind et al., 2024; Henzinger et al., 2023) secretly obtain the query embeddings and execute retrieval with guaranteed security. However, the schemes using Fully Homomorphic Encryption (FHE) Bian et al. (2023) have to take nearly 2 days to complete a query over 4,096 data items, rendering them impractical for real-world deployment. Non-encryption schemes adopt anonymization (Yu et al., 2023b) and Split Learning (Mai et al., 2024) to avoid the sensitive information being obtained by the service provider. For anonymization, detected sensitive information within the query text is desensitized. For split learning, embedding models are partitioned and deployed on user-side and server-side. Users compute local Intermediate Results (IRs), while servers process IRs into final embeddings, requiring Differential Privacy (DP) noise injection into IRs during transmission to resist Embedding Inversion Attacks (EIAs). We reveal that current feasible schemes, while preserving the privacy of user’s query text, severely compromise its semantics and thereby substantially degrade retrieval performance. Retrieval employing anonymization techniques obscures critical information in query text, thereby compromising retrieval performance. Meanwhile, the key challenge in solutions based on split learning and DP lies in balancing utility and privacy. The random noise introduced by DP creates semantic-agnostic perturbations in query embeddings, consequently degrading retrieval performance. Furthermore, split learning requires the modification of the server, which is actually difficult to deploy. Our goal is to design a solution with high efficiency and retrieval accuracy. In this paper, leveraging the insight that embedding spaces (semantic spaces) of different embedding models exhibit latent alignment (Sutskever et al., 2014; Chen et al., 2025), we propose STEER (Secure Transformed Embedding vEctor Retrieval), a novel privacy-preserving retrieval framework. To guarantee that query text remains within private domain, STEER deploys a suitable open-source embedding model locally without any training, considering user’s hardware constraints. The query text can be converted to a local embedding. To enable the utilization of local embedding for subsequent retrieval, STEER computes the mapping function between the local embedding space and the server-side embedding space using common text without sensitive information. Thus, the local embedding can be transformed to approximate the query text representation in VDB’s embedding space. Finally, the approximate embedding is used for retrieval, ensuring the service provider can’t access the original query text. STEER achieves resistance against EIAs through the deviation between approximate embedding and the original embedding derived from server-side model. Moreover, this deviation achieved via transformation, distinct from anonymization and random DP noise, effectively leverages the prior knowledge of the semantic alignment to maintain the retrieval quality. Our main contributions are as follows.
+
+We reveal that inherent relationship between embedding spaces can be used to implement private vector
+
+retrieval. After transformation, approximate embeddings maintain analogous semantics and consistent relative positional relationships, thereby ensuring retrieval accuracy.
+
+We propose STEER, a novel privacy-preserving vector retrieval framework. Extensive experiments demonstrate the effectiveness of STEER, basically achieving an accuracy (Recall@100) decrease of less than 5%.
+STEER establishes the mapping function during a single transformation phase, requiring no modification
+
+to the server-side embedding models. This approach offers practical advantages for deployment.
+
+2 Related Work 2.1 Vector Retrieval Vector retrieval Lee et al. (2023) enables efficient search of similar items from massive datasets, like finding relevant text, images, or products by their semantics rather than exact keywords. Its core workflow involves: (1) converting data into numerical vector representations (embeddings), (2) comparing the input query vector to find nearest neighbors based on similarity metrics like cosine distance. Vector retrieval empowers applications such as Retrieval Augmented Generation (RAG) (Lewis et al., 2020) for enhancing the generative capabilities of LLMs Fan et al. (2024); Ram et al. (2023); Shi et al. (2024). The flexibility of vector retrieval has enabled widespread applications across specialized domains, including legal consultation, recommendation, and other systems Panagoulias et al. (2024). 2.2 Privacy Protection for Retrieval Regarding the query text privacy, solutions can be mainly divided into four directions: cryptography, Trusted Execution Environment (TEE), anonymization, and Split Learning. The efficiency of cryptography-based schemes Lu et al. (2023); Li et al. (2023); Chen et al. (2022) is severely affected by ciphertext computation. TEE-based schemes South et al. (2023) highly rely on the security of hardware itself and still require the architecture transformation of the VDB service provider. Anonymization-based schemes Yu et al. (2023b); Cheng et al. (2024) will desensitize important information in the query text using k-anonymity or DP. For the schemes based on Split Learning, due to the influence of Embedding Inversion Attacks (EIAs) (Morris et al., 2023; Chen et al., 2024), the embedding can be successfully converted to the original text. Therefore, a relatively large DP noise is needed to make the text embedding resistant to EIAs. The way of adding perturbations in DP, which is semantically independent, will have a significant impact on the retrieval accuracy. Our work is different from previous schemes. It uses a local model for approximate retrieval without any fine-tuning. It does not rely on cryptography and can efficiently complete the retrieval task within an acceptable loss of accuracy.
+
+3 Methodology 3.1 Threat Model Based on the real-world scenarios and prior work (Mai et al., 2024), we conduct a detailed analysis of the threat model during the vector retrieval process, including the objectives, knowledge, and capabilities of VDB service providers. Specifically, we argue that the service providers are honest-but-curious: they faithfully execute user’s retrieval operations while attempting to infer user’s sensitive query text.
+
+Objectives: The service provider, without altering the retrieval workflow, seeks to obtain sensitive information within the query text by directly extracting the query text, or applying EIAs, etc.
+Knowledge: The service provider knows only the architecture of the server-side embedding model and can
+
+obtain (text, embedding) pairs via this model, as well as the content of user queries. The specific content of a user query may be either text or an embedding. Users can pre-process sensitive information before transmitting the final query, while the service provider has no knowledge of how the user generates this final query content.
+
+Capabilities: The service provider can strive to reconstruct the original user query based on its existing
+
+knowledge. For example, it could train an embedding-to-text model utilizing EIAs to recover the query text from query embeddings as faithfully as possible.
+
+Setup Phase
+
+① risk-irrelevant texts
+
+① Embedding Model
+
+<Text-Embedding> From User
+
+Embedding Model
+
+② risk-irrelevant texts
+
+I am curious about your query. If you give me the text directly, I will ...
+
+If you give me your embedding directly, I
+
+<Text-Embedding> From Service Provider send
+
+Transformation Phase
+
+③ alignment
+
+General Case
+
+Linear Alignment
+
+will try...
+
+Our Case
+
+Calculate the mapping relationship
+
+I can't see the query text directly...
+
+It seems that I can't infer any useful information from the embedding...
+
+Store the relevant parameters locally Nonlinear Alignment
+
+④ query
+
+User
+
+Docs
+
+⑤
+
+Embedding Model build
+
+VectorDB
+
+Embedding Model
+
+Top-k
+
+Relevant Docs
+
+External Tasks Data Mining
+
+Privacy-Preserving Inference
+
+Recommendation System
+
+Figure 2: Overview of our STEER framework. It includes a setup phase that prepares the necessary data for learning a semantic mapping between local and server-side embedding spaces, and a transformation phase that computes this mapping and enables private retrieval using approximate embeddings.
+
+3.2 Design and Workflow of STEER 3.2.1 Overview of STEER Our framework design is illustrated in Figure 2, and it consists of two main phases: the Setup Phase and the
+
+Transformation Phase.
+
+Setup Phase: A set of risk-irrelevant and general-purpose texts is selected. Both the client and the service
+
+provider independently generate embedding vectors for these texts using their respective embedding models, thereby forming two distinct embedding spaces. This phase prepares all the data necessary for learning the alignment between embedding spaces, with all relevant data stored locally on the client side.
+
+Transformation Phase: The client computes a transformation that aligns the local embedding space with
+
+that of the server, based on the embedding pairs prepared during the setup phase. This transformation is calculated only once, entirely on the client side, and securely stored locally for future use. When the client initiates a query, it is first encoded into an embedding using the local embedding model. The stored transformation is then applied to approximate the embedding into the service provider’s embedding space, which enables the subsequent retrieval process to be performed in the target space. Although STEER is motivated by the privacy concerns in RAG scenarios, it is not limited to retrieval-augmented generation. Since it performs protection directly at the vector retrieval level, it can be seamlessly integrated into a wide range of downstream applications that rely on vector-based similarity search, such as private recommendation systems, data mining pipelines, or any LLM-based inference tasks. As long as the system depends on embedding retrieval, our framework can provide privacy-preserving capability without modifying the server infrastructure. 3.2.2 Workflow of STEER We decompose the two-phase system framework into several fundamental steps, as illustrated in Figure 2:
+
+Gen(texts, model) → embs. A risk-irrelevant, general-purpose text set is selected. Both the user and the service provider independently generate embedding vectors for these texts using their respective embedding
+
+models.
+
+SendEmbs(user, embs). The service provider transmits all generated embeddings embs to the user.
+CalulateRel(embs1 , embs2 ) → ϕ. Upon receiving embeddings of risk-irrelevant text from the service
+
+provider, the user aligns the local and remote embedding spaces by computing a transformation ϕ. This transformation ϕ is kept private and stored locally by the user.
+
+QueryGen(query, model) → emb. When formulating a query, the user encodes it into an embedding using
+
+the locally deployed model. ˆ . The stored transformation ϕ is applied to the query embedding, yielding an approx5. Trans(emb, ϕ) → emb ˆ in the service provider’s embedding space. The transformed embedding imate mapping ϕ(emb) → emb ˆ ˆ . emb is then sent to the service provider, which retrieves the top-k relevant documents using emb 3.3 Embedding Space Alignment As described in the Transformation Phase of STEER, the user generates a query embedding using a local encoder and then applies a learned mapping to approximate the embedding space of the VDB server. This part details how to construct such a mapping function ϕ, which aligns the local embedding space to the server-side embedding space. Let us consider a set of textual data denoted as X, where X ⊆ D is a dataset consisting of m ⊆ N samples. Suppose we have two distinct embedding models with encoders denoted as enc L and enc S . The corresponding embedding matrices generated by these models are EL = enc L (X) ∈ Rm×p and ES = enc S (X) ∈ Rm×q , where p and q represent the dimensions of the embeddings from each model, respectively. The goal is to learn a mapping function ϕ such that the transformed space of EL approximates ES : ϕ (EL ) ≈ ES ,
+
+(1)
+
+3.3.1 Linear Alignment Due to the discrete property of the vector feature space, linear transformations tend to preserve a certain degree of relative position consistency. Hence, we aim to find a linear alignment matrix A such that the transformed embedding AEL approximates the target embedding ES : AEL ≈ ES ,
+
+(2) which can be formulated as the minimization of the following loss function: L (A) = m ° ° 1 X °AeL − eS °2 , i i m i =1
+
+(3) where eL i and eS i denote the embeddings of the i -th sample from each model, and ∥ · ∥ denotes the Euclidean norm. The optimal alignment matrix A can be solved via least squares: ¡ ¢−1 T A = arg min ∥AEL − ES ∥2F → A = ETL EL EL E S , A
+
+(4) where ∥ · ∥F denotes the Frobenius Norm, which is the square root of the sum of squared matrix elements. The embedding matrix EL is thus transformed from Rm×p to the target space Rm×q via matrix A. 3.3.2 Nonlinear Alignment In some cases, linear transformations struggle to capture the intricate and complex relationships between embedding spaces, especially when such spaces exhibit highly dense structures. To address this, we explore the use of deep neural networks (DNNs) for embedding space alignment. In this work, we employ a simple multilayer perceptron (MLP) to model the mapping from EL to the target embedding space ES : E′S = MLP (EL ) .
+
+(5)
+
+Our objective is to train the MLP such that the transformed embeddings E′S approximate the target embeddings ES , thereby improving performance in downstream retrieval tasks. The alignment quality is initially measured by the mean squared error (MSE) loss: X° ° ¡ ¢ 1 m °MLP eL − eS °2 , L MSE (W) = (6) i i m i =1 where W represents all trainable parameters in the MLP, including weights and biases. By minimizing this loss, we optimize the network parameters to reduce the discrepancy between transformed and target embeddings. We also recognize that excessive alignment may expose structural details of the target embedding space, potentially leading to security vulnerabilities such as inversion attacks. To mitigate this, we incorporate a security-oriented regularization term into the loss function to penalize overly similar embedding pairs: L (W) = L MSE + α · L cos + β · L Huber + γ · R sim ,
+
+(7) where L cos is the mean cosine distance loss, and L Huber is the Smooth L 1 loss that provides robustness to outliers. The similarity penalty term is defined as: R sim =
+
+³ ³ ´ ´ X 1 m max cos MLP(eL i ), eS i − τ, 0 , m i =1
+
+(8) where α and β control the strength of the respective loss terms, γ regulates the penalty intensity, and τ is a threshold above which similarity triggers regularization. During training, the model learns to align EL to ES while preserving safety, thus achieving nonlinear embedding space alignment. The core idea of STEER stems from two components: (1) Relative positional relationships maintain consistency. An approximate embedding is obtained by transforming the embedding generated from a local model using an alignment transformation between different embedding spaces. Although it differs from the original embedding directly generated by the server-side embedding model, they are similar in numerical value and semantics they represent. As shown in Figure 3, even when using approximate embedding for retrieval, the top-k nearest items exhibit consistency in their relative positional relationships. (2) Structured transformations are more effective. A variation exists between the approximate embedding and the original embedding. This variation arises from structured transformation, and STEER leverages this variation to defend against EIAs. In schemes combining split learning with DP, a noisy query embedding can also be obtained. DP adds semantic-agnostic noise to embeddings, which reshapes their positional relationships and harms retrieval accuracy. In contrast, structured transformations in STEER perturb embeddings in a way that preserves their semantics and relative positions (nearest neighbors), thereby maintaining retrieval performance. 3.4 Security Analysis In STEER, the service provider can’t know any information about the user’s local embedding model or any sensitive data in the query text. The service provider can only know the common text used during the setup phase, and these common texts can’t provide effective information to the service provider. The local embedding model and the alignment transformation ϕ, which are stored locally by the user, can be regarded as the encryption key. Suppose the set of local models that users can choose is M , and the set of possible alignment methods is N . As the service provider without the knowledge of ϕ, each random attack attempt only has a probability of P = |M |·|N | to obtain the correct transformation ϕ. Since there are various choices for local models, opportunities to fine-tune them for personalization, and diverse alignment methods available. Therefore, both |M | and |N | can be considered to approach infinity in practice. We consider this probability negligible, so it is theoretically difficult for the service provider to obtain the real alignment transformation ϕ. They can only utilize the user’s approximate embedding for retrieval to attempt EIAs. As the approximate embedding obtained by the service provider has a deviation from the original embedding generated directly using the server-side model, it leads to the failure of query text reconstruction through EIAs. Our experimental results further prove our point.
+
+4 Experiment 4.1 Experiment Setup Datasets and Models. We consider datasets including Natural Questions Kwiatkowski et al. (2019), Quora, ArguAna, SCIDOCs, and SciFact, all of which are available from the BEIR benchmark Thakur et al. (2021). The sizes of these datasets range from thousands to millions of samples. We use gtr-t5-base Ni et al. (2021) as the embedding model on the service provider side, and evaluate four embedding models on the client side: all-MiniLM-L6-v2, all-MiniLM-L12-v2, bge-small-en, and e5-small Reimers & Gurevych (2019). In addition, we use only 20% of the Natural Questions corpus to train linear and nonlinear mappings between the embedding spaces of the client and the service provider. This mapping is then generalized and applied in a cross-dataset setting. All experimental evaluations were run on an NVIDIA A800-80G GPU.
+
+Top-4 tends to remain unchanged
+
+Structured Transformation
+
+Text Embeddings (Top-4)
+
+Approximate Query Embeddings
+
+Original Query Embeddings
+
+Top-4 rankings are not stable
+
+Text Embeddings
+
+Text Embeddings
+
+Add Random DP Noise
+
+Query Embeddings (random noise)
+
+Figure 3: Demonstration in Embedding Space. The structured transformation demonstrates superior performance to unstructured random noise in maintaining retrieval accuracy.
+
+Baseline. We adopt the split learning framework SnD Mai et al. (2024) and anonymization techniques Yu et al. (2023b); Balepur et al. (2023) as our baselines. These methods do not involve any encryption strategies and have a negligible impact on practical retrieval efficiency. Metrics. We use two categories of metrics to evaluate both retrieval effectiveness and embedding security under EIAs. For retrieval performance, we follow Yu et al. (2023a); Karpukhin et al. (2020); Lewis et al. (2020) and adopt Recall@k as the evaluation metric. For assessing embedding security, we use the following: Rouge-L Lin (2004) to measure the accuracy and overlap between original and reconstructed texts; BLEU score Papineni et al. (2002) to evaluate n-gram similarity between them; and Cosine Similarity (COS) to measure the alignment between the reconstructed and original embedding vectors.
+
+4.2 Main Results We conduct extensive experiments across multiple datasets and models, evaluating retrieval performance and security from both linear and nonlinear alignment perspectives. We design three nonlinear alignment settings (small, medium, and base), each corresponding to an MLP with increasing parameter sizes. More details can be found in the Appendix B. The results further highlight the superiority and advancement of the proposed STEER framework.
+
+4.2.1 Retrieval Performance To ensure a fair comparison under the same security level, we set the noise standard deviation to 25 for the SnD method under EIAs, aligning it with our nonlinear alignment (base) scheme (Figure 6b shows more details). The detailed experimental results are shown in Table 1. Our proposed STEER framework significantly outperforms both SnD and Anonymization across all datasets and settings. Moreover, the nonlinear alignment strategy generally surpasses the linear alignment approach. In terms of Recall@100, our method only suffers a minor drop of about 1%–4% across different datasets. For Recall@300, the performance drop is less than 1% on SciFact, SCIDOCS, ArguAna, and Quora, and only about 4% on NQ. In contrast, the Anonymization method consistently underperforms across all datasets, with Recall@100 typically ranging between 0.3 and 0.6. This indicates that anonymization strategies severely impair semantic representation, thus degrading retrieval quality. Compared to the SnD method at the same privacy level, our framework achieves a retrieval accuracy improvement of approximately 20%–40%. This demonstrates that the semantically structured transformations in STEER substantially outperform the random perturbations induced by DP-based methods, resulting in smaller accuracy loss and stronger robustness. Overall, STEER strikes a favorable balance between privacy protection and retrieval performance.
+
+Table 1: The Retrieval Performance of STEER. Methods→ gtr-t5-base
+
+SnD
+
+anonymize all-MiniLM-L6-v2 all-MiniLM-L12-v2
+
+Datasets↓
+
+\
+
+\
+
+\ linear nonlinear linear nonlinear linear nonlinear linear nonlinear
+
+0.660 0.787 0.820 0.863 0.897 0.913 0.381 0.553 0.664 0.753 0.838 0.873 0.573 0.893 0.948 0.973 0.987 0.992 0.956 0.989 0.995 0.998 0.999 1.000 0.628 0.806 0.871 0.907 0.936 0.949
+
+0.443 0.583 0.663 0.710 0.780 0.813 0.189 0.320 0.440 0.553 0.662 0.734 0.238 0.513 0.660 0.751 0.833 0.875 0.782 0.876 0.914 0.939 0.954 0.963 0.361 0.495 0.584 0.643 0.699 0.723
+
+0.163 0.223 0.297 0.357 0.417 0.457 0.064 0.121 0.204 0.298 0.420 0.518 0.204 0.383 0.508 0.598 0.676 0.731 0.342 0.445 0.511 0.565 0.616 0.647 0.159 0.225 0.276 0.316 0.360 0.383
+
+0.397 0.540 0.633 0.720 0.807 0.840 0.216 0.405 0.551 0.655 0.771 0.827 0.341 0.679 0.822 0.908 0.947 0.961 0.657 0.806 0.876 0.920 0.950 0.961 0.235 0.391 0.497 0.572 0.661 0.705
+
+0.547 0.680 0.773 0.830 0.900 0.930 0.320 0.532 0.651 0.742 0.816 0.867 0.452 0.823 0.920 0.962 0.978 0.987 0.873 0.954 0.978 0.989 0.995 0.996 0.530 0.714 0.801 0.848 0.886 0.906
+
+0.413 0.583 0.667 0.737 0.810 0.857 0.212 0.389 0.530 0.666 0.784 0.844 0.356 0.691 0.824 0.910 0.952 0.967 0.685 0.835 0.904 0.939 0.963 0.973 0.249 0.406 0.513 0.581 0.665 0.708
+
+0.550 0.700 0.777 0.867 0.897 0.920 0.314 0.518 0.658 0.743 0.826 0.870 0.415 0.799 0.911 0.955 0.982 0.984 0.883 0.957 0.981 0.989 0.996 0.998 0.540 0.716 0.804 0.853 0.892 0.909
+
+0.337 0.507 0.620 0.720 0.780 0.807 0.162 0.330 0.480 0.605 0.725 0.808 0.386 0.701 0.841 0.904 0.957 0.974 0.740 0.873 0.927 0.957 0.972 0.981 0.203 0.338 0.438 0.510 0.592 0.643
+
+0.593 0.727 0.807 0.860 0.887 0.910 0.321 0.522 0.665 0.750 0.839 0.881 0.495 0.838 0.929 0.967 0.982 0.985 0.894 0.967 0.985 0.992 0.996 0.997 0.512 0.695 0.778 0.833 0.874 0.895
+
+0.337 0.500 0.607 0.667 0.760 0.810 0.153 0.321 0.444 0.582 0.698 0.775 0.352 0.648 0.804 0.871 0.918 0.945 0.643 0.789 0.859 0.901 0.932 0.947 0.247 0.389 0.491 0.573 0.648 0.701
+
+0.553 0.673 0.800 0.857 0.883 0.913 0.311 0.482 0.614 0.709 0.811 0.861 0.484 0.824 0.918 0.958 0.972 0.982 0.877 0.954 0.978 0.988 0.994 0.996 0.538 0.707 0.793 0.840 0.884 0.904
+
+SciFact
+
+SCIDOCS
+
+ArguAna
+
+Quora
+
+NQ
+
+R@5↑ R@20↑ R@50↑ R@100↑ R@200↑ R@300↑ R@5↑ R@20↑ R@50↑ R@100↑ R@200↑ R@300↑ R@5↑ R@20↑ R@50↑ R@100↑ R@200↑ R@300↑ R@5↑ R@20↑ R@50↑ R@100↑ R@200↑ R@300↑ R@5↑ R@20↑ R@50↑ R@100↑ R@200↑ R@300↑ bge-small-en e5-small
+
+4.2.2 Security We adopt Vec2Text Morris et al. (2023) to perform inversion attacks. Table 2 shows the reconstruction quality of embeddings after being processed by our method. The results demonstrate that STEER significantly reduces reconstruction quality, with Rouge-L dropping to about 16%-30% of the original and BLEU scores down to about 0.8%-4%. As model capacity increases, we observe a rise in cosine similarity and a corresponding improvement in reconstruction quality. However, a stronger fitting capacity does not imply a higher attack risk. Even under the best-fitting scenario, all inversion metrics remain substantially lower than the original, with only about a 1% drop in retrieval accuracy (Recall@300), effectively safeguarding the security of both queries and embeddings. Table 2: Inversion Performance in Rouge-L, BLEU and Cosine Similarity. Methods→ gtr-t5-base
+
+SnD
+
+Metrics
+
+\
+
+\ linear all-MiniLM-L6-v2 small medium base linear all-MiniLM-L12-v2 small medium base
+
+Rouge-L BLEU-1 BLEU-2 BLEU cos
+
+77.438 74.170 55.700 52.490 \
+
+24.104 25.590 5.160 1.980 0.526
+
+18.598 16.750 2.690 1.200 0.531
+
+19.716 17.570 3.300 1.600 0.575
+
+20.127 17.230 2.990 1.600 0.617
+
+22.085 17.700 3.960 2.560 0.684
+
+17.587 15.590 2.360 1.070 0.510
+
+20.426 16.590 2.480 0.780 0.575
+
+20.234 16.170 2.980 1.500 0.610
+
+21.982 16.900 3.890 2.210 0.678
+
+Methods→ gtr-t5-base
+
+SnD
+
+Metrics
+
+\
+
+\ linear small bge-small-en medium base linear small e5-small medium base
+
+Rouge-L BLEU-1 BLEU-2 BLEU cos
+
+77.438 74.170 55.700 52.490 \
+
+24.104 25.590 5.160 1.980 0.526
+
+12.757 15.180 1.490 0.450 0.396
+
+19.466 22.390 3.590 1.300 0.517
+
+20.117 15.810 3.180 1.570 0.580
+
+23.694 18.780 4.200 2.670 0.680
+
+17.559 16.940 2.910 1.710 0.476
+
+20.715 18.390 3.590 2.160 0.577
+
+20.597 17.290 3.040 1.560 0.616
+
+23.583 18.150 4.050 2.430 0.676
+
+4.3 Ablation Study We conducted three main ablation studies under the STEER framework to further validate its effectiveness, using the low-dimensional embedding model all-MiniLM-L12-v2.
+
+STEER Using Different MLPs. Figure 4 shows that as the model’s fitting capacity increases, retrieval performance consistently improves and remains comparable to that of gtr-t5-base across all datasets. This indicates that our structured semantic alignment mapping can accurately reconstruct the geometry of the target embedding space, maintaining retrieval accuracy and demonstrating strong generalization. Figure 4a illustrates that even as the fitting ability improves, Rouge-L and BLEU remain significantly lower than directly exposing raw embeddings. This suggests that our embedding perturbation is highly structured and effectively mitigates the risk of EIAs. These trends are consistent across models and datasets, confirming that STEER enhances security while preserving robustness and generalizability across different deployment settings. g t r - t 5 g - tb r a- ts 5 e - b a s e
+
+1 .0
+
+b a se b a se g t r - t g 5 t - r b - at 5 s - e b a s e
+
+0 .2
+
+8 0
+
+8 0
+
+7 0
+
+7 0
+
+6 0
+
+6 0
+
+5 0
+
+5 0
+
+4 0
+
+4 0
+
+3 0
+
+3 0
+
+2 0
+
+2 0
+
+1 0
+
+1 0
+
+M e tr ic s M e tr ic s
+
+0 .8
+
+R e c a ll@ 3 0 0
+
+R e c a ll@ 3 0 0
+
+0 .4
+
+m e d i mu me d i u m
+
+1 .0
+
+0 .8 0 .6
+
+s m a l ls m a l l
+
+0 .6 0 .4 0 .2
+
+0 .0
+
+0 .0
+
+a a S a a S ct ct A n A n Q u o r u o r F a F a O C O C Q S ci S ci C ID C ID A rg u A rg u S S
+
+N Q
+
+s m a sl l m a l l m e d mi u e md i u m b a s eb a s e
+
+R o u R g eo - u L g e - L B L E B U L - E 1 U - 1 B L E B U L -E 2 U - 2 B L EB UL E U
+
+N Q
+
+Retrieval Performance
+
+Inversion Performance
+
+Figure 4: The Performance of Nonlinear Models with Varying Fitting Capacities. Comparison between Different Anonymization Levels and STEER. We levearaged three different anonymization levels (Level 1/2/3), with Level 1 being the strictest; details are provided in Appendix A . Figure 5 shows that anonymization severely degrades retrieval accuracy by removing key query information. For example, on SCIDOCS and NQ, Recall@100 under Level 1 drops below 0.4—far below our method. Even Level 3 fails to restore acceptable performance. This highlights that while anonymization avoids exposing raw text, it causes irreversible semantic loss. In contrast, STEER preserves semantic content without revealing the original text, maintaining high retrieval performance across multiple datasets. le v e l= 3 g tr -t5 -b a se o u r s le v e l= 1 le v e l= 2 le v e l= 3 g tr -t5 -b a se
+
+A r g a o Q u ra
+
+N Q
+
+le v e l= 2 le v e l= 3 g tr -t5 -b a se
+
+1 .0
+
+0 .8
+
+0 .8
+
+0 .8
+
+0 .6 0 .4
+
+0 .6 0 .4 0 .2
+
+0 .0 n u A le v e l= 1
+
+1 .0
+
+0 .2
+
+C S
+
+o u r s
+
+1 .0
+
+R e c a ll@ 1 0 0 le v e l= 2
+
+R e c a ll@ 3 0 0 le v e l= 1
+
+R e c a ll@ 1 0 0 u r s
+
+S
+
+ct S C
+
+I
+
+C D O
+
+S A r g n u A a o Q u ra
+
+N Q
+
+0 .6 0 .4
+
+0 .0 S
+
+Recall@100 a
+
+c iF ct S C
+
+I
+
+C D O
+
+S A r g n u A a o Q u ra
+
+N Q
+
+S c iF a
+
+Recall@300
+
+Figure 5: The Retrieval Performance under Varying Levels of Desensitization. Comparison between Different SnD Noise Levels and STEER. In the SnD scheme, it is crucial to select the noise strength to balance privacy and utility. Thus, we adopted different noise levels and measured both retrieval accuracy and inversion risk. As shown in Figure 6, stronger noise leads to lower BLEU and Rouge-L scores, indicating reduced inversion risk, but also results in a sharp decline in Recall@k. In contrast, our STEER (dashed lines) achieves significantly better retrieval performance under comparable inversion risk levels. This suggests that, compared le v e l= 1
+
+0 .2
+
+0 .0
+
+a c iF o u r s ct S C
+
+ID
+
+O C
+
+S A r g u
+
+A n a Q to the unstructured perturbations used in SnD, STEER provides more stable and effective privacy protection without the need for random noise, while still preserving retrieval accuracy. 1 . 01 . 0
+
+8 800 7 700 6 600 5 500
+
+M M e e t t r r i ic c s s
+
+R e c a ll@ k R e c a ll@ k
+
+0 . 80 . 8 0 . 60 . 6 0 . 40 . 4 0 . 20 . 2
+
+4 400
+
+R eR c e a c l a l @ l l @ 5 5 R eR c e a c l a l @ l l @ 2 0 2 0 R eR c e a c l a l @ l l @ 5 0 5 0 R eR c e a c l a l @ l l @ 1 0 1 0 0 0 R eR c e a c l a l @ l l @ 2 0 2 0 0 0 R eR c e a c l a l @ l l @ 3 0 3 0 0 0
+
+R R o o u u gg ee -- LL B B L L E E UU -- 11 B B L L E E UU -- 22 B B LL EE UU
+
+3 300 2 200 1 100
+
+2 02 0 2 52 5 3 30 0 s e e = 2 2 = 5 5 1 0 1 0 1 51 5 b a b a s s t d s t d = s t d s t d = s t d s t = d = s t s d t = d = s t s d t = d = s t s d t =d = s t s d t d = = t 5 -t 5 tg r g - t r - g g t tr r
+
+Retrieval Performance
+
+-t t5 5
+
+-b b a a s se e s s t td d
+
+== 22 ss tt dd
+
+== 55 ss tt dd
+
+= = 1 1 0 t t d d = = 11 5 t t d d = = 2 2 0 t t d d = = 2 2 5 t t d d = = 3 3 0 ss ss ss ss
+
+Inversion Performance
+
+Figure 6: SnD under Varying Noise Levels.
+
+5 Discussion Based on the threat model defined in our work, text embeddings stored in VDB are still generated by the embedding model of the VDB service provider. This embedding model used for retrieval remains under the service provider’s control, while users only employ local models to generate approximate embeddings to mitigate EIAs. Naturally, this raises a question: If users are capable of deploying the embedding model locally to generate both the embeddings of VDB and query embeddings, would security risks persist? Recent studies proposed by Jha et al. (2025) and Zhang et al. (2025) solve this question. Their embedding inversion methods can still infer and extract text information even if the embedding model is deployed locally. We believe that even in such a new threat model, STEER can still resist EIAs to a certain extent. This is because all embeddings obtained by the attacker are approximate embeddings. The approximate embedding space does not belong to any existing embedding model, making it difficult for attackers to reconstruct text information.
+
+6 Conclusion In this paper, we propose STEER, a novel and privacy-preserving vector retrieval framework designed to protect user query text privacy. During the setup phase, a local embedding model is deployed on the user’s device, and a set of non-sensitive, general-purpose texts is used to generate embedding pairs from both the local and server-side models. In the transformation phase, the mapping function between embedding spaces is computed locally using the embedding pairs prepared in the setup phase. When a query is issued, STEER first encodes it using the local model, and then applies the learned transformation to generate an approximate embedding in server’s embedding space. The retrieval is finally performed within the original VDB using this approximate embedding. Extensive experiments demonstrate that STEER has no need to transmit query text to the server while resisting EIAs. Crucially, it preserves the semantic integrity of the embeddings to maintain retrieval performance. Our work demonstrates that the deviation introduced by transformation defends against EIAs while significantly improving the retrieval accuracy over current methods.
+
+References Nishant Balepur, Jie Huang, and Kevin Chang. Text fact transfer. In Proceedings of the Conference on Empirical Methods in Natural Language Processing (EMNLP), pp. 4745–4764, 2023. 7 Song Bian, Zhou Zhang, Haowen Pan, et al. He3db: An efficient and elastic encrypted database via arithmeticand-logic fully homomorphic encryption. In Proceedings of the ACM SIGSAC Conference on Computer and Communications Security (CCS), pp. 2930–2944, 2023. 2 Tianyu Chen, Hangbo Bao, Shaohan Huang, et al. The-x: Privacy-preserving transformer inference with homomorphic encryption. In Proceedings of the Annual Meeting of the Association for Computational Linguistics (ACL Findings), pp. 3510–3520, 2022. 3
+
+Yiyi Chen, Heather Lent, and Johannes Bjerva. Text embedding inversion security for multilingual language models. In Proceedings of the Annual Meeting of the Association for Computational Linguistics (ACL), pp. 7808–7827, 2024. Yiyi Chen, Qiongkai Xu, and Johannes Bjerva. Algen: Few-shot inversion attacks on textual embeddings using alignment and generation. arXiv:2502.11308, 2025. 2 Yihang Cheng, Lan Zhang, Junyang Wang, Mu Yuan, and Yunhao Yao. Remoterag: A privacy-preserving llm cloud rag service. arXiv:2412.12775, 2024. 3 Kenneth Enevoldsen, Isaac Chung, Imene Kerboua, et al. Mmteb: Massive multilingual text embedding benchmark. arXiv:2502.13595, 2025. 1 Wenqi Fan, Yujuan Ding, Liangbo Ning, et al. A survey on rag meeting llms: Towards retrieval-augmented large language models. In Proceedings of the ACM SIGKDD Conference on Knowledge Discovery and Data Mining (SIGKDD), pp. 6491–6501, 2024. 3 Alexandra Henzinger, Emma Dauterman, Henry Corrigan-Gibbs, et al. Private web search with tiptoe. In Proceedings of the Symposium on Operating Systems Principles (SOSP), pp. 396–416, 2023. 2 Rishi Jha, Collin Zhang, Vitaly Shmatikov, and John X Morris. Harnessing the universal geometry of embeddings. arXiv:2505.12540, 2025. 10 Vladimir Karpukhin, Barlas Oguz, Sewon Min, et al. Dense passage retrieval for open-domain question answering. In Proceedings of the Conference on Empirical Methods in Natural Language Processing (EMNLP), pp. 6769–6781, 2020. 7 Tom Kwiatkowski, Jennimaria Palomaki, Olivia Redfield, et al. Natural questions: A benchmark for question answering research. Transactions of the Association for Computational Linguistics (TACL), 2019. 6 Jinhyuk Lee, Zhuyun Dai, Sai Meher Karthik Duddu, et al. Rethinking the role of token retrieval in multi-vector retrieval. Advances in Neural Information Processing Systems (NIPS), 36:15384–15405, 2023. 3 Patrick Lewis, Ethan Perez, Aleksandra Piktus, et al. Retrieval-augmented generation for knowledge-intensive nlp tasks. Advances in Neural Information Processing Systems (NIPS), 33:9459–9474, 2020. 1, 3, 7 Dacheng Li, Hongyi Wang, Rulin Shao, et al. Mpcformer: Fast, performant and private transformer inference with mpc. In Proceedings of the International Conference on Learning Representations (ICLR), 2023. 3 Chin-Yew Lin. ROUGE: A package for automatic evaluation of summaries. In Text Summarization Branches Out, pp. 74–81, 2004. 7 Wen-jie Lu, Zhicong Huang, Zhen Gu, et al. Bumblebee: Secure two-party inference framework for large transformers. Cryptology ePrint Archive, 2023. 3 Peihua Mai, Ran Yan, Zhe Huang, et al. Split-and-denoise: Protect large language model inference with local differential privacy. In Proceedings of the International Conference on Machine Learning (ICML), pp. 34281–34302, 2024. 2, 3, 7 Kelong Mao, Zheng Liu, Hongjin Qian, et al. Rag-studio: Towards in-domain adaptation of retrieval augmented generation through self-alignment. In Proceedings of the Conference on Empirical Methods in Natural Language Processing (EMNLP Findings), pp. 725–735, 2024. 1 John Morris, Volodymyr Kuleshov, Vitaly Shmatikov, et al. Text embeddings reveal (almost) as much as text. In Proceedings of the Conference on Empirical Methods in Natural Language Processing (EMNLP), pp. 12448–12460, 2023. 3, 8 Jianmo Ni, Chen Qu, Jing Lu, et al. Large dual encoders are generalizable retrievers. arXiv:2112.07899, 2021. 6 Dimitrios P Panagoulias, Maria Virvou, and George A Tsihrintzis. Augmenting large language models with rules for enhanced domain-specific interactions: The case of medical diagnosis. Electronics, 13(2):320, 2024. 3 Kishore Papineni, Salim Roukos, Todd Ward, et al. Bleu: a method for automatic evaluation of machine translation. In Proceedings of the Annual Meeting of the Association for Computational Linguistics (ACL), pp. 311–318, 2002. 7 Boci Peng, Yun Zhu, Yongchao Liu, et al. Graph retrieval-augmented generation: A survey. arXiv:2408.08921, 2024. 1 Ori Ram, Yoav Levine, Itay Dalmedigos, et al. In-context retrieval-augmented language models. Transactions of the Association for Computational Linguistics (TACL), 11:1316–1331, 2023. 3 Nils Reimers and Iryna Gurevych. Sentence-BERT: Sentence embeddings using Siamese BERT-networks. In Proceedings of the Conference on Empirical Methods in Natural Language Processing and the International Joint Conference on Natural Language Processing (EMNLP-IJCNLP), pp. 3982–3992, 2019. 6
+
+Weijia Shi, Sewon Min, Michihiro Yasunaga, et al. Replug: Retrieval-augmented black-box language models. In Proceedings of the Conference of the North American Chapter of the Association for Computational Linguistics (NAACL), pp. 8364–8377, 2024. 3 Tobin South, Guy Zuskind, Robert Mahari, and Thomas Hardjono. Secure community transformers: Private pooled data for llms, 2023. 3 Ilya Sutskever, Oriol Vinyals, and Quoc V Le. Sequence to sequence learning with neural networks. Advances in Neural Information Processing Systems (NIPS), 27, 2014. 2 Nandan Thakur, Nils Reimers, Andreas Ruckle, et al. Beir: A heterogeneous benchmark for zero-shot evaluation of information retrieval models. In Advances in Neural Information Processing Systems Track on Datasets and Benchmarks (NIPS), volume 1, 2021. 6 Peng Xia, Kangyu Zhu, Haoran Li, et al. Rule: Reliable multimodal rag for factuality in medical vision language models. In Proceedings of the Conference on Empirical Methods in Natural Language Processing (EMNLP), pp. 1081–1093, 2024. 1 Wenhao Yu, Dan Iter, Shuohang Wang, et al. Generate rather than retrieve: Large language models are strong context generators. In Proceedings of the International Conference on Learning Representations (ICLR), 2023a. 7 Zhiyuan Yu, Yuhao Wu, Ning Zhang, et al. Codeipprompt: Intellectual property infringement assessment of code language model. In Proceedings of the International Conference on Machine Learning (ICML), pp. 40373–40389, 2023b. 2, 3, 7 Collin Zhang, John X Morris, and Vitaly Shmatikov. Universal zero-shot embedding inversion. arXiv:2504.00147, 2025. 10 Guy Zyskind, Tobin South, and Alex Pentland. Don’t forget private retrieval: Distributed private similarity search for large language models. In Proceedings of the Workshop on Privacy in Natural Language Processing (PrivateNLP), pp. 7–19, 2024. 2
+
+Appendix A
+
+Definition of Desensitization Levels
+
+To evaluate the impact of privacy-preserving preprocessing, we adopt a rule-based desensitization framework that categorizes identifiable spans into three semantic sensitivity levels: High, Medium, and Low. The classification is based on named entity types and pattern-based matching. The anonymization level determines the extent of perturbation applied to the input query. Level 1 (Strict). All entities labeled as High, Medium, or Low sensitivity are anonymized. This includes personally identifiable information (PII) such as email addresses, phone numbers, ID numbers, IP addresses, and financial tokens (High), names, organizations, locations, and online handles (Medium), as well as generic numeric or nominal expressions (Low). Level 2 (Moderate). Only Medium and Low sensitivity entities are processed. Highly sensitive entities such as email addresses or identity numbers are retained to preserve more semantic content while still reducing surface identifiability. Level 3 (Light). Only Low sensitivity tokens, such as dates, quantities, and common nouns are anonymized. This minimally alters the semantic structure and serves as a lower bound in the privacy–utility trade-off. Each sensitivity level is handled using a distinct anonymization operator. High-sensitivity spans are replaced with placeholders. Medium-sensitivity spans are partially masked. Low-sensitivity spans are replaced with generic semantic tokens. The desensitization pipeline integrates SpaCy-based named entity recognition and regular expression matching and is applied line-by-line to all input queries during evaluation.
+
+B Model Size of Mapping Functions To study how differences in the fitting capacity of the mapping function affect retrieval performance and security robustness, we design four alignment models with varying capacities. The model sizes are shown in Table 3.
+
+Model Linear
+
+Size \
+
+2.3MB
+
+Small 5.7MB Medium 12.33MB Base 105.51MB Table 3: Model Size.
+
+Nonlinear
+
+C Case Study: Examples of EIAs Examples of EIAs under nonlinear setting (base) with all-MiniLM-L12-v2 are as follows: Original: what happened to regina’s mother on switched at birth Inversion: when she drank on her, she woke up to find that she was going to be dead when she was told she was going to switch mom
+
+Original: where is fe best absorbed in the body Inversion: body the GF concentration allows the absorption of iron at a favourable level. Citing the literature on the surface of the skin as a
+
+Original: is kermit the frog part of sesame street Inversion: Chuck Bruno character Beet Street. Sesame plays a minor part in the a.k.a. ’Kung Fu Panda
