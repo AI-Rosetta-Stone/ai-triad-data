@@ -1,0 +1,373 @@
+JOE KWON? and STEPHEN CASPER, MIT CSAIL, USA
+
+Frontier AI regulations primarily focus on systems deployed to external users, where deployment is more visible and subject to outside scrutiny. However, high-stakes applications can occur internally when companies deploy highly capable systems within their own organizations, such as for automating R&D, accelerating critical business processes, and handling sensitive proprietary data. This paper examines how frontier AI regulations in the United States and European Union in 2025 handle internal deployment. We identify three gaps that could cause internally-deployed systems to evade intended oversight: (1) scope ambiguity that allows internal systems to evade regulatory obligations, (2) point-in-time compliance assessments that fail to capture the continuous evolution of internal systems, and (3) information asymmetries that subvert regulatory awareness and oversight. We then analyze why these gaps persist, examining tensions around measurability, incentives, and information access. Finally, we map potential approaches to address them and their associated tradeoffs. By understanding these patterns, we hope that policy choices around internally deployed AI systems can be made deliberately rather than incidentally.
+
+1 Introduction
+
+Consider scenarios emerging in frontier AI development in which companies deploy advanced systems internally rather than releasing them to customers. For example, AI development tools like Claude Code can be configured to access proprietary codebases and infrastructure within a company like Anthropic to accelerate internal software development
+
+[4]. Anthropic CEO, Dario Amodei, recently reported that approximately 90% of internal code was AI-generated [20].
+
+Meanwhile, Sam Altman recently announced OpenAI’s goal to create a “true automated AI researcher by March of 2028”
+
+[2], which could allow it to automate portions of AI research: analyzing experiments, generating code, and speeding up the development of next-generation models [21]. Companies may also use frontier AI systems to moderate content, analyze private user behavior data, or optimize engagement algorithms with access to detailed personal information.
+
+Elon Musk recently wrote that “Grok will literally read every post and watch every video (100M+ per day) to match users with content they’re most likely to find interesting.”[14] In each case, these systems operate with privileged access, handle sensitive data, and perform high-stakes tasks. Yet these applications all happen with entirely selective visibility to external observers, competitors, and regulators.
+
+This raises a question for policymakers: When do regulatory obligations apply? If obligations trigger upon “deployment” or when systems are “placed on the market,” is an AI system deployed only internally subject to regulatory requirements?
+
+External deployment is far more visible to the public and lawmakers and generates natural oversight signals. Yet high-stakes applications can still occur entirely internally in environments with privileged infrastructure access, reduced safeguards, and application to complex operational tasks [23].
+
+This paper examines a pattern in frontier AI regulation1: existing regulatory frameworks targeting frontier AI systems contain gaps that may limit oversight of internal deployment [1]. Specifically, we analyze the European Union’s AI Act (EU AIA) and General-Purpose AI Code of Practice (GPAI COP) [11],2 California Transparency in Frontier Artificial Intelligence Act (SB 53) [8], New York Responsible AI Safety and Education (RAISE) Act [17], and the US’
+
+?Work done as a Fall Fellow at GovAI. Correspondence to joekwon333@gmail.com and scasper@mit.edu 1As of January 2026: California’s SB 53 was signed into law on September 29, 2025. New York’s RAISE Act was signed into law in December 2025. The US/federal AIREA was introduced on September 29, 2025. Finally, the EU AI Act’s general-purpose AI obligations took effect on August 2, 2025, with an approved Code of Practice published July 10, 2025. 2For the European context, our analysis incorporates the General Purpose AI Code of Practice along with the AI Act itself. Because the Code defines how and when regulatory obligations trigger (specifying the “Measures” that providers must implement for compliance with Articles 53 and 55) it is decisive for signatories in determining whether internal models face oversight or exemption.
+
+Federal Artificial Intelligence Risk Evaluation Act (AIREA) [13]—frontier AI regulations enacted or proposed in 2025.
+
+We identify three gaps:
+
+(1) Scope ambiguity that allows internal systems to evade regulatory obligations: Regulatory frameworks vary widely in whether they cover internal deployment. Some focus exclusively on external deployment, while others include broad research and development (R&D) exemptions with unclear boundaries between exempt research and operational internal use. Even when internal deployment is explicitly covered, questions remain about what modifications trigger re-assessment or how to classify systems deployed in certain jurisdictions.
+
+(2) Static compliance criteria for continuously evolving internal systems: Internal systems may evolve more rapidly than externally deployed ones because they lack external market pressures for discrete release cycles and version stability. Without scheduled releases or user-facing versions, internal systems can be continuously fine-tuned on proprietary data and integrated with other internal systems, with changes tending to happen more continuously rather than at discrete checkpoints.
+
+(3) Information asymmetries that subvert regulatory awareness and oversight: While regulators face visibility challenges with almost all AI systems, internal deployment creates far deeper information asymmetries.
+
+External deployment generates observable signals while internal deployment does not. Regulators cannot independently reliably determine what internal systems exist, what capabilities they possess, or how they are used.
+
+These gaps reflect inherited assumptions from product-market regulation: that development and deployment are temporally distinct, that risks emerge from external use, and that regulatory obligations attach at market entry. For AI systems applied to high-stakes internal operations, these assumptions create blind spots. Given these challenges, this paper makes two contributions:
+
+(1) We observe three specific regulatory gaps (scope ambiguity, static compliance criteria, and information asymmetries) that limit oversight of internal deployment across high-stakes use cases.
+
+(2) We analyze whether these gaps appear across the EU AIA and related GPAI COP, California’s SB 53, New York’s
+
+RAISE Act, and the US AIREA proposal, given different jurisdictional contexts and design processes.
+
+2 Why Internal Deployment Matters
+
+Internal deployment is the act of making an AI system available for access and usage exclusively within the developing organization. This distinguishes it from external deployment (making systems available to customers or the public) and from development where tools are built but not yet operational. Internal deployment means the system is functioning, performing tasks, and generating value, but only within the organization that created it.
+
+2.1 Distinctive Characteristics
+
+Internal deployment of frontier AI systems differs from external deployment along three dimensions: system configuration, access patterns, and applications.
+
+Internally deployed systems often operate with reduced safeguards and expanded capabilities. Systems deployed externally are typically deployed with substantial safety measures: fine-tuning to refuse harmful requests, content filters, and usage restrictions [10]. Internally deployed systems are subject to fewer restrictions. The company controls the environment, and users are employees rather than anonymous actors, enabling acceptance of risks from reduced safeguards while gaining performance benefits. For example, frontier AI companies often use “helpful-only” versions of models internally—systems designed to comply with any request—for research and development where
+
+Table 1. How the Three Structural Gaps Manifest Across Regulatory Frameworks. All four frameworks exhibit gaps that may allow internal deployment to escape intended oversight. Scope ambiguity: a lack of clarity on whether internal deployment triggers regulatory obligations. Static compliance: assessment criteria that cannot keep pace with continuously evolving systems. Information asymmetry: the inability of regulators to independently determine what internal systems exist or how they operate.
+
+Framework
+
+Scope Ambiguity
+
+Static Compliance
+
+Information Asymmetry
+
+Provisions suggest internal deployment triggers coverage when AI systems are "put into service" for "own use." The main exception is narrow: Article 2(6) exempts only systems specifically developed and deployed for the sole purpose of scientific R&D. GPAI models trigger coverage upon integration into AI systems.
+
+Explicitly addresses internal use, but key trigger terms like ’extensively’ are undefined; no registration mechanism to identify covered developers
+
+EU AI Act + GPAI Code of Practice
+
+California SB 53
+
+NY RAISE Act
+
+For GPAI models with systemic risk, reassessment required when capabilities change materially, but providers determine what constitutes a "material" change to their safety justification
+
+Detailed Model Reports required when GPAI models are placed on the market; for internal systems, primary documentation is the high-level Safety and Security Framework. Serious Incident Reporting applies across the model lifecycle.
+
+Quarterly internal use summaries and annual framework self-review; no definition of what system changes require updated disclosures between reporting periods
+
+Explicitly addresses internal use, but key trigger terms like ’extensively’ are undefined; registration requirement helps identify covered developers; geographic scope limited to New York
+
+Quarterly internal use summaries and annual framework self-review; system no definition of what changes require updated disclosures between reporting periods
+
+US Federal AIREA
+
+Regulatory enforcement only applies when systems are released externally; systems used only within the company have no enforcement mechanism regardless of their capabilities or risks
+
+Annual updates to Congress; framework assumes deployment is a discrete one-time event rather than a gradual transition
+
+Requires confidential risk summaries, not underlying evaluation data; 15-day incident reporting; for whistleblower covered employees; no independent verification mechanism protections
+
+Requires confidential risk summaries, not underlying evaluation data; 72-hour incident reporting; no whistleblower protections; registration identifies developers but not their internal systems; no independent verification mechanism
+
+Regulators can request code, data, and model weights, but must already know which companies to investi-gate; purely internal systems generate no signals unrestricted models provide more value [18]. Internal systems can also receive expanded affordances never granted externally: read access to proprietary codebases, write access to experimental code, the ability to launch training runs, and integration with other internal AI systems. An external chatbot cannot execute code on company servers or modify production systems, but an internal AI research system might have all these capabilities. This distinction in configuration means that the risk profile can differ substantially from external counterparts built from the same underlying model.
+
+Internal deployment can permit deeper configuration access and system orchestration. External deployment involves tiered, metered, and logged access through defined interfaces with limited permissions. Internal deployment in some cases permits configuration-level access: internal users may modify system prompts, adjust behavioral guidelines, or change integration with other tools. An employee with appropriate permissions could redirect an internal AI system toward harmful goals, either deliberately (as an insider threat) or inadvertently (via poorly-designed prompts). Internal access can also mean AI systems accessing other AI systems via orchestration layers, where one system decides which others to invoke, or multi-agent configurations where multiple systems collaborate with minimal human oversight.
+
+These configurations can produce emergent behaviors that would not appear in any individual system operating alone.
+
+Internal deployment enables higher-stakes applications. External deployments serve customers at arm’s length with limited access to sensitive data or infrastructure. Internal deployment is different. A company might deploy a highly capable system with full access to detailed user behavioral data, analyzing interaction patterns, emotional responses, and social connections to optimize engagement algorithms. This capability would raise significant concerns if externally accessible, but generates enormous value when applied internally. Companies might similarly deploy advanced systems to automate portions of scientific research, optimize complex business strategies using proprietary intelligence, or accelerate AI research by designing experiments, analyzing results, and writing code. Multiple frontier AI companies are pursuing this last application: Anthropic CEO Dario Amodei has stated that Claude is “playing this very active role in designing the next Claude” [5], while OpenAI CEO Sam Altman has set internal goals of having “an automated
+
+AI research intern by September of 2026” and “a true automated AI researcher by March of 2028” [2]. The economic incentives are powerful across these applications. Automating scarce expertise, whether in user psychology, strategic planning, or AI development, provides competitive advantages too valuable to forego. In competitive landscapes where capability thresholds provide decisive advantages, companies have strong incentives to pursue internal deployment of their most capable systems for applications that are too strategically important or risky to expose externally.
+
+2.2 Governance Implications
+
+These distinctive characteristics of internal deployment (differential configuration, privileged access, and high-stakes applications) create challenges for effective governance.
+
+Effective governance requires basic visibility into what actors are doing, what capabilities exist, and what risks may be materializing. Despite the essential role of domain awareness for crafting sound and effective policy, governments and the public generally lack fundamental visibility into internal AI deployment [6, 9]. They cannot reliably determine which systems are deployed internally, what capabilities those systems possess, how they are being used, whether stated safety protocols are followed, or what concerning behaviors emerge during internal operation. For externally deployed systems, multiple information sources provide visibility: market entry, user reports, researcher analysis, media coverage, and competitive scrutiny. Internal deployment generates no such signals. The information flows unidirectionally from companies outward and only when companies choose to disclose. This information asymmetry stands in contrast to regulatory approaches in other high-risk domains. Nuclear facilities have NRC inspectors on-site with real-time access to monitoring data [25]. Pharmaceutical companies must submit detailed trial protocols and results to FDA before and during testing [24]. Here, regulatory visibility begins before external deployment, during phases when risks are least well-characterized. Current AI regulation operates on the opposite principle: minimal mandatory disclosure for internal development and use, with obligations attaching primarily when systems are released externally.
+
+Traditional oversight mechanisms assume systems operate within well-defined boundaries that can be monitored and constrained. Internal deployment challenges this assumption. When an AI system can invoke other
+
+AI systems, modify code those systems depend on, and launch training runs that alter future system behavior, no single checkpoint (e.g., input filtering, output review, periodic audit) captures the compound risk. The system is not a discrete product but a node in an evolving network of interdependencies. This poses a fundamental problem: conventional regulatory approaches are designed for standalone products with stable boundaries, but internal deployment creates configurations where the very features that generate value (e.g., deep integration, extensive permissions, multi-agent orchestration) make the “system” difficult to even delineate, let alone assess. The result is a governance gap where the systems posing the most complex control challenges operate in contexts least accessible to standard oversight mechanisms.
+
+Table 2. How Internal Deployment Differs from External Deployment. Internal deployment of frontier AI systems differs systematically from external deployment across three dimensions (Section 2.1), creating distinct risk profiles and governance challenges (Section 2.2).
+
+Dimension
+
+External Deployment
+
+Internal Deployment
+
+System Configuration (§2.1)
+
+Substantial safety measures: refusal training, content filters, usage restrictions; externally-facing guardrails
+
+Access (§2.1)
+
+Patterns
+
+Tiered, metered, and logged access through defined APIs with limited permissions; users are anonymous actors
+
+Applications (§2.1)
+
+Customer-facing services at arm’s length; limited access to sensitive data or proprietary infrastructure
+
+Visibility to Regulators (§2.2)
+
+Observable market signals: user reports, researcher analysis, media coverage, competitive scrutiny; multiple information sources regardless of company disclosure
+
+System Boundaries (§2.2)
+
+Discrete products with stable boundaries; version stability pressures from customer compatibility requirements
+
+Accountability (§2.2)
+
+Public scrutiny provides accountability mechanism; when problems become visible, companies often respond with improvements
+
+Reduced safeguards; “helpful-only” models designed to comply with any request; expanded affordances including code execution, training run launches, write access to experimental code
+
+Configuration-level access: modify system prompts, adjust behavioral guidelines, change tool integrations; multi-agent orchestration where systems invoke other systems with minimal human oversight
+
+High-stakes applications: user behavior analysis with full data access, AI R&D automation (“designing the next Claude”), strategic opti-mization with proprietary intelligence
+
+No external signals generated; information flows unidirectionally from companies outward; regulators cannot independently determine what systems exist, what capabilities they possess, or how they are used
+
+Systems as nodes in evolving networks: invoke other AI systems, modify code, launch training runs; boundaries difficult to delineate; continuous fine-tuning, integration, and forking without natural checkpoints
+
+No external accountability; internal choices shape pace and direction of progress on external systems; today’s internal deployment decisions determine tomorrow’s external capabilities
+
+Internal deployment enables private actors to make consequential decisions about AI capabilities and applications without external accountability. For external deployments, public scrutiny provides at least some accountability; when problems become visible, companies often respond with meaningful improvements. Internal deployment eliminates this mechanism entirely. The public should care what happens behind corporate walls even if externally released systems are safe because internal deployment is not parallel to external deployment but upstream of it. When companies use their most capable systems to accelerate AI research, optimize training approaches, or automate capability development, the pace and direction of progress on external systems is shaped by internal choices no outside observer can scrutinize. A company’s internal deployment decisions today determine what external systems exist tomorrow, and on what timeline.
+
+3 Three Structural Gaps
+
+Current frontier AI regulations are meant to target the types of risks that can emerge from internal deployment, yet their coverage of internal deployment remains incomplete. For example, AIREA directs evaluations to assess
+
+“scheming behavior,” “loss-of-control scenarios,” and AI systems’ potential to “exceed human oversight or operational control”. California’s SB 53 targets “loss of human control” over frontier systems. These risk profiles describe the risk factors common in internal deployments with unusual precision: systems operating with reduced safeguards, expanded permissions, and minimal external visibility. Despite targeting these risks, regulations provide limited mechanisms for addressing the contexts where they are most likely to manifest. We identify three structural gaps that limit oversight of internal deployment:
+
+(1) Scope ambiguities that blur the boundary between exempt “research” and regulated “deployment,” allowing operational internal systems to evade obligations entirely.
+
+(2) Static compliance criteria designed for discrete product releases, which fail to govern systems that evolve continuously through use, modification, and integration.
+
+(3) Information asymmetries that prevent regulators from independently determining what internal systems exist, what capabilities they possess, or how they are being used, which creates a circular problem where oversight requires information that only oversight could compel.
+
+3.1 Scope and Coverage Gaps
+
+Scope ambiguity arises when regulations fail to clearly specify whether internal deployment triggers obligations.
+
+Across the frameworks analyzed, this ambiguity manifests through three mechanisms: R&D exemptions with unclear boundaries, deployment definitions that may exclude internal use, and self-defined compliance scope that permits companies to set their own thresholds.
+
+The EU AI Act’s scope provisions offer multiple pathways for covering internal deployment, though key boundaries remain untested. Article 3(11) defines "putting into service" to include supply of an AI system
+
+"for own use," which can be interpreted to encompass internal deployment. When read alongside Articles 2(1)(a)-(c), this suggests that deploying an AI system internally in the EU triggers the Act’s obligations [19]. Article 2(8), which excludes "research, testing or development activity... prior to being placed on the market or put into service," may not create an exception for internal deployment—rather as it describes activities that precede any deployment, whether internal or external. The narrower exception is Article 2(6), which excludes AI systems "specifically developed and put into service for the sole purpose of scientific research and development." However, this exemption is intended to apply to systems built for scientific R&D, such as model organisms for safety research or mechanistic interpretability [19].
+
+Using AI systems to accelerate commercial model development should not qualify, as this constitutes product-oriented research under the Act’s framework.
+
+Safety and Security Measure 1.2 requires signatories to assess and mitigate systemic risks "along the entire model lifecycle," including development phases before market placement. The Code of Practice applies only to GPAI models already within the Act’s scope; a question is whether internally deployed GPAI models fall within scope as Article
+
+2(1)(a) references GPAI models only in the context of "placing on the market," not "putting into service." But Recital
+
+97 notes that when a provider integrates a GPAI model into an AI system that is put into service, the model "should be considered to be placed on the market." Since internal deployment typically requires system integration (adding
+
+affordances, tool access, and infrastructure connections), most operationally deployed internal GPAI models would trigger coverage through this pathway [19].
+
+For GPAI models with systemic risk, implementation details remain provider-driven within the Act’s existing scope. For GPAI models with systemic risk that already fall within the Act’s scope, the Code of Practice grants signatories discretion over implementation details. Specifically, Safety and Security Measure 4.1 permits signatories to "define appropriate systemic risk tiers" and "systemic risk acceptance criteria" within their Safety and Security
+
+Frameworks. This self-definition operates only within boundaries already established by the Act and it does not permit providers to determine whether their models fall within scope in the first place. However, it does create latitude in how stringently providers apply mitigations to covered internal systems, potentially allowing developers to characterize internal environments as lower-risk contexts warranting less intensive safeguards.
+
+Deployment definitions may independently exclude internal use from coverage. Even where R&D exemptions do not apply, deployment definitions may independently exclude internal systems. AIREA illustrates this tension. Section
+
+3(7) defines “covered advanced artificial intelligence system developer” broadly as anyone developing advanced AI systems “for use in interstate or foreign commerce”, while Section 3(8) defines “deploy” narrowly as releasing or providing access “outside the custody of the developer.” Section 4(a) imposes participation obligations on all covered developers regardless of deployment status, requiring them to provide materials including code, training data, and model weights “on request.” A company developing a 1026 FLOP system for internal research automation would arguably be legally obligated to participate if such R&D constitutes use “in interstate or foreign commerce.” Yet the narrow deployment definition means Section 4(b)’s prohibition on non-compliant deployment provides no enforcement mechanism for systems that never leave developer custody.
+
+US state frameworks explicitly address internal use but leave key boundaries undefined. California’s SB 53 and New York’s RAISE Act represent the most explicit attempts to address internal deployment among the frameworks analyzed, with nearly identical provisions. Both define “deploy” as making a frontier model available to a third party, meaning core transparency report obligations attach to external deployment events. However, both separately require large frontier developers to address internal use through multiple mechanisms: frontier AI frameworks must describe how developers assess catastrophic risk “resulting from the internal use of its frontier models, including risks resulting from a frontier model circumventing oversight mechanisms” (SB 53 Section 22757.12(a)(10); RAISE Section 1421(a)(10));
+
+assessments must be reviewed “as part of the decision to deploy a frontier model or use it extensively internally” (SB
+
+53 Section 22757.12(a)(4); RAISE Section 1421(a)(4)); incident reports must note whether incidents were associated with internal use (SB 53 Section 22757.13(a)(4); RAISE Section 1422(a)(4)); and large frontier developers must submit confidential quarterly summaries of internal use risk assessments to regulators (SB 53 Section 22757.12(d); RAISE
+
+Section 1422(b)(1)).
+
+Yet both statutes share the same critical ambiguity: neither defines what constitutes “extensive” internal use, leaving unclear when ongoing development crosses into regulated operational deployment. The term appears without elaboration in the statutory text, providing no guidance on whether thresholds involve duration or volume of use, amount of integration, reliance on outputs, etc. Additionally, while internal use receives confidential regulatory oversight under both frameworks, public transparency reports remain tied to external deployment. The RAISE Act also contains significant geographic limitations as it restricts the scope to frontier models “developed, deployed, or operating in whole or in part in New York state”.
+
+Common challenges: gaps through which internal deployment may escape coverage. Each regulation analyzed contains mechanisms through which internal deployment may escape intended coverage: broad R&D exemptions, narrow deployment definitions, self-determined risk thresholds, or combinations of all three. Even those which most directly address internal use, leave key boundaries undefined—most notably the threshold for “extensive” internal use that triggers regulatory obligations. The common thread is that regulations designed around a clear develop-then-deploy sequence struggle to classify systems that blur this boundary regarding performing operational work and simultaneously contributing to ongoing development.
+
+3.2 Static Compliance Criteria for Continuously Evolving Systems
+
+Regulatory compliance typically assumes products with stable characteristics across discrete versions: assess conformity at a defined point, certify, review periodically, and respond if problems emerge. Internal AI deployment challenges this model. Without external pressures for version stability in customer compatibility requirements and public release cycles, internal systems can evolve continuously through fine-tuning, integration, and replication in ways that outpace fixed assessment intervals.
+
+Internal systems can evolve continuously in ways that external product releases cannot. The dynamics of internal deployment differ fundamentally from external product releases. Systems may be fine-tuned regularly on proprietary data, accumulating familiarity with internal infrastructure and processes. A model evaluated at initial deployment could subsequently be trained on the company’s codebase, substantially increasing its ability to navigate internal environments. Changes accumulate between assessment periods through gradual adjustments that individually appear minor but collectively shift capabilities significantly. Systems initially used in isolation may be integrated into multi-agent workflows where multiple models collaborate, producing emergent behaviors absent from any individual system. Internal systems can also fork: a single assessed system may spawn multiple variants adapted for different purposes, each evolving along its own trajectory. Where external deployment requires maintaining a canonical product, internal deployment permits and encourages proliferation without natural checkpoints.
+
+For GPAI models with systemic risk, the EU framework ties reassessment to capability changes, but materiality determinations remain provider-driven. For GPAI models with systemic risk, the Code of Practice moves beyond fixed assessment intervals; Safety and Security Measure 1.2 mandates evaluations "along the entire model lifecycle" when specific thresholds are crossed: changes in training compute, inference compute, or affordances.
+
+Safety and Security Measure 7.6 requires Model Report updates when capabilities change materially, citing "access to additional tools" or "increase in inference compute" as triggering events. This event-driven approach ties assessment to actual capability changes rather than calendar dates, but introduces interpretive discretion. For example, reassessment obligations activate when providers have "reasonable grounds to believe" their previous safety justification has been
+
+"materially undermined"—a standard that relies on provider judgment. For internally deployed systems undergoing continuous fine-tuning, expanded tool access, or integration with other internal systems, cumulative capability gains may not trigger reassessment if each incremental change is characterized as immaterial in isolation. The framework addresses continuous evolution more directly than fixed-interval approaches, but verification depends on provider self-reporting rather than independent monitoring.
+
+US frameworks combine fixed intervals with company-defined triggers, but neither mechanism fully addresses continuous evolution. US frameworks rely primarily on pre-deployment gates and scheduled reassessment.
+
+California’s SB 53 and New York’s RAISE Act both mandate quarterly internal use risk assessment reporting, making them the most frequent among the regulations analyzed. The federal AIREA proposal contemplates ongoing evaluation through annual plan updates to Congress.
+
+Both SB 53 and RAISE require large frontier developers to publish frontier AI frameworks on their websites, conduct annual self-reviews, and publish updates within 30 days of material modifications to the framework (SB 53 Section
+
+22757.12(a)-(b); RAISE Section 1421(a)-(b)). Both also require the framework to describe “any criteria that trigger updates and how the large frontier developer determines when its frontier models are substantially modified enough to require disclosures” (SB 53 Section 22757.12(a)(6); RAISE Section 1421(a)(6)). This creates a hybrid approach: fixed quarterly reporting intervals supplemented by company-defined triggers for what model changes warrant disclosure.
+
+However, this hybrid approach shares the EU framework’s core limitation: the company determines what counts as a material change. Consider a system assessed in January that undergoes daily fine-tuning, tool integrations, and workflow changes throughout February. By March, accumulated modifications may have substantially altered its capabilities, yet no disclosure obligation triggered if the company’s self-defined criteria characterized each incremental change as immaterial. The quarterly checkpoint eventually arrives, but the requirement covers summaries rather than underlying evaluation data. For systems evolving through continuous iteration rather than discrete releases, quarterly intervals may function less as oversight mechanisms than as periodic snapshots of moving targets.
+
+Pre-deployment assessment works when deployment is a discrete event, but internal systems may transition gradually without clear checkpoints. AIREA frames core obligations around pre-deployment assessment with conformity verified before market release. Both SB 53 and RAISE similarly require transparency reports before deploying new frontier models (SB 53 Section 22757.12(c); RAISE Section 1421(c)), though their emphasis on ongoing quarterly reporting provides some visibility into internal operations beyond the pre-deployment gate. This approach works when deployment is a discrete event creating a checkpoint. For internal systems, no such event may occur. A model may transition gradually from experimental use to operational reliance without a moment that clearly constitutes
+
+“deployment.” The pre-deployment paradigm assumes a gate to pass through; internal deployment may instead involve continuous expansion of use cases, permissions, and integration depth with no single triggering moment.
+
+Common challenges: difficulties rooted in internal deployment’s inversion of the normal relationship between assessment and evolution. Regulations employ two primary strategies for governing system evolution:
+
+event-driven triggers tied to capability changes (EU, and to a lesser extent the US state frameworks’ company-defined criteria) and fixed periodic reviews (all US frameworks). Each addresses the static compliance problem but creates new gaps. Event-driven approaches rely on self-assessed materiality thresholds that providers control. Fixed intervals create predictable oversight but cannot keep pace with systems optimized for continuous iteration. Pre-deployment gates assume discrete transition points that may not exist for internal systems. The underlying challenge is that internal deployment inverts the normal relationship between assessment and evolution: rather than assessing a stable product periodically, regulators must somehow govern systems that evolve through their operational use, where the very activity generating value also generates capability drift.
+
+3.3 Information Asymmetry and Verification Challenges
+
+Information asymmetry between regulators and AI developers exists for all AI systems, but internal deployment creates a structural problem distinct in kind: regulators cannot independently determine what internal systems exist, what capabilities they possess, or how they are being used. For externally deployed systems, multiple signals flow to regulators regardless of company disclosure via user reports, researcher analysis, market entry, and competitive scrutiny. Internal deployment generates none of these signals. Information flows unidirectionally from companies outward, and only when companies choose to disclose.
+
+Regulators lack authority to obtain the information required to establish jurisdiction. This asymmetry creates a sequential dependency that undermines enforcement. Normal regulatory oversight follows a clear sequence:
+
+determine whether an activity falls within jurisdiction, compel disclosure, assess compliance, enforce requirements. For internal deployment, this sequence breaks down. The information required to establish jurisdiction (training compute, capabilities, use cases, deployment status) is the very information regulators lack authority to compel until jurisdiction is established.
+
+AIREA illustrates this circularity acutely. Section 4(a) creates participation obligations for all covered developers, requiring them to provide materials including code, training data, and model weights “on request.” But regulators cannot request materials from entities they do not know are covered. The statute’s information-gathering authority presupposes knowledge of which entities to request information from, which is the very knowledge unavailable for internal-only systems. Section 4(b)’s deployment prohibition provides an external enforcement mechanism, but only when systems leave developer custody. A company could operate a highly capable internal system for years, technically in violation of
+
+Section 4(a)’s participation requirement, with no mechanism for detection absent whistleblower disclosure or eventual external release.
+
+New York’s RAISE Act partially addresses this jurisdictional knowledge problem through a registration mechanism.
+
+Section 1428 requires large frontier developers to file disclosure statements with the Department of Financial Services
+
+Office before developing, deploying, or operating a frontier model in New York, with renewal every two years. This creates an affirmative obligation for covered entities to identify themselves, providing regulators with a baseline registry of developers subject to oversight. California’s SB 53 lacks an equivalent registration requirement, relying instead on the assumption that regulators will independently identify covered developers.
+
+Reactive disclosure mechanisms capture failures but not the ongoing operations that precede them.
+
+Regulations attempt to bridge information gaps through mechanisms that surface problems after they occur. The EU’s
+
+GPAI Code of Practice mandates Serious Incident Reporting (Safety Commitment 9) along the “entire model lifecycle,” ensuring regulators are notified of “serious cybersecurity breaches” or “critical infrastructure disruption” even if a model is never released. Both SB 53 and RAISE require incident reporting, though with different timelines: RAISE mandates
+
+72-hour disclosure of critical safety incidents (Section 1422(c)(1)), while SB 53 allows 15 days (Section 22757.13(c)(1)).
+
+Both require expedited 24-hour reporting when incidents pose imminent risk of death or serious physical injury (SB 53
+
+Section 22757.13(c)(2); RAISE Section 1422(c)(2)).
+
+SB 53 additionally requires large frontier developers to provide anonymous internal disclosure mechanisms through which covered employees may report concerns, with monthly status updates on the developer’s investigation of disclosures (Section 1107.1(e)(1)). These whistleblower protections apply to employees “responsible for assessing, managing, or addressing risk of critical safety incidents” (Section 1107(b)). RAISE does not include equivalent whistleblower provisions.
+
+These mechanisms are valuable but structurally limited. Incident reporting captures failures but not the ongoing operations that precede them. Whistleblower protections, where they exist, depend on insiders recognizing issues, understanding their regulatory significance, and accepting career risks despite legal protections. Neither mechanism provides regulators with visibility into normal internal operations—the baseline against which to identify concerning deviations. Regulators may learn of the eventual accident but remain blind to the trajectory that produced it.
+
+Proactive disclosure addresses timing but has verification challenges. Some frameworks mandate affirmative disclosure rather than waiting for incidents or whistleblowers. California’s SB 53 and New York’s RAISE Act both require large frontier developers to submit quarterly confidential summaries of catastrophic risk assessments resulting from internal use (SB 53 Section 22757.12(d); RAISE Section 1422(b)(1)).
+
+However, proactive disclosure creates verification challenges. Both statutes explicitly mandate “summaries” rather than underlying evaluation data, methodological details, or raw incident logs. Regulators must accept company characterizations at face value without independent technical mechanisms to verify claims about system capabilities or operations. Both frameworks permit transmission of reports to other agencies: under SB 53, the Attorney General or
+
+Office of Emergency Services may transmit reports to the Legislature, Governor, federal government, or appropriate state agencies (Section 22757.13(e)(1)); under RAISE, the Office may transmit reports to other governmental entities including the Attorney General (Section 1422(e)). Yet no verification mechanism exists in either framework to assess whether submitted characterizations accurately reflect internal operations.
+
+The EU framework exhibits a parallel limitation: for internal-only systems, regulators primarily receive the Safety and Security Framework (Safety Commitment 1) defined as a “high-level description” of processes, rather than the detailed Safety and Security Model Reports (Safety and Security Commitment 7) that contain granular evaluation results and capability descriptions. Those detailed reports are explicitly conditioned on “placing a model on the market.”
+
+European regulators may see corporate policy and eventual incidents, but remain blind to the specific capabilities of internal models operating between those extremes.
+
+Regulators can compel detailed information, but only if they already know what to request and from whom. Several frameworks grant regulators authority to compel detailed information, but only upon request. AIREA empowers the Department of Energy to obtain “code, training data, and model weights” for evaluation. The EU’s framework includes “upon request” authorities for additional documentation. These provisions could theoretically provide deep visibility into internal systems. Yet on-request authority presupposes that regulators know what to request and from whom. Without affirmative disclosure obligations that surface the existence of internal systems meeting capability thresholds, regulators lack the informational predicate to exercise compulsory authority. RAISE’s registration requirement (Section 1428) helps identify who is covered but does not reveal what internal systems those developers operate or how capable those systems are. The mechanisms exist but remain dormant absent external signals that internal-only systems may never generate. On-request authority addresses the depth of information regulators can obtain but not the antecedent problem of identifying systems warranting scrutiny.
+
+Common challenges: a lack of comprehensive disclosure mechanisms that provide both the breadth and depth needed for meaningful oversight. Each regulatory approach to information asymmetry addresses part of the problem while leaving structural gaps. Reactive mechanisms capture failures but not ongoing operations.
+
+Proactive disclosure provides regular visibility but at summary depth that resists verification. Registration requirements help identify covered entities but not the specific systems they operate internally. On-request authority enables deep access but requires prior knowledge of what to request. The underlying challenge is that internal deployment inverts the normal information environment: external deployment creates observable market signals that trigger regulatory attention, while internal deployment generates value precisely through invisibility to external observers. Regulations designed to process information flowing from market activity struggle when the most consequential systems never enter markets at all.
+
+4 Discussion
+
+The three gaps we identified—scope ambiguities, static compliance criteria, and information asymmetries—appear across different regulations and jurisdictions. This pattern suggests a persistent challenge in applying traditional regulatory paradigms to AI systems deployed internally. Understanding why these gaps persist, and what approaches might address them, requires examining both the difficulties behind them and the range of potential responses.
+
+4.1 Why Do These Gaps Persist?
+
+The boundaries between development, testing, and deployment resist clean regulatory line-drawing when systems serve dual purposes. For internal deployment, the boundaries between traditional regulatory categories become ambiguous, resisting clear rules. Using an AI system to automate portions of research, optimize business operations, or analyze user behavior is simultaneously operational use (the system performs its intended function, generating value) and potentially part of ongoing development and testing (refining capabilities, gathering data for improvements). Drawing the line too narrowly risks imposing unintentional compliance burdens on legitimate research activities and potentially chilling beneficial experimentation. Drawing it too broadly creates gameable loopholes discussed in Section 3.
+
+Regulators’ access to detailed information creates tensions with legitimate confidentiality interests.
+
+Effective oversight of internal deployment requires information: internal use cases, evaluation results, and incident reports. But frontier AI development involves legitimate trade secrets: models, how they are developed, and how they are evaluated represent significant R&D investments. Companies have legitimate concerns that forced disclosure risks leaks to competitors or public disclosure through transparency laws or security breaches. Solutions like trusted intermediaries (e.g., DOE evaluation programs) are complex to establish, requiring secure facilities, personnel with appropriate expertise, and protocols that protect commercial secrets while enabling meaningful evaluation. Yet other high-stakes domains have solved analogous challenges with confidentiality protections that prevent public disclosure while enabling regulatory verification [3, 7, 22]. The information asymmetry problem identified in Section 3.3 is not inevitable. Other high-stakes domains have developed mechanisms that enable regulatory verification while protecting commercial confidentiality. Building such mechanisms requires policymakers to first recognize that internal deployment poses distinct oversight challenges.
+
+Market incentive failures compound information asymmetry by undermining the security needed to protect high-value internal systems. The information asymmetry discussed directly above creates particular concerns for internal deployment because these systems become high-value targets: a model used internally to automate research or optimize operations may be more capable and valuable than anything publicly released. Yet competitive pressures cut against adequate security for these systems. Consider the security measures needed to protect a highly capable internal model: air-gapped development environments isolated from internet-connected systems, access controls limiting who can interact with a model, hardware security modules to prevent exfiltration of parameters, insider threat monitoring, and vetting of the technology stack to prevent supply chain compromise [16]. Implementing such protections requires significant upfront investment and slows deployment [12, 15]. Meanwhile, competitive pressures create powerful incentives to deploy quickly: a company that reaches transformative internal capabilities first gains compounding advantages in research productivity or operational efficiency, even if doing so means accepting greater security risks.
+
+This dynamic intensifies in a geopolitical context, where state actors may explicitly target internal models as high-value intelligence priorities.
+
+4.2 Approaches and Tradeoffs
+
+Multiple approaches could address internal deployment gaps, each with distinct tradeoffs. Rather than advocating specific solutions, we map the design space to clarify choices and implications.
+
+Scope ambiguity could be addressed by triggering obligations based on what systems do rather than how organizations characterize them. The scope ambiguity identified in Section 3.1 stems from regulations assuming a clear develop, test, deploy sequence. Internal AI use blurs these boundaries, because a system accelerating development of its successor is simultaneously “R&D” by organizational characterization and “operational” by function. Rather than attempting to sharpen the boundary between testing and deployment, regulations could trigger obligations based on functional characteristics: whether a system performs consequential work the organization relies on, accesses sensitive infrastructure, or operates with reduced safeguards. Mechanical thresholds offer an alternative; cumulative inference compute limits, for instance, would be harder to game and would also bound security exposure during pre-compliance operation, though such thresholds may not track risk directly. The core tradeoff is that functional criteria are conceptually well-targeted but depend on self-reporting regulators cannot easily verify, while mechanical thresholds are verifiable but risk being over- or under-inclusive. Implementation could occur through regulatory guidance, revised statutory definitions, or delegated rulemaking that allows criteria to evolve as practices mature.
+
+Regulations could establish assessment triggers tied to capability indicators, use cases, or incident patterns rather than just fixed periodic reviews. Beyond fixed periodic reviews, regulations could establish triggers for assessment based on capability indicators, use cases, or incident patterns. Triggers might include demonstrated capabilities based on evaluations (e.g., sophisticated deception, autonomous operation beyond specified bounds, advanced capabilities in biological or chemical domains), usage for pre-specified types of tasks, integration into new high-stakes applications, or patterns of concerning behaviors reported through incident systems. This addresses both the static compliance gap (by creating assessment points tied to actual system evolution) and enables more targeted oversight than blanket periodic requirements. Tradeoffs include administrative complexity, potential for gaming (companies training to pass evaluations), challenges with updating criteria as capabilities evolve, and determining appropriate threshold levels that balance sensitivity with practicality.
+
+Ongoing oversight mechanisms could replace point-in-time assessment for systems that evolve continuously. Rather than point-in-time pre-deployment assessment, regulations could require ongoing oversight scaled to system capability and deployment context. In practice, this might range from continuous logging requirements
+
+(companies maintain auditable records of system modifications, capability evaluations, and incident reports) to periodic regulator access for inspection. Automated monitoring tools could supplement human oversight, running in parallel with system operation. This directly addresses the static compliance gap and is particularly suited to internal deployment, where systems may evolve without the release cycles that create natural checkpoints. The primary tradeoffs are compliance burden, which scales with oversight intensity, and the need for regulators or auditors with sufficient technical expertise to interpret what they observe.
+
+Comprehensive reporting frameworks could enable meaningful oversight while maintaining confidentiality protections. Comprehensive reporting frameworks could allow for meaningful oversight while maintaining confidentiality, potentially by building on California’s SB 53 model of confidential quarterly risk assessments. Enhance-ments might include requiring underlying evaluation data and methodological details, establishing criteria for adequate internal risk assessment, creating escalation procedures when certain capabilities or risk levels are reported, and developing government capacity to assess systems. This addresses information asymmetry while protecting commercial secrets. Implementation requires secure infrastructure and personnel with expertise—substantial but not unprecedented administrative requirements, with precedent in the banking, nuclear, and pharmaceutical sectors [3].
+
+Credible consequences for non-compliance are necessary for other mechanisms to be effective. The approaches above focus on generating information and triggering assessments, but their effectiveness depends on credible consequences for non-compliance. Enforcement options include financial penalties scaled to company revenue, restrictions on external deployment until internal compliance is demonstrated, or personal liability for executives who knowingly misrepresent internal system capabilities or uses. The challenge is in detection, as enforcement requires knowing that violations occurred, which returns to the information asymmetry problem. This makes whistleblower protections essential as internal observers may be the only reliable source of information about violations. Mandatory requirements with enforcement and voluntary incentive programs are complementary; incentives encourage disclosure beyond minimums, while penalties ensure minimums are met.
+
+Extending existing frameworks to internal deployment need not require regulatory reinvention. For AI systems already subject to obligations when deployed externally, the core argument for internal deployment oversight is straightforward: internal deployment of comparable systems should trigger the same security and safety requirements that developers already implement for external offerings. Oversight of internal deployment is not about constraining innovation or creating new compliance burdens, but about ensuring that risk management practices already deemed necessary for external systems are not bypassed simply because deployment occurs behind company walls.
+
+5 Conclusion
+
+Frontier AI regulations share a common structural challenge: they provide limited oversight of internal deployment.
+
+We have documented three specific gaps (unclear regulatory scope for operational internal use, static compliance requirements mismatched to continuously evolving systems, and information asymmetries that prevent public oversight) which appear across the EU AI Act and GPAI COP, California’s SB 53, New York’s RAISE Act, and the US AIREA proposal. These gaps reflect design assumptions from product safety regulation: that development and deployment are distinct phases, that risks emerge primarily from external use, and that oversight attaches at market entry. When
+
+AI systems serve dual purposes as both operational tools and development platforms, when high-stakes applications include optimizing user engagement at scale or automating research with access to proprietary systems, or when risks may concentrate during internal operation before any external release, these assumptions create systematic blind spots.
+
+The economic incentives are clear: companies that use AI to perform work currently requiring rare and expensive human talent, gain significant competitive advantages, and will structure their activities to preserve those advantages under regulatory constraints. If regulatory frameworks concentrate oversight on external deployment while providing limited visibility into internal use, the most capable systems may remain internal precisely where oversight mechanisms are least developed. Current frameworks have the appearance of comprehensive AI governance, but provide limited coverage of internal operational deployment. Whether this reflects appropriate prioritization or an unintended conse-quence of regulatory design assumptions should be determined through careful and explicit analysis, not incidental inheritance from regulatory paradigms designed for products that do not evolve through their own application.
+
+Acknowledgments
+
+We are grateful to Matteo Pistillo, Oscar Delaney, Ashwin Acharya, Megan Cansfield, Elias Groll, Martin Fukui, and
+
+Jake Steckler for discussion and feedback.
+
+References
+
+[1] Acharya, A. and Delaney, O. (2025). Managing risks from internal AI systems. Technical report, Institute for AI Policy and Strategy (IAPS). [2] Altman, S. (2025). Post on X regarding automated AI research goals. X (formerly Twitter). [3] Anderson-Samways, B. (2025). Ai-relevant regulatory precedents: A systematic search across all federal agencies. Technical report, Institute for AI
+
+Policy and Strategy (IAPS).
+
+[4] Anthropic (2025). How Anthropic teams use Claude Code. Anthropic Blog. [5] Berkowitz, B. (2025). Exclusive: Anthropic’s claude is getting better at building itself, amodei says. Axios. Interview with Dario Amodei discussing
+
+Claude’s role in AI development.
+
+[6] Bommasani, R., Arora, S., Chayes, J., Choi, Y., Cuéllar, M.-F., Fei-Fei, L., Ho, D. E., Jurafsky, D., Koyejo, S., Lakkaraju, H., Narayanan, A., Nelson, A., Pierson, E., Pineau, J., Singer, S., Varoquaux, G., Venkatasubramanian, S., Stoica, I., Liang, P., and Song, D. (2025). Advancing science- and evidence-based AI policy. Science.
+
+[7] Bucknall, B. S. and Trager, R. F. (2024). Structured access for third-party research on frontier AI models. Technical report, Centre for the Governance of AI.
+
+[8] California State Legislature (2025). Senate bill 53: Transparency in frontier artificial intelligence act. Chapter 138, Statutes of 2025. Authored by Sen.
+
+Scott Wiener.
+
+[9] Casper, S., Krueger, D., and Hadfield-Menell, D. (2025). Pitfalls of evidence-based AI policy. arXiv preprint arXiv:2502.09618. [10] Databricks (2024). Implementing LLM guardrails for safe and responsible generative AI deployment. Databricks Blog. [11] European Union (2024). Artificial intelligence act (EU AI act). Official Journal of the European Union, Regulation (EU) 2024/1689. [12] Grunewald, E. (2025). Accelerating AI data center security. Technical report, Institute for AI Policy and Strategy (IAPS). [13] Hawley, J. and Blumenthal, R. (2025). Artificial intelligence risk evaluation act of 2025. 119th United States Congress, Senate Bill S.2938. Introduced
+
+September 29, 2025. Referred to Committee on Commerce, Science, and Transportation.
+
+[14] Musk, E. (2025). Tweet on x. Twitter. https://x.com/elonmusk/status/1979217645854511402. [15] Nevo, S., Lahav, D., Karpur, A., Bar-On, Y., Alexander Bradly, H., and Alstott, J. (2024a). A playbook for securing ai model weights. Research summary, RAND Corporation.
+
+[16] Nevo, S., Lahav, D., Karpur, A., Bar-On, Y., Bradly, H. A., and Alstott, J. (2024b). Securing AI model weights: Preventing theft and misuse of frontier models. Research report, RAND Corporation.
+
+[17] New York State Legislature (2025). Assembly bill a6453-a: Responsible AI safety and education act (RAISE act). [18] OpenAI (2025). Findings from a pilot anthropic–openai alignment evaluation exercise: Openai safety tests. OpenAI Blog. [19] Pistillo, M. (2025). Internal deployment in the eu ai act. arXiv preprint arXiv:2512.05742. [20] Salesforce (2025). A conversation with dario amodei and marc benioff | dreamforce 2025. Accessed: 2025-12-13. [21] Sett, G. (2024). How AI can automate AI research and development. Commentary, RAND Corporation. [22] Shevlane, T. (2022). Structured access: An emerging paradigm for safe AI deployment. arXiv preprint arXiv:2201.05159. [23] Stix, C., Pistillo, M., Sastry, G., Hobbhahn, M., Ortega, A., Balesni, M., Hallensleben, A., Goldowsky-Dill, N., and Sharkey, L. (2025). AI behind closed doors: A primer on the governance of internal deployment. arXiv preprint arXiv:2504.12170.
+
+[24] U.S. Food and Drug Administration (2015). IND applications for clinical investigations: Clinical protocols. Content current as of October 9, 2015. [25] U.S. Nuclear Regulatory Commission (2020). How we regulate: Inspection and safety oversight. Last reviewed/updated July 7, 2020.
