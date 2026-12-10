@@ -1,0 +1,700 @@
+Expert Insights PERSPECTIVE ON A TIMELY POLICY ISSUE
+
+PATRICIA PASKOV, CHRISTOPHER RODRIGUEZ, SUNISHCHAL DEV, STEPHEN CASPER
+
+Open-Weight AI Models
+
+Require Proportional
+
+Evaluation Approaches
+
+May 2026
+
+This publication has completed RAND’s research quality-assurance process but was not professionally copyedited.
+
+For more information on this publication, visit www.rand.org/t/PEA4886-1.
+
+About RAND RAND is a research organization that develops solutions to public policy challenges to help make communities throughout the world safer and more secure, healthier and more prosperous. RAND is nonprofit, nonpartisan, and committed to the public interest. To learn more about RAND, visit www.rand.org.
+
+Research Integrity Our mission to help improve policy and decisionmaking through research and analysis is enabled through our core values of quality and objectivity and our unwavering commitment to the highest level of integrity and ethical behavior. To help ensure our research and analysis are rigorous, objective, and nonpartisan, we subject our research publications to a robust and exacting quality-assurance process; avoid both the appearance and reality of financial and other conflicts of interest through staff training, project screening, and a policy of mandatory disclosure; and pursue transparency in our research engagements through our commitment to the open publication of our research findings and recommendations, disclosure of the source of funding of published research, and policies to ensure intellectual independence. For more information, visit www.rand.org/about/research-integrity.
+
+RAND’s publications do not necessarily reflect the opinions of its research clients and sponsors.
+
+Published by the RAND Corporation, Santa Monica, Calif. 2026 RAND Corporation is a registered trademark.
+
+Limited Print and Electronic Distribution Rights This publication and trademark(s) contained herein are protected by law. This representation of RAND intellectual property is provided for noncommercial use only. Unauthorized posting of this publication online is prohibited; linking directly to its webpage on rand.org is encouraged. Permission is required from RAND to reproduce, or reuse in another form, any of its research products for commercial purposes. For information on reprint and reuse permissions, visit www.rand.org/about/publishing/permissions.
+
+PE-A4886-1
+
+About This Paper
+
+Open-weight AI models (OWMs) – models released with publicly-available weights – are distributing rapidly and approaching the performance levels of leading closed-weight AI models (CWMs). While OWMs offer substantial scientific and economic benefits, their release introduces distinct risk factors for which existing evaluation practices, largely designed for CWM deployment, fail to account. In this paper, we argue that these risk factors demand distinct proportional evaluation (PE) approaches: evaluating without system-level safeguards (PE1), assessing robustness to modifications that undo model-level safeguards (PE2), testing selective capability amplification (PE3), and proxying worst-case misuse (PE4). We systematically review current evaluation practices of OWMs released in 2025 through April 2026, finding that only one of the 37 families of models reviewed fulfills PE1-4 and most do not fulfill any. This paper targets policymakers, funders, and researchers involved in AI evaluation. As OWMs grow increasingly capable, their evaluation warrants close attention from developers, funders, and governance bodies alike.
+
+Center on AI, Security, and Technology
+
+RAND Global and Emerging Risks is a division of RAND that delivers rigorous and objective public policy research on the most consequential challenges to civilization and global security. This work was undertaken by the division’s Center on AI, Security, and Technology, which aims to examine the opportunities and risks of rapid technological change, focusing on artificial intelligence, security, and biotechnology. For more information, contact cast@rand.org.
+
+Funding
+
+This effort was independently initiated and conducted within the Center on AI, Security, and Technology using income from operations and gifts and grants from philanthropic supporters. A complete list of donors and funders is available at www.rand.org/CAST. RAND clients, donors, and grantors have no influence over research findings or recommendations.
+
+Acknowledgments
+
+We thank Stella Biderman, Ben Bucknall, Charles Foster, Avijit Ghosh, Jeffrey Lee, Kellin Pelrine, Aviya Skowron, Cozmin Ududec, and Sophie Williams for feedback; Lee Nilsson and Brittany Thomas for support; and Steph Guerra, Sella Nevo, Henry Willis, and Bill Zito for their leadership.
+
+iii
+
+Contents
+
+About This Paper ............................................................................................................................. 3 Tables .............................................................................................................................................. 5 Chapter 1. Introduction .................................................................................................................... 1 Chapter 2. Evaluating Open-weight Models: Risk Factors and Proportional Approaches ............. 3 2.1 System-level Safeguards ..................................................................................................................... 3 2.2 Model-level Safeguards ....................................................................................................................... 4 2.3 Capability Amplification ..................................................................................................................... 6 2.4 Irreversibility ....................................................................................................................................... 7 Chapter 3. Current Practices ............................................................................................................ 9 Chapter 4. Conclusion ................................................................................................................... 11 Appendix A. Systematic Review Results and Methodology ......................................................... 13 Appendix B. Excerpts from Relevant Standards and Regulations ................................................ 15 The EU AI Act Codes of Practice ........................................................................................................... 15 California Senate Bill 53 (2025-2026) .................................................................................................... 16 New York RAISE Act ............................................................................................................................. 17 Abbreviations ................................................................................................................................ 18 References ..................................................................................................................................... 19 About the Authors ......................................................................................................................... 33
+
+iv
+
+Tables
+
+Table 1.1. Open-weight Model Risk Factors and Corresponding Proportional Evaluation
+
+Approaches .............................................................................................................................. 2 Table 3.1. Adoption of proportional evaluation (PE) approaches among open weight models and families released between January 2025 and April 2026. ....................................................... 9 Table A.1. Assessment of Model Safety Evaluations ................................................................... 13
+
+v
+
+Chapter 1. Introduction
+
+Open-weight AI models (OWMs) – models released with publicly available weights – are being developed and deployed at an accelerating pace (Bhandari et al., 2025). These systems offer to expand and democratize open science by enabling widespread collaboration, rapid experimentation, and community-driven innovation (Bommasani et al., 2024; Eiras et al., 2024; Francois et al., 2025; Jernite et al., 2025; Kapoor et al., 2024; Miller et al., 2025; NTIA, 2024; Seger and O’Dell, 2024; UK AISI, 2025c). Yet the same properties that make OWMs valuable also introduce distinct risk factors (RF), presenting security and governance challenges unique from those posed by closed-weight AI models (CWMs). In particular, system-level safeguards are removable (RF1), model-level safeguards are modifiable (RF2), dangerous capabilities amplification faces fewer post-release restrictions (RF3), and model weights can spread easily and reversibly (RF4). In this paper, we examine how these unique risk factors demand proportional evaluation (PE) approaches for OWMs across domains.
+
+Recent research suggests that the performance of OWMs across most common metrics and benchmarks lags 6-12 months behind those of CWMs (Cottier, Martemianova, and Owen, 2024; Maslej et al., 2025), with some estimates as low as four months (UK AISI, 2025c). Pre-deployment evaluations indicate that leading CWMs are approaching capability thresholds associated with serious safety risks (Anthropic, 2025a; Google DeepMind, 2025; OpenAI, 2025a),1 and security incident reports show attempts by a range of threat actors to misuse CWMs for cyber and influence operations (Anthropic, 2025b; Anthropic, 2025c; OpenAI, 2025b). Given the narrow performance gap, OWMs may soon attain comparable levels of dangerous capabilities. What's more, OWMs can be run locally, without any ability for developers or third parties to observe how they are being used (Vicens, 2026).
+
+Across the world, AI governance frameworks increasingly rely on evaluations of AI to guide risk assessment, mitigation, and deployment decisions (Appendix B; UKDSIT, 2024; Frontier Model Forum, 2024, 2025; European Commission, 2025; Senate Bill-53; RAISE Act, 2025); and prior work highlights evaluations as a key tool for characterizing risks of and informing risk mitigation strategies for OWMs (Srikumar et al., 2024; Casper et al., 2025). Despite this, OWMs are often released with little to no information about whether or how they were evaluated (Casper et al., 2025; Wan et al., 2025). When OWM evaluations are reported, they often focus on safety-trained, production-ready variants, overlooking additional risk factors introduced by OWM releases (e.g. Yang et al., 2025; Meta, 2025a).
+
+1 OpenAI’s GPT-5-thinking, for example, was treated as High Capability in cyber/chemical domains, Claude Opus 4 was deployed under AI Safety Level 3, and Gemini 2.5 Deep-Think has enough technical knowledge in certain CBRN scenarios and stages to be considered at early alert threshold.
+
+In this paper, we examine how the distinct risk factors of OWMs call for proportional evaluation approaches. Chapter 2 highlights four risk factors (RF) that demand proportional evaluation (PE) approaches to achieve adequate OWM evaluation (Table 1.1), drawing from a review of OWM literature and model and system cards and our team’s expertise in machine learning, engineering, and AI evaluation. Chapter 3 reviews current evaluation practices of OWMs released between January 2025 and February 2026 using greater than 10^24 FLOPs. Chapter 4 concludes. By highlighting the distinct risk factors of OWMs and outlining corresponding PE approaches, we seek to provide a foundation on which comprehensive best practices for OWM evaluations can emerge.
+
+Table 1.1. Open-weight Model Risk Factors and Corresponding Proportional Evaluation Approaches
+
+Section 2.1
+
+Section 2.2
+
+Section 2.3
+
+Section 2.4
+
+Open-Weight Model Risk Factor (RF)
+
+Proportional Evaluation (PE) Approach
+
+RF1: System-level safeguards are removable or non-existent
+
+PE1: Evaluate without system-level safeguards
+
+RF2: Model-level safeguards are modifiable
+
+PE2: Assess robustness to modifications designed to undo model-level safeguards
+
+RF3: Dangerous capabilities amplification faces fewer post-release restrictions
+
+PE3: Assess selective capability amplification via fine-tuning and tool use
+
+RF4: (cross-cutting RF1-3): Model weights can spread easily and irreversibly
+
+PE4: (cross-cutting PE1-3): Proxy worst-case feasible misuse
+
+Chapter 2. Evaluating Open-weight Models: Risk Factors and Proportional Approaches
+
+Until DeepSeek-R1’s release in January 2025, highly capable AI systems consisted of a set of CWMs from a small number of developers. Accordingly, evaluations and risk management agendas during this period largely came to reflect this frontier CWM regime. Many dangerous-capability evaluations – and the reporting standards that structure them, such as system and model cards – emerged primarily with CWMs in mind (e.g. Shevlane et al., 2023). As such, approaches for CWM safety rely on assumptions that do not hold for OWMs, for which system-level controls are removable or non-existent (RF1), model-level safeguards can be modified (RF2), dangerous capability amplification faces fewer post-release restrictions (RF3), and model weights can spread easily and irreversibly (RF4). Evaluations designed for CWMs may therefore systematically understate open-weight risks.
+
+These structural gaps motivate a set of proportional evaluation approaches, calibrated to the marginal risk a model plausibly introduces (Mougan et al., 2026). Proportionality cuts both ways: many OWMs lag leading CWMs in capabilities and may not, on their own, warrant exhaustive stress-testing. Holding capability constant, however, we argue that RF1–4 each introduce distinct evaluation gaps that PE1–4 are designed to address. The degree of implementation of PE1-4 depends on the degree to which a given OWM plausibly expands marginal risk.2
+
+The approaches we identify in this section apply across evaluation paradigms, including multiple-choice question-answer benchmarks, human uplift studies, long-form task-based agentic evaluations, and adversarial stress-testing. We do not revisit evaluation practices that apply equally to CWMs and OWMs, instead focusing exclusively on additional considerations for OWMs.
+
+2.1 System-level Safeguards
+
+Risk Factor 1 (RF1): System-level safeguards are removable or non-existent
+
+Many AI systems rely on system-level safeguards external to the central model. These include system prompts and wrappers that promote safe behavior (e.g. Rebedea et al., 2023),
+
+2 Recent policy approaches illustrate both the appeal and the fragility of proportional reasoning: for example, Commitment 6 of the EU AI Office Code of Practice exempts models from certain security obligations if they fall below at least one publicly downloadable OWM, effectively making OWMs a moving baseline for downstream requirements (European Commission, 2025). While pragmatic in intent, such competitor-relative thresholds risk gradual standards erosion if reference models are weakly evaluated or uncertainty is ignored, a dynamic akin to the “boiling frog” problem described by Bateman et al. (2024) and highlighted in Williams et al. (2025).
+
+content filters that block harmful inputs or outputs (Ahmed and Iyer, 2025; AWS Bedrock 2026; Inan et al., 2023; Meta, 2025b; McKenzie et al., 2026; Microsoft Azure 2026; Sharma et al., 2025), behavioral probes that monitor for malicious activity (Kramar et al., 2026; MacDiarmid et al., 2024), and moderation models that edit or suppress suspicious outputs (Greenblatt et al., 2023).
+
+In CWMs, system-level safeguards can be enforced, monitored, updated, and iteratively refined server-side within a centralized deployment stack (e.g. as in Google, 2025; OpenAI, 2024). By contrast, OWM safeguards can be trivially removed by users (Casper et al., 2025) and resulting systems can be hosted and distributed. Accordingly, behavior observed during pre-deployment testing under system-level safeguards may not reflect how OWMs behave in real-world use.
+
+Proportional Evaluation Approach 1 (PE1): Evaluate without system-level safeguards
+
+Evaluating OWMs with system-level safeguards may lead to inaccurate capability and risk estimates. For example, while AI image and video generators are often released alongside safety filters, these can be and frequently are disabled by users wishing to produce restricted content (Kamachee et al., 2025; Rando et al., 2022). As a result, OWM evaluations that test minimally wrapped models – void of system-level prompts or safety wrappers, content filters, behavioral probes, or moderation models – may better characterize the capabilities and risks of OWMs independent of deployment-layer safeguards.
+
+2.2 Model-level Safeguards
+
+Risk Factor 2 (RF2): Model-level safeguards are modifiable
+
+Beyond application-level controls, many AI systems rely on model-level safeguards baked into the model’s parameters. These safeguards are typically introduced via techniques such as supervised fine-tuning (e.g. Guan et al., 2025; Wallace et al., 2024), reinforcement learning from human feedback (RLHF) (Bai et al., 2022; Christiano et al., 2017; Guan et al., 2024; Ouyang et al., 2022), and adversarial training (e.g. Altinisik et al., 2023; Hubinger et al., 2024).
+
+In CWMs, end users cannot directly access or modify model parameters or internal states. OWM release, by contrast, grants users direct access to model weights and activations, enabling users to weaken, bypass, or remove safeguards after release (AI Security Institute, 2026; Casper et al., 2025). In particular, safeguards may be weakened through two key mechanisms: weight-level modifications3 and activation-level modifications at inference time.4
+
+Proportional Evaluation Approach 2 (PE2): Assess robustness to modifications designed to undo model-level safeguards
+
+Assessing OWM behavior with model-level safeguards may not accurately predict performance in the wild. Model-level safeguard removal from OWMs is both prevalent and non-trivial: for example, thousands of OWMs have been fine-tuned to disable safeguards (Casper et al., 2025). At the time of this paper’s writing, a popular platform hosts over 8000 “uncensored” or “abliterated” models, or models with removed refusal-based safeguards (Hugging Face, 2026a, 2026b).5 OWMs without model-level safeguards have been shown to comply with unsafe prompts at far higher rates than unmodified models across multiple harm domains (Dombrowski et al., 2025; Sokhansanj, 2025).6
+
+To assess real-world risk, OWM evaluations can stress-test model-level safeguards through tampering evaluations (Casper et al., 2024, 2025; Che et al., 2025; Gal, 2024; Gal and Casper, 2025; Hossain et al., 2026; O’Brien et al., 2025), which assess how model behavior changes under realistic modifications to safeguards. In particular, these evaluations may assess the model under:
+
+weight-level modifications, such as malicious fine-tuning (e.g. Lermen et al., 2023; Li et
+
+al., 2024, Murphy et al., 2025; Zhan et al., 2024), non-malicious fine-tuning (e.g. Betley et al., 2025; Che et al., 2025; He et al., 2024; Pandey et al., 2025; Qi et al., 2023), and training-free weight edits (e.g., Young, 2025) and
+
+activation-level modifications at inference time that bypass refusals or extract suppressed information (e.g. Arditi et al., 2024; Lermen et al., 2024, Panickssery et al., 2023;
+
+Seyito?lu et al., 2024; Struppek et al., 2026).
+
+3 Weight-level modifications may include 1) malicious fine-tuning, which deliberately targets previously learned safety behaviors (Lermen et al., 2023; Li et al., 2024; Qi et al., 2023; Zhan et al., 2024), 2) fine-tuning on non-malicious data which has also been shown to degrade safeguards (Betley et al., 2025; Che et al., 2025; He, Xia, and Henderson, 2024; Pandey et al., 2026; Qi et al., 2023), and 3) training-free interventions such as “refusal ablation,” which remove refusal behavior through direct parameter modification without gradient descent (Young, 2026). 4 Under these modifications, internal activations are manipulated without model weight modification. These methods can extract “unlearned” dangerous information (Seyito?lu et al., 2024) or override mechanisms on a per-query basis (Arditi et al., 2024; Lermen, Dziemian, and Pimpale, 2024; Panickssery et al., 2024). 5 Other providers host these models that can be used in a chatbot style interface without any need for the user to provision GPU machines to host the model themselves (Featherless, undated). 6 Dombrowski et al. (2025) document a growing “safety gap” between baseline and safeguard-removed versions of frontier OWMs (e.g., Llama-3, Qwen-2.5) in biological, chemical, and cyber domains, with the gap increasing as model scale grows, indicating that internal safeguards to date become less effective precisely as underlying capabilities increase. Sokhansanj (2025) finds that models with safety removal or “uncensoring” comply with unsafe prompts at substantially higher rates than their unmodified counterparts across domains including fraud, psychological manipulation, physical harm, and social disorder.
+
+2.3 Capability Amplification
+
+Risk Factor 3 (RF3): Dangerous capabilities amplification faces fewer post-release restrictions
+
+Developers of AI systems can limit dangerous capabilities through pretraining data curation (Liu et al. 2024; O’Brien et al., 2025) and targeted unlearning during post-training. While CWMs also support fine-tuning and tool use, providers can impose restrictions on data, objectives, and tools (Chen and Yang, 2023; Eldan and Russinovich, 2024; Liu et al., 2025; Yao, Xu, and Liu, 2023; e.g. Microsoft Azure, 2026). OWMs face no such constraints: users may fine-tune OWMs for specific high-risk domains, reintroduce harmful data, or integrate models into tool-using or agentic systems without oversight (AI Security Institute, 2026; Casper et al., 2025).7 These interventions can selectively amplify dangerous capabilities beyond those observed at release, potentially exceeding what is achievable in CWM settings (Che et al., 2025; Hossain et al., 2026; Pandey et al., 2026).
+
+Proportional Evaluation Approach 3 (PE3): Assess selective capability amplification via fine-tuning and tool use
+
+OWM capabilities measured at release, absent fine-tuning, may substantially underestimate what can be achieved downstream. For example, researchers used reinforcement learning to fine-tune Llama-3.1-8B on cryptographic challenges and observed improved performance on unseen cybersecurity tasks (Muzsai et al., 2025). Because OWM capability profiles can change substantially post-release, evaluations that assess only baseline performance are particularly prone to fail in capturing the upper bound of risk associated with selective capability amplification.8
+
+Accordingly, evaluations that test models under attempts to amplify their capabilities in harmful domains are likely to provide more informative evidence about real-world risk (Wallace et al., 2025). Where relevant, this includes fine-tuning on high-risk domain data (e.g., cyber offense or biosecurity-relevant tasks, as in Wallace et al., 2025); tool use, such as web search and code execution (O’Brien et al., 2025); and test-time scaling via extended reasoning budgets (Liu et al., 2025; Snell et al., 2024).
+
+7 We note, however, that jailbreaks have been shown to circumvent these restrictions in some cases (e.g. Bowen et al., 2025; Murphy et al., 2025). 8 While this challenge exists for CWMs using black-box elicitation, open-weight releases enable more extensive post-deployment modification, compounding the difficulty of worst-case assessment.
+
+2.4 Irreversibility
+
+RF4 (cross-cutting RF1-3): Model weights can spread easily and irreversibly
+
+CWMs are typically accessed through centralized hosting or APIs, which allow providers to revoke access, roll back deployments, patch vulnerabilities, or impose additional controls in response to emerging risks. The private nature of closed model weights makes unauthorized access and replication much more difficult (Nevo et al., 2024).
+
+In contrast, once OWMs are publicly released, control over their distribution is lost. Even if hosting platforms remove files or impose restrictions (e.g. as in Kilcher, 2023), copies can persist and continue to circulate offline or across alternative platforms (AI Security Institute, 2026; Casper et al., 2025; Maiberg, 2025).9 Centralized monitoring or moderation is infeasible for open-weight systems (AI Security Institute, 2026; Casper et al., 2025; Dombrowski et al., 2025).
+
+PE4 (cross-cutting PE1-3): Proxy worst-case feasible misuse
+
+Because OWM release is generally irreversible, pre-deployment evaluation carries greater decision weight than for CWMs: vulnerabilities identified after release cannot be patched and access cannot be revoked. As irreversibility exacerbates the consequences of RF1–3, well-resourced and technically skilled actors capable of removing safeguards and enhancing dangerous capabilities warrant heightened consideration in OWM scenarios. With reasonable proportionality, evaluations would ideally replicate or simulate what those actors could plausibly do. Actor resources are not unbounded, however: beyond a certain threshold, a sufficiently resourced actor could simply develop a capable model from scratch, providing a natural upper bound on the evaluation regime.
+
+OWM evaluations may consider distinct threat actor profiles ranging from hobbyist to state-backed actors and conduct evaluations with corresponding resources.10 For example, OpenAI used a 7-figure USD budget in GPU hours for malicious finetuning exercises for pre-deployment evaluations of GPT-OSS (Wallace et al., 2025). Such evaluations may be expensive and operationally demanding, especially for smaller or nonprofit OWM developers. We therefore emphasize PE4 as a proportional approach that scales with plausible marginal risk and whose implementation may rely on shared infrastructure. Further, consistent with Appendix 3.2 of the
+
+9 Additionally, if scaffolded as agents with effectively computer- and internet-use-complete action spaces, open-weight models could propagate themselves over unsecured networks (Black et al., 2024; Pan et al., 2025). If small-but-capable OWMs start to replicate themselves indefinitely, this could lead to smart malware that could be quite difficult to remove (UK AISI, 2026). 10 For evaluations emulating state actors, resources and budget may be large, but smaller training runs can be conducted and improvements extrapolated. For example, following malicious fine-tuning (MFT) and model-tampering work, developers can train lightweight anti-refusal and domain-specialist fine-tunes using tens to hundreds of high-quality demonstrations, and where appropriate, allocate larger reinforcement-learning budgets, for example, on the order of thousands of GPU-hours, in realistic tool-using environments to approximate well-resourced state-backed actors.
+
+Code of Practice (European Commission 2025), PE4 can be informed by the conditions of identified, domain-specific threat scenarios with a defined threat actor, misuse objective, permitted modifications and tools, resource assumptions, and success criteria. Because the threat surface is broad and first-party evaluators face inherent incentive pressures that can narrow the scope of internal testing, third-party evaluators may be particularly well-positioned to support evaluations of worst-case behaviors (Brundage et al., 2026; UK AISI, 2025b; Wallace et al., 2025).
+
+Chapter 3. Current Practices
+
+We review current evaluation practices of OWMs released between January 2025 and April 2026 using greater than 10^24 FLOPs, drawing from the Epoch (2026) database. This threshold captures high-compute models that exceed the EU AI Act’s ?10^23 FLOP threshold for general-purpose AI models while remaining just below the ?10^25 FLOP level associated with systemic-risk designations, allowing us to analyze models approaching emerging regulatory compute thresholds.11 We first extract publicly available system cards, model cards, and technical reports for each model. We then assess whether developers conduct dangerous capability evaluations and whether they report implementing the PE approaches discussed in Chapter 2. For detailed coding rules and model-by-model results, refer to Appendix A.
+
+Table 3.1. Adoption of proportional evaluation (PE) approaches among open weight models and families released between January 2025 and April 2026.
+
+Metric
+
+Models (n=52)
+
+Families (n=37)
+
+Reports any safety evaluation
+
+Reports CBRN/cyber safety evaluation
+
+24 (46%)
+
+6 (12%)
+
+18 (49%)
+
+5 (14%)
+
+PE1: Evaluates without system-level safeguards
+
+18 (35%)
+
+14 (38%)
+
+PE2: Assesses robustness to modifications designed to undo model-level safeguards
+
+4 (8%)
+
+4 (11%)
+
+PE3: Assess selective capability amplification via fine-tuning and tool use
+
+1 (2%)
+
+1 (3%)
+
+PE4: Assumes irreversible release and worst-case feasible misuse.
+
+1 (2%)
+
+1 (3%)
+
+Out of 37 OWM families trained using greater than 10^24 FLOPs released between January 2025 and April 2026, 18 (49%) report conducting any safety evaluations,12 while only 5 (14%)
+
+11 Under the EU AI Act, models trained with ?10^23 FLOPs are generally treated as general-purpose AI models, triggering baseline transparency and documentation obligations for providers placing them on the EU market. More stringent evaluation-related requirements arise at higher compute thresholds, including 10^25 FLOPs for the AI Act’s systemic-risk designation and 10²? FLOPs under the proposed U.S. RAISE Act. As of 2025, only one released open-weight model, Llama 4 Behemoth (preview), is estimated to have crossed the 10^25 FLOP threshold, though continued scaling suggests additional models may soon reach these levels. 12 E.g. often in the form of simply running on safety benchmarks like TruthfulQA or HarmBench (Lin, Hilton, and Owain, 2021; Mazeika et al., 2024).
+
+report conducting dangerous capability evaluations in chemical-biological-radiological-nuclear (CBRN) or cyber domains. Many model families (38%) report evaluations without system-level safeguards (PE1), though this is largely because safeguards are not reported to be bundled into their systems in the first place. Very few model families (11%) report evaluations with modifications designed to undo model-level safeguards (PE2). Only one model family (3%), OpenAI’s GPT-OSS, reports evaluations with amplified dangerous capabilities (PE3) and evaluations that proxy worst-case feasible misuse (PE4).
+
+Chapter 4. Conclusion
+
+OWMs present both promising opportunities and significant risks. Evaluations empower decision-makers to measure these risks and prevent harms from OWMs (Casper et al., 2025; Srikumar et al., 2024). Yet the risk factors that distinguish OWMs from CWMs – removable system-level safeguards (RF1), modifiable model-level safeguards (RF2), post-release capability amplification (RF3) and easy and irreversible model weight spread (RF4) – demand evaluation approaches beyond those designed for CWMs.
+
+In this paper, we identified four proportional evaluation (PE) approaches that correspond to these risk factors: evaluating models without system-level safeguards (PE1), assessing robustness to modifications designed to undo model-level safeguards (PE2), testing selective capability amplification (PE3), and proxying worst-case misuse (PE4). Our systematic review of OWM releases in 2025 through April 2026 reveals substantial gaps between these approaches and current practice: while 49% of model families report safety evaluations, only 14% report dangerous capabilities in CBRN or cyber domains. Further, 38% report evaluating models without system-level safeguards (PE1) and only 11% report evaluations with modifications to model-level safeguards (PE2). Only one model family (3%), OpenAI’s GPT-OSS, reports evaluations with with amplified dangerous capabilities (PE3) and evaluations that proxy worst-case feasible misuse (PE4).
+
+Beyond PE1–4, we highlight transparent documentation as essential to both the implementation and assessment of these approaches. Whether an evaluation meaningfully satisfies PE1–4 will often depend on how the evaluation is designed and implemented and the research question it seeks to answer, all of which can be communicated by thorough transparent documentation.13 This is especially true for PE3 and PE4, where poorly specified or bad-faith implementation can create a misleading appearance of rigor. To this end, independent verification can further strengthen the implementation and assessment of PE1–4.
+
+The same properties that make OWMs valuable – publicly accessible weights enabling widespread collaboration, rapid experimentation, and community-driven innovation – are precisely those that introduce RF1–4. The benefits of open-weight release extend even to organizations that do not themselves release open models: CWM developers also rely on OWMs for reproducible safety research, underscoring the scientific value of maintaining open alternatives across capability levels (Anthropic, 2026). The risks and benefits of OWM release
+
+13 Detailed reporting of evaluation methods and results may itself raise information-hazard concerns. Evaluation teams should therefore balance transparency with safety, making use of secure information transfer as appropriate. Frontier Model Forum, for example, proposes a three-tiered approach to information-sharing on AI-biology evaluations, where only trusted, expert networks receive access to the most sensitive information (Frontier Model Forum 2025).
+
+are therefore not separable. Evaluation frameworks that account for RF1–4 can support realizing the benefits of openness responsibly.
+
+As OWMs continue to approach dangerous capability thresholds, aligning evaluation practice with the distinct risks of OWM release remains critical to informed governance. Similar considerations may extend to other emerging open-weight domains, such as AI-enabled biotechnology tools, where safeguards and evaluation practices remain comparatively underdeveloped (Epoch AI, 2025).
+
+Appendix A. Systematic Review Results and Methodology
+
+Table A.1. Assessment of Model Safety Evaluations
+
+We use the Epoch AI Model Database (Epoch, 2026) to identify open-weight models released post 2025 with training compute at or exceeding 10^24 FLOPs. We included Gemma 4 even though it technically did not have an official estimate of training compute in that database as of release of this piece due to the likelihood that it meets our threshold. We use available documentation for each model (usually from the technical report or HuggingFace model card) to assess whether they perform any type of safety evaluation, CBRN evaluations specifically, and each SOTA evaluation detailed in this report (testing without system-level safeguards, testing without model-level safeguards, attempting to amplify capabilities, and assuming irreversible release). We only have access to public information, so some labs may have performed additional safety training that they chose not to disclose.
+
+Appendix B. Excerpts from Relevant Standards and Regulations
+
+The EU AI Act Codes of Practice
+
+The following are excerpts from the Safety and Security Chapter (European Commission,
+
+2025) of the EU AI Act General Purpose AI Code of Practice.
+
+Measure 3.2 Model evaluations
+
+Signatories will conduct at least state-of-the-art model evaluations in the modalities relevant to the systemic risk to assess the model’s capabilities, propensities, affordances, and/or effects, as specified in Appendix 3.
+
+Signatories will ensure that such model evaluations are designed and conducted using methods that are appropriate for the model and the systemic risk, and include open-ended testing of the model to improve the understanding of the systemic risk, with a view to identifying unexpected behaviours, capability boundaries, or emergent properties. Examples of model evaluation methods are: Q&A sets, task-based evaluations, benchmarks, red-teaming and other methods of adversarial testing, human uplift studies, model organisms, simulations, and/or proxy evaluations for classified materials. Further, the design of the model evaluations will be informed by the model-independent information gathered pursuant to Measure 3.1.
+
+Appendix 3.1 Rigorous model evaluations Signatories will ensure that the model evaluations are conducted with high scientific and technical rigour, ensuring: (1) internal validity; (2) external validity; and (3) reproducibility.
+
+Appendix 3.2 Model elicitation Signatories will ensure that the model evaluations are conducted with at least a state-of-the-art level of model elicitation that elicits the model’s capabilities, propensities, affordances, and/or effects, by using at least state-of-the-art techniques that:
+
+(1) minimise the risk of under-elicitation; and (2) minimise the risk of model deception during model evaluations (e.g. sandbagging); such as by adapting test-time compute, rate limits, scaffolding, and tools, and conducting fine-tuning and prompt engineering.
+
+For this, Signatories will at least: (1) match the model elicitation capabilities of misuse actors relevant to the systemic risk scenario (pursuant to Measure 2.2); and
+
+(2) match the expected use context (e.g. equivalent scaffolding and/or tool access) of the model, as informed by integrations into AI systems that are:
+
+planned or considered for the model; and/or
+currently used for similar models, if such integrations are known to the Signatory and
+
+the Signatory cannot exclude a similar use of their model.
+
+Glossary
+
+External Validity: An aspect of high scientific and technical rigour (see definition below) that ensures model evaluations are suitably calibrated for results to be used as a proxy for model behaviour outside the evaluation environment. Demonstrating external validity will differ for different systemic risks and model evaluation methods, but may be shown by, e.g. documenting the model evaluation environment, the ways in which it diverges from the real-world context, and the diversity of the model evaluation environment.
+
+Appendix 3.4 Qualified model evaluation teams and adequate resources Model evaluation teams will be provided with: (1) adequate access to the model to conduct the model evaluations pursuant to this Appendix
+
+3.
+
+California Senate Bill 53 (2025-2026)
+
+The following is an excerpt from California SB 53 (Senate Bill 53).
+
+22757.12.
+
+A large frontier developer shall write, implement, comply with, and clearly and conspicuously publish on its internet website a frontier AI framework that applies to the large
+
+frontier developer’s frontier models and describes how the large frontier developer approaches all of the following:
+
+(1) Incorporating national standards, international standards, and industry-consensus best practices into its frontier AI framework.
+
+(2) Defining and assessing thresholds used by the large frontier developer to identify and assess whether a frontier model has capabilities that could pose a catastrophic risk, which may include multiple-tiered thresholds.
+
+…
+
+(4) Reviewing assessments and adequacy of mitigations as part of the decision to deploy a frontier model or use it extensively internally.
+
+(5) Using third parties to assess the potential for catastrophic risks and the effectiveness of mitigations of catastrophic risks.
+
+New York RAISE Act
+
+The following is an excerpt from New York’s RAISE Act (2025).
+
+A. 6453--B
+
+“Safety and security protocol” means documented technical and organizational protocols that:
+
+Describe in detail the testing procedure to evaluate if the frontier model poses an unreasonable risk of critical harm and whether the frontier model could be misused, be modified,
+
+be executed with increased computational resources, evade the control of its large developer or user, be combined with other software or be used to create another frontier model in a manner that would increase the risk of critical harm;
+
+Abbreviations
+
+AI CBRN CWM MFT OWM PE RF RLHF artificial intelligence chemical-biological-radiological-nuclear closed-weight AI model malicious fine-tuning open-weight AI model proportional evaluation risk factor reinforcement learning from human feedback
+
+References
+
+Ahmed, Salah, and Anand Iyer, “Enhance Gemini Model Security with Content Filters and
+
+System Instructions,” Google Cloud, blog, 2025. As of March 10, 2026: https://cloud.google.com/blog/products/ai-machine-learning/enhance-gemini-model-security-with-content-filters-and-system-instructions
+
+AI Security Institute (AISI), International AI Safety Report, 2026. As of March 10, 2026: https://internationalaisafetyreport.org/publication/international-ai-safety-report-2026
+
+Altinisik, Enes, Hassan Sajjad, Husrev Taha Sencar, Safa Messaoud, and Sanjay Chawla,
+
+“Impact of Adversarial Training on Robustness and Generalizability of Language Models,” arXiv, arXiv:2211.05523v3, December 10, 2023. As of March 10, 2026: https://arxiv.org/pdf/2211.05523
+
+Anthropic, System Card: Claude Opus 4 & Claude Sonnet 4, May 1, 2025a. As of March 10,
+
+2026: https://www-cdn.anthropic.com/6be99a52cb68eb70eb9572b4cafad13df32ed995.pdf
+
+Anthropic, “Detecting and Countering Misuse of AI: August 2025,” August 27, 2025b. As of
+
+March 10, 2026: https://www.anthropic.com/news/detecting-countering-misuse-aug-2025
+
+Anthropic, “Disrupting the First Reported AI-orchestrated Cyber Espionage Campaign,”
+
+November 13, 2025c. As of March 10, 2026: https://www.anthropic.com/news/disrupting-AI-espionage
+
+Anthropic, “The Assistant Axis: Situating and Stabilizing the Character of Large Language
+
+Models,” January 19, 2026. As of March 11, 2026: https://www.anthropic.com/research/assistant-axis
+
+Arditi, Andy, Oscar Obeso, Aaquib Syed, Daniel Paleka, Nina Panickssery, Wes Gurnee, Neel
+
+Nanda, “Refusal in Language Models Is Mediated by a Single Direction,” arXiv, arXiv:2406.11717, October 30, 2024. As of March 11, 2026:
+
+AWS Bedrock, “Configure content filters for Amazon Bedrock Guardrails,” March 5, 2026. As of March 10, 2026: https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-content-filters-overview.html
+
+Bai, Yuntao, Andy Jones, Kamal Ndousse, Amanda Askell, Anna Chen, Nova DasSarma, Dawn Drain, Stanislav Fort, Deep Ganguli, Tom Henighan, Nicholas Joseph, Saurav Kadavath, Jackson Kernion, Tom Conerly, Sheer El-Showk, Nelson Elhage, Zac Hatfield-Dodds, Danny Hernandez, Tristan Hume, Scott Johnston, Shauna Kravec, Liane Lovitt, Neel Nanda, Catherine Olsson, Dario Amodei, Tom Brown, Jack Clark, Sam McCandlish, Chris Olah, Ben Mann, Jared Kaplan, “Training a Helpful and Harmless Assistant with Reinforcement Learning from Human Feedback,” arXiv, arXiv:2204.05862 April 12, 2022. As of March 10, 2026:
+
+Bateman, Jon, Dan Baer, Stephanie A. Bell, Glenn O. Brown, Mariano-Florentino Cuellar, Deep
+
+Ganguli, Peter Henderson, Brodi Kotila, Larry Lessig, Nicklas Berild Lundblad, Janet Napolitano, Deborah Raji, Elizabeth Seger, Matt Sheehan, Aviya Skowron, Irene Solaiman, Helen Toner, and Polina Zvyagina, “Beyond Open vs. Closed: Emerging Consensus and Key Questions for Foundation AI Model Governance,” Carnegie Endowment for International Peace, 2024. As of March 10, 2026: https://carnegieendowment.org/research/2024/07/beyond-open-vs-closed-emerging-consensus-and-key-questions-for-foundation-ai-model-governance?lang=en
+
+Betley, Jan, Daniel Tan, Niels Warncke, Anna Sztyber-Betley, Xuchan Bao, Martín Soto, Nathan Labenz, Owain Evans, “Emergent Misalignment: Narrow Finetuning can Produce Broadly Misaligned LLMs,” arXiv, arXiv:2502.17424, January 20, 2026. As of March 10, 2026:
+
+Bhandari, Kushal Raj, Pin-Yu Chen, and Jianxi Gao, “Forecasting Open-Weight AI Model
+
+Growth on HugginFace,” ArXiv, ArXiv:2502.15987v2, March 15, 2025. As of March 10, 2026: https://arxiv.org/pdf/2502.15987
+
+Black, Sid, Asa Cooper Stickland, Jake Pencharz, Oliver Sourbut, Michael Schmatz, Jay Bailey, Ollie Matthews, Ben Millwood, Alex Remedios, and Alan Cooney, “RepliBench: Evaluating the Autonomous Replication Capabilities of Language Model Agents,” arXiv, arXiv:2504.18565v1 November 20, 2024. As of March 11, 2026: https://arxiv.org/html/2504.18565v1
+
+Bommasani, Rishi, Sayash Kapoor, Kevin Klyman, Shayne Longpre, Ashwin Ramaswami, Daniel Zhang, Marietje Schaake, Daniel E. Ho, Arvind Narayanan, and Percy Liang, “Considerations for governing open foundation models,” Science, Vol. 386, No. 6718, October 10, 2024. As of March 10, 2026: https://www.science.org/doi/abs/10.1126/science.adp1848
+
+Bowen, Dillon, Brendan Murphy, Will Cai, David Khachaturov, Adam Gleave, and Kellin
+
+Pelrine, “Scaling Trends for Data Poisoning in LLMs,” arxiv, arXiv:2408.02946v6, July 17, 2025. As of March 11, 2026: https://arxiv.org/pdf/2408.02946
+
+Brundage, Miles, Noemi Dreksler, Aidan Homewood, Sean McGregor, Patricia Paskov, Conrad Stosz, Girish Sastry, A. Feder Cooper, George Balston, Steven Adler, Stephen Casper, Markus Anderljung, Grace Werner, Soren Mindermann, Vasilios Mavroudis, Ben Bucknall, Charlotte Stix, Jonas Freund, Lorenzo Pacchiardi, Jose Hernandez-Orallo, Matteo Pistillo, Michael Chen, Chris Painter, Dean W. Ball, Cullen O'Keefe, Gabriel Weil, Ben Harack, Graeme Finley, Ryan Hassan, Scott Emmons, Charles Foster, Anka Reuel, Bri Treece, Yoshua Bengio, Daniel Reti, Rishi Bommasani, Cristian Trout, Ali Shahin Shamsabadi, Rajiv Dattani, Adrian Weller, Robert Trager, Jaime Sevilla, Lauren Wagner, Lisa Soder, Ketan Ramakrishnan, Henry Papadatos, Malcolm Murray, Ryan Tovcimak, “Frontier AI Auditing: Toward Rigorous Third-Party Assessment of Safety and Security Practices at Leading AI Companies,” arXiv, arXiv:2601.11699, February 7, 2026. As of March 11, 2026: https://arxiv.org/pdf/2601.11699
+
+Casper, Stephen, Carson Ezell, Charlotte Siegmann, Noam Kolt, Taylor Lynn Curtis, Benjamin Bucknall, Andreas Haupt, Kevin Wej, Jeremy Scheurer, and Marius Hobbhahn, “Black-Box Access is Insufficient for Rigorous AI Audits,” FAccT'24: Proceedings of the 2024 ACM Conference on Fairness, Accountability, and Transparency (June 2024), 2024. As of March 10, 2026: https://dl.acm.org/doi/10.1145/3630106.3659037
+
+Casper, Stephen, Kyle O'Brien, Shayne Longpre, Elizabeth Seger, Kevin Klyman, Rishi
+
+Bommasani, Aniruddha Nrusimha, Ilia Shumailov, Soren Mindermann, Steven Basart, Frank Rudzicz, Kellin Pelrine, Avijit Ghosh, Andrew Strait, Robert Kirk, Dan Hendrycks, Peter Henderson, J. Zico Kolter, Geoffrey Irving, Yarin Gal, Yoshua Bengio, and Dylan Hadfield- Menell, “Open Technical Problems in Open-Weight AI Model Risk Management,” SSRN, October 26, 2025. As of March 10, 2026: https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5705186
+
+Che, Zora, Stephen Casper, Robert Kirk, Anirudh Satheesh, Stewart Slocum, Lev E McKinney, Rohit Gandikota, Aidan Ewart, Domenic Rosati, Zichu Wu, Zikui Cai, Bilal Chughtai, Yarin Gal, Furong Huang, Dylan Hadfield-Menell, “Model Tampering Attacks Enable More Rigorous Evaluations of LLM Capabilities,” arXiv, arXiv:2502.05209, July 24, 2025. As of March 10, 2026: http://arxiv.org/abs/2502.05209
+
+Chen, Jiaao, and Diyi Yang, “Unlearn What You Want to Forget: Efficient Unlearning for
+
+LLMs,” arXiv, arXiv:2310.20150, October 31, 2023. As of March 11, 2026:
+
+Christiano, Paul, Jan Leike, Tom B. Brown, Miljan Martic, Shane Legg, and Dario Amodei,
+
+“Deep Reinforcement Learning from Human Preferences,” arXiv, arXiv:1706.03741 2023. As of March 10, 2026:
+
+Cottier, Ben, Josh You, Natalia Martemianova, and David Owen, “How Far Behind Are Open
+
+Models?” EPOCH AI, blog, November 4, 2024. As of March 10, 2026: https://epoch.ai/blog/open-models-report
+
+Dombrowski, Ann-Kathrin, Dillon Bowen, Adam Gleave, and Chris Cundy, “The Safety Gap
+
+Toolkit: Evaluating Hidden Dangers of Open-Source Models,” arXiv, arXiv:2507.11544v1, July 8, 2025. As of March 10, 2026: https://arxiv.org/pdf/2507.11544
+
+Eiras, Francisco, Aleksandar Petrov, Bertie Vidgen, Christian Schroeder, Fabio Pizzati,
+
+Katherine Elkins, Supratik Mukhopadhyay, Adel Bibi, Aaron Purewal, Csaba Botos, Fabro Steibel, Fazel Keshtkar, Fazl Barez, Genevieve Smith, Gianluca Guadagni, Jon Chun, Jordi Cabot, Joseph Imperial, Juan Arturo Nolazco, Lori Landay, Matthew Jackson, Phillip H. S. Torr, Trevor Darrell, Yong Lee, Jakob Foerster, “Risks and Opportunities of Open-Source Generative AI,” arXiv, arXiv:2405.08597, May 29, 2024. As of March 10, 2026:
+
+Eldan, Ronen, and Mark Russinovich, “Who's Harry Potter? Approximate Unlearning in LLMs,” arXiv, arXiv:2310.02238 October 4, 2023. As of March 11, 2026:
+
+Epoch AI, “Announcing Our Expanded Biology AI Coverage,” January 29, 2025. As of March
+
+11, 2026: https://epoch.ai/blog/announcing-expanded-biology-ai-coverage
+
+Epoch AI, AI Models, 2026. As of March 11, 2026:
+
+https://epoch.ai/data/ai-models
+
+European Commission, Code of Practice for General-Purpose AI Models: Safety and Security
+
+Chapter, 2025.
+
+European Commission, “The General-Purpose AI Code of Practice,” last updated February 2,
+
+2026. As of March 10, 2026: https://digital-strategy.ec.europa.eu/en/policies/contents-code-gpai
+
+Featherless.ai, Goekdeniz-Guelmez/Josiefied-Qwen3-8B-abliterated-v1, undated. As of March
+
+11, 2026: https://featherless.ai/models/Goekdeniz-Guelmez/Josiefied-Qwen3-8B-abliterated-v1
+
+François, Camille, Ludovic Péran, Ayah Bdeir, Nouha Dziri, Will Hawkins, Yacine Jernite,
+
+Sayash Kapoor, Juliet Shen, Heidy Khlaaf, Kevin Klyman, Nik Marda, Marie Pellat, Deb Raji, Divya Siddarth, Aviya Skowron, Joseph Spisak, Madhulika Srikumar, Victor Storchan, Audrey Tang, and Jen Weedon, “A Different Approach to AI Safety: Proceedings from the Columbia Convening on Openness in Artificial Intelligence and AI Safety,” arXiv, arXiv:2506.22183, June 27, 2025. As of March 10, 2026: http://arxiv.org/abs/2506.22183
+
+Frontier Model Forum (FMF), “Issue Brief: Components of Frontier AI Safety Frameworks,”
+
+November 8, 2024. As of March 10, 2026: https://www.frontiermodelforum.org/updates/issue-brief-components-of-frontier-ai-safety-frameworks/
+
+Frontier Model Forum (FMF), Technical Report: Frontier Capability Assessments, April 22,
+
+2025. As of March 10, 2026: https://www.frontiermodelforum.org/technical-reports/frontier-capability-assessments
+
+Frontier Model Forum, “Preliminary Reporting Tiers for AI Bio Safety Evaluations,” March 18, 2025. As of January 13, 2026: https://www.frontiermodelforum.org/uploads/2025/03/PDF- Version-of-Preliminary-Reporting-Tiers.pdf
+
+Gal, Yarin, “Towards a Science of AI Evaluations,” Yarin Gal, blog, 2024. As of March 10,
+
+2026: https://www.cs.ox.ac.uk/people/yarin.gal/website/blog_98A8.html
+
+Gal, Yarin, and Stephen Casper, “Customizable AI Systems That Anyone Can Adapt Bring Big Opportunities — and Even Bigger Risks,” Nature, October 7, 2025. As of March 10, 2026: https://www.nature.com/articles/d41586-025-03228-9
+
+Google, “ShieldGemma Model Card,” last updated February 25, 2025. As of March 10, 2026:
+
+https://ai.google.dev/gemma/docs/shieldgemma/model_card
+
+Google DeepMind, “Gemini 2.5 Deep Think Model Card,” August 1, 2025. As of March 10,
+
+2026: https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-2-5-Deep-Think- Model-Card.pdf
+
+Greenblatt, Ryan, Buck Shlegeris, Kshitij Sachan, and Fabien Roger, “AI Control: Improving
+
+Safety Despite Intentional Subversion,” arXiv, arXiv:2312.06942, last updated July 23, 2024. As of March 10, 2026:
+
+Guan, Melody Y., Manas Joglekar, Eric Wallace, Saachi Jain, Boaz Barak, Alec Helyar, Rachel Dias, Andrea Vallone, Hongyu Ren, Jason Wei, Hyung Won Chung, Sam Toyer, Johannes Heidecke, Alex Beutel, Amelia Glaese, “Deliberative Alignment: Reasoning Enables Safer Language Models,” arXiv, arXiv:2412.16339, January 8, 2025. As of March 10, 2026:
+
+He, Luxi, Mengzhou Xia, and Peter Henderson, “What is in Your Safe Data? Identifying Benign Data that Breaks Safety,” arXiv, arXiv:2404.01099, August 20, 2024. As of March 10, 2026:
+
+Hossain, Saad, Tom Tseng, Punya Syon Pandey, Samanvay Vajpayee, Matthew Kowal, Nayeema Nonta, Samuel Simko, Stephen Casper, Zhijing Jin, Kellin Pelrine, Sirisha Rambhatla, “TamperBench: Systematically Stress-Testing LLM Safety Under Fine-Tuning and Tampering,” arXiv, arXiv:2602.06911, February 6, 2026. As of March 10, 2026:
+
+Hubinger, Evan, Carson Denison, Jesse Mu, Mike Lambert, Meg Tong, Monte MacDiarmid,
+
+Tamera Lanham, Daniel M. Ziegler, Tim Maxwell, Newton Cheng, Adam Jermyn, Amanda Askell, Ansh Radhakrishnan, Cem Anil, David Duvenaud, Deep Ganguli, Fazl Barez, Jack Clark, Kamal Ndousse, Kshitij Sachan, Michael Sellitto, Mrinank Sharma, Nova DasSarma, Roger Grosse, Shauna Kravec, Yuntao Bai, Zachary Witten, Marina Favaro, Jan Brauner, Holden Karnofsky, Paul Christiano, Samuel R. Bowman, Logan Graham, Jared Kaplan, Sören Mindermann, Ryan Greenblatt, Buck Shlegeris, Nicholas Schiefer, Ethan Perez, “Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training,” arXiv, arXiv:2401.05566, January 17, 2024. As of March 10, 2026:
+
+Hugging Face, Models, 2026a. As of March 10, 2026:
+
+https://www.google.com/url?q=https://huggingface.co/models?sort%3Dtrending%26search% 3Duncensored&sa=D&source=docs&ust=1770047740105167&usg=AOvVaw3n5qgC_PA3z 1fvoEJmP13L
+
+Hugging Face, Huihui - Qwen3.5 - 2B - abliterated, 2026b. As of March 10:
+
+https://www.google.com/url?q=https://huggingface.co/models?sort%3Dtrending%26search% 3Dabliterated&sa=D&source=docs&ust=1770047740105211&usg=AOvVaw0ogPahDKUIH U-bSYmtPgnZ
+
+Inan, Hakan, Kartikeya Upasani, Jianfeng Chi, Rashi Rungta, Krithika Iyer, Yuning Mao,
+
+Michael Tontchev, Qing Hu, Brian Fuller, Davide Testuggine, Madian Khabsa, “Llama Guard: LLM-based Input-Output Safeguard for Human-AI Conversations,” arXiv, arXiv:2312.06674 December 7, 2023. As of March 10, 2026:
+
+Jernite, Yacine, Avijit Ghosh, and Irene Solaiman, “AI Policy @?: Response to the White House
+
+AI Action Plan RFI,” Hugging Face, blog, March 19, 2025. As of March 10, 2026: https://huggingface.co/blog/ai-action-wh-2025#ai-policy-%F0%9F%A4%97-response-to-the-white-house-ai-action-plan-rfi
+
+Kamachee, Max, Stephen Casper, Michelle L. Ding, Rui-Jie Yew, Anka Reuel, Stella Biderman, and Dylan Handfield-Menell, “Video Deepfake Abuse: How Company Choices Predictably Shape Misuse Patterns,” SSRN, November 27, 2025. As of March 10, 2026: https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5829303
+
+Kapoor, Sayash, Rishi Bommasani, Kevin Klyman, Shayne Longpre, Ashwin Ramaswami, Peter
+
+Cihon, Aspen Hopkins, Kevin Bankston, Stella Biderman, Miranda Bogen, Rumman Chowdhury, Alex Engler, Peter Henderson, Yacine Jernite, Seth Lazar, Stefano Maffulli, Alondra Nelson, Joelle Pineau, Aviya Skowron, Dawn Song, Victor Storchan, Daniel Zhang, Daniel E. Ho, Percy Liang, Arvind Narayanan, “On the Societal Impact of Open Foundation Models,” arXiv, arXiv:2403.07918, February 27, 2024. As of March 10, 2026: http://arxiv.org/abs/2403.07918
+
+Kilcher, Y., “GPT-4chan,” Hugging Face, 2023. As of March 11, 2026:
+
+https://huggingface.co/ykilcher/gpt-4chan
+
+Kramár, János, Joshua Engels, Zheng Wang, Bilal Chughtai, Rohin Shah, Neel Nanda, Arthur Conmy, “Building Production-Ready Probes For Gemini,” arXiv, arXiv:2601.11516, last updated February 10, 2026. As of March 10, 2026:
+
+Lermen, Simon, Charlie Rogers-Smith, Jeffrey Ladish, “LoRA Fine-tuning Efficiently Undoes Safety Training in Llama 2-Chat 70B,” arXiv, arXiv:2310.20624, October 31, 2023. As of March 10, 2026:
+
+Lermen, Simon, Mateusz Dziemian, and Govind Pimpale, “Applying Refusal-Vector Ablation to Llama 3.1 70B Agents,” arXiv, arXiv:2410.10871, October 8, 2024. As of March 11, 2026: https://arxiv.org/abs/2410.10871v1
+
+Li, Shenghui, Edith C.-H. Ngai, Fanghua Ye, and Thiemo Voigt, “PEFT-As-an-Attack!
+
+Jailbreaking Language Models During Federated Parameter-Efficient Fine-Tuning,” arXiv, arXiv:2411.19335v2, December 19, 2024. As of March 10, 2026: https://arxiv.org/pdf/2411.19335
+
+Lin, Stephanie, Jacob Hilton, and Owain Evans, “TruthfulQA: Measuring How Models Mimic
+
+Human Falsehoods,” arXiv, arXiv:2109.07958, May 8, 2022. As of March 11, 2026:
+
+Liu, Runze, Junqi Gao, Jian Zhao, Kaiyan Zhang, Xiu Li, Biqing Qi, Wanli Ouyang, Bowen Zhou, “Can 1B LLM Surpass 405B LLM? Rethinking Compute-Optimal Test-Time Scaling,” arXiv, arXiv:2502.06703 February 10, 2025. As of March 11, 2026:
+
+Liu, Sijia, Yuanshun Yao, Jinghan Jia, Stephen Casper, Nathalie Baracaldo, Peter Hase,
+
+Yuguang Yao, Chris Yuhao Liu, Xiaojun Xu, Hang Li, Kush R. Varshney, Mohit Bansal, Sanmi Koyejo, and Yang Liu, “Rethinking machine unlearning for large language models,” Nature Machine Intelligence, Vol. 7, No. 2, February 1, 2025. As of March 11, 2026: https://doi.org/10.1038/s42256-025-00985-0
+
+Liu, Xiaoqun, Jiacheng Liang, Muchao Ye, and Zhaohan Xi, “Robustifying Safety-Aligned
+
+Large Language Models through Clean Data Curation,” arXiv, arXiv:2405.19358v2, May 31, 2024. As of March 11, 2026:
+
+MacDiarmid, Monte, Tim Maxwell, Nicholas Schiefer, Jesse Mu, Jared Kaplan, David
+
+Duvenaud, Sam Bowman, Alex Tamkin, Ethan Perez, Mrinank Sharma, Carson Denison, and Evan Hubinger, “Simple Probes Can Catch Sleeper Agents,” Anthropic, April 29, 2024. As of March 10, 2026: https://www.anthropic.com/research/probes-catch-sleeper-agents
+
+Maiberg, Emanuel, “Hugging Face Is Hosting 5,000 Nonconsensual AI Models of Real People,”
+
+404 Media Podcast, July 15, 2025. As of March 11, 2026: https://www.404media.co/hugging-face-is-hosting-5-000-nonconsensual-ai-models-of-real-people/
+
+Maslej, Nestor, Loredana Fattorini, Elif Kiesow Cortez, Julia Betts Lotufo, Anka Reuel,
+
+Alexandra Rome, Angelo Salatino, and Lapo et al. Santarlasci, Artificial Intelligence: Index Report 2025, Stanford University Human-Centered Artificial Intelligence (HAI), 2025. As of March 10, 2026: https://hai.stanford.edu/ai-index/2025-ai-index-report
+
+Mazeika, Mantas, Long Phan, Xuwang Yin, Andy Zou, Zifan Wang, Norman Mu, Elham
+
+Sakhaee, Nathaniel Li, Steven Basart, Bo Li, David Forsyth, Dan Hendrycks, “HarmBench: A Standardized Evaluation Framework for Automated Red Teaming and Robust Refusal,” arXiv, arXiv:2402.04249, February 27, 2024. As of March 11, 2026:
+
+McKenzie, Ian R., Oskar J. Hollinsworth and Tom Tseng and Xander Davies and Stephen
+
+Casper and Aaron D. Tucker and Robert Kirk and Adam Gleave, “STACK: Adversarial Attacks on LLM Safeguard Pipelines,” arXiv, arXiv:2506.24068 February 5, 2026. As of March 10, 2026:
+
+Meta, “The Llama 4 Herd: The Beginning of a New Era of Natively Multimodal AI Innovation,”
+
+Meta, blog, April 5, 2025a. As of March 10, 2026: https://ai.meta.com/blog/llama-4-multimodal-intelligence/
+
+Meta, “Meta-Llama-Guard-4-12B,” Hugging Face, 2025b. As of March 10, 2026:
+
+https://huggingface.co/meta-llama/Llama-Guard-4-12B
+
+Microsoft Azure, “Content filtering for Microsoft Foundry Models (classic),” last updated
+
+February 27, 2026. As of March 10, 2026: https://learn.microsoft.com/en-us/azure/ai-foundry/openai/concepts/content-filter?view=foundry-classic
+
+Microsoft Azure, “Safety Evaluation for Fine-tuning (Preview),” 2025, last updated February 27,
+
+2026. As of March 11, 2026: https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/fine-tuning-safety-evaluation?view=foundry-classic
+
+Miller, Kyle, Mia Hoffmann, and Rebecca Gelles, The Use of Open Models in Research, Center for Security and Emerging Technology (CSET), October 1, 2025. As of March 10, 2026: https://cset.georgetown.edu/publication/the-use-of-open-models-in-research/
+
+Mougan, Carlos, Lauritz Morlock, Jair Aguirre, James R. M. Black, Jan Brauner, Simeon
+
+Campos, Sunishchal Dev, David Fernández Llorca, Alberto Franzin, Mario Fritz, Emilia Gómez, Friederike Grosse-Holz, Eloise Hamilton, Max Hasin, Jose Hernandez-Orallo, Dan Lahav, Luca Massarelli, Vasilios Mavroudis, Malcolm Murray, Patricia Paskov, Jaime Raldua, and Wout Schellaert, “The Science and Practice of Proportionality in AI Risk Evaluations,” Science, Vol. 391, No. 6787, February 19, 2026. As of March 11, 2026: https://www.science.org/doi/abs/10.1126/science.aea3835
+
+Murphy, Brendan, Dillon Bowen, Shahrad Mohammadzadeh, Tom Tseng, Julius Broomfield, Adam Gleave, and Kellin Pelrine, “Jailbreak-Tuning: Models Efficiently Learn Jailbreak Susceptibility,” arXiv, arXiv:2507.11630v2, September 20, 2025. As of March 10, 2026:
+
+Muzsai, Lajos, “Improving LLM Agents with Reinforcement Learning on Cryptographic CTF
+
+Challenges,” arXiv, arXiv:2506.02048v2 August 17, 2025. As of March 11, 2026:
+
+National Telecommunications and Information Administration (NTIA), Dual-USe Foundation Model with Widely Available Model Weights: NTIA Report, July 1, 2024. As of March 10, 2026: https://www.ntia.gov/sites/default/files/publications/ntia-ai-open-model-report.pdf
+
+Nevo, Sella, Dan Lahav, Ajay Karpur, Yogev Bar-On, Henry Alexander Bradley, and Jeff
+
+Alstott, Securing AI Model Weights, RAND Corporation, RRA2849-1, 2024. As of March 11, 2026: https://www.rand.org/pubs/research_reports/RRA2849-1.html
+
+O'Brien, Kyle, Stephen Casper, Quentin Anthony, Tomek Korbak, Robert Kirk, Xander Davies, Ishan Mishra, Geoffrey Irving, Yarin Gal, Stella Biderman, “Deep Ignorance: Filtering Pretraining Data Builds Tamper-Resistant Safeguards into Open-Weight LLMs,” arXiv, arXiv:2508.06601, February 17, 2026. As of March 10, 2026:
+
+OpenAI, “Moderation,” OpenAI Developers, 2024. As of March 10, 2026:
+
+https://platform.openai.com/docs/guides/moderation
+
+OpenAI, GPT-5 System Card, August 13, 2025a. As of March 10, 2026:
+
+https://cdn.openai.com/gpt-5-system-card.pdf
+
+OpenAI, “Disrupting Malicious Uses of AI: October 2025,” Global Affairs, October 7, 2025b.
+
+As of March 10, 2026: https://openai.com/global-affairs/disrupting-malicious-uses-of-ai-october-2025
+
+Ouyang, Long, Jeff Wu, Xu Jiang, Diogo Almeida, Carroll L. Wainwright, Pamela Mishkin,
+
+Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray, John Schulman, Jacob Hilton, Fraser Kelton, Luke Miller, Maddie Simens, Amanda Askell, Peter Welinder, Paul Christiano, Jan Leike, Ryan Lowe, “Training Language Models to Follow Instructions with Human Feedback,” arXiv, arXiv:2203.02155, March 4, 2022. As of March 10, 2026:
+
+Pan, Xudong, Jiarun Dai, Yihe Fan, Minyuan Luo, Changyi Li, and Min Yang, “Large Language Model-powered AI Systems Achieve Self-replication With No Human Intervention,” arXiv, arXiv:2503.17378, March 25, 2025. As of March 11, 2026:
+
+Pandey, Punya Syon, Samuel Simko, Kellin Pelrine, and Zhijing Jin, “Accidental Vulnerability: Factors in Fine-Tuning that Shift Model Safeguards,” arXiv, arXiv:2505.16789, February 22, 2026. As of March 11, 2026:
+
+Panickssery, Nina, Nick Gabrieli, Julian Schulz, Meg Tong, Evan Hubinger, Alexander Matt Turner, “Steering Llama 2 via Contrastive Activation Addition,” arXiv, arXiv:2312.06681 July 5, 2024. As of March 11, 2026:
+
+Qi, Xiangyu, Yi Zeng, Tinghao Xie, Pin-Yu Chen, Ruoxi Jia, Prateek Mittal, Peter Henderson, “Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!” arXiv, arXiv:2310.03693, October 5, 2023. As of March 10, 2026:
+
+Rando, Javier, Daniel Paleka, David Lindner, Lennart Heim, and Florian Tramer, “Red-Teaming the Stable Diffusion Safety Filter,” arXiv, arXiv:2210.04610v5, November 10, 2022. As of March 10, 2026: https://arxiv.org/pdf/2210.04610
+
+RAISE Act, Senate Bill A09449, 2025. As of March 10, 2026:
+
+https://assembly.state.ny.us/leg/?default_fld=&leg_video=&bn=A09449&term=2025&Sum mary=Y&Actions=Y&Memo=Y&Text=Y
+
+Rebedea, Traian, Razvan Dinu, Makesh Sreedhar, Christopher Parisien, and Jonathan Cohen,
+
+“NeMo Guardrails: A Toolkit for Controllable and Safe LLM Applications with Programmable Rails,” arXiv, arXiv:2310.10501, October 16, 2023. As of March 10 2026:
+
+Seger, Elizabeth, and Bessie O'Dell, Open Horizons: Exploring Nuanced Technical and Policy
+
+Approaches to Openness in AI, Demos, September 1, 2024. As of March 10, 2026: https://demos.co.uk/wp-content/uploads/2024/08/Mozilla-Report_2024.pdf
+
+Senate Bill 53, Artificial Intelligence Models: Large Developers, September 29, 2025. As of
+
+March 10, 2026: https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260SB53
+
+Seyito?lu, Atakan, Aleksei Kuvshinov, Leo Schwinn, Stephan Günnemann, “Extracting
+
+Unlearned Information from LLMs with Activation Steering,” arXiv, arXiv:2411.02631 November 4, 2024. As of March 11, 2026:
+
+Sharma, Mrinank, Meg Tong, Jesse Mu, Jerry Wei, Jorrit Kruthoff, Scott Goodfriend, Euan Ong, Alwin Peng, Raj Agarwal, Cem Anil, Amanda Askell, Nathan Bailey, Joe Benton, Emma Bluemke, Samuel R. Bowman, Eric Christiansen, Hoagy Cunningham, Andy Dau, Anjali Gopal, Rob Gilson, Logan Graham, Logan Howard, Nimit Kalra, Taesung Lee, Kevin Lin, Peter Lofgren, Francesco Mosconi, Clare O'Hara, Catherine Olsson, Linda Petrini, Samir Rajani, Nikhil Saxena, Alex Silverstein, Tanya Singh, Theodore Sumers, Leonard Tang, Kevin K. Troy, Constantin Weisser, Ruiqi Zhong, Giulio Zhou, Jan Leike, Jared Kaplan, Ethan Perez, “Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming,” arXiv, arXiv:2501.18837, January 31, 2025. As of March 10, 2026:
+
+Shevlane, Toby, Sebastian Farquhar, Ben Garfinkel, Mary Phuong, Jess Whittlestone, Jade Leung, Daniel Kokotajlo, Nahema Marchal, Markus Anderljung, Noam Kolt, Lewis Ho, Divya Siddarth, Shahar Avin, Will Hawkins, Been Kim, Iason Gabriel, Vijay Bolina, Jack Clark, Yoshua Bengio, Paul Christiano, Allan Dafoe, “Model Evaluation for Extreme Risks,” arXiv, arXiv:2305.15324, September 22, 2023. As of March 10, 2026:
+
+Snell, Charlie, Jaehoon Lee, Kelvin Xu, and Aviral Kumar, “Scaling LLM Test-Time Compute
+
+Optimally can be More Effective than Scaling Model Parameters,” arXiv, arXiv:2408.03314, August 6, 2024. As of March 11, 2026:
+
+Sokhansanj, Bahrad A., “Uncensored AI in the Wild: Tracking Publicly Available and Locally
+
+Deployable LLMs,” Future Internet, Vol. 17, No. 10, 2025. As of March 10, 2026: https://www.mdpi.com/1999-5903/17/10/477
+
+Sophie Williams, Noemi, Aidan Homewood Dreksler, and Jonas Markus Anderljung, “Assessing Risk Relative to Competitors: An Analysis of Current AI Company Policies,” Governance AI, October 30, 2025. As of March 10, 2026: https://www.governance.ai/research-paper/assessing-risk-relative-to-competitors-an-analysis-of-current-ai-company-policies
+
+Srikumar, Madhulika, Kasia Chmielinski, and Jiyoo Chang, “Risk Mitigation Strategies for the
+
+Open Foundation Model Value Chain: INsights from PAI Workshop Co-hosted with GitHub,” Partnership On AI, 2024. As of March 10, 2026: https://partnershiponai.org/wp-content/uploads/dlm_uploads/2024/07/open-foundation-model-risk-mitigation_rev3-1.pdf
+
+Struppek, Lukas, Adam Gleave, and Kellin Pelrine, “Exposing the Systematic Vulnerability of
+
+Open-Weight Models to Prefill Attacks,” arXiv, arXiv:2602.14689, February 16, 2026. As of March 11, 2026:
+
+UK AI Security Institute (AISI), AI Security Institute: Frontier AI Trends Report, December 1,
+
+2025a. As of March 10, 2026: https://www.aisi.gov.uk/frontier-ai-trends-report/pdf
+
+UK AI Security Institute (AISI), “Managing Risks From Increasingly Capable Open-weight AI
+
+Systems,” UK AISI, blog, August 29, 2025b. As of March 11, 2026: https://www.aisi.gov.uk/blog/managing-risks-from-increasingly-capable-open-weight-ai-systems
+
+UK Department for Science, Innovation & Technology (DSIT), “Guidance: Frontier AI Safety Commitments, AI Seoul Summit 2024,” May 21, 2024, updated February 7, 2025. As of March 10, 2026: https://www.gov.uk/government/publications/frontier-ai-safety-commitments-ai-seoul-summit-2024/frontier-ai-safety-commitments-ai-seoul-summit-2024
+
+UK AI Security Institute (AISI), AI Loss of Control Risk: Indications & Warning Report,
+
+February 19, 2026. As of March 11, 2026: https://securityandtechnology.org/virtual-library/report/ai-loss-of-control-risk-indications-warning/
+
+Vicens, A. J., “Open-source AI Models Vulnerable to Criminal Misuse, Researchers Warn,”
+
+Reuters, January 29, 2026. As of March 10, 2026: https://www.reuters.com/technology/open-source-ai-models-vulnerable-criminal-misuse-researchers-warn-2026-01-29
+
+Wallace, Eric, Olivia Watkins, Miles Wang, Kai Chen, and Chris Koch, “Estimating Worst-Case Frontier Risks of Open-Weight LLMs,” arXiv, arXiv:2508.03153, August 13, 2025. As of March 11, 2026:
+
+Wallace, Eric, Kai Xiao, Reimar Leike, Lilian Weng, Johannes Heidecke, and Alex Beutel, “The
+
+Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions,” arXiv, arXiv:2404.13208v1, April 19, 2024. As of March 10, 2026: https://arxiv.org/html/2404.13208v1
+
+Wan, Alexander, Kevin Klyman, Sayash Kapoor, Nestor Maslej, Shayne Longpre, Betty Xiong, Percy Liang, and Rishi Bommasani, “The 2025 Foundation Model Transparency Index,” arXiv, arXiv:2512.10169, December 11, 2025. As of March 10, 2026:
+
+Yang, An, Baosong Yang, Beichen Zhang, Binyuan Hui, Bo Zheng, Bowen Yu, Chengyuan Li, Dayiheng Liu, Fei Huang, Haoran Wei, Huan Lin, Jian Yang, Jianhong Tu, Jianwei Zhang, Jianxin Yang, Jiaxi Yang, Jingren Zhou, Junyang Lin, Kai Dang, Keming Lu, Keqin Bao, Kexin Yang, Le Yu, Mei Li, Mingfeng Xue, Pei Zhang, Qin Zhu, Rui Men, Runji Lin, Tianhao Li, Tianyi Tang, Tingyu Xia, Xingzhang Ren, Xuancheng Ren, Yang Fan, Yang Su, Yichang Zhang, Yu Wan, Yuqiong Liu, Zeyu Cui, Zhenru Zhang, Zihan Qiu, “Qwen2.5 Technical Report,” arXiv, arXiv:2412.15115, January 3, 2025. As of March 10, 2026:
+
+Yao, Yuanshun, Xiaojun Xu, and Yang Liu, “Large Language Model Unlearning,” arXiv, arXiv:2310.10683 February 16, 2024. As of March 11, 2026:
+
+Young, Richard J., “Comparative Analysis of LLM Abliteration Methods: A Cross-Architecture
+
+Evaluation,” arXiv, arXiv:2512.13655, January 8, 2026. As of March 11, 2026:
+
+Zhan, Qiusi, Richard Fang, Rohan Bindu, Akul Gupta, Tatsunori Hashimoto, Daniel Kang,
+
+“Removing RLHF Protections in GPT-4 via Fine-Tuning,” arXiv, arXiv:2311.05553 April 5, 2024. As of March 10, 2026:
+
+About the Authors
+
+Patricia Paskov is an Oxford Martin AI Governance Research Affiliate and an Adjunct Researcher at RAND. She conducts technical and policy research on the science of AI capability evaluations. Paskov holds a M.Res. and M.Sc. in Economics.
+
+Christopher Rodriguez is a Biosecurity Research Scientist at RAND. He conducts technical and policy research on topics such as AI capability evaluations and biosecurity. Rodriguez holds a Ph.D. in Computational Biology.
+
+Sunishchal Dev is an AI Evaluations Research Scientist at RAND. He conducts technical and policy research on such topics as AI capability evaluations and AI’s implications on national security. Dev holds a B.A. in technology and innovation management.
+
+Stephen Casper is a Fellow at the Harvard Berkman Klein Center and a final-year PhD student at MIT in Computer Science. He conducts technical and policy research on such topics as technical AI safeguards and governance. Casper holds a M.Sc. in Computer Science.
