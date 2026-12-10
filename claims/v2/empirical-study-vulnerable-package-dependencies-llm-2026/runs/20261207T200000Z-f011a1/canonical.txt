@@ -1,0 +1,519 @@
+arXiv:2508.21417v1 [cs.CR] 29 Aug 2025
+
+An Empirical Study of Vulnerable Package Dependencies in LLM Repositories Shuhan Liu
+
+Xing Hu∗
+
+Xin Xia
+
+Zhejiang University Hangzhou, Zhejiang, China liushuhan@zju.edu.cn
+
+Zhejiang University Ningbo, Zhejiang, China xinghu@zju.edu.cn
+
+Zhejiang University Hangzhou, Zhejiang, China xin.xia@acm.org
+
+David Lo
+
+Xiaohu Yang
+
+Singapore Management University Singapore davidlo@smu.edu.sg
+
+Zhejiang University Hangzhou, Zhejiang, China yangxh@zju.edu.cn
+
+Abstract Large language models (LLMs) have developed rapidly in recent years, revolutionizing various fields. Despite their widespread success, LLMs heavily rely on external code dependencies from package management systems, creating a complex and interconnected LLM dependency supply chain. Vulnerabilities in dependencies can expose LLMs to security risks. While existing research predominantly focuses on model-level security threats, vulnerabilities within the LLM dependency supply chain have been overlooked. To fill this gap, we conducted an empirical analysis of 52 open-source LLMs, examining their third-party dependencies and associated vulnerabilities. We then explored activities within the LLM repositories to understand how maintainers manage third-party vulnerabilities in practice. Finally, we compared third-party dependency vulnerabilities in the LLM ecosystem to those in the Python ecosystem. Our results show that half of the vulnerabilities in the LLM ecosystem remain undisclosed for more than 56.2 months, significantly longer than those in the Python ecosystem. Additionally, 75.8% of LLMs include vulnerable dependencies in their configuration files. This study advances the understanding of LLM supply chain risks, provides insights for practitioners, and highlights potential directions for improving the security of the LLM supply chain.
+
+Introduction
+
+In recent years, the rapid growth of large language models (LLMs) has led to the development of numerous powerful models, such as ChatGPT [3] and LLaMA [64]. These models, leveraging progress in neural network-based machine learning architectures, can generate natural language text with fluency and coherence comparable to human writing [10, 11, 18]. They are applied across diverse fields, such as software engineering, finance, and education [13, 30, 44, 68, 69]. LLMs rely extensively on reusable external code, typically in the form of packages, which are distributed via package management systems like PyPI [2]. This extensive dependency on external packages accelerates the development of LLMs and establishes a complex web of interconnected dependencies, collectively referred to as the LLM dependency supply chain. This supply chain includes a wide range of third-party dependencies, each providing essential functionality for LLM development and deployment, such as data processing, model optimization, and performance enhancement. ∗ Corresponding author: Xing Hu
+
+Although these dependencies are helpful for rapid development of LLMs, they also introduce security risks [28]. Vulnerabilities in any part of the supply chain can compromise the integrity and security of the model. As LLMs gain popularity, researchers are increasingly focusing on their security. Current studies mainly address external threats such as adversarial attacks, data extraction risks, and the generation of harmful outputs [12, 14, 66], with efforts concentrated on defenses like inference guidance and output filtering [5, 16]. Hu et al. [40] analyzed 59 articles from recent surveys and found that 19 focused on model-level security, while 24 only examined ChatGPT, neglecting the broader supply chain. Recent studies have examined components of the LLM supply chain [40, 67], offering high-level overviews of security risks. Hu et al.[40] introduce a taxonomy of 12 potential security risks, ranging from upstream data poisoning to downstream deployment vulnerabilities. Wang et al.[67] discuss open challenges in infrastructure, lifecycle management, and threat modeling. However, these studies lack an in-depth analysis of realworld vulnerabilities and fail to explore the LLM dependency supply chain. To address this gap, we focus on security vulnerabilities in the LLM dependency supply chain. Specifically, we conduct an empirical analysis consisting of three key steps: ❶ identifying third-party dependencies in 52 open-source LLM projects by parsing their source code and configuration files; ❷ collecting vulnerability data from Snyk.io [60] and Libraries.io [47], including CVEs, CWEs, severity levels, and lifecycle metadata; and ❸ analyzing real-world patching practices by examining merged pull requests (PRs) related to vulnerabilities to understand how maintainers discuss and fix these issues in practice. In particular, we investigated the following three research questions: RQ1: What are the characteristics of the dependencies of LLM? RQ1 aims to examine the characteristics of LLM dependency packages. We analyze LLM dependencies in terms of usage patterns and domain distributions. Our findings reveal that most LLM dependency packages are sparsely utilized, with only 11% appearing in more than 10 repositories across 52 LLMs, while 60.1% are used only once. High-frequency dependencies are commonly sourced from popular repositories. In terms of domain distribution, LLM dependencies are predominantly focused on data processing, machine learning support, and system integration.
+
+Shuhan Liu, Xing Hu, Xin Xia, David Lo, and Xiaohu Yang
+
+RQ2: What are the vulnerabilities in the LLM dependency supply chain? In RQ2, we examine vulnerabilities in the LLM dependency supply chain, focusing on the vulnerabilities of packages used by LLMs. Our investigation covers trends, types, lifecycles of vulnerabilities, and their impact on LLMs. We find that most vulnerabilities are classified as medium or high severity. Among packages with vulnerability reports, a median of 87.5% of their versions are affected. Regarding vulnerability types, Denial of Service (DoS) is the most prevalent CWE in the LLM supply chain. Analyzing vulnerability lifecycles, we discover that half of the vulnerabilities remain undisclosed for more than 56.2 months, indicating substantial delays in their identification and disclosure. Considering its influence on LLMs, we find that 75.8% of LLMs with dependency configurations include at least one vulnerable dependency version. RQ3: How are vulnerabilities in the LLM dependency supply chain addressed in practice? RQ3 investigates how maintainers handle dependency vulnerabilities in LLM projects. We explore vulnerability-related merged PRs in LLM repositories. Our analysis reveals that only 17.3% of LLMs have vulnerability-related PRs, with 79% of these PRs involving dependency updates. Additionally, 50% of package version updates occur within 11 days of the release of a vulnerability-free package version. To gain deeper insights into the characteristics of vulnerabilities in the LLM ecosystem, we compare vulnerabilities in the LLM dependency supply chain with those in the broader Python ecosystem. Our findings reveal that vulnerabilities in the LLM ecosystem tend to exhibit higher severity. Additionally, we observe that half of the vulnerabilities in the LLM ecosystem remain undiscovered for over 56.2 months, significantly longer than the 39 months observed in the Python ecosystem (see Section 7.1). This paper makes the following contributions:
+
+A comprehensive investigation of the dependency supply chain
+
+of 52 large language models, including the vulnerabilities in the supply chain. We update our comparison to the Python ecosystem by comparing our findings with a similar study on Python [4].
+
+A set of empirically grounded guidelines practitioners can adopt
+
+when implementing dependency management in their LLM projects. Our findings provide a foundation for improving the security and resilience of LLM ecosystems.
+
+LLM repository: The LLM refers to an AI model that has been trained on large amounts of data and can generate text in a humanlike fashion [10, 30]. Some organizations publicly share the training code or model architecture of LLMs in repositories on open-source platforms (e.g., GitHub). Software Dependency Supply Chain: The dependency supply chain refers to the network of software dependencies (e.g., external libraries) that a software project relies on [52]. This supply chain helps developers work faster by reusing code instead of starting from scratch. However, it also introduces risks as vulnerabilities in any component can propagate through the chain and affect dependent projects. As illustrated in Figure 1, the vulnerability in package version V1.4.1 is introduced into the LLM when it adopts this package in version V2. The LLM subsequently addresses the issue by updating the dependency to the non-vulnerable package version V2.1.0. Vulnerability Lifecycle: The lifetime of a vulnerability typically involves several stages, from its initial introduction to discovery, fixing, and disclosure [6, 33, 45, 57]. As Figure 1 shows, we break the lifecycle into four main stages based on Alfadel et al.’s work [4]: ❶ Introduction: The vulnerability is first introduced in the affected package, corresponding to the release date of the first affected version (e.g., V1.0.0 in Figure 1). ❷ Discovery: The vulnerability is identified through internal testing or external research. ❸ Fix: The vulnerability is fixed in the package with the release of the first non-vulnerable version (e.g., V1.4.2 in Figure 1). ❹ Disclosure: The vulnerability is publicly disclosed on platforms like NVD or Synk. The vulnerability disclosure may happen before or after the fixed version (V1.4.2) is released. Snyk Vulnerability Database: Snyk [60] is a leading database for open-source vulnerabilities and cloud misconfiguration. It provides comprehensive information on vulnerabilities for specific packages, including details such as the CVE ID [51], CVSS score [31], weakness type (CWE [1]), affected versions, and disclosure time. Libraries.io: Libraries.io [47] is a service that aggregates public information on open-source packages from various sources on the Internet. It collects data from numerous package managers, including PyPI [2], and serves as a centralized resource for tracking package metadata, version histories, and dependency relationships.
+
+Background
+
+In this section, we briefly review the relevant background. version without vulnerabilities version with vulnerabilities V1 V2 update use PR
+
+V3
+
+LLM Vulnerability Disclosure V1.0.0
+
+Package Vulnerability Introduction
+
+V1.4.1
+
+Vulnerability Discovery
+
+V1.4.2
+
+V2.1.0
+
+Vulnerability Fix
+
+Figure 1: Vulnerability Lifecycle in LLM Dependency Supply Chain
+
+Data Collection
+
+In this section, we present our data collection procedure, as illustrated in Figure 2. To investigate supply chain vulnerabilities in LLMs, we collected open-source LLM projects from GitHub, identified their associated Python packages, and analyzed the vulnerabilities in these packages. We also examined community activities (e.g., issues, PRs, and commits) of LLM repositories. The resulting dataset comprises open-source LLMs, their related Python packages, identified supply chain vulnerabilities, and community activity records. In this study, we consider both standard and non-standard Python libraries as part of the LLM dependency supply chain. While traditional software supply chain analyses primarily focus on external packages installed via package managers (e.g., PyPI), we include standard libraries for two key reasons. First, standard libraries (e.g., os, json) are widely used in LLM implementations and play critical roles in file access, system interaction, and data processing. Second, they are not immune to vulnerabilities: several historical CVEs
+
+An Empirical Study of Vulnerable Package Dependencies in LLM Repositories
+
+Document
+
+Lifecycle
+
+retrieve
+
+Libraries.io Is Standard retrieve Python Package collect
+
+Frequency
+
+expansion
+
+RQ1
+
+GitHub search Google retrieve
+
+Open Source LLMs
+
+Package Version merge retrieve
+
+Snyk.io collect
+
+RQ2
+
+retrieve
+
+Severity
+
+Affect Version
+
+CVE
+
+Attack Vector
+
+CWE
+
+Disclose Date
+
+Package Vulnerability keywords filter
+
+Maintenance
+
+Community Activity
+
+Popularity
+
+CWE
+
+Document
+
+Commit PR
+
+Function
+
+Issue
+
+RQ3 retrieve retrieve select
+
+Merged PR label
+
+Figure 2: We provide an overview of our data collection process. First, we identify 52 open-source LLM repositories via GitHub and Google (bottom-left). We extract Python package dependencies from their codebases and retrieve related metadata from Libraries.io (RQ1). Next, we gather package version and vulnerability information from both Libraries.io and Snyk.io (RQ2). To investigate real-world vulnerability resolution practices, we collect community activities (commits, issues, and PRs), retaining only merged PRs for manual analysis (RQ3).
+
+have been reported in core Python modules. Although such vulnerabilities are less common, they can still propagate to downstream systems.
+
+Open-Source LLMs
+
+To identify prevalent open-source LLMs, we followed the work of Hou et al. [39], who reviewed 395 papers and identified 72 LLMs across three architectures: Encoder-Only, Encoder-Decoder, and Decoder-Only. Using their dataset as a foundation, we systematically searched GitHub for repositories corresponding to each LLM. For LLMs without an identified repository, we conducted additional Google searches using keywords such as “paper”, “source code”, or “repository”. If this approach led to the discovery of a related academic paper, we examined the paper for references to replication links (e.g., a GitHub URL). When an LLM had multiple versions, each was included in the dataset and treated as a separate entity. LLMs with no open-source repository identified through GitHub or Google searches were marked as unavailable. To ensure comprehensive coverage of widely used open-source LLMs, we conducted additional searches using Google to identify popular LLMs that may not have been included in the systematic review [39]. We adopted a multivocal literature review (MLR) approach [34], which extends systematic literature reviews by incorporating both formal academic literature and grey literature (e.g., technical blogs, documentation, web pages, and community announcements). These supplementary searches employed keywords such as “large language models” and “open-source” and focused on identifying widely publicized, community-supported models like ChatGLM [37] and Qwen [7]. This supplementary search led to the identification of seven open-source LLMs that were not captured during the initial screening. In total, we built an initial dataset of 52 LLMs and their corresponding GitHub links.
+
+are essential for conducting code-level analysis of third-party dependencies. Therefore, we restricted our study to models hosted on GitHub, where full source code is typically available. For each LLM, we collected project-specific details, including:
+
+Documentation: We gathered each project’s Readme, setup.py,
+
+and requirements.txt files, which provided information about the project and the configuration of the Python packages.
+
+Popularity: To evaluate the significance and activity of the
+
+projects, we employed the GitHub API to retrieve metrics including star counts and fork counts. These metrics provided valuable indicators of the popularity of the LLMs.
+
+Maintenance: To elucidate the maintenance status of the projects,
+
+we collected metrics including issue counts, providing insights into maintenance activities and project engagement levels. Table 1 presents the distribution of LLM architectures and their associated package dependencies in our dataset. Decoder-Only architectures constitute the majority (30 out of 52 models), followed by Encoder-Decoder and Encoder-Only architectures. On average, the LLM repositories have 5,188 GitHub stars, indicating strong community interest and relevance. Additionally, 58% (30 out of 52) of the repositories include a dependency configuration file (i.e., requirements.txt and setup.py), specifying an average of 11.9 dependency entries per file. This suggests that a substantial portion of the collected LLM projects provide explicit and structured dependency configurations, which facilitates reliable analysis of their dependency supply chains. Table 1: Overview of LLM Architectures and Package Dependencies LLM Type
+
+Decoder-Only
+
+Encoder-Decoder
+
+Encoder-Only
+
+ALL
+
+LLM Num Package Num Requirements
+
+7,155
+
+1,257
+
+2,447
+
+5,188
+
+Requirements Package
+
+Although HuggingFace hosts a wide range of pre-trained models, we did not systematically include them in our dataset. Most models on HuggingFace lack accessible source code repositories, which
+
+Stars (median) Created Year (avg)
+
+Shuhan Liu, Xing Hu, Xin Xia, David Lo, and Xiaohu Yang
+
+LLM-related Python Package
+
+We then identified the Python packages used in the collected opensource LLMs (Section 3.1) by parsing import and from . . . import statements in the repository files. To classify a package as either part of Python’s standard library or an external dependency (typically installed via package managers like PyPI), we cross-referenced each identified package with the official Python Standard Library documentation [32] and Libraries.io [47] for verification. These resources supplemented package information: Python documentation detailed the functionality of the standard package, while Libraries.io provided non-standard package metadata (e.g., descriptions, release history, and popularity metrics). Through this process, we identified 482 distinct packages used in LLM projects, including 94 standard packages and 388 non-standard packages. Different versions of the same package (e.g., torch==1.10.0 and torch==2.0.1) are counted as a single entry.
+
+RQ1: Dependency Feature
+
+This section addresses the research question: What are the characteristics of LLM dependencies?
+
+Supply Chain Vulnerabilities
+
+We retrieved package version information from Libraries.io [47] and security vulnerability data from Snyk.io [61]. Libraries.io provides metadata for PyPI packages, which includes details such as available package versions and their creation timestamps [4]. These details were crucial for mapping the affected versions identified in our vulnerability dataset and conducting time-based analyses. To collect vulnerability data, we relied on the dataset provided by Snyk.io, a platform that aggregates security reports across various package ecosystems, including PyPI. Snyk.io’s dataset includes detailed information for each vulnerability, such as its CVE, CWE, affected version ranges, and fixed versions. It also specifies the discovery and publication dates of vulnerabilities, enabling further temporal analysis. Vulnerabilities are categorized by severity based on their CVSS scores, ranging from critical, high, medium, to low. In total, we collected 890 LLM dependency supply chain vulnerabilities and their related information.
+
+seven aspects: (1) CWE ID, (2) CWE Name, (3) CWE Pillar, (4) Root Cause, (5) Fixing Pattern, (6) Symptom and whether it is a (7) Vulnerability. The CWE ID and CWE name follow the official CWE List [50], while the remaining four dimensions are designed to offer a more fine-grained understanding of real-world fixing practices and ensure structural consistency with supply chain vulnerabilities collected from Snyk [60]. The initial labeling yielded a near-perfect Kappa coefficient of 0.859 [8]. Disagreements were resolved through discussions, leading to a refined classification strategy. Both authors then re-reviewed all data using the updated strategy, conducting comparative discussions to resolve disagreements across all seven aspects. As a result, we identified 100 real LLM vulnerabilities that were discussed and fixed within LLM community activities.
+
+Community Activity
+
+To analyze vulnerabilities discussed or identified during LLM project maintenance, we collected community activities, including commits, PRs, and issues. For automated identification, we applied the methodology proposed by Lai et al.[46], which employed regular expression rules designed to detect vulnerability-related terms in deep learning systems[9, 72]. These regex rules targeted keywords such as “security”, “vulnerability”, “attack”, and “CVE” (refer to the replication package for the complete list). Using these rules, we systematically extracted vulnerability-related community activities. We linked vulnerability-related commits and issues to their corresponding PRs, merging those retrieved from related commits and issues with explicitly vulnerability-related PRs. Only merged PRs were retained to capture confirmed resolutions rather than speculative or abandoned fixes, resulting in a dataset of 914 merged vulnerability-related PRs. For specific vulnerability identification, we conducted a manual labeling process leveraging the authors’ development expertise. Two authors independently reviewed the merged vulnerabilityrelated PRs, examining source code, titles, descriptions, comments, and discussions. Following the review, they labeled records across
+
+Methodology
+
+To gain a comprehensive understanding of LLM dependencies, we analyzed the functionality of packages collected in Section 3.2. We applied thematic analysis to package descriptions to analyze the themes. The process followed these steps [20]: (1) initial reading of the descriptions, (2) generation of initial codes for each package description, (3) identification of themes among the proposed codes, (4) review of the themes to identify merging opportunities, and (5) finalization of the themes. Steps (1) to (4) were performed independently by the first two authors. Following this, a series of meetings were held to resolve conflicts and assign the final themes (step 5). Finally, we identified seven main categories and 16 subcategories, assigning each package to a category.
+
+Results
+
+4.2.1 Characteristics Across 52 LLMs, we identified 482 unique Python packages, comprising 94 standard library packages and 388 non-standard library packages. The large number of non-standard packages underscores the extensive reliance on third-party libraries to support functionalities beyond those offered by the Python standard library. Figure 3 illustrates the distribution of package usage frequencies across the analyzed LLMs. The data reveals disparities: 60.1% of packages are used only once, while only 11% appear more than 10 times, highlighting the prevalence of infrequently used dependencies. To quantify this inequality, we calculated the Gini coefficient [35] for package usage frequencies, which was 0.63. The Gini coefficient ranges from 0 (perfect equality) to 1 (perfect inequality), with values above 0.6 typically indicating a high degree of concentration or distributional imbalance. Therefore, this high value underscores the reliance on a small subset of core dependencies that are disproportionately utilized, such as json, os, and torch, each referenced over 40 times. These high-frequency packages are present in more than 75% of LLMs, playing a central role in enabling essential functionalities. Further analysis reveals distinct patterns between standard and non-standard packages. We defined packages used 10 or more times across the 52 LLMs as high-frequency packages. This threshold was empirically determined based on the
+
+An Empirical Study of Vulnerable Package Dependencies in LLM Repositories
+
+Environment” (13 packages), highlighting the ecosystem’s emphasis on data manipulation, development tools, and system integration. Additionally, “Machine Learning Models” and “Machine Learning Frameworks” collectively account for 18 packages, underscoring the critical role of foundational machine learning libraries in supporting LLM functionalities. In contrast, specialized categories such as “Distributed Efficiency” (2 packages), “Concurrency Efficiency” (1 package), and “Diagnostics Logging” (1 package) are less frequent, suggesting these functionalities are less central to LLM development. Packages related to “Networks” (Web and Requests, totaling 11 packages) and “Visualization” (3 packages) emphasize the importance of external connectivity and data representation in the ecosystem. Overall, this distribution reflects the versatility of LLM packages, balancing core machine learning support with specialized tools to enable robust development and deployment.
+
+ce ssi ng Pr o
+
+Da
+
+y
+
+Net w nc t nmen c ie
+
+Enviro
+
+ffi
+
+Web
+
+Testing ics nost h
+
+Diag
+
+t it cy ul
+
+Re qu est s
+
+Logging
+
+ing ugg Deb
+
+M
+
+n E rre ted ncu Co g bu in tri ad Dis re distribution in Figure 3. As illustrated, the cumulative percentage curve flattens beyond a usage frequency of 10, indicating a natural divide between widely reused core packages and infrequently used ones. High-frequency packages are evenly split between standard and non-standard categories, indicating the foundational role of standard libraries alongside specialized functionalities offered by non-standard packages. However, less frequently used dependencies are predominantly non-standard. While this fosters dependency diversity, it also introduces supply chain risks due to inconsistent usage and maintenance disparities. For non-standard packages, we further examined differences between high-frequency and other packages. As shown in Figure 4, high-frequency packages had a median star count of 19,211, indicating substantial popularity. To assess the normality of the star count distributions, we conducted Shapiro–Wilk tests [58]. The results (W = 0.7798, p = 0.0021 for high-frequency; W = 0.4926, p < 0.0001 for low-frequency) indicate significant deviation from normality in both groups. Consequently, we applied the Mann–Whitney U test [49], which revealed a statistically significant difference (U = 3,111, p = 0.0043). Additionally, Cliff’s delta [19] yielded a value of 0.3171, indicating a moderate effect. These findings indicate that LLM package references are biased toward highly popular packages. However, this dependence on popular packages also introduces risks. The extensive use of these high-frequency packages means that any vulnerabilities within them could propagate across multiple LLM projects, amplifying the impact of potential security flaws.
+
+ork s
+
+Computation
+
+Visualiz ation tem Sys orks Framew
+
+Figure 5: Functional Distribution of LLM-Related Packages
+
+Avg: 29735
+
+Median: 19211
+
+Avg: 6717
+
+Other Median: 639
+
+10000
+
+20000
+
+30000
+
+40000
+
+50000
+
+Star Count
+
+60000
+
+70000
+
+ls json os
+
+Figure 3: Package Usage Frequency with Cumulative Percentage
+
+High Frequency
+
+To o els Mod
+
+Op er at ion
+
+ML
+
+re tranformers numpy torch ta
+
+80000
+
+90000
+
+Figure 4: Comparison of Star Counts between High Frequency Packages and Other Packages
+
+Summary. Only 11% of packages in the LLM supply chain appear more than 10 times across 52 LLMs, and these packages are typically sourced from more popular repositories.
+
+4.2.2 Domain Distribution Figure 5 shows the functional distribution of packages related to LLMs. The most prevalent package types include “Data Processing” (25 packages), “Machine Learning Tools” (14 packages), and “System
+
+Figure 6 illustrates the functional distribution of packages across different LLM architectures. Decoder-Only models employ a broader range of “Networks” packages than other architectures. This is due to their focus on real-time generative tasks, such as conversational AI. These tasks require robust networking capabilities for seamless data exchange and task-specific adaptations. For example, DecoderOnly models designed for real-time conversational AI often use networking packages like requests and socket to interact with external APIs, enabling dynamic and interactive responses during live interactions. In contrast, Encoder-Decoder models show minimal reliance on “Networks” packages, reflecting their focus on offline tasks, such as machine translation or summarization. Encoder-Only models show limited usage of “Diagnostics” and “Efficiency” packages, suggesting a self-contained design that minimizes the need for extensive debugging or performance optimization tools. This is consistent with their primary application in understanding and classification tasks, where accuracy and interpretability are prioritized over interactivity or computational efficiency. These differences underscore how architectural design influences package dependencies, with Decoder-Only models prioritizing interactivity, Encoder-Decoder models balancing task-specific functionality, and Encoder-Only models maintaining simplicity and independence.
+
+Shuhan Liu, Xing Hu, Xin Xia, David Lo, and Xiaohu Yang %FDPEFS0OMZ
+
+&ODPEFS%FDPEFS
+
+&ODPEFS0OMZ
+
+%BUBJBHOPTUJDT GGJDJFODZM6UJMJUJFTSPDFTTJOH-FBSOJOH/FUXPSLT 4ZTUFN 5FTUJOH & FOFSB BHF1 DIJOF % ( *N .B
+
+1BDLBHF'VODUJPOBMJUZ
+
+Figure 6: Package Functional Distribution across LLM Architectures
+
+Summary. LLM-related packages primarily support data processing, machine learning, and system integration. The architectural differences among LLMs influence the functional roles of their dependencies.
+
+RQ2: Vulnerabilities
+
+This section aims to answer the research question: What are the vulnerabilities in the LLM dependency supply chain?
+
+Methodology
+
+To examine vulnerability trends in the LLM dependency supply chain, we analyzed the temporal distribution of discovered vulnerabilities. Vulnerabilities were grouped by disclosure year to track their evolution alongside affected packages. We then categorized them by severity to identify trends across different risk levels. We also examined package versions impacted by vulnerabilities. In our analysis, any version containing at least one vulnerability was classified as vulnerable. Each vulnerability was classified based on its CWE [1] category, as provided by Snyk.io, to facilitate the analysis of vulnerability types. For each CWE category, we assessed the number of vulnerabilities across different severity levels. This analysis enabled us to identify the most prevalent vulnerability types and their severity distribution. Additionally, we examined the distribution of vulnerabilities across packages, categorized by their functional roles as outlined in Section 4.2.2. By mapping vulnerability types to package functions, we sought to determine whether certain vulnerability types are more common in packages with specific functions. To analyze the lifecycle of vulnerabilities in the LLM dependency supply chain, we examined three key timestamps: (1) introduction date, marking the release date of the earliest package version affected by the vulnerability; (2) disclosure date, when the vulnerability was publicly reported on Snyk.io; and (3) fix date, indicating the release of the patched package version. We first measured the time between introduction and disclosure to assess disclosure delays. Kaplan-Meier survival analysis (also known as event history analysis) [43] was employed to model the likelihood of undisclosed vulnerabilities over time. This method, widely used in prior research[4, 22, 23], helps evaluate time-dependent risks. Subsequently, we classified vulnerabilities into three categories based on their fix status: Fixed After Disclosure, Fixed Before Disclosure, and Never Fixed. This classification was determined using the vulnerability fix date and disclosure date as reference points. To analyze the relationship between severity and fix status, we calculated the number of vulnerabilities in each category across different severity levels.
+
+To explore the impact of vulnerabilities in the LLM supply chain on LLMs, we focused on whether LLMs rely on vulnerable versions of packages. Specifically, we categorized each package version as “vulnerable” or “not vulnerable” based on the set of affected versions for each vulnerability. Our analysis targeted LLMs with dependency configuration files (e.g., requirements.txt or setup.py) to identify whether the specified package versions were vulnerable. We considered both strict version constraints (e.g., ==) and loose version constraints (e.g., >=). For loosely constrained dependencies, we evaluated whether the specified version range included any vulnerable versions.
+
+Results
+
+5.2.1 Vulnerability Trends We analyzed temporal trends in vulnerabilities, their distribution by severity, and their impact across package versions in the LLM supply chain. As shown in Figure 7, vulnerability reports were infrequent before 2019. However, the number of vulnerabilities increased substantially after 2019, reaching 78 in 2020 and peaking at 239 in 2021. This surge aligns with the rapid growth and deployment of LLMs, particularly following the introduction of the Transformer architecture [65] in 2017 and the release of GPT-2 [55] and GPT-3 [10] between 2019 and 2020. A closer look at the 2021 data reveals that 84% (200 of 239) of the vulnerabilities were attributed to a single core package, TensorFlow. This suggests that the peak in vulnerabilities was largely driven by issues within a few key dependencies, rather than a widespread increase across the supply chain. After 2021, the number of reported vulnerabilities began to decline. This decline can likely be attributed to the progressive resolution of vulnerabilities in widely used core dependencies, such as TensorFlow. Despite the decline in reported vulnerabilities, the number of affected packages continued to rise. This can be attributed to the increasing complexity and expanding functionality of LLMs, which require diverse capabilities such as distributed training, efficient inference, API integration, and diagnostic logging. As discussed in Section 4, numerous packages support system integration, networking, and diagnostics, thereby broadening the dependency surface. The growing reliance on external dependencies has expanded the risk landscape. This trend suggests that while individual vulnerabilities are being addressed, the overall security risk persists due to the growing interdependence of LLM ecosystems on external software.
+
+/VNCFSPG7VMOFSBCJMJUJFT /VNCFSPG"GGFDUFE1BDLBHFT
+
+$PVOU
+
+--."SDIJUFDUVSF
+
+:FBS
+
+Figure 7: Trends in Vulnerabilities and Affected Packages in LLM Supply Chains
+
+An Empirical Study of Vulnerable Package Dependencies in LLM Repositories
+
+Figure 8 illustrates the annual distribution of LLM supply chain vulnerabilities by severity. Medium severity vulnerabilities constitute the largest proportion (47.75%), followed by high severity vulnerabilities (30.21%). Low severity vulnerabilities account for 17.54%, while critical vulnerabilities represent a smaller but notable fraction (4.50%). Vulnerabilities of all severities were relatively rare before 2015, with only sporadic occurrences of medium and low severity vulnerabilities. However, the number of vulnerabilities increased from 2015, particularly medium and high severity ones. The peak in 2021 saw a sharp rise in low severity vulnerabilities (102), driven primarily by a concentrated number of vulnerabilities in core packages (i.e., TensorFlow). $SJUJDBM )JHI .FEJVN -PX
+
+7VMOFSBCJMJUZ$PVOU
+
+:FBS
+
+Figure 8: Vulnerability Severity Trends in LLM Supply Chains
+
+Figure 9 illustrates the distribution of total versions (Fig.9a), affected versions (Fig.9b), and the percentage of affected versions (Fig.9c) in vulnerable LLM supply chain packages. Most packages have a large number of versions, with a median of 155 versions, of which 99 are affected by at least one vulnerability. Additionally, 87.5% of package versions in vulnerable packages are impacted by vulnerabilities. This finding highlights the pervasive nature of vulnerabilities across multiple versions of packages in the LLM supply chain. Such a widespread impact complicates the identification of unaffected versions for rollbacks in the absence of immediate fixes. Furthermore, the data suggest that packages with more versions tend to have a higher absolute number of affected versions, reinforcing the need for proactive vulnerability management and robust patching practices. Summary. Vulnerabilities in the LLM supply chain surges after 2015, peaking in 2021 due to vulnerabilities in core dependencies like TensorFlow, while the number of affected packages continues to rise. Most vulnerabilities are classified as medium or high severity, with a median of 87.5% of package versions in vulnerable dependencies affected by at least one vulnerability.
+
+5.2.2 Vulnerability Type The LLM supply chain encompasses 121 distinct vulnerability types, with an average of 7.4 vulnerabilities per type. Table 2 presents the top ten vulnerability types and their severity distribution. The data reveals that DoS vulnerabilities account for 262 instances, making it the most prevalent type, with the majority classified as medium severity (146). Their widespread occurrence poses substantial risks across varying severity levels and demands comprehensive mitigation efforts. Other vulnerability types, such as Information Exposure (50 instances) and NULL Pointer Dereference (46 instances), highlight various dimensions of security risks, including the exposure of sensitive data and critical application failures.
+
+Notably, while Arbitrary Code Execution vulnerabilities are limited to 29 instances, they exhibit a disproportionately high number of critical cases. These vulnerabilities enable attackers to remotely execute malicious code, potentially compromising entire systems or exposing sensitive data. Overall, the LLM supply chain faces a multifaceted threat landscape. High-frequency vulnerabilities, such as DoS, require broad mitigation strategies, while those with concentrated severity (e.g., Out-of-Bounds and ReDoS) demand targeted, context-specific solutions. Table 2: Top 10 Vulnerability Types in LLM Supply Chain Vulnerability Type
+
+Low
+
+Meduim
+
+High
+
+Critical
+
+Total
+
+DoS Out-of-Bounds Buffer Overflow Information Exposure NULL Pointer Dereference Improper Input Validation Cross-site Scripting (XSS) Arbitrary Code Execution Directory Traversal ReDoS
+
+We analyzed the distribution of vulnerability types across package categories and found that “Machine Learning” packages account for 91.1% of all reported vulnerabilities, with a median of seven vulnerabilities per package. “Machine Learning” packages are predominantly affected by DoS vulnerabilities (206 cases) and memory-related issues, such as Out-of-Bounds (57 cases), Buffer Overflow (51 cases), and NULL Pointer Dereference (44 cases). In contrast, “Network” packages exhibit a broader range of vulnerabilities, including DoS (5 cases), Information Exposure (5 cases), and Directory Traversal (4 cases), underscoring challenges in securing data access and preventing unauthorized intrusions. “Utility” packages are mainly impacted by Regular Expression Denial of Service (ReDoS), with two cases, pointing to inefficiencies in regular expression handling. “Data” and “Efficiency” packages, while showing fewer vulnerabilities overall, tend to have vulnerabilities related to code execution, such as Arbitrary Code Execution and Command Injection, highlighting the risks associated with processing untrusted inputs. Summary. DoS is the most common vulnerability in the LLM supply chain. “Machine Learning” are the most vulnerable package type, comprising 91.1% of all reported vulnerabilities.
+
+5.2.3 Vulnerability LifeCycle Figure 10 illustrates the vulnerability survival probability from the time of vulnerability introduction to disclosure. The sharp decline of all vulnerabilities in the initial months indicates that many vulnerabilities are disclosed shortly after their introduction. However, a long-tail distribution persists, with some vulnerabilities remaining undiscovered for over a decade. This prolonged survival time is likely due to difficulties in identifying vulnerabilities in legacy codebases, which often receive less scrutiny. The median time from introduction to disclosure is 56.2 months, highlighting long-term security risks within the LLM supply chain. Critical vulnerabilities exhibit the shortest survival time,
+
+Shuhan Liu, Xing Hu, Xin Xia, David Lo, and Xiaohu Yang
+
+/VNCFSPG"GGFDUFE7FSTJPOT
+
+/VNCFSPG7FSTJPOT
+
+C "GGFDUFE7FSTJPOT
+
+.FEJBO
+
+D "GGFDUFE7FSTJPOT
+
+.FEJBO
+
+1BDLBHFT
+
+7VMOFSBCMF7FSTJPOTJO1BDLBHFT
+
+B 7FSTJPOT
+
+.FEJBO
+
+1BDLBHFT
+
+1BDLBHFT
+
+Figure 9: Distribution of Packages and Affected Packages of the Vulnerable Dependent Projects
+
+4VSWJWBM1SPCBCJMJUZ
+
+4FWFSJUZ
+
+"MM $SJUJDBM )JHI .FEJVN -PX
+
+NPOUIT
+
+5JNF JONPOUIT
+
+Figure 10: Survival Probability of Vulnerabilities in LLM Supply Chain from Introduction to Disclosure
+
+Figure 11 illustrates the fix status of vulnerabilities across different severity levels. Overall, 68.9% of vulnerabilities are fixed before disclosure, while 28% are fixed afterward, with a median fix time of 25 days. This delay provides attackers with a window of opportunity to exploit disclosed vulnerabilities in software packages. Critical vulnerabilities demonstrate the shortest median time to fix at 15 days, reflecting their prioritization due to their potential impact. Additionally, compared to other severities, low severity vulnerabilities have a higher proportion (73.6%) of “Fix After Disclosure”. To assess the statistical significance of this difference, we performed a chi-squared test [54] comparing the fix timing between low and non-low severity vulnerabilities. The result ( 2 = 174.91, df = 1, p < 0.0001) indicates a significant association, suggesting that low-severity vulnerabilities are more likely to be fixed after public disclosure. This trend may result from their lower perceived security threat. Furthermore, 3.1% of vulnerabilities remain unfixed. To examine the relationship between fix status and project popularity, we compared GitHub star and fork counts for projects with fixed versus unfixed vulnerabilities. Prior to hypothesis testing, we applied Shapiro–Wilk tests [58] to assess the normality of the distributions. The results indicated significant deviations from normality in all cases (e.g., W = 0.8096, p < 0.0001 for the star counts of “Never Fixed” projects), supporting the use of the non-parametric
+
+Mann–Whitney U test [49]. A Mann-Whitney U test [49] of community activity in projects associated with these vulnerabilities indicates that fixed vulnerabilities are linked to significantly higher median stars (63,144 vs. 13,079, U = 3626.0, p < 0.0001) and forks (15,522 vs. 2,602, U = 4326.0, p < 0.0001) compared to those that remain unfixed.
+
+1FSDFOUBHFPG7VMOFSBCJMJUJFT
+
+suggesting they are prioritized for discovery and disclosure due to their severe impact. Interestingly, low severity vulnerabilities show a sharp decline in survival probability during the mid-period, primarily due to the release of TensorFlow version 2.1.4, which addressed 117 low severity vulnerabilities in a single update.
+
+'JY"GUFS%JTDMPTVSF 'JY#FGPSF%JTDMPTVSF /FWFS'JYFE
+
+"MM
+
+$SJUJDBM
+
+)JHI 4FWFSJUZ
+
+.FEJVN
+
+-PX
+
+Figure 11: Proportional Distribution of Vulnerabilities by Severity from Disclosure to First Fix Release
+
+Summary. Package vulnerabilities in the LLM supply chain take 4.7 years in the median to get disclosed. Additionally, 3.1% of vulnerabilities remain unfixed and they are associated with less popular repositories. Low severity vulnerabilities are more likely to be fixed after disclosure.
+
+5.2.4 Influence on LLM In this section, we explored the influence of vulnerabilities in the LLM supply chain on LLM from three perspectives: ❶ the proportion of surveyed LLMs that include vulnerable dependency versions, ❷ the distribution of vulnerabilities within the LLM supply chain, and ❸ the relationship between dependency usage frequency and vulnerability counts. Among the 52 LLMs analyzed, 33 included dependency configurations in the form of requirements.txt or setup.py. Upon examining these LLMs, we found that 23.2% of the specified dependency version ranges were affected by known vulnerabilities. For example, the strictly constrained dependencies of Starcoder, “tqdm==4.65.0” and “transformers==4.28.1”, both had vulnerabilities. In total, 75.8% (25 out of 33) of LLMs with dependency configurations contained at least one vulnerable dependency version constraints. Specifically, 19.8% of strict version constraints (i.e., ==) were found to be vulnerable, while 28.5% of loose version constraints (i.e., those
+
+An Empirical Study of Vulnerable Package Dependencies in LLM Repositories
+
+constrained within a range, such as >= or <) were affected. This highlights a critical trade-off in dependency management: strict constraints enhance stability but do not eliminate vulnerabilities, whereas loose constraints increase flexibility but heighten security risks. Among the affected dependencies, the transformers were the most vulnerable, with 82% (18 out of 22) of its specified versions containing vulnerabilities. The distribution of vulnerabilities in the LLM supply chain is highly imbalanced, with a small subset of packages accounting for most reported vulnerabilities. Using the Gini coefficient [35] as a measure of inequality, we observed a value of 0.81, indicating a significant imbalance in vulnerability distribution. Specifically, the top three packages—TensorFlow, Django, and Ansible—accounted for 71.01% of all vulnerabilities (632 out of 890), despite comprising only 5.8% of the total packages with vulnerabilities. In contrast, the remaining packages account for only 28.99% of vulnerabilities, underscoring a “long-tail” distribution where the majority of packages are relatively less affected. This indicates that vulnerabilities are concentrated in a few critical packages, which likely serve as “chokepoints” in the software dependency network. The security of these high-vulnerability packages directly impacts numerous downstream systems. We investigated whether dependency frequency correlates with vulnerability count. Our results show a Spearman correlation coefficient [62] of 0.1471 with a p-value of 0.2981, indicating a weak and statistically insignificant positive correlation between the frequency of dependency of a package and its vulnerability count. To further examine potential differences, we categorized packages into two groups based on a quartile-derived threshold. When comparing high-dependency packages (top 25% of dependency frequency, frequency >= 7) with low-dependency packages (bottom 25%, frequency <= 1), we found that high-dependency packages had an average vulnerability count of 31.94, compared to just 11.62 for low-dependency packages. This suggests that high-dependency packages tend to be more vulnerable, even though the correlation is not statistically significant. Summary. 75.8% of LLMs with dependency configurations contain at least one vulnerable dependency in the dependency configuration file. Vulnerabilities in the LLM supply chain are highly concentrated, with a few critical packages accounting for 71% of all vulnerabilities. Packages with high-frequency dependencies in LLMs are more likely to exhibit vulnerabilities.
+
+RQ3: Community Activity
+
+This section addresses the question: How are vulnerabilities in the LLM dependency supply chain addressed in practice?
+
+Methodology
+
+In Section 3.4, we identified 100 merged PRs related to vulnerabilities across 52 LLMs. To focus on vulnerabilities specifically associated with the LLM dependency supply chain, we examined whether each PR was related to package version updates. Specifically, we analyzed the list of modified files in each PR. If the list included requirements.txt or setup.py and indicated updates to package versions, we classified the PR as related to package version updates.
+
+For these vulnerability-related PRs associated with version updates, we further examined their vulnerability types. We compared the types of vulnerabilities discussed in these PRs with the prevalent types identified in Section 5.2.2 for the LLM dependency supply chain. This comparison enabled us to explore the gap between vulnerabilities addressed by developers and those in the dependency supply chain. Additionally, we investigated the time difference between the PR merge date and the package version update date (i.e., the vulnerability fix date). To model this time difference, we applied the survival analysis method described in Section 5.1 to examine how long LLM maintainers take to update the package versions in their projects after the fixed package version updates.
+
+Results
+
+6.2.1 Overview Among the 100 vulnerability-related PRs, there were 1,036 additions and 757 deletions. There is a positive correlation between deletions and additions in merged PRs addressing vulnerabilities. In particular, 80% of the PRs involve only an addition and a deletion. Our dataset includes 52 LLM projects, but only 9 (17.3%) contain vulnerability-related PRs. This indicates only a small subset of LLM projects actively addressing security issues. We further analyzed the relationship between the number of vulnerability-related PRs and the popularity of LLMs. The Pearson correlation coefficient [53] between the number of PRs and stars of LLMs is 0.966 (p-value: 2.399e-05), and the correlation with forks is 0.985 (p-value: 1.313e06), both statistically significant. These results suggest that more popular LLM projects are more likely to exhibit a higher number of vulnerability-related PRs. 6.2.2 Version Update Vulnerabilities Among the 100 vulnerabilityrelated PRs, 79 involved upgrading dependency versions. In terms of vulnerability types, the most frequent vulnerabilities were Outof-Bounds (17 instances), Remote Code Execution (9 instances), Untrusted Code Inclusion (9 instances), and Cross-Site Scripting (9 instances). However, as shown in Table 2, which presents types of vulnerabilities in the LLM supply chain, the vulnerabilities fixed through PR upgrades differ from the general distribution of vulnerabilities in the supply chain. Specifically, DoS, the most common vulnerability type in the supply chain, appears infrequently in PR fixes. In contrast, Remote Code Execution and Untrusted Code Inclusion, which are less common in the supply chain, are frequently addressed in PRs. This suggests that LLM maintainers prioritize the fix of high-risk vulnerabilities, such as Out-of-Bounds and Remote Code Execution, as these directly impact the execution safety and functional stability of the model. The survival curve in Figure 12 illustrates the probability of PR updates over time after the release of a vulnerability-free version of a package in LLM projects. The rapid decline in survival probability suggests that most PR updates occur shortly after the release of the version. The curve flattens around 100 days, indicating that updates become less frequent over time. The maximum observed update interval is 502 days, reflecting significant delays in specific cases. The median interval between version release and PR update is 11 days. As discussed in RQ 5.2.3, 28% of the fixed versions of the packages are published after vulnerability disclosure, with a median time of 25 days. Additionally, new version releases often explicitly
+
+Shuhan Liu, Xing Hu, Xin Xia, David Lo, and Xiaohu Yang
+
+announce the vulnerabilities they fixed, potentially providing attackers with opportunities to exploit disclosed information. These two timelines, the disclosure-to-fix interval, and the fix-to-PR interval, together may allow attackers enough time to exploit known vulnerabilities, posing significant security risks to LLM projects. 136QEBUF4VSWJWBM
+
+4VSWJWBM1SPCBCJMJUZ
+
+EBZT
+
+5JNF*OUFSWBM EBZT
+
+Figure 12: Survival Probability of Time Interval between Package Version Release and PR Updates
+
+Summary. Vulnerabilities in the LLM supply chain are a significant concern, with 79% of vulnerability-related PRs associated with dependency version updates. These updates occur within a median of 11 days after the release of a fixed version.
+
+Discussion and Implication
+
+In this section, we compare vulnerabilities in the LLM dependency supply chain with those in the Python ecosystem (Section 7.1). Then, we highlight the implications of our study to researchers and practitioners (Section 7.2).
+
+Comparison to the Python Ecosystem
+
+In Section 5, we examined vulnerabilities within the LLM dependency supply chain. However, how do these vulnerabilities differ from those in the broader PyPI ecosystem? To identify the unique characteristics of vulnerabilities in the LLM dependency supply chain, we conducted a comparative analysis. Specifically, we compared our findings with the empirical study by Alfadel et al. [4], which analyzed 1,396 vulnerability reports across 698 Python packages within the PyPI ecosystem. This comparison provides valuable insights into the distinct features and risks associated with the LLM dependency supply chain, highlighting its unique challenges relative to the broader Python ecosystem. 7.1.1 Vulnerability Trends In terms of vulnerability temporal trends, both the number of vulnerabilities and the number of affected packages have been increasing over time in the Python ecosystem. In contrast, the LLM ecosystem saw a peak in vulnerability reports in 2021, primarily driven by a surge in vulnerabilities associated with a few key dependencies, such as TensorFlow. Although the number of vulnerabilities in the LLM ecosystem has declined since then, the number of affected packages has continued to increase steadily. Furthermore, vulnerabilities in the LLM ecosystem are highly concentrated in a small number of dependencies, whereas those in the Python ecosystem are more evenly distributed across packages. This highlights the disproportionate impact of individual core dependencies on the LLM ecosystem.
+
+We observed that most vulnerabilities in both the LLM and Python ecosystems fell into the medium or high severity categories. However, the LLM ecosystem exhibited a lower proportion of medium severity vulnerabilities (47.75% vs. 64.03%) but a higher proportion of high severity vulnerabilities (30.21% vs. 25.42%). This trend indicates that vulnerabilities in the LLM ecosystem are generally more severe, posing a potentially greater security risk compared to the Python ecosystem. A notable case is CVE-2025-32434, a critical RCE vulnerability in PyTorch affecting versions ≤ 2.5.1 via torch.load. Despite being previously thought safe, this deserialization path allowed arbitrary code execution from malicious model weight files. Since LLM workflows commonly load external checkpoints, this vulnerability potentially enables attackers to execute arbitrary code, exfiltrate data, or embed backdoors undetected. Both the LLM and Python ecosystems showed extensive vulnerability exposure, with about half of the packages in each ecosystem having at least 80% of their versions affected. However, the LLM ecosystem had a higher median number of versions per package (155 vs. 40), reflecting greater versioning complexity and increased challenges in vulnerability management. 7.1.2 Vulnerability Type Our analysis revealed differences in the prevalence of vulnerability types between the Python and LLM ecosystems. While XSS was the most common vulnerability in Python, it ranked only seventh in the LLM ecosystem. This disparity might arise from the widespread use of Python packages in web development and interactive applications, where XSS is more common. In contrast, the LLM ecosystem primarily focuses on machine learning tasks. However, some LLM repositories incorporate web-facing components for model deployment or visualization (e.g., Gradio, Streamlit, and Aiohttp) where XSS vulnerabilities remain relevant. These packages are commonly used to provide interactive interfaces for inference or training monitoring, potentially exposing attack surfaces if not properly secured. DoS vulnerabilities were prominent in both ecosystems, ranking first in the LLM ecosystem and second in Python, underscoring their critical impact on the functionality of both machine-learning and general-purpose Python applications. 7.1.3 Vulnerability Lifecycle Vulnerabilities in the Python ecosystem were discovered more quickly, with a median time of 39 months compared to 56.2 months in the LLM ecosystem. This discrepancy might since dependencies in the LLM ecosystem often lacked the same level of community scrutiny and reporting mechanisms found in more mature Python packages. The extended discovery period increased security risks, allowing attackers a larger window for exploitation. Additionally, both ecosystems exhibited a long-tail effect in the vulnerability discovery timeline, with some vulnerabilities remaining undetected for over 180 months. This highlights the need for more proactive detection mechanisms to shorten discovery times and mitigate long-term security risks.
+
+Implications
+
+To support practitioners in managing dependencies more securely and effectively, we propose the following guidelines based on our empirical findings: Regularly audit and monitor vulnerabilities in dependencies with high frequency and concentrated security issues. Vulnerabilities are concentrated in a small subset of packages within the
+
+An Empirical Study of Vulnerable Package Dependencies in LLM Repositories
+
+LLM dependency supply chain. For instance, TensorFlow, Django, and Ansible account for 71.01% of all vulnerabilities in the LLM ecosystem. Developers should prioritize these high-risk dependencies due to their widespread use and the significant impact of their vulnerabilities. As noted in Section 4, only 11% of packages are used more than 10 times, while 60.1% are used only once. Vulnerabilities in frequently used packages can have a broader impact on the LLM ecosystem, making it crucial for the community to focus on securing these high-frequency dependencies. Accelerate vulnerability discovery through automation. As discussed in Section 7.1, the median time to discover vulnerabilities in the LLM ecosystem (56.2 months) is longer than in the Python ecosystem (39 months). This prolonged discovery period increases the window of opportunity for attackers to exploit vulnerabilities. To mitigate this risk, the LLM community should prioritize enhancing the speed and effectiveness of vulnerability detection. Implementing automated vulnerability scanning tools and real-time reporting mechanisms could help shorten discovery times [48]. Minimize the use of vulnerable dependency versions. As highlighted in Section 5.2.1, the median proportion of affected versions in packages with reported vulnerabilities is 87.5%. Most of the package versions are affected by the vulnerability. Users should carefully select dependency packages and avoid versions with known vulnerabilities. Package maintainers need to clearly label vulnerable versions and provide explicit guidance to users. Additionally, developers should regularly check for updates and patches to ensure they are using the most secure versions of their dependencies. Exercise caution when using less popular packages with unfixed vulnerabilities. As noted in Section 5.2.3, vulnerabilities that remain unfixed are often associated with less popular packages which typically receive less attention from maintainers. Developers should be careful when incorporating such packages into their projects, as they may expose the system to unfixed vulnerabilities. When selecting dependencies, developers should prioritize packages with active maintainers and a history of timely updates. If using less popular packages is unavoidable, developers should closely monitor security advisories and be prepared to mitigate potential risks. Strengthen dependency management practices. Our findings indicate that 75.8% of LLMs with dependency configurations contain at least one vulnerable dependency version (Section 5.2.4). To manage dependencies effectively, developers can use tools such as Dependabot [36] or Snyk [60], which automate the tracking and updating of dependencies. Additionally, maintainers should regularly review their dependency configurations, identify potential vulnerabilities, and apply timely updates to mitigate security risks.
+
+al. [4] also adopt this assumption, acknowledging that dependencylevel vulnerabilities can propagate risks downstream. Moreover, LLMs are frequently deployed as components of broader systems (e.g., involving preprocessing, model serving, and user interfaces) that may indirectly invoke vulnerable functionality. Given the limited detail in many vulnerability disclosures regarding exploit conditions, we consider this approach to be a conservative yet practical approximation. Future work could further reduce this threat by employing dynamic analysis or code-level reachability techniques to validate whether and how vulnerabilities are triggered in realworld scenarios. Another concern is the use of the Kaplan-Meier estimator for time-to-event analysis. This method assumes that missing or incomplete data are random and independent; if this assumption is violated, the results may be biased. Additionally, it does not account for confounding variables or group differences, which could influence the accuracy of our findings. However, our study does not rely on causal inference from the survival curves. Instead, we use Kaplan–Meier analysis to characterize general trends (e.g., the presence of long-tail delays in vulnerability disclosure) that remain robust even under minor violations of the random censoring assumption. This approach aligns with prior studies [4, 24], which employed Kaplan–Meier estimators for exploratory analyses of vulnerability timelines in software ecosystems. External validity concerns the threats to generalize our findings. A key limitation is the completeness of our dataset, as we primarily relied on Hou et al. [39], GitHub searches, and Google queries to collect open-source LLMs. This approach may have overlooked lesser-known or non-public repositories, particularly those not widely cited in academic literature or hosted outside GitHub. However, this focus aligns with our objective of analyzing real-world LLM dependency supply chain, which requires access to the source code and related community activities of models. Unlike other platforms such as Hugging Face, GitHub provides the complete source code and development history of LLMs. Furthermore, as described in Section 3, we employed a multi-pronged search strategy to ensure comprehensive coverage of major open-source LLM projects. While our dataset may not be exhaustive, it is representative of the most active and influential projects in the current LLM ecosystem. Additionally, our study relies on vulnerability severity classifications from Snyk.io, which may differ from other sources, such as PyPI security advisories. However, since PyPI’s severity data is not publicly available, we relied solely on Snyk.io, a dataset frequently used in prior research [4, 17, 29].
+
+There have already been several LLM surveys (e.g., [15, 21, 25, 26, 38, 41, 56, 59, 70]) related to security. These surveys have broadly examined the security threats faced by LLMs, covering topics such as adversarial attacks, data leakage, misuse risks, and mitigation strategies. Yao et al. [71] surveyed the security implications of LLMs, analyzing their benefits, risks, vulnerabilities, and defense mechanisms. They concluded that LLMs contribute more positively than negatively to security, with user-level attacks being the most prevalent due to LLMs’ human-like reasoning. Similarly, Dong et al. [27] examined conversational LLM safety, identifying adversarial prompts
+
+Threats to Validity
+
+Internal validity concerns the threats to how we perform our study. One potential threat stems from the assumption that identified vulnerabilities in LLM dependencies directly affect the corresponding LLM projects. LLM may include a dependency but not necessarily invoke the vulnerable functionality, making it challenging to assess the actual security risk. However, we mitigate this threat by focusing on potential vulnerability exposure rather than confirmed exploitability. Prior studies such as Decan et al. [24] and Alfadel et
+
+Related Work
+
+LLM Security
+
+Shuhan Liu, Xing Hu, Xin Xia, David Lo, and Xiaohu Yang
+
+and backdoor attacks as major threats at both inference and training stages. While their work reviews existing literature on LLM attacks and defenses, our study empirically analyzes real-world vulnerabilities in the LLM dependency supply chain. Wang et al. [67] provided a comprehensive overview of the LLM supply chain, identifying its three key components: infrastructure, model lifecycle, and downstream application ecosystem. Their work emphasized the challenges and opportunities associated with ensuring the robustness, security, and ethical deployment of LLM systems across all stages. However, their analysis remains highlevel, focusing on conceptual challenges without exploring specific vulnerabilities within third-party libraries or dependencies. Hu et al. [40] examined security risks within the LLM supply chain, identifying 12 key risks, including vulnerabilities in frameworks and third-party libraries. While their study provides a valuable discussion of potential attack vectors, it lacks empirical insights into real-world vulnerabilities and their impacts. Our research addresses these gaps by conducting an empirical analysis of package dependencies in the LLM supply chain, focusing on identifying and categorizing vulnerabilities in third-party libraries to provide actionable insights to secure LLM ecosystems.
+
+Dependency Supply Chain
+
+There are many studies that focus on vulnerabilities or bugs in the dependency supply chain. Tan et al. [63] conducted an exploratory study on the supply chains of deep learning frameworks, focusing on TensorFlow and PyTorch. They highlighted the hierarchical and sparse nature of these supply chains, which comprise dependent packages and downstream projects. Their analysis identified vulnerabilities within the ecosystem, revealing that a significant number of projects rely on a small set of critical nodes. In contrast, our study focuses on the specific security risks posed by third-party libraries within the supply chain rather than on structural vulnerabilities. Alfadel et al. [4] analyzed security vulnerabilities in Python packages hosted on PyPI, examining the vulnerability lifecycle from discovery to resolution. Their study revealed that vulnerabilities often remain unidentified for years, with 40.86% only being fixed after public disclosure, leaving dependent projects exposed to prolonged risks. Building on these findings, our research focuses on specific vulnerabilities within the package dependencies of LLMs. Jiang et al. [42] examined the supply chain of pre-trained models (PTMs), analyzing artifacts and security risks across eight model hubs (e.g., Hugging Face and TensorFlow Hub). Their study highlighted the hierarchical structure of PTM ecosystems, emphasizing discrepancies in model documentation and the role of maintainers as key risk factors. However, their focus was on dependencies between PTMs and datasets, overlooking the role of third-party libraries. In contrast, our study investigates Python package dependencies and their impact on the LLM supply chain.
+
+Conclusion
+
+The security of the LLM dependency supply chain is a critical aspect of overall LLM security. In this study, we empirically analyzed the vulnerabilities within the LLM dependency supply chain by examining 52 open-source LLMs and their third-party dependencies. Our findings reveal that half of the vulnerabilities remain undisclosed for over 56.2 months, significantly longer than the 39 months observed in the Python ecosystem. Additionally, 75.8% of LLMs include at least one vulnerable dependency in the dependency configuration. Notably, machine learning packages present the greatest risk, with DoS vulnerabilities being the most common (32.5%). We also examine activities within LLM repositories to understand how maintainers address vulnerabilities in practice. Our analysis shows that proactive vulnerability fixes are rare: only 17.3% of LLMs have PRs related to vulnerabilities, with 79% of fixes achievable through dependency updates. We recommend that practitioners focus on packages with concentrated vulnerabilities and high dependency frequencies, accelerate vulnerability discovery within the LLM ecosystem, minimize the use of vulnerable dependency versions, and strengthen dependency management practices. In conclusion, this study underscores the critical importance of securing the LLM dependency supply chain. Based on this study, the LLM community can mitigate threats in the LLM dependency supply chain and promote a more reliable LLM ecosystem. Future work could explore the actual exploitability of dependency supply chain vulnerabilities in LLMs through dynamic or runtime analysis. Additionally, research may focus on developing automated dependency recommendation systems tailored to the unique needs of LLM projects. Another promising direction is the design of proactive monitoring frameworks that alert developers to newly disclosed vulnerabilities relevant to their specific dependency configurations.
+
+References [1] 2024. Common Weakness Enumeration (CWE). https://cwe.mitre.org/. Accessed: 2024-12-24. [2] 2025. Python Package Index (PyPI). https://pypi.org Accessed: 2025-01-09. [3] Josh Achiam, Steven Adler, Sandhini Agarwal, Lama Ahmad, Ilge Akkaya, Florencia Leoni Aleman, Diogo Almeida, Janko Altenschmidt, Sam Altman, Shyamal Anadkat, et al. 2023. Gpt-4 technical report. arXiv preprint arXiv:2303.08774 (2023). [4] Mahmoud Alfadel, Diego Elias Costa, and Emad Shihab. 2023. Empirical analysis of security vulnerabilities in python packages. Empirical Software Engineering 28, 3 (2023), 59. [5] Gabriel Alon and Michael Kamfonas. 2023. Detecting language model attacks with perplexity. arXiv preprint arXiv:2308.14132 (2023). [6] William A Arbaugh, William L Fithen, and John McHugh. 2000. Windows of vulnerability: A case study analysis. In Proceedings of the IEEE Symposium on Security and Privacy. IEEE, 3–14. [7] Jinze Bai, Shuai Bai, Yunfei Chu, Zeyu Cui, Kai Dang, Xiaodong Deng, Yang Fan, Wenbin Ge, Yu Han, Fei Huang, et al. 2023. Qwen technical report. arXiv preprint arXiv:2309.16609 (2023). [8] Mousumi Banerjee, Michelle Capozzoli, Laura McSweeney, and Debajyoti Sinha. 1999. Beyond kappa: A review of interrater agreement measures. Canadian journal of statistics 27, 1 (1999), 3–23. [9] Amiangshu Bosu, Jeffrey C. Carver, Munawar Hafiz, Patrick Hilley, and Derek Janni. 2014. Identifying the characteristics of vulnerable code changes: an empirical study. In Proceedings of the 22nd ACM SIGSOFT International Symposium on Foundations of Software Engineering (Hong Kong, China) (FSE 2014). Association for Computing Machinery, New York, NY, USA, 257–268. https: //doi.org/10.1145/2635868.2635880 [10] Tom B Brown. 2020. Language models are few-shot learners. arXiv preprint arXiv:2005.14165 (2020). [11] Sébastien Bubeck, Varun Chandrasekaran, Ronen Eldan, Johannes Gehrke, Eric Horvitz, Ece Kamar, Peter Lee, Yin Tat Lee, Yuanzhi Li, Scott Lundberg, et al. 2023. Sparks of artificial general intelligence: Early experiments with gpt-4. arXiv preprint arXiv:2303.12712 (2023). [12] Nicholas Carlini, Florian Tramer, Eric Wallace, Matthew Jagielski, Ariel HerbertVoss, Katherine Lee, Adam Roberts, Tom Brown, Dawn Song, Ulfar Erlingsson, et al. 2021. Extracting training data from large language models. In 30th USENIX Security Symposium (USENIX Security 21). 2633–2650. [13] Yupeng Chang, Xu Wang, Jindong Wang, Yuan Wu, Linyi Yang, Kaijie Zhu, Hao Chen, Xiaoyuan Yi, Cunxiang Wang, Yidong Wang, et al. 2024. A survey on
+
+An Empirical Study of Vulnerable Package Dependencies in LLM Repositories
+
+evaluation of large language models. ACM Transactions on Intelligent Systems and Technology 15, 3 (2024), 1–45. [14] Bocheng Chen, Advait Paliwal, and Qiben Yan. 2023. Jailbreaker in jail: Moving target defense for large language models. In Proceedings of the 10th ACM Workshop on Moving Target Defense. 29–32. [15] Yuchen Chen, Weisong Sun, Chunrong Fang, Zhenpeng Chen, Yifei Ge, Tingxu Han, Quanjun Zhang, Yang Liu, Zhenyu Chen, and Baowen Xu. 2024. Security of Language Models for Code: A Systematic Literature Review. arXiv preprint arXiv:2410.15631 (2024). [16] Wei-Lin Chiang, Zhuohan Li, Zi Lin, Ying Sheng, Zhanghao Wu, Hao Zhang, Lianmin Zheng, Siyuan Zhuang, Yonghao Zhuang, Joseph E Gonzalez, et al. 2023. Vicuna: An open-source chatbot impressing gpt-4 with 90%* chatgpt quality. See https://vicuna. lmsys. org (accessed 14 April 2023) 2, 3 (2023), 6. [17] Bodin Chinthanet, Raula Gaikovina Kula, Shane McIntosh, Takashi Ishio, Akinori Ihara, and Kenichi Matsumoto. 2021. Lags in the release, adoption, and propagation of npm vulnerability fixes. Empirical Software Engineering 26, 3 (2021), 47. https://doi.org/10.1007/s10664-021-09951-x [18] Aakanksha Chowdhery, Sharan Narang, Jacob Devlin, Maarten Bosma, Gaurav Mishra, Adam Roberts, Paul Barham, Hyung Won Chung, Charles Sutton, Sebastian Gehrmann, et al. 2023. Palm: Scaling language modeling with pathways. Journal of Machine Learning Research 24, 240 (2023), 1–113. [19] Norman Cliff. 1993. Dominance Statistics: Ordinal Analyses to Answer Ordinal Questions. Psychological Bulletin 114, 3 (1993), 494–509. https://doi.org/10.1037/ 0033-2909.114.3.494 [20] Daniela S Cruzes and Tore Dyba. 2011. Recommended steps for thematic synthesis in software engineering. In 2011 international symposium on empirical software engineering and measurement. IEEE, 275–284. [21] Bibhu Dash and Pawankumar Sharma. 2023. Are ChatGPT and deepfake algorithms endangering the cybersecurity industry? A review. International Journal of Engineering and Applied Sciences 10, 1 (2023), 21–39. [22] Alexandre Decan and Tom Mens. 2021. What Do Package Dependencies Tell Us About Semantic Versioning? IEEE Transactions on Software Engineering 47, 6 (2021), 1226–1240. https://doi.org/10.1109/TSE.2019.2918315 [23] Alexandre Decan, Tom Mens, and Eleni Constantinou. 2018. On the impact of security vulnerabilities in the npm package dependency network. In Proceedings of the 15th International Conference on Mining Software Repositories (Gothenburg, Sweden) (MSR ’18). Association for Computing Machinery, New York, NY, USA, 181–191. https://doi.org/10.1145/3196398.3196401 [24] Alexandre Decan, Tom Mens, and Eleni Constantinou. 2018. On the impact of security vulnerabilities in the npm package dependency network. In Proceedings of the 15th international conference on mining software repositories. 181–191. [25] Erik Derner and Kristina Batistič. 2023. Beyond the safeguards: exploring the security risks of ChatGPT. arXiv preprint arXiv:2305.08005 (2023). [26] Erik Derner, Kristina Batistič, Jan Zahálka, and Robert Babuška. 2023. A security risk taxonomy for large language models. arXiv preprint arXiv:2311.11415 (2023). [27] Zhichen Dong, Zhanhui Zhou, Chao Yang, Jing Shao, and Yu Qiao. 2024. Attacks, defenses and evaluations for llm conversation safety: A survey. arXiv preprint arXiv:2402.09283 (2024). [28] Ruian Duan, Omar Alrawi, Ranjita Pai Kasturi, Ryan Elder, Brendan Saltaformaggio, and Wenke Lee. 2020. Towards measuring supply chain attacks on package managers for interpreted languages. arXiv preprint arXiv:2002.01139 (2020). [29] Rodrigo Elizalde Zapata, Raula Gaikovina Kula, Bodin Chinthanet, Takashi Ishio, Kenichi Matsumoto, and Akinori Ihara. 2018. Towards Smoother Library Migrations: A Look at Vulnerable Dependency Migrations at Function Level for npm JavaScript Packages. In 2018 IEEE International Conference on Software Maintenance and Evolution (ICSME). 559–563. https://doi.org/10.1109/ICSME.2018.00067 [30] Angela Fan, Beliz Gokkaya, Mark Harman, Mitya Lyubarskiy, Shubho Sengupta, Shin Yoo, and Jie M Zhang. 2023. Large language models for software engineering: Survey and open problems. In 2023 IEEE/ACM International Conference on Software Engineering: Future of Software Engineering (ICSE-FoSE). IEEE, 31–53. [31] FIRST. 2025. Common Vulnerability Scoring System (CVSS). https://www.first. org/cvss/ [32] Python Software Foundation. 2024. The Python Standard Library. https://docs. python.org/3/library/index.html Accessed: 2024-11-18. [33] Stefan Frei. 2009. Security econometrics: The dynamics of (in)security. Black Hat Briefings (2009). [34] Vahid Garousi, Michael Felderer, and Mika V Mäntylä. 2019. Guidelines for including grey literature and conducting multivocal literature reviews in software engineering. Information and Software Technology 106 (2019), 101–121. [35] Corrado Gini. 1912. Variability and Mutability, Contribution to the Study of Statistical Distributions and Relations. Reprinted in Memorie di metodologia statistica (Ed. Pizetti E, Salvemini T), Rome: Libreria Eredi Virgilio Veschi, 1955 (1912). [36] GitHub. 2025. Dependabot. https://github.com/dependabot Accessed: 2025-2-11. [37] Team GLM, Aohan Zeng, Bin Xu, Bowen Wang, Chenhui Zhang, Da Yin, Dan Zhang, Diego Rojas, Guanyu Feng, Hanlin Zhao, et al. 2024. Chatglm: A family of large language models from glm-130b to glm-4 all tools. arXiv preprint arXiv:2406.12793 (2024). [38] Maanak Gupta, CharanKumar Akiri, Kshitiz Aryal, Eli Parker, and Lopamudra Praharaj. 2023. From chatgpt to threatgpt: Impact of generative ai in cybersecurity and privacy. IEEE Access (2023). [39] Xinyi Hou, Yanjie Zhao, Yue Liu, Zhou Yang, Kailong Wang, Li Li, Xiapu Luo, David Lo, John Grundy, and Haoyu Wang. 2023. Large language models for software engineering: A systematic literature review. ACM Transactions on Software Engineering and Methodology (2023). [40] Qiang Hu, Xiaofei Xie, Sen Chen, and Lei Ma. 2024. Large Language Model Supply Chain: Open Problems From the Security Perspective. arXiv preprint arXiv:2411.01604 (2024). [41] Kaifeng Huang, Bihuan Chen, You Lu, Susheng Wu, Dingji Wang, Yiheng Huang, Haowen Jiang, Zhuotong Zhou, Junming Cao, and Xin Peng. 2024. Lifting the veil on the large language model supply chain: Composition, risks, and mitigations. arXiv preprint arXiv:2410.21218 (2024). [42] Wenxin Jiang, Nicholas Synovic, Rohan Sethi, Aryan Indarapu, Matt Hyatt, Taylor R Schorlemmer, George K Thiruvathukal, and James C Davis. 2022. An empirical study of artifacts and security risks in the pre-trained model supply chain. In Proceedings of the 2022 ACM Workshop on Software Supply Chain Offensive Research and Ecosystem Defenses. 105–114. [43] E. L. Kaplan and Paul Meier. 1958. Nonparametric Estimation from Incomplete Observations. J. Amer. Statist. Assoc. 53, 282 (1958), 457–481. https://doi.org/10.1080/01621459.1958.10501452 arXiv:https://www.tandfonline.com/doi/pdf/10.1080/01621459.1958.10501452 [44] Enkelejda Kasneci, Kathrin Seßler, Stefan Küchemann, Maria Bannert, Daryna Dementieva, Frank Fischer, Urs Gasser, Georg Groh, Stephan Günnemann, Eyke Hüllermeier, et al. 2023. ChatGPT for good? On opportunities and challenges of large language models for education. Learning and individual differences 103 (2023), 102274. [45] Raula Gaikovina Kula, Daniel M German, Ali Ouni, Takashi Ishio, and Katsuro Inoue. 2018. Do developers update their library dependencies? An empirical study on the impact of security advisories on library migration. Empirical Software Engineering 23 (2018), 384–417. [46] Zhongzheng Lai, Huaming Chen, Ruoxi Sun, Yu Zhang, Minhui Xue, and Dong Yuan. 2024. On Security Weaknesses and Vulnerabilities in Deep Learning Systems. arXiv preprint arXiv:2406.08688 (2024). [47] Libraries.io. 2024. Libraries.io - The Open Source Discovery Service. https: //libraries.io/ Accessed: 2024-11-18. [48] Ruyan Lin, Yulong Fu, Wei Yi, Jincheng Yang, Jin Cao, Zhiqiang Dong, Fei Xie, and Hui Li. 2024. Vulnerabilities and Security Patches Detection in OSS: A Survey. Comput. Surveys 57, 1 (2024), 1–37. [49] H. B. Mann and D. R. Whitney. 1947. On a Test of Whether One of Two Random Variables is Stochastically Larger Than the Other. The Annals of Mathematical Statistics 18, 1 (1947), 50–60. https://doi.org/10.1214/aoms/1177730491 [50] MITRE Corporation. [n. d.]. Common Weakness Enumeration (CWE) List. https: //cwe.mitre.org/data/index.html Accessed: 2025-03-14. [51] MITRE Corporation. 2025. Common Vulnerabilities and Exposures. https://cve. mitre.org/ [52] Marc Ohm, Henrik Plate, Arnold Sykosch, and Michael Meier. 2020. Backstabber’s knife collection: A review of open source software supply chain attacks. In International Conference on Detection of Intrusions and Malware, and Vulnerability Assessment. Springer, 23–43. [53] Karl Pearson. 1895. Note on Regression and Inheritance in the Case of Two Parents. Proceedings of the Royal Society of London 58 (1895), 240–242. https: //doi.org/10.1098/rspl.1895.0041 [54] Karl Pearson. 1900. On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. Philosophical Magazine Series 5 50, 302 (1900), 157–175. https://doi.org/10.1080/14786440009463897 [55] Alec Radford, Jeffrey Wu, Rewon Child, David Luan, Dario Amodei, Ilya Sutskever, et al. 2019. Language models are unsupervised multitask learners. OpenAI blog 1, 8 (2019), 9. [56] Karen Renaud, Merrill Warkentin, and George Westerman. 2023. From ChatGPT to HackGPT: Meeting the cybersecurity threat of generative AI. MIT Sloan Management Review. [57] Eric Rescorla. 2005. Security holes... who cares?. In USENIX Security Symposium. [58] Samuel S. Shapiro and Martin B. Wilk. 1965. An analysis of variance test for normality (complete samples). Biometrika 52, 3/4 (1965), 591–611. https://doi. org/10.2307/2333709 [59] Erfan Shayegani, Md Abdullah Al Mamun, Yu Fu, Pedram Zaree, Yue Dong, and Nael Abu-Ghazaleh. 2023. Survey of vulnerabilities in large language models revealed by adversarial attacks. arXiv preprint arXiv:2310.10844 (2023). [60] Snyk. 2025. Snyk Security: Vulnerability Database. https://security.snyk.io/ Accessed: 2025-01-09. [61] Snyk.io. 2024. Snyk - Developer Security Platform. https://snyk.io/ Accessed: 2024-11-18. [62] Charles Spearman. 1961. The proof and measurement of association between two things. (1961).
+
+[63] Xin Tan, Kai Gao, Minghui Zhou, and Li Zhang. 2022. An exploratory study of deep learning supply chain. In Proceedings of the 44th International Conference on Software Engineering. 86–98. [64] Hugo Touvron, Thibaut Lavril, Gautier Izacard, Xavier Martinet, Marie-Anne Lachaux, Timothée Lacroix, Baptiste Rozière, Naman Goyal, Eric Hambro, Faisal Azhar, et al. 2023. Llama: Open and efficient foundation language models. arXiv preprint arXiv:2302.13971 (2023). [65] Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N Gomez, Łukasz Kaiser, and Illia Polosukhin. 2017. Attention is all you need. Advances in neural information processing systems 30 (2017). [66] Alexander Wan, Eric Wallace, Sheng Shen, and Dan Klein. 2023. Poisoning language models during instruction tuning. In International Conference on Machine Learning. PMLR, 35413–35425. [67] Shenao Wang, Yanjie Zhao, Xinyi Hou, and Haoyu Wang. 2024. Large language model supply chain: A research agenda. arXiv preprint arXiv:2404.12736 (2024). [68] Shijie Wu, Ozan Irsoy, Steven Lu, Vadim Dabravolski, Mark Dredze, Sebastian Gehrmann, Prabhanjan Kambadur, David Rosenberg, and Gideon Mann.
+
+Shuhan Liu, Xing Hu, Xin Xia, David Lo, and Xiaohu Yang
+
+2023. Bloomberggpt: A large language model for finance. arXiv preprint arXiv:2303.17564 (2023). [69] Zhou Yang, Jieke Shi, Prem Devanbu, and David Lo. 2024. Ecosystem of large language models for code. ACM Transactions on Software Engineering and Methodology (2024). [70] Zhou Yang, Zhensu Sun, Terry Zhuo Yue, Premkumar Devanbu, and David Lo. 2024. Robustness, security, privacy, explainability, efficiency, and usability of large language models for code. arXiv preprint arXiv:2403.07506 (2024). [71] Yifan Yao, Jinhao Duan, Kaidi Xu, Yuanfang Cai, Zhibo Sun, and Yue Zhang. 2024. A survey on large language model (llm) security and privacy: The good, the bad, and the ugly. High-Confidence Computing (2024), 100211. [72] Yaqin Zhou and Asankhaya Sharma. 2017. Automated identification of security issues from commit messages and bug reports. In Proceedings of the 2017 11th Joint Meeting on Foundations of Software Engineering (Paderborn, Germany) (ESEC/FSE 2017). Association for Computing Machinery, New York, NY, USA, 914–919. https://doi.org/10.1145/3106237.3117771
