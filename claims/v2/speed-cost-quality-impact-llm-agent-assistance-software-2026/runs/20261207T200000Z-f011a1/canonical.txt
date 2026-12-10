@@ -1,0 +1,1041 @@
+License: CC BY 4.0
+
+arXiv:2511.04427v1 [cs.SE] 06 Nov 2025
+
+Speed at the Cost of Quality? The Impact of LLM Agent Assistance on Software Development
+
+Hao He
+
+0000-0001-8311-6559
+
+Carnegie Mellon
+
+Courtney Miller
+
+0000-0002-5297-4523
+
+Carnegie Mellon
+
+University PittsburghPennsylvania USA haohe@cmu.edu
+
+University PittsburghPennsylvania USA courtneymiller@cmu.edu
+
+Shyam Agarwal
+
+0009-0009-2147-5674
+
+Carnegie Mellon
+
+Christian Kästner
+
+0000-0002-4450-4572
+
+Carnegie Mellon
+
+University PittsburghPennsylvania USA shyamaga@andrew.cmu.edu
+
+University PittsburghPennsylvania USA kaestner@cs.cmu.edu
+
+Bogdan Vasilescu
+
+0000-0003-4418-5783
+
+Carnegie Mellon University PittsburghPennsylvania USA vasilescu@cmu.edu
+
+(2025)
+
+Abstract.
+
+Large language models (LLMs) have demonstrated the promise to revolutionize the field of software engineering. Among other things, LLM agents are rapidly gaining momentum in their application to software development, with practitioners claiming a multifold productivity increase after adoption.
+
+Yet, empirical evidence is lacking around these claims. In this paper, we estimate the causal effect of adopting a widely popular LLM agent assistant, namely Cursor, on development velocity and software quality. The estimation is enabled by a state-of-the-art difference-in-differences design comparing
+
+Cursor-adopting GitHub projects with a matched control group of similar GitHub projects that do not use Cursor. We find that the adoption of Cursor leads to a significant, large, but transient increase in project-level development velocity, along with a significant and persistent increase in static analysis warnings and code complexity. Further panel generalized method of moments estimation reveals that the increase in static analysis warnings and code complexity acts as a major factor causing long-term velocity slowdown. Our study carries implications for software engineering practitioners, LLM agent assistant designers, and researchers.
+
+† journalyear: 2025
+
+† copyright: cc
+
+† conference: arXiv Preprint; November 7; 2025
+
+†
+
+†
+
+†
+
+†
+
+† copyright: cc
+
+1.
+
+Introduction
+
+Large language models (LLMs) have demonstrated remarkable capabilities in code generation, achieving near-human performance DBLP:conf/fose-ws/FanGHLSYZ23; DBLP:journals/tosem/HouZLYWLLLGW24). Among emerging engineering software various across tasks applications, LLM agent assistants—tools that combine LLMs with autonomous capabilities to inspect project files, execute commands, and iteratively develop code—represent a particularly promising direction for integrating LLMs into software development. For example, Cursor (cursor), a popular LLM agent assistant, has generated considerable enthusiasm among practitioners, with developers self-reporting multi-fold productivity increases and claiming transformative workflow impacts (cursor-reddit-survey; cursor-10x).
+
+However, substantial concerns persist regarding LLM-generated code quality and the long-term consequences of AI-heavy development workflows. Studies have documented that AI coding assistants can produce code with security vulnerabilities
+
+(DBLP:conf/sp/PearceA0DK22;
+
+DBLP:conf/ccs/PerryS0B23), performance issues
+
+(DBLP:conf/issre/LiC0X0S24), code smells
+
+DBLP:conf/scam/SiddiqMMJS22), and increased complexity (DBLP:journals/tse/LiuTLZZ24). Yet, these findings, derived from evaluations of early Codex models in controlled experiments (
+
+DBLP:conf/ccs/PerryS0B23), completion-based tools like early GitHub Copilot
+
+DBLP:conf/sp/PearceA0DK22; DBLP:conf/issre/LiC0X0S24; DBLP:conf/scam/SiddiqMMJS22), or chat-based interfaces like ChatGPT (DBLP:journals/tse/LiuTLZZ24), may not generalize to modern LLM agent assistants.
+
+The distinction represents a qualitative shift in architecture and integration, not simply incremen- tal improvement. Completion tools suggest individual lines in response to immediate context; chat-based assistants require context-switching to formulate queries and integrate responses.
+
+Both operate at the development workflow’s periphery, with developers remaining primary agents and maintaining oversight of AI-generated code at a granular level.
+
+Agentic assistants like Cursor, by contrast, are tightly integrated into the IDE with persistent code- base awareness, autonomously navigating files, proposing multi-file refactorings, and implementing features spanning dozens of files—all within the development environment. This architectural difference has profound implications that cannot be extrapolated from prior studies: automation scope shifts from accelerating typing to automating entire workflows; seamless integration may enable both productivity gains and over-reliance or reduced code review rigor; quality implications of reviewing large, AI-generated multi-file changes differ fundamentally from reviewing line-by-line completions; and temporal dynamics may involve longer-term effects as technical debt accumulation. Consequently, prior findings about security vulnerabilities in Copilot completions or complexity issues in ChatGPT-generated functions provide limited insight into whether—and how—these issues manifest in agentic tools that generate code at substantially larger scale with different developer oversight patterns.
+
+This gap between tool generations is underscored by contradictory signals in recent research.
+
+DBLP:journals/corr/abs-2507-09089 show through controlled experiments that early-2025 AI tools, including Cursor, do not help experienced open-source developers solve real day-to-day tasks faster, pointing to potential slowdown mechanisms such as developer over-optimism, low AI reliability, and high task complexity. Their findings contradict substantial prior literature on earlier-generation
+
+AI
+
+coding assistants
+
+(DBLP:conf/pldi/0001KLRRSSA22;
+
+DBLP:conf/chi/Vaithilingam0G22;
+
+DBLP:conf/icse/Imai22;
+
+dohmke2023sea;
+
+DBLP:journals/corr/abs-2302-06590;
+
+hoffmann2024generative;
+
+DBLP:conf/icis/YeverechyahuMO24;
+
+DBLP:journals/corr/abs-2410-02091;
+
+cui2024effects;
+
+DBLP:journals/corr/abs-2406-17910; stray2025developer), which generally found modest velocity improvements from code completion tools like early GitHub Copilot.
+
+Recent work by watanabe2025use takes an important step toward understanding modern agentic tools by examining 567 pull requests generated by Claude Code, finding 83.8% are accepted and merged by maintainers. However, their analysis focuses on PR acceptance rates and task types rather than longitudinal, project-level effects of tool adoption on development velocity and code quality over time. Whether high acceptance rates of individual agent-generated PRs translate into sustained productivity gains and maintained quality at the project level—or whether quality degradation accumulates as teams integrate these tools into everyday workflows over months—remains an open empirical question. To address this gap, we ask:
+
+RQ: How does the adoption of LLM agent assistants impact project-level development velocity and software quality?
+
+We focus on Cursor, one of the most widely adopted LLM agent assistants (global-ai-trends), as our empirical case. We employ a difference-in-differences (DiD) design with staggered adoption ( callaway2021difference; borusyak2024revisiting), comparing repositories that adopt Cursor at different times to a matched control group that never adopts during our observation period. This quasi-experimental approach uses naturally occurring variation in adoption timing to identify causal effects while controlling for repository-specific characteristics and common temporal trends.
+
+By scanning Cursor configuration files (e.g., .cursorrules) in GitHub repositories, we identify 807 repositories that adopted Cursor between January 2024 and March 2025. To construct a compara- ble control group, we use propensity score matching (austin2011introduction) to select 1,380 simi- lar repositories from those never adopting Cursor during observation. Our matching model incor-
+
+porates dynamic history of repository characteristics—activity levels, contributor counts, and de- velopment patterns over the six months preceding potential adoption—ensuring treated and control repositories exhibit similar observable trajectories before adoption. We estimate treatment effects using the borusyak2024revisiting estimator, a modern DiD approach designed for staggered adoption that avoids biases inherent in traditional two-way fixed effects models. We estimate
+
+Cursor adoption’s impact on two velocity outcomes (commits, lines added) and three quality outcomes (static analysis warnings, code complexity, duplicate line density). To test temporal interactions between outcomes, we estimate software quality changes’ impact on future development velocity
+
+(and vice versa) using panel generalized method of moments
+
+(GMM) models arellano1991some).
+
+Our findings reveal a concerning picture among Cursor-adopting GitHub open-source projects. First, the adoption of Cursor leads to significant, large, but transient velocity increases: projects experience 3-5x increases in lines added in the first adoption month, but gains dissipate after two months. Concurrently, we observe persistent technical debt accumulation: static analysis warnings increase by 30% and code complexity increases by 41% post-adoption according to the borusyak2024revisiting DiD estimator. Panel GMM models reveal that accumulated technical debt subsequently reduces future velocity, creating a self-reinforcing cycle. Notably, Cursor adoption still leads to significant code complexity increases even when models control for project velocity dynamics.
+
+These findings carry important implications for research and practice. Our longitudinal evidence of how LLM agent assistants affect real-world software projects reveals complex temporal dynamics between AI-augmented velocity gains and quality outcomes, warranting further investigation. For practitioners, our results suggest that deliberate process adaptations—those scaling quality assurance with AI-era velocity—are necessary to realize sustained benefits from the use of LLM agent assistants. Our findings also highlight the need for quality assurance as a first-class design citizen in AI-driven development tools, pointing to possible directions for improvement in tool design and model training.
+
+Related Work: The Impact of LLMs on Software Engineering
+
+The human-level performance of recent LLMs enables their practical applications to various soft- ware engineering tasks, such as code completion (DBLP:journals/csi/HuseinAC25), code review (
+
+DBLP:conf/issre/LuYLYZ23), and testing (DBLP:journals/tse/SchaferNET24) (see also the two sur- veys by DBLP:conf/fose-ws/FanGHLSYZ23 and DBLP:journals/tosem/HouZLYWLLLGW24). The
+
+2024 Stack Overflow Developer Survey shows that 76% of all respondents are using or planning to use LLM tools in their development process (stackoverflow-survey-ai). This wide adoption raises two main questions for researchers: (1) To what extent do LLMs improve developer productivity?
+
+(2) To what extent should we trust the code generated by LLMs?
+
+A large body of prior research on the productivity impact of LLMs focuses on code completion tools—mostly the pre-agentic
+
+GitHub
+
+Copilot
+
+(DBLP:conf/pldi/0001KLRRSSA22;
+
+DBLP:conf/chi/Vaithilingam0G22;
+
+DBLP:conf/icse/Imai22;
+
+dohmke2023sea;
+
+DBLP:journals/corr/abs-2302-06590; DBLP:conf/icis/YeverechyahuMO24;
+
+DBLP:journals/corr/abs-2410-02091;
+
+hoffmann2024generative; cui2024effects;
+
+DBLP:journals/corr/abs-2406-17910; stray2025developer), with only a few execeptions DBLP:journals/corr/abs-2410-12944; kumar2025intuition). Evidence from small-scale, constrained randomized controlled experiments demonstrates a productivity increase ranging from 21% (
+
+DBLP:journals/corr/abs-2410-02091) to 56% (DBLP:journals/corr/abs-2302-06590), as measured by task completion time. Field experiments conducted at Microsoft, Accenture, and Cisco report similar numbers (from 22% (cui2024effects) to 36% (DBLP:journals/corr/abs-2406-17910)). The productivity increase estimated from open-source projects on observational data is similar and sometimes lower: a DiD design comparing Python and R packages estimates a 17.82% increase in new availability packages releases
+
+Python
+
+Copilot
+
+among after
+
+DBLP:conf/icis/YeverechyahuMO24)—without clear knowledge of which packages used Copilot. Another study of proprietary Copilot backend data estimates only a 6.5% increase in project-level as measured productivity, DBLP:journals/corr/abs-2410-02091). Studies point to various mechanisms causing the productivity increase, such as how LLM adoption increases work autonomy (hoffmann2024generative) and accepted requests number pull the by of helps iterative development tasks (e.g., bug fixing) (DBLP:conf/icis/YeverechyahuMO24).
+
+In addition to the promising productivity gain, there is also increasing concern about the trustwor- thiness of LLM-generated code. For example, it is well-known that LLMs may generate code with DBLP:conf/smc/KhouryABC23; security
+
+(DBLP:conf/sp/PearceA0DK22;
+
+vulnerabilities
+
+DBLP:journals/corr/abs-2310-02059;
+
+DBLP:conf/csr2/AmbatiRBS24;
+
+DBLP:journals/tse/LiuTLZZ24), performance regressions and smells
+
+(DBLP:conf/scam/SiddiqMMJS22),
+
+(DBLP:conf/issre/LiC0X0S24), code outdated
+
+APIs
+
+DBLP:journals/corr/abs-2502-01853; wang2025llms). On the other hand, evidence regarding the complexity of
+
+LLM-generated
+
+code compared to humans is inconclusive
+
+DBLP:conf/msr/NguyenN22; DBLP:journals/corr/abs-2409-19182; martinovic2024impact). The
+
+LLM trustworthiness problem becomes more complicated with humans in the loop. For example, prior controlled experiments report mixed results on whether developers write more or less secure code with the help of LLMs
+
+(DBLP:conf/ccs/PerryS0B23; DBLP:conf/sp/OhLPKK24;
+
+DBLP:conf/uss/SandovalPNKGD23), and studies often suggest heterogeneous treatment effects of
+
+LLMs
+
+on
+
+developers of different skill levels
+
+(DBLP:journals/jss/DakhelMNKDJ23;
+
+DBLP:journals/corr/abs-2302-06590; DBLP:journals/corr/abs-2410-02091; cui2024effects). While prior works point to many mechanisms regarding how adopting LLMs may affect software quality, their findings are usually obtained from benchmark analyses (e.g., DBLP:conf/sp/PearceA0DK22) or developer opinions (e.g., martinovic2024impact). We are unaware of any prior studies that systematically investigated project-level quality outcomes in the wild after LLM adoption, let alone that did so using causal inference techniques
+
+(the closest being the
+
+DBLP:conf/icis/YeverechyahuMO24 study discussed above).
+
+Recently, there has been an increasing interest in the application of LLM agents—LLMs with the capability to autonomously utilize external resources and tools—to software engineering ( DBLP:journals/corr/abs-2404-04834; DBLP:journals/corr/abs-2408-02479;
+
+DBLP:journals/corr/abs-2409-02977). A popular application scenario is an LLM agent assistant within a code editor, in which LLMs are allowed to inspect/edit project files, conduct web searches, and execute shell commands to fulfill the prompt given by the developer. At the time of writing, there are several production-ready code editors with built-in LLM agent assistants, such as
+
+Cursor (cursor), VSCode (vscode), Windsurf (windsurf), Tabnine (tabnine), and Cline (cline), with technology beginning to shift away from IDEs entirely with tools such as Claude Code claude-code) and OpenHands (openhands). These agentic IDEs are seeing rapid adoption among developers, as evidenced also in our data for Cursor in Figure 1. From the gray literature, we see extremely optimistic estimates on the productivity boost brought by LLM agent assistants: For example, developers self-report multi-fold productivity cursor-reddit-survey), orders of magnitude larger than any empirical estimates on prior LLM tools.
+
+in a Reddit post increases
+
+However, a recent controlled study with human participants shows that developers may be overoptimistic and the adoption of LLM agent assistants does not make them faster in real open-source development tasks (DBLP:journals/corr/abs-2507-09089). To the best of our knowledge, empirical evidence regarding the impact of LLM agent assistants on long-term project-level outcomes, especially software quality outcomes, is still lacking.
+
+Our contribution to this emerging literature is two-fold. First, our DiD design looks at the additional project-level productivity gain, if any, from using an LLM agent assistant (Cursor) relative to the state-of-the-practice (likely a mixture of human-written code and code generated by earlier- generation AI tools). Second, we provide a comprehensive analysis of the impact of LLM agent as- sistance with Cursor on software quality, which is the first to the best of our knowledge, and high- light potential velocity-quality trade-offs and their complex interactions in the case of Cursor adoption.
+
+Methods
+
+In this study, we estimate the causal effects of adopting the Cursor agentic IDE on development ve- locity and software quality. Development velocity is a commonly measured outcome in software projects (DBLP:journals/corr/abs-2410-02091; DBLP:conf/icis/YeverechyahuMO24) and represents an (DBLP:journals/queue/ForsgrenSMZHB21; DBLP:journals/ese/OliveiraFSCCG20). For causal inference, we use a difference-in-differences important dimension of productivity
+
+(DiD) design with staggered adoption (borusyak2024revisiting), taking advantage of the fact that repositories adopted Cursor at different times to compare outcome trajectories before and after adoption while accounting for underlying trends.
+
+3.1. Data Collection
+
+3.1.1. The Cursor IDE
+
+Cursor (cursor) is an AI-powered IDE built as a fork of VS Code with agentic capabilities integrated into the development workflow. Unlike code completion tools that suggest individual lines, Cursor’s Agent mode enables autonomous, goal-directed behavior: navigating entire codebases, understanding project architecture across multiple files, making multi-file edits, running terminal commands, executing tests, and iteratively debugging code with minimal human supervision.
+
+Developers can use Cursor for feature implementation, refactoring, test generation, documenta-tion, and bug fixing within their native development environment. They are able to choose between frontier models from OpenAI, Anthropic, and Google, either through Cursor’s built-in service or through their own API keys.
+
+We study Cursor for two reasons. First, our preliminary exploration found widespread and growing adoption compared to competing tools, providing sufficient statistical power for causal inference.
+
+Second, Cursor allows optional configuration files (e.g., .cursorrules) that direct the AI agent’s behavior (cursor-rules). When developers commit these files to version control, we observe a clear, timestamped adoption event in the git history.
+
+1
+
+1
+
+While scalable, our identification strategy also has limitations that we address through robustness checks detailed in Section 3.5.
+
+3.1.2.
+
+Identifying GitHub Projects Adopting Cursor
+
+We identify Cursor-adopting repositories and track adoption dates using configuration files in git history. Using the GitHub code search API (github-search-api), we query for repositories with .cursorrules files or .cursor folders. Since the API limits results to 1,000 per query, we implement an adaptive partitioning algorithm based on file sizes: for each query with size interval [?, ?], we split into two queries [?, (? + ?) / 2) and [(? + ?) / 2, ?] until results fall below 1,000. This dis-covered 23,308 Cursor files across 3,306 non-fork repositories as of March 2025.
+
+To
+
+filter non-software, educational, toy, and spam repositories
+
+DBLP:journals/ese/KalliamvakouGBS16; DBLP:journals/corr/abs-2412-13459), we follow prior DBLP:journals/tse/HeHZZ23; work
+
+(DBLP:journals/corr/abs-2502-06662;
+
+DBLP:conf/sigsoft/Soto-ValeroDB21) by requiring at least 10 stars at collection time—a threshold achieving 97% precision in identifying engineered projects (DBLP:journals/ese/MunaiahKCN17).
+
+This yields 807 repositories with adoption dates between January 2024 and March 2025.
+
+As expected, the dataset is highly skewed across many repository-level metrics (Table 1), and adop- tion time is highly staggered, with adoption growing over time (Figure 1). These dataset characteristics motivate us to adopt a DiD design with staggered adoption and a matched control group, as we will discuss in the remainder of this section. While we did not filter based on activity levels here, activity-based subsets will be used as part of our robustness checks. The top five primary programming languages in our dataset are: TypeScript (358 repositories), Python (123 repositories),
+
+JavaScript (57 repositories), Go (35 repositories), and Rust (22 repositories).
+
+Table 1. Descriptive statistics of the 807 repositories using Cursor, collected at the time of data collection (April
+
+2025).
+
+915.7 209 284.5
+
+Age (days)
+
+1440.7
+
+10 20.0
+
+Stars
+
+Max
+
+75%
+
+440 1055.5
+
+6134
+
+50 226.5 122280
+
+Mean Min 25% Median
+
+Forks
+
+215.9
+
+Contributors
+
+19.1
+
+Commits
+
+1801.1
+
+Issues
+
+1073.6
+
+Pull Requests
+
+720.1
+
+0
+
+*
+
+1
+
+1
+
+0
+
+0
+
+3.0
+
+1.0
+
+9
+
+3
+
+36.5 51745
+
+10.0
+
+461
+
+47.5
+
+203 896.5 86954
+
+3.0
+
+1.0
+
+30 230.0 100614
+
+17
+
+157.5 72015
+
+The GitHub API can even return zero contributors for a repository if none of its commits can be mapped back to a GitHub user.
+
+Figure 1. The Cursor adoption time of the 807 repositories in our study, which all have ? 10 stars and
+
+Cursor configuration files at the time of data collection (April 2025).
+
+3.2. Metrics
+
+For each repository in our sample (both treatment and control), we collect monthly outcome met- rics and time-varying covariates from January 2024 to August 2025, providing sufficient observa- tions before and after Cursor adoption. This forms an unbalanced panel dataset with staggered adoptions, common in DiD designs (clarke2021implementing; roth2023s).
+
+3.2.1. Outcomes
+
+For repository ? at month ?, we collect two outcome metrics related to development velocity, a key dimension of software engineering productivity
+
+(DBLP:journals/tse/Murphy-HillJSSP21;
+
+DBLP:conf/sigsoft/ChengMCJGKZ022):
+
+Commits : Number of commits in repository ? at month ?;
+
+it
+
+Lines Added : Total lines added, summed over all commits in repository ? at month ?.
+
+it
+
+Both metrics have been used as productivity proxies (DBLP:journals/tosem/MockusFH02;
+
+DBLP:journals/jss/Lawrence81; DBLP:journals/ese/ScholtesMS16), and tend to have moderate-to-strong correlation with managers’ perceived productivity (DBLP:journals/ese/OliveiraFSCCG20).
+
+Software quality is multi-faceted and difficult to capture with a single metric
+
+DBLP:journals/sigmetrics/CavanoM78; DBLP:journals/csur/Osterweil96). Quality can
+
+DBLP:journals/software/KitchenhamP96;
+
+pivoted density defect on be
+
+DBLP:journals/cacm/Grady93), specification rigor denning1992software), or technical debt (DBLP:conf/sigsoft/ErnstBONG15). However, many met-
+
+(farbey1990software), user satisfaction rics cannot be reliably and universally collected from version control data. In this study, we take the technical debt perspective (martin2009clean) and test three source code maintainability metrics reasonably estimable from static analysis: static analysis warnings, duplicate line density, and code complexity. All three are arguably positively correlated with project-level technical debt and negatively correlated with perceived code quality. We use a local SonarQube Community server ( sonarqube) to compute these outcome metrics for repository ? at month ?:
+
+Static Analysis Warnings : Total number of reliability, maintainability, and security issues for repository ? at month ?, as detected by SonarQube’s static analysis. We refer to them it as warnings since static analysis can generate false positives
+
+DBLP:journals/tse/GuoTLLLYLCDZ23); this metric is best viewed as an estimate of actual issues.
+
+Duplicate Line Density : Percentage of duplicated lines in codebase for repository ? at it month ?. SonarQube’s definition varies across programming languages, but usually re-
+
+quires at least 10 consecutive duplicate statements or 100 duplicate tokens to mark a block as duplicate (sonarqube-metrics).
+
+Code Complexity : Overall cognitive complexity (DBLP:conf/icse/Campbell18) of code-it base for repository ? at month ?. Per SonarQube (DBLP:conf/icse/Campbell18), this metric quantifies code understandability and aligns better with modern coding practices than classic cyclomatic complexity (DBLP:journals/tse/McCabe76).
+
+3.2.2. Time-Varying Covariates
+
+We control for the following time-varying covariates in our models for all treatment and control repositories over the entire observation period (Jan 2024 to Aug 2025): lines of code, age (days), number of contributors at month ?, number of stars received at month ?, number of issues opened at month ?, and number of issue comments added at month ?. Lines of code is collected from SonarQube (sonarqube) along with outcome metrics; number of contributors is estimated from version control history; remaining covariates are estimated from GHArchive event data (gharchive
+
+). Multi-collinearity analysis reveals that number of issues opened and number of issue comments added are highly correlated (Pearson’s ? > 0.7), so we exclude issue comments from subsequent modeling.
+
+3.3. Causal Inference Strategy
+
+3.3.1. Difference-in-Differences (DiD) Framework
+
+DiD is an established econometric technique for causal inference in observational data ( card1993minimum; cunningham2021causal), with growing adoption in software engineering ( nakasai2018donation; fang2022damn; casanueva2025impact). The key idea is to compare outcome changes in treated repositories (those adopting Cursor) to changes in control repositories (those not yet adopting) over the same observation periods. This “difference in differences” isolates the tool’s effect from other factors affecting all repositories similarly.
+
+DiD relies on the parallel trends assumption: absent treatment, treated and control repositories would follow similar outcome trajectories. While untestable directly, we: (1) examine pre-treatment trends to verify parallel trajectories before adoption; (2) control for observable differences through matching and covariate adjustment; (3) take advantage of timing variation in when repositories adopted.
+
+Staggered adoption is particularly valuable (athey2022design). Rather than simultaneous adop- tion, we observe adoptions across months, providing multiple natural experiments. Repositories adopting in month ? + 1 or later serve as additional controls for those adopting in month ?, since they remain untreated during that period. This pattern also enables estimating how effects evolve over time while flexibly controlling for calendar effects.
+
+Our design supports causal interpretation through: (1) Temporal ordering: We observe repositories before and after discrete adoption events, establishing temporal precedence. (2) Never-treated comparison group: Repositories never adopting Cursor provide counterfactuals. Matching ensures these controls are similar on observables. (3) Removal of time-invariant confounders: By comparing changes within repositories over time, we difference out time-invariant characteristics (team culture, domain, language) that might correlate with both adoption and outcomes. (4) Control for common trends: Comparing treated repositories to contemporaneous controls accounts for indus-try trends, platform changes, and seasonal patterns.
+
+3.3.2. Propensity Score Matching
+
+Repositories adopting AI coding tools likely differ systematically from non-adopters. More active projects, larger communities, or rapidly growing repositories may be more likely to experiment with new tools. If these characteristics affect velocity or quality, simple comparisons would be confounded.
+
+To address selection bias (miller2023introductory), we implement propensity score matching ( caliendo2008some; austin2011introduction). The propensity score is the predicted probability of adoption conditional on pre-treatment covariate trajectories. This method finds control repositories similarly likely to adopt Cursor, satisfying the conditional independence assumption for the es-tablishment of quasi-experimental settings (rosenbaum1983central).
+
+We define the population as all GitHub repositories with ? 10 stars at collection time (matching our inclusion threshold). For each month with major adoption (August 2024–March 2025), we col- lect monthly time series from GHArchive (gharchive) for repositories with at least one event: age, active users, stars, forks, releases, pull requests, issues, comments, and total events.
+
+Rather than static snapshots, we fit propensity score models to capture dynamics: repositories ex-periencing rapid growth or changing patterns may be more likely to adopt new tools. Let ?? denote repository age at month ? and ?? denote remaining covariates. We estimate propensity scores via logistic regression:
+
+(1) log
+
+? (treat | ?, ?)
+
+1 ? ? (treat | ?, ?)
+
+= ? + ? ?? ? 1 +
+
+6 ? = 1
+
+?? ?? ? ? + ?
+
+? = 7
+
+?? ? ?
+
+where ?? and ? are parameter vectors. This effectively captures: (1) Repository maturity (?? ? 1): ?? ?? ? ?): older repositories may have different adoption patterns. (2) Recent dynamics ( ? month-by-month evolution over six months captures trends and growth. (3) Historical baseline ( ? ?
+
+? ?? ? ?): cumulative history provides context on overall project scale and activity.
+
+6 ? = 1
+
+? = 7
+
+By including lags, we ensure propensity scores reflect both activity level and trajectory. Two repos- itories with identical July 2024 pull requests may differ if one is growing while the other declines— characteristics correlating with both adoption and outcomes.
+
+Since candidate repositories outnumber adopters by orders of magnitude, we sample at most
+
+10,000 candidates per month to avoid extreme imbalance and improve fit. This yields AUC values of 0.83–0.91, indicating high discriminative power.
+
+For each treated repository, we perform 1:3 nearest-neighbor matching (three controls per treated unit). While 1:1 or 1:2 is most common (austin2010statistical; rassen2012one), many adopters matched the same control during 1:1 matching, so 1:3 provides higher control group diversity. We additionally match only repositories with the same primary language (queried from GitHub API, unavailable in GHArchive), controlling for language-specific LLM performance differences DBLP:journals/pacmpl/CassanoGLSFAF0J24; DBLP:journals/corr/abs-2503-17181). This yields
+
+1,380 matched controls with similar propensity score distributions (replication package) and pre- adoption trajectories.
+
+3.3.3. Difference-in-Differences Estimation
+
+With our matched sample, we estimate treatment effects using panel data regression models.
+
+Specifically, the average treatment effect (ATE) can be estimated from the ? parameter in the following model:
+
+(2)
+
+?? ? = ? + ? ?? ? + ?
+
+?? + ?? ?
+
+? ? + ?? ?
+
+where ?? ? is the outcome for repository ? at month ?; ?? ? indicates whether ? has adopted Cursor by ?; ?
+
+? —time-varying controls; and ?? ?—error term.
+
+and ??—repository and time fixed effects; ?? ?
+
+Beyond average effects, we estimate dynamic effects (event studies) showing how treatment ef- fects evolve:
+
+(3)
+
+?? ? = ? +
+
+? = 2
+
+(Lead ?)
+
++
+
+? ?
+
+? = 1
+
+(Lag ?)
+
+?
+
+? ?
+
+?? + ?? ?
+
+? ? + ?? ?
+
+where Lead ? and Lag ? are dummies supporting estimation of effects ? periods before and ? periods after adoption. Pre-treatment Lead ? coefficients serve as placebo tests: reliable estimation should show no significant effects before intervention, supporting parallel trends. Lead 1 is omitted as the counterfactual baseline.
+
+It is worth noting that traditional two-way fixed effects (TWFE) estimators for the above models can produce biased estimates with staggered adoption when treatment effects are heterogeneous over time (de2020two; athey2022design; goodman2021difference). Violated treatment effect ho-mogeneity leads to “forbidden comparisons” where already-treated units serve as controls for newly-treated units, biasing parameters. To address this, we use the borusyak2024revisiting im-putation estimator, designed explicitly for staggered adoption, with this two-step process:
+
+Step 1: Impute counterfactual outcomes. For each repository-month post-adoption, the estimator first predict what the outcome would have been without adoption by estimating an outcome regression using only not-yet-treated observations (pre-adoption for treated repositories; all periods for never-treated controls):
+
+^?? ? (0) = ^?
+
+^?? + ^?
+
+?? ? + ?? ?
+
+(4)
+
+, ^?? represent repository and time fixed effects; ?? ? includes time-varying covariates, and where ^? ?? ? is the error term. Critically, this uses only untreated observations, ensuring counterfactual pre-dictions are not contaminated by treatment effects.
+
+Step 2: Compare actual to counterfactual. For each treated repository-month, the estimator com-putes the ATE (i.e., ? in Equation 2) as the mean of individual effects across treated observations:
+
+(5)
+
+? =
+
+1 ?treated
+
+(?, ?) ? treated
+
+(?? ? ? ^?? ? (0))
+
+The post-treatment dynamic effects (i.e., ? periods; the pre-treatment dynamic effects (i.e., ?
+
+in Equation 3) are given by averaging post-treatment in Equation 3) are given by an alternative TWFE model with only untreated observations and lead dummies.
+
+3.4. Testing Velocity & Quality Interactions
+
+While DiD estimates treatment effects on individual outcomes, it doesn’t capture temporal dynam- ics between outcomes. However, it is known that velocity and quality outcomes interact in our (DBLP:conf/sigsoft/ChengMCJGKZ022; besker2018technical). Plus, our DiD results setting
+
+(Section 4) also suggests interactions, showing that the adoption of Cursor leads to non-sustained velocity increases and sustained quality declines: Development velocity increases may cause rapid technical debt accumulation, which may subsequently decrease velocity.
+
+To test such dynamic relationships and bidirectional causality, we employ generalized method of moments (GMM) (hansen1982large), providing consistent estimates when variables are potentially endogenous (correlated with unobserved errors). The key insight uses instrumental variables—correlated with endogenous regressors but uncorrelated with errors—to identify causal effects. In panel data, lagged values serve as natural instruments, assuming past values influence current values but are uncorrelated with current shocks (arellano1991some).
+
+In our study, we use Arellano-Bond dynamic panel GMM (arellano1991some), suited for:
+
+(1) dynamic dependence (current outcomes depend on past); (2) potential bidirectional causality; (3) short time series with many entities. To test a causality direction ?? ? ?? while accounting for Cursor adoption ?, we estimate:
+
+(6)
+
+?? ? = ? + ? ??, ? ? 1 + ? ?? ? + ? ?? ? + ?
+
+?? + ?? ?
+
+? ? + ?? ?
+
+where ??, ? ? 1 captures outcome persistence; ?? ? represents potentially endogenous regressors; ?? ? are additional time-varying controls; remaining terms follow Equation 2. During estimation, historical values of ?? ? (e.g., ??, ? ? 2) serve as instrumental variables.
+
+Specifically, we test these temporal interactions:
+
+(7)
+
+Lines Added? ? ? Static Analysis Warnings
+
+??
+
+Lines Added? ? ? Code Complexity
+
+? ?
+
+Static Analysis Warnings
+
+Code Complexity
+
+? Lines Added?, ? + 1
+
+? Lines Added?, ? + 1
+
+? ?
+
+? ?
+
+These models complement DiD by decomposing mechanisms through which Cursor affects long-term outcomes, revealing whether quality degradation leads to subsequent velocity declines.
+
+3.5. Limitations and Threats to Validity
+
+3.5.1.
+
+Internal Validity
+
+Our identification strategy has important limitations that we address through robustness checks.
+
+Observable adoption through committed configuration files. We observe only repositories committing Cursor configuration files to version control. Developers can use Cursor without committing such files, so our sample represents repositories with observable, committed adoption rather than all users. This creates potential selection: repositories committing configuration may be more committed to systematic integration, have more formal processes, or differ in unobserv-able ways. If selection exists, our estimates reflect treatment effects for repositories with observable, formal adoption. To the extent committed adopters use Cursor more systematically, our estimates may represent an upper bound on average effects across all users. However, if committed adopters are more quality-conscious (more likely to carefully review AI-generated code), estimates could be conservative. We view our sample as capturing repositories where adoption represents deliberate, visible practice change—precisely the population where long-term effects are most pol- icy-relevant.
+
+Uncertainty about usage intensity and persistence. Even observing committed configuration files, we don’t know how intensively or persistently the tool was used. Repositories have multiple contributors, each with their own environment—committing .cursorrules indicates someone ex-perimented, not that all contributors used it continuously throughout post-adoption observation.
+
+Contributors might use Cursor heavily for one feature, then revert to traditional development, without leaving visible traces. Unless we observe explicit configuration removal (rare), we assume continued usage, but this approximates actual engagement. Our main estimates therefore represent intent-to-treat (ITT) effects: impact of adopting Cursor as measured by committing configura- tion, averaging over heterogeneous usage patterns.
+
+To test whether findings are driven by repositories with genuine, sustained usage versus minimal engagement, we conduct two heterogeneity analyses splitting by usage intensity confidence:
+
+(1) Continued engagement: We identify repositories where contributors continued modifying
+
+.cursorrules files post-adoption. For each post-adoption month, we classify as high-confidence if any configuration file was modified, low-confidence otherwise. Repositories iteratively refining rules month-by-month likely represent more sustained, systematic integration than those committing once and never touching files again.
+
+(2) Adoption breadth: For each repository, we identify contributors modifying Cursor files (indicat- ing experimentation) and calculate their fraction of total repository commits during observation. We split into high-adoption repositories (Cursor users contributed ? 80% of commits, suggesting tool use for most work) versus lower-adoption (Cursor users responsible for lower activity fraction).
+
+Section 4 shows findings are robust and amplified in subsamples with higher sustained usage con- fidence. Negative quality effects are stronger—not weaker—among repositories with continued configuration refinement and where Cursor users dominated activity. This strengthens causal interpretation: effects are attributable to Cursor adoption rather than spurious correlation with other changes, and main ITT estimates likely understate effects among repositories with intensive, sustained usage.
+
+Model and version heterogeneity. Our dataset lacks information about which Cursor version or
+
+LLM backend individual repositories used, but this doesn’t compromise validity. Our research question focuses on system-level effects of adopting agentic AI coding tools as integrated development practice, not effects of particular model architectures. What matters for causal identification is the discrete adoption event—when repositories begin using Cursor’s agentic capabilities—not specific model versions invoked in each session. Architectural characteristics distinguishing agentic tools from earlier generations (persistent codebase awareness, autonomous multi-file operations, iterative debugging) are consistent across models available during our observation period.
+
+Moreover, to the extent different repositories use different model backends or developers switch models for different tasks, this heterogeneity increases external validity: our estimates reflect average treatment effects of adopting Cursor as actually used in practice, with all model diversity, rather than effects of single controlled LLM configurations. Any systematic quality differences between models would bias estimates toward null if better models are more commonly used (reducing observed quality degradation), making significant quality decline findings conservative.
+
+Confounding from concomitant AI coding tools. Repositories may use multiple AI coding tools simultaneously. We identify concurrent use of other tools, namely GitHub Copilot (345), Claude (63), Windsurf (37), Cline (13), and OpenHands (2), and conduct robustness checks. Section 4 shows main findings are robust: no significant differences in effect magnitude or significance between solo Cursor users and potential multi-tool users.
+
+Imperfect matching. While propensity score matching achieved strong performance (AUC 0.83–
+
+0.91), it remains subject to untestable unobserved confounders. Developer expertise, team practices, project complexity, or organizational culture may affect both adoption and outcomes.
+
+Although we include numerous covariates hoping to latently control many factors, perfect matching is generally impossible (austin2011introduction), leaving residual systematic differences. Our
+
+DiD design addresses this by incorporating time-invariant unobserved confounders through repository fixed effects (? fects (??), and controlling remaining time-varying confounders using covariates.
+
+in Eq. 2, 3), controlling broader temporal trends through time fixed ef-
+
+Contamination in never-treated controls. Even if DiD leads to unbiased estimates regarding
+
+Cursor adoption impact in studied repositories, interpreting specific results remains challenging.
+
+Control groups are likely contaminated with LLM-based tools, especially earlier ones like GitHub
+
+Copilot and ChatGPT (stackoverflow-survey-ai), so estimates would be smaller than true LLM agent assistant impact compared to using no LLM at all. Because of this contamination, estimating true impact is likely impossible in observational data; instead, our study provides evidence regarding LLM agent assistant adoption impact with respect to current state-of-the-practice. We discuss interpretation challenges further in Section 5.
+
+3.5.2. External Validity
+
+Our results may not generalize to other LLM agent assistants, proprietary software projects, and programming languages beyond the three dominant ones in our dataset (JavaScript, TypeScript,
+
+Python)—adoption patterns and impacts may differ substantially in these contexts. Importantly, our study period coincides with rapid evolution in LLM capabilities, agent tooling, and developer adoption patterns. Results observed may not persist as LLM agent assistants mature and developer workflows adapt. We encourage future investigations and continuous monitoring of state-of-the-art LLM coding tools as they roll out.
+
+Results
+
+Table 2. The borusyak2024revisiting estimated average treatment effects (i.e., ? in Eq 2) post Cursor adoption. All outcome variables are log-transformed to facilitate easy comparison of treatment effects across outcome variables (i.e., all treatment effect ?s can be interpreted as a percentage change of 100 (?? ? 1)% on the outcome variable after Cursor adoption).
+
+Outcome
+
+Commits
+
+Lines Added
+
+Estimate
+
+Std. Error
+
+0.0336
+
+???
+
+(0.0425)
+
+0.2512
+
+???
+
+(0.1070)
+
+Static Analysis Warnings 0.2598***
+
+(0.0509)
+
+Duplicate Line Density
+
+0.0782
+
+???
+
+(0.0426)
+
+Code Complexity
+
+(0.0526) Note: ?? < 0.05; ?? ? < 0.01; ? ?? ? < 0.001
+
+0.3415
+
+???
+
+Figure 2. Row 1: The estimated dynamic treatment effects -6 to +6 months before or after adoption. All outcome variables are log-transformed same as the estimated average treatment effects in Table 2. Note that -1 month was deliberately removed from the models to serve as a counterfactual baseline (for TWFE; regression results in replication package) or avoid potential anticipation effects (for Borusyak—Table 2 and Callaway)—replication package. Row 2: Robustness check (Section 3.5), repositories with high-confidence Cursor usage show stronger effects. Row 3: Robustness check (Section 3.5), repositories where Cursor-file-tinkerers account for the majority of commit activity show slightly stronger effects. Row 4: Robustness check (Section 3.5), repositories using Cursor show similar effects as those using Cursor and other agentic AI tools.
+
+Our main results (borusyak2024revisiting estimator) are summarized in Table 2 and Figure 2
+
+(Row 1; recall that variables are log-transformed and interpreting the coefficients requires expo-nentiation). See replication package for TWFE
+
+(cunningham2021causal) estimations and callaway2021difference estimations, included as an additional robustness check; the latter is a modern, robust estimator similar to borusyak2024revisiting, but less statistically powerful (among other drawbacks) with relatively small samples like ours. Our main conclusions (directions of ef- fects) are consistent.
+
+4.1. Development Velocity
+
+On average, Cursor adoption demonstrates a modestly significant positive impact on development velocity, particularly in terms of code production volume: Lines added increase by about 28.6%
+
+(Table 2). There is no statistically significant effect for commit volume. The dynamic treatment effect estimations (Figure 2, Row 1) reveal important temporal patterns that explain these differences: the only significant development velocity gain is in the first two months post Cursor adoption. Specifically, we estimate a 55.4% increase in commits in the first month, a 14.5% increase in commits in the second month, a 281.3% increase in lines added in the first month, and a 48.4% increase in lines added in the second month, respectively. Overall, the dynamic effect estimation is highly consistent across all three estimators (see replication package).
+
+Finding 1: The DiD models suggest that the adoption of Cursor only leads to a significant and large velocity gain in the short term (i.e., first two months) in open-source projects.
+
+4.2. Software Quality
+
+In contrast to the transient velocity gains, Cursor adoption shows more sustained patterns across static analysis warnings and code complexity, with evidence of sustained technical debt accumulation. On average (Table 2), static analysis warnings increase significantly by 29.7% and code complexity also rises significantly by 40.7%. The effect on duplicate line density is insignificant across all three estimators. The dynamic treatment effect estimations (Figure 2, Row 1) reveal that code quality degradation, unlike development velocity gains, persists beyond the initial adoption period.
+
+Finding 2: The DiD models suggest that the adoption of Cursor leads to a sustained accumulation of static analysis warnings and a sustained increase in code complexity.
+
+4.3. Velocity & Quality Interactions
+
+Table 3. The dynamic panel GMM estimates testing temporal interactions between velocity and quality attributes. ?, ?, and ? stand for lines added, static analysis warnings, and code complexity, respectively (see Equation 7). The estimates for the remaining covariates are omitted here for brevity.
+
+?? ? ? ?? ? ?? ? ? ?? ? ?? ? ? ??, ? + 1 ?? ? ? ??, ? + 1
+
+Main Effect ?0.000
+
+???
+
+?0.006
+
+???
+
+?0.718
+
+???
+
+?0.588
+
+???
+
+(0.015)
+
+???
+
+(0.016)
+
+???
+
+(0.098)
+
+???
+
+(0.092)
+
+???
+
+Cursor
+
+?0.011
+
+???
+
+0.086
+
+???
+
+1.044
+
+???
+
+1.048
+
+???
+
+(0.033)
+
+???
+
+(0.030)
+
+???
+
+(0.124)
+
+???
+
+(0.124)
+
+???
+
+Lines of Code
+
+0.845
+
+???
+
+0.852
+
+???
+
+0.869
+
+???
+
+0.851
+
+???
+
+(0.073)
+
+???
+
+(0.059)
+
+???
+
+(0.153)
+
+???
+
+(0.155)
+
+???
+
+Num. Obs.
+
+14,755
+
+???
+
+14,755
+
+???
+
+14,755
+
+???
+
+14,755
+
+???
+
+Sargan ?
+
+AR(1) ?
+
+AR(2) ?
+
+0.248
+
+???
+
+0.141
+
+???
+
+0.633
+
+???
+
+0.639
+
+???
+
+¡0.001
+
+???
+
+¡0.001
+
+???
+
+¡0.001
+
+???
+
+¡0.001
+
+???
+
+0.734
+
+???
+
+0.438
+
+???
+
+0.393
+
+???
+
+0.330
+
+???
+
+Notes: Two-way fixed effects (repository + month), two-step GMM with first-difference transformation.
+
+Robust standard errors in parentheses. ***?¡0.001, **?¡0.01, *?¡0.05. Contemporaneous velocity ?? ? in-strumented with lags 2-3 to address endogeneity. Sargan ? 0.05 indicates valid instruments. AR(1) ?
+
+¡0.05 is expected with first-difference transformation. AR(2) ? 0.05 indicates no serial correlation.
+
+To distangle the temporal interactions between velocity and quality, we fit dynamic panel GMM models to test causal paths specified in Equation 7 (Table 3). All models pass the Sargan, AR(1), and
+
+AR(2) tests, forming a solid ground for causal interpretation (arellano1991some).
+
+The first two models show that, on average, and holding all other temporal dynamic factors con- stant: (1) An increase in development velocity does not produce a significant effect on static analysis warnings and code complexity. (2) Cursor adoption does not have a significant effect on static analysis warnings. Notably, increases in codebase size are a major determinant of increases in static analysis warnings and code complexity, and absorb most variance in the two outcome variables. However, even with strong controls for codebase size dynamics, the adoption of Cursor still has a significant effect on code complexity, leading to a 9.0% baseline increase on average compared to projects in similar dynamics but not using Cursor.
+
+The last two models show that, on average, and holding all other temporal dynamic factors con- stant: (1) A 100% increase in code complexity and static analysis warnings causes a 64.5% and 50.3% decrease in development velocity as measured by lines added, respectively. (2) The adoption of Cursor results in a 1.84x baseline increase in lines added post adoption. Thus, the velocity gain from Cursor adoption would be fully cancelled out by a 4.94x increase in static analysis warnings or a 3.28x increase in code complexity, according to the dynamic panel GMM estimations.
+
+Finding 3: The dynamic panel GMM models suggest that: (1) the adoption of Cursor leads to an inherently more complex codebase; (2) the accumulation of static analysis warnings and code complexity decreases development velocity in the future.
+
+4.4. Pre-trend and Robustness Checks
+
+For pre-trend (placebo) tests, we use heteroscedasticity- and cluster-robust Wald tests ( = 0 for ? ? 2 … 6 in Equation 3. borusyak2024revisiting) to test the joint null hypothesis that ?
+
+Most models pass the pretrend test at the 0.05 level except the code complexity model estimated with TWFE: This violation likely stems from “forbidden comparisons” inherent to the TWFE estimator (de2020two), as Borusyak and Callaway show no significant pretrends for this outcome.
+
+For robustness checks, we consider several conditions discussed in Section 3.5, with results visual- ized across Rows 2–4 in Figure 2. First, slicing the sample by high- vs low-confidence of continued
+
+Cursor use (Row 2), we observe that the effects are stronger for the high-confidence slice, suggesting that indeed it is the use of Cursor that causes the velocity and code quality changes we record.
+
+Second, we slice the sample by the activity levels of the repositories, of the developers responsible for commits to the Cursor files, and other factors: (1) removing inactive repository months without any commits; (2) retaining only extremely active repository months with at least 10 commits; (3) retaining only heavy Cursor adoptors for the treatment group, in which developers modifying the Cursor rule files contributed at least 80% of commits inside the repository; (4) removing months after June 2025, since which other LLM coding agents, notably OpenAI Codex (openai-codex) and Claude Code (claude-code), have been rapidly rising. (5) comparing repositories with evidence of Cursor-only use to those with traces of other AI coding assistants. Each robustness check addresses a specific validity concern: (1) ensures results are not driven by developers selectively becoming inactive post-adoption; (2) confirms effects persist even during periods of high activity when measurement is most precise; (3) demonstrates a dose-response relationship where treatment intensity predicts effect magnitude; (4) and (5) rule out contamination from competing AI coding assistants. These results, available across Rows 3–4 in Figure 2, do not deviate much from our original setting except that some treatment effects are stronger for heavy Cursor adopters.
+
+In general, these checks provide reassurance about our causal interpretation against potential se- lection bias, confounding from rival tools, or problematic treatment indicators (i.e., if developers modifying Cursor config files were not genuinely using Cursor, we would not observe systematically stronger effects in repositories where these developers contribute a larger share of commits).
+
+Discussion
+
+5.1. Theoretical Implications
+
+Figure 3. Our theory around how LLM agent assistants may impact software development. Solid lines show causal relationships supported by existing evidence, and dashed lines indicate relationships not fully supported in our data.
+
+Our study contributes to the rapidly growing literature regarding the impact of AI assistance on de- veloper productivity DBLP:conf/icse/Imai22;
+
+(DBLP:conf/pldi/0001KLRRSSA22; DBLP:conf/chi/Vaithilingam0G22; DBLP:journals/corr/abs-2302-06590;
+
+dohmke2023sea;
+
+DBLP:conf/icis/YeverechyahuMO24; hoffmann2024generative; DBLP:journals/corr/abs-2406-17910; cui2024effects; DBLP:journals/corr/abs-2410-02091; kumar2025intuition; stray2025developer; DBLP:journals/corr/abs-2507-09089). More importantly, our study provides a novel longitudinal lens into project-level macro-outcomes, effectively connecting our findings to the existing software engineering literature around development veloc-storey2022developers; ity and DBLP:journals/tse/Murphy-HillJSSP21; besker2018technical; kruchten2012technical). In this sec-
+
+(DBLP:conf/sigsoft/ChengMCJGKZ022;
+
+software quality tion, we connect our findings with prior research and discuss our theory around how LLM agent assistants may impact software development (Figure 3).
+
+5.1.1. The Transient Velocity Gains and Possible Causes Behind It
+
+Our first longitudinal finding—that velocity gains out of AI adoption are concentrated in the initial one or two months before returning to a baseline level—diverges from the productivity improve- (e.g., DBLP:journals/corr/abs-2302-06590; ments controlled experiments reported in
+
+DBLP:journals/corr/abs-2410-12944). One reason for such divergence likely stems from the temporal dynamics between development velocity and software quality (which is only observable in a longitudinal study setting): While LLM agent assistants increase development velocity, the increase in velocity itself may increase codebase size and cause accumulation of technical debt; the latter would consequently decrease development velocity in the future. This negative effect of technical debt is both supported the prior in literature
+
+(DBLP:conf/sigsoft/ChengMCJGKZ022;
+
+besker2018technical) and our panel GMM models (Table 3). However, this mechanism alone likely does not fully explain why the development velocity gain vanishes after two months: A 3.28x increase in code complexity or a 4.94x increase in static analysis warnings would be necessary to fully cancel out the effect of Cursor adoption according to our models (Table 3), which is unlikely.
+
+Another highly plausible explanation—albeit not directly testable from our data—is that open- source developers may experience an excitement-frustration-abandonment cycle while they adopt
+
+LLM agent assistants. For example, during the initial adoption phase, developers may experience novelty effects and actively experiment on tasks where AI excels (e.g., rapid prototyping), con-tributing to the immediate velocity spike post-adoption. However, as developers encounter scenarios where AI is still limited (e.g., debugging intricate logic, understanding existing codebases, han- dling edge cases), frustration may accumulate. This frustration, combined with the cognitive over-head of verifying and debugging AI-generated suggestions could lead to reduced usage or com-plete abandonment (recall, not even touching config files guarantees intense usage). This interpre- tation aligns with the emerging qualitative research documenting developer challenges with AI-as- DBLP:journals/corr/abs-2507-09089; sisted (e.g., from Cursor users DBLP:journals/corr/abs-2507-08149) and anecdotal evidence
+
+(DBLP:conf/icse/Liang0M24;
+
+coding cursor-critique1; cursor-critique2).
+
+5.1.2. The Accumulation of Technical Debt and Code Complexity
+
+Our findings reveal a nuanced relationship between velocity and quality that challenges simplistic narratives about AI coding degrading code quality (gitclear-report). While the absolute levels of static analysis warnings increase post adoption (Finding 2), a large part of this observed effect can be attributed to the causal path of increased velocity ? increased code base size ? increased technical debt (Table 3). In other words, LLM agent assistants amplify existing velocity-quality dynamics by enabling faster code production, but may not necessarily introduce more code quality issues than non-adopting projects moving under the same velocity. This proportional relationship has important practical implications (see Section 5.2)
+
+The substantial average increase in code complexity (25.1%, Table 2) warrants particular attention, as code complexity represents a distinct quality dimension from code quality issues. That code complexity increases even after accounting for velocity dynamics (Table 3) gives strong evidence that code generated with LLM agents may be inherently more complex than human-written code.
+
+This effectively creates a “complexity debt” in AI-heavy projects, which may amplify frustration and maintenance costs when LLM fails later on more complex codebases, possibly forming an- other mechanism explaining the transient velocity gain after Cursor adoption.
+
+While the adoption of Cursor leads to no significant changes in duplicate line density in the entire study sample (Table 2, Figure 2), heavy Cursor adopters may exhibit modest increases (Figure 2,
+
+Row 3). Future research is necessary to gather evidence around code duplication concerns in high AI usage scenarios.
+
+5.1.3. Contextual Factors in Open-Source Settings
+
+Our findings should be interpreted within the specific context of open-source software develop- ment, which differs from enterprise settings in ways that likely influence the patterns we observe. Open-source projects typically feature: (1) voluntary participation with low switching costs, enabling easy abandonment when tools prove frustrating, (2) distributed collaboration with varying levels of coordination, potentially reducing systematic code review that might catch AI-introduced defects; (3) intrinsic motivation and learning goals, where experimenting with AI tools provides value beyond pure productivity; and (4) resource constraints that may limit comprehensive testing and quality assurance regardless of development velocity. These contextual factors likely amplify the frustration-abandonment pathway while potentially dampening the quality feedback loop. In enterprise settings, organizational mandates, sunk training costs, and managerial oversight might sustain AI tool usage despite frustration, potentially leading to different temporal patterns (as shown in a recent study (kumar2025intuition)). Similarly, enterprise quality assurance processes— mandatory code review, automated testing requirements, dedicated QA teams—might prevent proportional technical debt accumulation by catching issues before they accumulate. Future research should examine whether the transient gains and proportional debt patterns we observe generalize to enterprise contexts or represent open-source-specific phenomena.
+
+5.2. Practical Implications
+
+To overcome the technical debt accumulation ratchet, software projects using LLM agents should focus on process adaptation that scales quality assurance with velocity. The proportional technical debt accumulation we observe (Finding 2), combined with its velocity-dampening effects (Finding
+
+3), creates a self-reinforcing cycle that needs to be addressed at a project level. To overcome this,
+
+AI-adopting teams may consider refactoring sprints triggered by code quality metrics, mandating test coverage requirements that scale with lines of code added, or prompt engineering (e.g., engineered Cursor rules) to enforce rigid quality standards for LLM agents. Without such adaptations, the initial productivity surge may accelerate the journey toward an unmaintainable codebase.
+
+To support the above process adaptation, AI coding tools need explicit design to support quality assurance alongside code generation. Current LLM agents are generation-first, leaving quality maintenance as an afterthought. Next-generation assistants should suggest tests alongside code, flag unnecessary complexities in real-time, and proactively recommend refactoring when code quality degrades—essentially becoming “pair programmers” for quality, not just velocity. More provocatively, tools might implement self-throttling: automatically reducing suggestion volume or aggressiveness when project-level complexity or debt exceeds healthy thresholds, forcing developers to consolidate before generating more code. Such features would align tool incentives with long-term project health rather than short-term code production.
+
+The potential overcomplication in AI-generated code warrants further research and improvement.
+
+The 25% code complexity increase we observe (Table 3) represent a distinct quality dimension beyond code quality issues—a “comprehension tax” that persists regardless of functional correct-ness. This suggests LLMs may be generating structurally valid but semantically opaque code, per-haps because training objectives prioritize passing tests over non-functional requirements such as human readability (zheng2024beyond; gureja2025verification). Addressing this requires both technical innovation (e.g., readability-aware fine-tuning, post-hoc simplification passes) and empirical investigation into what specifically makes LLMs generate overly complicated implementations.
+
+Until these complexities are addressed, teams should treat AI-generated code as requiring extra scrutiny during review, with particular attention to whether simpler implementations exist that achieve the same functionality.
+
+Conclusion
+
+This study presents the first large-scale empirical investigation of how LLM agent assistants im- pact real-world software development projects. Through a rigorous difference-in-differences design comparing 807 Cursor-adopting repositories with 1,380 matched controls, complemented by dynamic panel GMM analysis, we provide evidence that challenges both unbridled optimism and categorical pessimism surrounding AI-assisted coding: Cursor adoption produces substantial but transient velocity gains alongside persistent increases in technical debt; such technical debt accumulation subsequently dampens future development velocity. Ultimately, our results suggest a self-reinforcing cycle where initial productivity surges give way to maintenance burdens.
+
+However, several considerations suggest this picture may not be as bleak as it initially appears.
+
+First, our study captures a snapshot of rapidly evolving technology during 2024-2025. LLM capabilities, agent architectures, and developer practices are improving at unprecedented rates—future tools will likely be able to address the quality concerns we observed. Second, our quality metrics, while well-established in software engineering research, may not fully capture the multidimen-sional nature of code quality in AI-augmented development. For example, complexity metrics were designed for human-written code; whether they appropriately penalize AI-generated patterns that are mechanically verifiable yet syntactically complex remains an open question. Third, the open-source context of our study may amplify both the abandonment dynamics and quality concerns compared to enterprise settings with mandatory and dedicated quality assurance processes.
+
+Looking forward, our findings point to clear research and practice directions (Section 5).
+
+Ultimately, this study demonstrates that realizing the promise of AI-assisted software development requires a holistic understanding of how AI assistance reshapes the fundamental trade-offs between development velocity, code quality, and long-term project sustainability. The age of AI coding has arrived—our challenge now is to harness it wisely.
+
+Data Availability
+
+We provide a replication package, including all the datasets and scripts to replicate findings pre- sented in the study, at:
+
+https://github.com/hehao98/CursorStudy
+
+“
+
+Acknowledgements.
+
+He’s and Kästner’s work was supported in part by the National Science Foundation (award 2206859). Miller’s work was supported by the National Science Foundation Graduate Research Fellowship
+
+Program under Grant Number DGE214073. Vasilescu’s and Agarwal’s work was supported in part by the National Science Foundation (award 2317168) and research awards from Google and the Digital Infrastructure Fund. We would also like to thank Narayan Ramasubbu for providing valuable method- ological feedback at the early stage of this research, and S3C2 Quarterly Meeting attendees for their insightful discussions around the early results of this study. Finally, we would like to thank Google Cloud for offering research credits to cover BigQuery-based analysis in this research.
