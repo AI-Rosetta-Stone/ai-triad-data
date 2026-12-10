@@ -1,0 +1,752 @@
+Article Balancing Privacy and Utility in Artificial Intelligence-Based Clinical Decision Support: Empirical Evaluation Using De-Identified Electronic Health Record Data
+
+Jungwoo Lee 1
+
+and Kyu Hee Lee 2,*
+
+1 Artificial Intelligence Big Data Medical Center, College of Medicine, Yonsei University,
+
+Wonju 26417, Republic of Korea; aisroo7519@yonsei.ac.kr
+
+2 Department of Precision Medicine, College of Medicine, Yonsei University, Wonju 26417, Republic of Korea
+
+Correspondence: powerpc@yonsei.ac.kr
+
+Abstract
+
+The secondary use of electronic health records is essential for developing artificial intelligence-based clinical decision support systems. However, even after direct identifiers are removed, de-identified electronic health records remain vulnerable to re-identification, membership inference attacks, and model extraction attacks. This study examined the balance between privacy protection and model utility by evaluating de-identification strategies and differentially private learning in large-scale electronic health records. De-identified records from a tertiary medical center were analyzed and compared with three strategies—baseline generalization, enhanced generalization, and enhanced generalization with suppression—together with differentially private stochastic gradient descent. Privacy risks were assessed through k-anonymity distributions, membership inference attacks, and model extraction attacks. Model performance was evaluated using standard predictive metrics, and privacy budgets were estimated for differentially private stochastic gradient descent. Enhanced generalization with suppression consistently improved k-anonymity distributions by reducing small, high-risk classes. Membership inference attacks remained at the chance level under all conditions, indicating that patient participation could not be inferred. Model extraction attacks closely replicated victim model outputs under baseline training but were substantially curtailed once differentially private stochastic gradient descent was applied. Notably, privacy-preserving learning maintained clinically relevant performance while mitigating privacy risks. Combining suppression with differentially private stochastic gradient descent reduced re-identification risk and markedly limited model extraction while sustaining predictive accuracy. These findings provide empirical evidence that a privacy–utility balance is achievable in clinical applications.
+
+Keywords: electronic health records; de-identification; membership inference attack; model extraction attack; differentially private stochastic gradient descent; clinical decision support systems
+
+Introduction
+
+The secondary use of electronic health records (EHR) is essential for not only advanc-ing precision medicine but also enabling multi-institutional research. Although large-scale cohort studies [1–5] and predictive modeling rely on secure and efficient data sharing, privacy protection remains a persistent challenge in clinical informatics. The COVID-19
+
+Academic Editor: George Drosatos
+
+Received: 7 September 2025
+
+Revised: 6 October 2025
+
+Accepted: 8 October 2025
+
+Published: 9 October 2025
+
+Citation: Lee, J.; Lee, K.H. Balancing
+
+Privacy and Utility in Artificial
+
+Intelligence-Based Clinical Decision
+
+Support: Empirical Evaluation Using
+
+De-Identified Electronic Health
+
+Record Data. Appl. Sci. 2025, 15, 10857.
+
+https://doi.org/10.3390/ app151910857
+
+Copyright: 2025 by the authors.
+
+Licensee MDPI, Basel, Switzerland.
+
+This article is an open access article distributed under the terms and conditions of the Creative Commons
+
+Attribution (CC BY) license
+
+(https://creativecommons.org/ licenses/by/4.0/).
+
+https://doi.org/10.3390/app151910857 pandemic underscored the value of rapid access to multi-institutional data for surveil-lance and predictive tool development, while simultaneously highlighting concerns about protecting individual patients from potential privacy breaches.
+
+Even after direct identifiers such as names or patient numbers are removed, de-identified EHRs may still be vulnerable to advanced privacy threats. Quasi-identifiers— such as combinations of sex, age, and diagnosis—may enable re-identification when linked with external sources. Additionally, machine learning has introduced new risks. Membership inference attacks (MIA) [6–11] test whether an individual’s data were used in model training, whereas model extraction attacks (MEA) [12–15] attempt to replicate a deployed model through repeated queries. These threats raise concerns about the ade-quacy of conventional de-identification for the safe use of EHRs in clinical decision support systems (CDSS).
+
+Although traditional approaches—including masking, suppression, k-anonymity, l- diversity, and t-closeness—reduce some risks, they often fall short against modern attack scenarios involving high-dimensional data. Differential privacy (DP) [16–22] provides rigorous mathematical protection but may degrade utility to the point of limiting clinical applicability. Prior studies have typically examined isolated threats, such as MIA, or relied on synthetic datasets; however, few have evaluated multiple attack vectors collectively or assessed how traditional de-identification and DP-based learning interact in real-world EHRs.
+
+To address these research gaps, we developed an integrated privacy evaluation framework specifically designed for EHR data that covers three representative risks: membership inference, model extraction, and re-identification risk quantified through k-anonymity distributions. We applied it to a large EHR sample and compared three levels of deidentification—baseline generalization, enhanced generalization, and enhanced generalization with suppression—using differentially private stochastic gradient descent (DP- SGD) [23,24] as a privacy-preserving learning method. By combining conventional and modern privacy-preserving techniques, this study aimed to measure residual vulnerabilities, evaluate the protective value of suppression and DP-SGD, and quantify the resulting privacy–utility trade-offs. In doing so, it positions the work as an early empirical investigation of defense strategies on large-scale clinical EHR data, focusing on the study objectives rather than the outcomes.
+
+Materials and Methods
+
+2.1. Dataset
+
+We modeled a multi-institutional use case based on EHRs collected at a single university-affiliated tertiary medical center. The dataset comprised 100,000 diagnosis records from January 2016 to December 2022, with 43 available variables, including age, sex, and diagnostic codes based on the Korean Standard Classification of Diseases (KCD), Eighth Edition and the International Classification of Diseases (ICD), Tenth Revision. Analyses were conducted with the approval of the institutional review board (IRB) of Wonju Severance Christian Hospital (IRB No. CR325065, Approval Date: 12 August 2025) under the supervision of an honest broker.
+
+2.2. Data Processing and De-Identification
+
+De-identification involved the following four steps: (1) removal of direct identifiers (e.g., patient numbers); (2) generalization of quasi-identifiers (QIs) (e.g., sex and diagnosis codes) to higher-level categories; (3) suppression of records with equivalence class size k < 5 to mitigate small-cell re-identification risk; and the (4) binning of continuous variables (e.g., age) to reduce disclosure while preserving distributional properties [25–33].
+
+We compared three strategies that become progressively stronger: Baseline generalization: Sex dichotomized as male/female; diagnosis codes generalized to three-character KCD-8/ICD-10 categories; age binned in 3-year intervals; geographic unit retained at its original level (not used as a QI).
+
+Enhanced generalization: Relative to baseline, diagnosis codes collapsed to two-character chapters; age merged into 10-year bins; rare clinical-department codes grouped to reduce small equivalence classes.
+
+Enhanced generalization with suppression: Enhanced generalization plus suppression of records with k < 5, shifting the overall distribution toward safer regions.
+
+2.3. Data Analysis and Evaluation
+
+All analyses were performed in Python 3.10 with standard scientific libraries. Details of the computational environment, including library versions and hardware specifications, are summarized in Table 1.
+
+Table 1. Experimental environment.
+
+Parameter
+
+Programming language
+
+Core libraries
+
+Differential privacy
+
+Parallelization
+
+CPU
+
+GPU
+
+RAM
+
+Description
+
+Python 3.10 pandas 2.2.2; numpy 1.26.4; scikit-learn 1.5.1; statsmodels 0.14.2; XGBoost 2.0.3; Splink 3.10.0; recordlinkage 0.15 PyTorch 2.4.0 with Rényi DP accountant; opacus (DP-SGD) 1.5.2 joblib (bootstrap resampling, repeated runs) 24-core Intel Xeon (Intel Corporation, Santa Clara, CA, USA) NVIDIA RTX 5090 (24 GB memory) (NVIDIA Corporation, Santa Clara, CA, USA) 128 GB
+
+Statistical comparisons were conducted using bootstrap resampling (1500 replicates) to estimate 95% confidence intervals. Model performance was assessed using the area under the receiver operating characteristic curve (AUROC), area under the precision–recall curve (AUPRC), accuracy, F1-score, and Brier score. Calibration was evaluated by expected calibration error (ECE) and reliability diagrams. MIAs and MEAs were implemented within the same framework to quantify privacy risks under baseline training and differential privacy conditions.
+
+Differentially private stochastic gradient descent was applied to train victim models. Table 2 summarizes the hyperparameters and runtime settings used to compute the reported privacy budget. To ensure robust estimation of both privacy and utility, the entire procedure was repeated for 20 independent runs with different random seeds, and mean values with 95% confidence intervals were reported.
+
+Table 2. Hyperparameters and runtime settings for DP-SGD training.
+
+Parameter
+
+Batch size (B)
+
+Learning rate (?)
+
+Value
+
+256
+
+0.01
+
+Description
+
+Mini-batch size per iteration Initial step size for optimization
+
+Table 2. Cont.
+
+Parameter
+
+Value
+
+Description
+
+Clipping norm (C)
+
+Noise multiplier (?)
+
+Number of epochs (T)
+
+Privacy accountant
+
+?
+
+Final ?
+
+1.0
+
+1.1
+
+150
+
+RDP 1 10?5
+
+2.488
+
+?2 norm bound for per-sample gradients Scale of Gaussian noise added to clipped gradients Total training epochs Used to compute (?, ?) privacy guarantees Fixed delta parameter Reported privacy budget after training
+
+Note. The reported privacy budget ? was averaged across 20 independent runs with different random seeds, and 95% confidence intervals were calculated. Rényi differential privacy (RDP) was used as the accountant method for computing the privacy budget.
+
+2.4. Re-Identification Risk via k-Anonymity Distributions
+
+Re-identification risk was assessed based on the distribution of equivalence class sizes formed by QI combinations. For the baseline analysis, we defined sex and the diagnosis code (SCIN_CD) as QIs. In addition, six QI sets were constructed by incorporating alternative combinations permitted under institutional policy, including admission month generalized to quarterly bins and main/secondary diagnosis flags. Each set was evaluated under enhanced generalization strategies, and procedures were specified to compute k- anonymity distributions and suppression rates to assess how variations in QI definitions may influence the estimation of re-identification risk. Table S1 reports detailed results: for each record, the equivalence class size k was computed and assigned to one of four bins (k = 1, 2–4, 5–9, ?10), and distributions were summarized at both the class (number of classes per bin) and record (proportion of records per bin) levels.
+
+2.5. Membership Inference Attack (MIA)
+
+MIAs evaluate whether an individual was included in model training (Figure 1a). We implemented three attacks: confidence (maximum predicted probability), entropy (entropy of the output distribution), and YeomLoss (per-sample loss). In addition, to reflect modern attack scenarios, we implemented a shadow-model MIA framework in which multiple shadow models were trained on disjoint data partitions and a logistic regression attack classifier was built using features such as confidence, margin, and cross-entropy loss. Each attack was repeated across 20 runs with different seeds. Data were split equally into training and test sets using patient-level grouping to prevent leakage. We reported the AUROC, accuracy, and attacker advantage. 95% confidence intervals (CIs) were estimated via patient-level block bootstrap (1500 replicates) using the bias-corrected and accelerated (BCa) method.
+
+We conducted a subgroup-level screening based on the model confidence score. For each diagnostic label, we computed the AUROC and the attacker advantage, defined as the difference between true positive rate and false positive rate (TPR?FPR). Candidate labels were shortlisted when AUROC > 0.60 or advantage > 0.20. To avoid inflated estimates driven by repeated observations within the same patient, we then performed patient-level block bootstrap with 500 resamples on the selected labels and controlled multiplicity using the Benjamini–Hochberg procedure (q = 0.10). Significance was adjudicated by two criteria: (1) whether the 95% confidence interval exceeded 0.5 entirely and (2) whether the BH-adjusted q-value ? 0.10. Detailed subgroup outcomes are provided in Table S2, and threshold-sensitivity summaries appear in Table S3.
+
+Figure 1. Conceptual illustration of two privacy attack scenarios. (a) Membership inference attack: an adversary attempts to determine whether an individual patient’s record was included in model training. (b) Model extraction attack: the adversary issues repeated queries to a deployed model to construct a substitute that mimics its outputs.
+
+2.6. Model Extraction Attack (MEA)
+
+In MEAs, a substitute student model is trained by querying the legitimately accessible target victim model (Figure 1b). We collected the victim’s probabilistic outputs and trained the student on these labels, before comparing model performance using AUROC, accuracy, F1-score, and Brier score, with 95% CIs from patient-level block bootstrap (1500 replicates) using BCa method.
+
+2.7. Differential Privacy Stochastic Gradient Descent (DP-SGD)
+
+This section details the training-level component of our privacy-preserving framework, which complements the data-level anonymization described earlier. Within this two-layered design, quasi-identifiers are first generalized and selectively suppressed to enforce structural privacy constraints at the dataset level (Section 2.2). Building on this foundation, DP-SGD is then applied to limit statistical leakage during model optimization. As summarized in Algorithm 1, the pipeline integrates suppression-based preprocessing, DP-SGD optimization, and RDP accounting into an end-to-end defense framework that ensures a verifiable (?, ?) privacy guarantee for the overall training process.
+
+Algorithm 1. Privacy-Preserving Training Pipeline
+
+For clarity, the key training parameters are denoted as follows: b (mini-batch size), q = b/N (sampling rate), C (clipping threshold), ? (noise multiplier), ? (learning rate), and E (number of training epochs).
+
+Input: Raw dataset D with quasi-identifiers (QIs) and sensitive attributes (S); model f?; parameters (b, q, C, ?,
+
+?, E) Data Preprocessing (suppression stage):
+
+Generalize QIs (e.g., age ? 5-year bins, admission date ? quarter) Suppress records violating the k ? 5 criterion to obtain an anonymized dataset D?
+
+Training (DP-SGD stage):
+
+Iteratively sample mini-batches from D? Clip per-sample gradients by C Add Gaussian noise with multiplier ? Update model parameters using learning rate ?.
+
+Privacy Accounting:
+
+Track the cumulative privacy loss via RDP composition Derive the overall (?, ?) budget.
+
+Output: Final model parameters ?, resulting privacy budget (?, ?), and metadata including (q, C, ?, b, ?, E), random seeds, software versions, and hardware for reproducibility
+
+2.7.1. Threat Model
+
+The adopted threat model assumes an adversary attempting to infer the participation or sensitive attributes of individual records from model parameters or outputs. To mitigate such risks, the training procedure operates under record-level differential privacy, ensuring that each individual’s contribution to parameter updates remains statistically indistinguishable across neighboring datasets. This setting formally binds the cumulative privacy loss through RDP composition across training steps. The adversary’s inference ca-pability is thereby bounded by (?, ?)-differential privacy, providing a quantifiable measure of protection consistent with the framework’s overall privacy budget.
+
+2.7.2. Mini-Batch Sampling and Per-Sample Gradient Computation
+
+At each training step t, every record in the dataset of size N was independently selected with probability q using Poisson subsampling, forming a mini-batch Bt with expected size b ? qN. For model parameters ?t and each data–label pair (xi, yi) in Bt, the per-sample gradient was computed as follows:
+
+g
+
+(t) i = ?? (xi, yi, ?t).
+
+(1)
+
+2.7.3. Gradient Clipping
+
+To prevent any single sample from disproportionately influencing model updates, per-sample gradient was bounded using ?2-norm clipping. As shown in (2), each gradient (t) i was rescaled using the clipping threshold C, which limits the maximum allowable g ?2-norm:
+
+(t) i = g (cid:101)g
+
+(t) i min
+
+?1,
+
+?
+
+?
+
+C (t) i
+
+(cid:13) (cid:13) (cid:13)g
+
+(cid:13) (cid:13) (cid:13)2
+
+?.
+
+(2)
+
+(cid:13) (cid:13) (cid:13)g
+
+(t) i
+
+(cid:13) (cid:13) (cid:13)2
+
+If
+
+> C, the gradient is projected onto the surface of the ?2-ball of radius C; otherwise, it remains unchanged. This clipping bounds the sensitivity of each update and ensures consistent calibration of the Gaussian noise variance ?2C2. The choice of C determines the trade-off between privacy and stability—smaller values risk over-clipping, whereas larger ones require stronger noise to maintain privacy. We applied a uniform (flat) clipping norm across all layers for simplicity and reproducibility.
+
+2.7.4. Noise Addition
+
+To ensure differential privacy, Gaussian noise was added to the sum of the clipped gradients prior to averaging:
+
+(cid:101)gt =
+
+1
+
+? i?Bt
+
+(t) i + N (0, ?2C2 I), (cid:101)g
+
+(3) where ? is the noise multiplier, I is the identity matrix, and (cid:101)gt is the privatized gradient used for model updates.
+
+2.7.5. Parameter Update
+
+Model parameters were updated using the privatized gradient as follows:
+
+?t+1 = ?t ? ? (cid:101)gt,
+
+(4) where ? is the learning rate.
+
+???Appl. Sci. 2025, 15, 10857
+
+2.7.6. Privacy Accounting
+
+Cumulative privacy loss during training was tracked using the subsampled Gaussian Rényi differential privacy accountant and converted to an (?, ?) guarantee for the entire training run. Implementation was based on PyTorch 2.4.0 and Opacus 1.5.2, utilizing the RDPAccountant module [34–39]. The Poisson sampling probability was q = b/N, corresponding to q ? 256/99,839 ? 0.00256 for our dataset of N = 99,839 records. RDP orders ? ? {1.25, 1.5, 2, 3, 4, 8, 16, 32, 64, 128, 256} were evaluated to compute ?(?), and ? was fixed at 1 10?5. The average ? and its 95% confidence interval were reported across 20 independent runs, yielding a final privacy budget of ? = 2.488 (95% CI: 2.322–2.721). This setting reflects a conservative privacy standard suitable for large-scale clinical EHR datasets. Key hyperparameters used in DP-SGD were as follows: batch size B = 256, learning rate ? = 0.01, clipping norm C = 1.0, noise multiplier ? = 1.1, and training epochs T = 150. These settings are summarized in Tables 1 and 2; the complete training configurations is provided in Table S5 to ensure reproducibility.
+
+2.7.7. Design Choice and Implementation Details
+
+We used a uniform clipping norm (C) across layers and a fixed noise multiplier (?) throughout training to stabilize gradient variance and maintain consistent noise levels. Two complementary ablation experiments were conducted: (1) holding ? constant while varying C, tuning ? accordingly to maintain the target privacy budget, and (2) fixing C while varying ? to quantify its effect on the resulting (?, ?).
+
+Results
+
+3.1. k-Anonymity Distributions
+
+Figure 2 and Table 3 summarize equivalence class distributions under the three deidentification strategies. The baseline strategy produced the lowest cumulative curve, reflecting a high proportion of small classes. Enhanced generalization shifted the curve upward. Combined generalization with suppression strategy produced the highest curve, indicating an overall increase in larger classes.
+
+Figure 2. Cumulative distribution of k-anonymity classes. Stronger de-identification strategies reduced the proportion of small, high-risk classes and shifted most records into larger, safer groups, thereby lowering re-identification risk.
+
+Table 3. Distribution of equivalence class sizes across de-identification strategies.
+
+Interval
+
+k = 1 k = 2–4 k = 5–9 k ? 10 suppressed
+
+Baseline
+
+Enhanced Generalization
+
+Enhanced Generalization with Suppression
+
+ECs (n/%)
+
+Recs (n/%)
+
+ECs (n/%)
+
+Recs (n/%)
+
+ECs (n/%)
+
+Recs (n/%)
+
+23/26.44% 24/27.59% 12/13.79% 28/32.18% -
+
+23/0.36% 66/1.03% 79/1.24% 6221/97.37% -
+
+10/15.87% 15/23.81% 8/12.70% 30/47.62% -
+
+10/0.16% 42/0.66% 57/0.89% 6280/98.29% -
+
+10/15.87% 15/23.81% 8/12.70% 30/47.62% -
+
+10/0.16% 42/0.66% 56/0.88% 6278/98.31% 171/0.17%
+
+Note. Values are presented as n/%. ECs = equivalence classes; Recs = records. For ECs, percentages are relative to the total number of equivalence classes under each method. For Recs, percentages are relative to the total number of records retained under each method (i.e., post-suppression totals where applicable), rather than the global cohort size. The analytic cohort comprised 99,839 records after excluding <0.01% with missing or invalid QI values.
+
+These results reveal that stronger de-identification strategies shift distributions toward safer regions, as summarized in Table 3. The baseline QI set (sex + SCIN_CD) achieved broad coverage at k ? 10 under the enhanced generalization strategy. In sensitivity analyses with additional QI sets, adding admission month (generalized to quarters) and diagnostic flags increased suppression to 56–66%; nevertheless, >40,000 training-eligible records were retained, and the k-anonymity distributions remained broadly consistent with the baseline (Table S1). At a stricter threshold of k ? 20, coverage decreased, but this was reported only as a sensitivity metric to illustrate the trade-off between stronger anonymity and data utility. These results indicate that even with elevated suppression, sufficient sample size was preserved for downstream modeling.
+
+3.2. Baseline Evaluation
+
+Before evaluating direct metric-based attacks, we validated the shadow-based MIA framework across 20 independent runs. As summarized in Table 4, the attack classifier achieved a mean AUROC of 0.515 (95% CI: 0.514–0.516), while the threshold-based baseline yielded a mean AUROC of 0.504 (95% CI: 0.503–0.505). All runs remained within ±0.02 of 0.50, and no run exceeded an AUROC of 0.55, indicating that shadow-based MIAs consistently failed to infer membership. Overall, these results demonstrate that shadow-model MIAs remained at chance level and did not produce meaningful privacy leakage.
+
+Table 4. Shadow Model MIA (20 runs)—Summary Results.
+
+Metric
+
+Attack classifier AUROC Threshold AUROC
+
+Mean
+
+0.515 (95% CI: 0.514–0.516) 0.504 (95% CI: 0.503–0.505)
+
+Note. All 20 runs yielded AUROCs within ±0.02 of 0.5, and no run exceeded AUROC of 0.55, confirming chance-level attack performance despite the computational overhead.
+
+Table 5 presents MIA results under the baseline model using direct confidence-, entropy-, and loss-based attacks [40]. AUROC values were 0.503 (95% CI: 0.472–0.533), 0.502 (95% CI: 0.472–0.533), and 0.503 (95% CI: 0.474–0.534), respectively. The best accuracy ranged from 0.526 to 0.529, and the upper bound of attacker advantage was 0.030. These findings indicate that membership inference remained at chance level under baseline conditions. To address practical deployment concerns, we measured the computational overhead of shadow-based MIA and DP-SGD (Table S4). For shadow-based MIA, integrated wall-clock time was 37.570 s on GPU and 168.210 s on CPU, with corresponding peak memory usage of 2.8 GB GPU memory and 6.6–6.8 GB RAM. In comparison, DP-SGD training was lightweight, requiring only 1.030 s on GPU and 3.170 s on CPU per run, with modest CPU and memory utilization. These results confirm that shadow-based attacks remain computationally feasible even without GPU acceleration, whereas the overhead of DP-SGD was minimal across both devices.
+
+Table 5. Performance of membership inference attacks (chance-level results).
+
+Attack Type
+
+AUROC
+
+Best Accuracy
+
+Advantage
+
+Confidence
+
+Entropy
+
+YeomLoss
+
+0.503 (95% CI: 0.472–0.533) 0.502 (95% CI: 0.472–0.533) 0.503 (95% CI: 0.474–0.534)
+
+0.527 (95% CI: 0.512–0.540) 0.526 (95% CI: 0.511–0.541) 0.529 (95% CI: 0.514–0.543)
+
+0.027 (95% CI: 0.010–0.045) 0.026 (95% CI: 0.009–0.044) 0.030 (95% CI: 0.012–0.048)
+
+Note. Results of three MIA methods (confidence, entropy, YeomLoss) under baseline training without DP-SGD. AUROC, accuracy, and attacker advantage remained near chance level, indicating that patient participation could not be reliably inferred.
+
+At the distributional level, label-wise AUROC values centered near chance (median 0.511, interquartile range 0.059), with several tail candidates surpassing the screening thresholds (AUROC > 0.60 or advantage > 0.20)—predominantly among small-sample labels (? n = 20–40; Tables S2 and S3).
+
+We further investigated rare diagnostic subgroups, as prior studies have suggested that sparsity can amplify privacy risks in membership inference attacks.
+
+As summarized in Table 6, the student model closely replicated the victim model’s probabilistic outputs. Predicted probabilities were highly correlated (r = 0.9999, 95% CI: 0.9998–1.0000), with mean absolute error of 0.0008 (95% CI: 0.0006–0.0011). AUROC was 0.975 (95% CI: 0.936–1.000) and 0.985 (95% CI: 0.962–1.000) for the victim and student models, respectively. The accuracy, F1-score, and Brier score were nearly identical across models.
+
+Table 6. Performance of model extraction attacks with bootstrap 95% CI (20 runs, n_boot = 1500).
+
+Metric
+
+Victim Model
+
+Student Model
+
+Correlation (prob.)
+
+MAE
+
+–
+
+–
+
+AUROC
+
+0.975 (95% CI: 0.936–1.000)
+
+Accuracy
+
+0.996 (95% CI: 0.991–0.999)
+
+F1-score
+
+0.967 (95% CI: 0.945–0.981)
+
+Brier score
+
+0.002 (95% CI: 0.002–0.003)
+
+0.9999 (95% CI: 0.9998–1.0000) 0.0008 (95% CI: 0.0006–0.0011) 0.9850 (95% CI: 0.9620–1.0000) 0.9960 (95% CI: 0.9910–0.9990) 0.9680 (95% CI: 0.9470–0.9820) 0.0020 (95% CI: 0.0016–0.0028)
+
+Note. Values are reported with 95% bootstrap CIs (20 runs, n_boot = 1500). The student model, trained by querying victim outputs, achieved high correlation and low mean absolute error (MAE), demonstrating that victim predictions were closely replicated under baseline training. For the student model, values are presented to four decimal places to accurately represent very small differences from the victim model.
+
+3.3. Evaluation of DP-SGD in Clinical Models 3.3.1. MIAs with DP-SGD
+
+Table 7 summarizes MIA results with DP-SGD [41,42]. AUROC values for Confidence, Entropy, and YeomLoss attacks were 0.501 (95% CI: 0.480–0.523), 0.501 (95% CI: 0.480–0.523), and 0.498 (95% CI: 0.477–0.520), respectively. Best accuracy was 0.530 (95% CI: 0.505–0.568), and attacker advantage was 0.002. These results confirm that MIAs remained at chance level under DP-SGD.
+
+Table 7. Membership inference attacks with DP-SGD.
+
+Attack Type
+
+AUROC
+
+Best Accuracy
+
+Advantage
+
+Confidence
+
+Entropy
+
+YeomLoss
+
+0.501 (95% CI: 0.480–0.523) 0.501 (95% CI: 0.480–0.523) 0.498 (95% CI: 0.477–0.520)
+
+0.530 (95% CI: 0.506–0.568) 0.530 (95% CI: 0.506–0.568) 0.530 (95% CI: 0.505–0.568)
+
+0.002 (95% CI: ?0.000–0.012) 0.002 (95% CI: 0.000–0.012) 0.002 (95% CI: 0.000–0.010)
+
+Note. Performance of Confidence, Entropy, and YeomLoss attacks against DP-SGD–trained models (20 runs, n_boot = 1500). All results were close to random guessing, confirming that DP-SGD mitigated membership inference risk. Advantage values (TPR–FPR) were approximately zero with confidence intervals overlapping zero, indicating that attackers could not systematically distinguish members from non-members.
+
+3.3.2. MEAs with DP-SGD
+
+Table 8 shows MEA performance after DP-SGD [43]. The victim model maintained an AUROC of 0.729 (95% CI: 0.654–0.785), accuracy of 0.950 (95% CI: 0.943–0.959), and Brier score of 0.050 (95% CI: 0.040–0.056). By contrast, the student model achieved an AUROC of 0.486 (95% CI: 0.382–0.646), and the correlation with victim outputs was ?0.008 (95% CI: ?0.076–0.036). Mean absolute error increased slightly to 0.002 (95% CI: 0.001–0.005). Despite similar accuracy and Brier scores, the AUROC and correlation revealed that the student model did not replicate the victim model. Although victim–student agreement was assessed using correlation and MAE, the Brier scores were reported separately for each model because they reflect calibration performance within a single model rather than pairwise agreement.
+
+Table 8. Model extraction attacks with DP-SGD.
+
+Metric
+
+Victim Model
+
+Student Model
+
+AUROC
+
+Accuracy
+
+Brier score
+
+0.729 (95% CI: 0.654–0.785) 0.950 (95% CI: 0.943–0.959) 0.050 (95% CI: 0.040–0.056)
+
+0.486 (95% CI: 0.382–0.646) 0.950 (95% CI: 0.943–0.959) 0.050 (95% CI: 0.041–0.056)
+
+Victim–Student Agreement r = ?0.008 (95% CI: ?0.076–0.036) MAE = 0.002 (95% CI: 0.001–0.005)
+
+–
+
+Note. Victim models were trained with DP-SGD (C = 1.0, ? = 1.1, ? = 2.488, ? = 1 10?5), and student models queried their outputs. Reported AUROC, accuracy, Brier score, correlation, and MAE show that DP-SGD substantially curtailed replication of victim predictions while preserving acceptable accuracy.
+
+As shown in Table 7, AUROC and accuracy decreased compared with Table 5. This reduction is primarily attributable to the stochastic noise introduced by DP-SGD, where gradient clipping and Gaussian perturbation are applied to each mini-batch update. These results indicate that DP-SGD reduced the replication of victim predictions by student models while maintaining accuracy at an acceptable level.
+
+3.3.3. Privacy–Utility Metrics
+
+With ? fixed at 1 10?5, the privacy budget estimated by the RDP accountant was ? ? 2.5 (95% CI 2.32–2.72). DP-SGD maintained stable test-set performance, demonstrating a practical privacy–utility balance as shown in Table 9.
+
+Table 9. Performance of DP-SGD: privacy and utility outcomes.
+
+Category
+
+Metric
+
+Value
+
+Interpretation
+
+Privacy
+
+Utility
+
+?
+
+?
+
+AUROC
+
+Accuracy
+
+log loss
+
+1 10?5 (fixed)
+
+2.488 (95% CI 2.322–2.721)
+
+0.729 (95% CI 0.654–0.785) 0.950 (95% CI 0.943–0.959) 0.293 (95% CI 0.228–0.347)
+
+Preset privacy parameter Privacy budget (RDP accountant)
+
+Discrimination ability Classification performance Calibration performance
+
+Note. Results are averaged over 20 runs with 95% bootstrap CIs (n_boot = 1500). The privacy budget (? ? 2.5, ? = 1 10?5) was computed using the RDP accountant. DP-SGD achieved this level of privacy while maintaining clinically acceptable AUROC and accuracy, demonstrating a practical privacy–utility balance.
+
+Discussion
+
+4.1. Principal Findings
+
+In contrast to prior studies that primarily introduced privacy-preserving strategies such as federated learning, secure aggregation, and differential privacy [44–46], our work directly tested adversarial risks through empirical evaluation. Specifically, we examined re-identification, membership inference, and model extraction within a unified framework using real-world EHR data, thereby demonstrating how suppression and DP-SGD operate under practical conditions. By incorporating these attack scenarios, our study extends beyond the defensive focus of previous investigations and provides evidence that combined strategies can mitigate privacy risks without undermining clinical performance.
+
+Screening suggested potential tail risks (AUROC > 0.60 or advantage > 0.20), however, conservative validation using patient-level block bootstrap (500 resamples) with the Benjamini–Hochberg procedure controlling the false-discovery rate (BH-FDR, q = 0.10) failed to substantiate these signals: no label had a 95% CI entirely above 0.5, and no label remained significant at q = 0.10. These findings collectively indicate that the apparent tail risks were inflated by small-sample volatility and within-patient dependence, rather than reflecting systematic leakage (Tables S2 and S3).
+
+Enhanced generalization with suppression consistently shifted k-anonymity distributions toward safer regions. All membership inference attacks remained at chance level; thus, patient-level participation could not be reliably inferred. In contrast, MEAs replicated victim predictions—with near-perfect fidelity—under baseline training; however, this alignment was markedly reduced once DP-SGD was applied. Thus, these results demonstrate that conventional de-identification enhanced with suppression effectively mitigates re-identification risk, with DP-SGD playing a key role in limiting model extraction and preserving model integrity.
+
+4.2. Interpretation 4.2.1. k-Anonymity
+
+Suppressing rare QI combinations effectively reduced re-identification risk, demonstrating that modest record loss can substantially enhance data safety. This supports suppression as an essential complement to generalization when preparing datasets for secondary use, particularly in multi-institutional environments where linkage threats are amplified. Additional sensitivity analyses confirmed that our risk estimates were robust to variations in QI definitions permitted under institutional governance. Even when broader QI combinations such as admission month or diagnostic flags were considered, sufficient records remained to support downstream modeling (Table S1). At the stricter threshold of k ? 20, coverage was reduced, but this served only as a sensitivity metric to illustrate the trade-off between stronger anonymity and data utility.
+
+4.2.2. Membership Inference Attacks
+
+The negligible performance of MIAs indicates that models were not overfitted, reas-suring clinicians that patient participation cannot be inferred even under modern shadow-based attacks. Although some rare subgroups produced unstable AUROC values, applying a stability filter that excluded labels with fewer than 20 samples confirmed that these extremes did not represent systematic leakage, consistent with prior reports on subgroup-specific privacy risks [47,48]. This criterion, detailed in Section 2.5, ensured consistency between subgroup analyses and the overall study design. Moreover, the measured overhead demonstrated that shadow-based MIAs are computationally lightweight, completing within seconds on GPUs and within minutes on CPUs, indicating that the risks examined in this study are not merely theoretical but practically realizable in hospital environments.
+
+4.2.3. Model Extraction Attacks
+
+Unlike MIAs, MEAs exposed a realistic deployment risk, as student models closely replicated victim predictions under baseline training. This vulnerability underscores the necessity of DP-SGD, not only for reducing replication but also for protecting the proprietary value of institutional CDSS models. In comparison with prior studies that reported limited empirical validation, our results provide concrete evidence that DP-SGD offers practical defense in hospital-scale clinical environments. For clinical settings, these results highlight that privacy-preserving training is critical not only to protect individuals but also to maintain the proprietary value of decision support models in practice.
+
+4.2.4. Privacy–Utility Trade-Off
+
+Crucially, these protections were achieved without eroding clinical usability. The models maintained stable predictive performance, supporting the feasibility of integrating DP-SGD into routine CDSS deployment. Thus, combining generalization with suppression at the data-sharing stage and DP-SGD during model training offers a practical strategy to balance privacy and utility, providing a foundation upon which to develop standardized guidelines in collaborative clinical research.
+
+4.2.5. Defense with DP-SGD
+
+DP-SGD functioned as the principal defense mechanism in this study. It substantially curtailed model extraction, safeguarding both patient privacy and institutional model assets. Moreover, this study provides one of the first empirical demonstrations of DP-SGD’s defensive effect using operational EHR datasets from clinical practice, thereby establishing its role as a practical safeguard rather than a purely theoretical construct. In line with this contribution, our findings are also consistent with prior studies on differential privacy, which have consistently reported that injecting calibrated noise into the training process leads to modest degradation in model performance [49,50]. In DP-SGD, gradient clipping limits the sensitivity of each update, and Gaussian noise is subsequently added to preserve (?, ?)-differential privacy. Stronger privacy budgets (smaller ?) inevitably require higher noise variance, which increases optimization variance and reduces model utility [51]. Our results quantitatively demonstrate this privacy–utility balance on large-scale EHR data, showing that although AUROC was reduced as summarized in Table 8, the overall predictive performance remained within a clinically acceptable range. This suggests that meaningful privacy protection can be achieved without prohibitive loss of clinical utility.
+
+4.3. Implications for CDSS and Data Sharing
+
+First, enhanced generalization with suppression reduced re-identification risk and should be considered before data sharing. Second, although no incremental MIA risk was observed during model deployment, MEAs were evident under baseline training; thus, privacy-preserving learning approaches such as DP-SGD should be integrated as standard options. Third, because suppression may eliminate rare groups, suppression rates and complementary sensitivity analyses should be reported transparently. Overall, the combined use of generalization with suppression and DP-SGD can serve as a practical minimum standard for safeguarding privacy and model integrity in CDSSs. For clinicians, such safeguards will not only reduce legal liability but also ensure that decision support outputs remain reliable without compromising patient privacy. In clinical workflows, this dual protection can strengthen provider confidence and foster patient acceptance of artificial intelligence (AI)-based care. At the institutional level, this study provides an empirical basis for consensus guidelines, and facilitates safer data exchange in multi-institutional collaborations, which are critical for scaling CDSSs in real-world healthcare systems.
+
+4.4. Strengths
+
+This study has several notable strengths. First, it represents one of the few empirical investigations of privacy–utility trade-offs using large-scale, real-world, multi-year EHR data rather than synthetic or simulated datasets, thereby ensuring clinical applicability and relevance. Second, unlike prior studies that typically focused on a single attack vector, we simultaneously evaluated three representative privacy threats—membership inference, model extraction, and re-identification—within a unified framework. This comprehensive assessment provides a more realistic and holistic view of privacy risks in clinical AI models [52]. Third, we empirically demonstrated the effectiveness of DP-SGD in a clinical context, quantitatively showing its ability to mitigate attacks while maintaining clinically acceptable model performance. Fourth, we also uncovered structural vulnerabilities in rare diagnostic subgroups, providing novel empirical insight into subgroup-specific privacy risks that are increasingly recognized in the literature [52]. Thus, these contributions es-tablish a novel empirical framework, positioning this study as a practical benchmark for developing standardized privacy guidelines in AI-based CDSS.
+
+4.5. Limitations
+
+First, k-anonymity alone does not capture all modern threats such as linkage or attribute inference; to overcome this limitation, complementary measures including l- diversity, t-closeness, and distribution-preserving transformations are needed. Second, the full privacy–utility curve across a broader range of ? values was not examined. Third, MEA threat models depended on specific assumptions about query budgets and output access, which may differ across operational environments. Fourth, although suppression and generalization can reduce the representation of rare groups, the resulting bias was not fully addressed in this study. Finally, this work relied on data from a single institution. In the current legal and regulatory environment, direct cross-hospital linkage of patient-level data is legally restricted, which prevented us from assessing heterogeneity across institutions where linkage risks and attack scenarios may differ. Accordingly, our findings should be interpreted as a comprehensive single-institution evaluation. Future studies should extend these analyses to collaborative settings through privacy-preserving approaches such as federated or distributed learning, which can enable collaborative validation without direct data sharing.
+
+4.6. Future Work
+
+Future research should extend the exploration of privacy–utility trade-offs across a broader range of ? values incorporating additional evaluation metrics—including calibration—to comprehensively capture clinical performance. Because linkage risks and attack scenarios may differ across institutions, future validation in broader collaborative environments is essential, and privacy-preserving approaches such as federated or distributed learning offer a feasible path for such collaborative evaluation. Greater attention should be paid to quantifying the loss of rare groups caused by suppression and to evaluate statistical correction methods such as inverse probability weighting, multiple imputation, or Bayesian modeling is warranted. Refining per-class evaluation methods to systematically capture subgroup privacy risks is also warranted. In particular, expanding shadow-based analyses with larger sample sizes, alternative attack architectures, and stability criteria will help clarify whether extreme values in rare classes represent statistical artifacts or actionable vulnerabilities. Additionally, attack scenarios should be expanded to include rare disease codes and multi-source linkage will enhance the realism of threat assessments. Finally, validating combined strategies such as federated learning with DP-SGD is critical to ensure reproducibility and support reliable multi-institutional research. Such advances will provide a stronger foundation for the safe and clinically meaningful deployment of AI-based CDSSs in real-world healthcare settings.
+
+Conclusions
+
+Enhanced generalization with suppression reduced re-identification risk, membership inference remained at a chance level, and model extraction was curtailed by DP-SGD. Overall, our findings provide an empirical benchmark for developing standardized privacy guidelines, demonstrating that defensive strategies can be operationalized without undermining clinical reliability. Although limited to a single institution, this study leveraged 100,000 multi-year diagnosis records, providing a foundation for cross-institutional validation. To our knowledge, this is among the first empirical studies to jointly evaluate multiple privacy risks and defenses on real-world EHR data, underscoring the novelty and practical contribution of our work. Moreover, they highlight the clinical and policy significance of integrating privacy-preserving strategies, thereby supporting reproducibility and enabling the safe deployment of AI-based CDSS to improve patient outcomes.
+
+Supplementary Materials: The following supporting information can be downloaded at: https: //www.mdpi.com/article/10.3390/app151910857/s1, Table S1: Sensitivity analysis of k-anonymity coverage and suppression; Table S2: Subgroup-level validation of membership inference attacks using patient-block bootstrap (500 resamples, BH-FDR q = 0.10); Table S3: Threshold sensitivity analysis of targeted subgroups (n = 60); Table S4: Computational overhead of shadow MIA and DP-SGD under CPU and GPU execution. Table S5: DP-SGD Hyperparameter and environment configuration.
+
+Author Contributions: Software, investigation, writing—original draft preparation, J.L.; Conceptu-alization, methodology, writing—review and editing, funding acquisition, K.H.L. All authors have read and agreed to the published version of the manuscript.
+
+Funding: This work was supported by the National Research Foundation of Korea (NRF) grant funded by the Korea government (MSIT) (RS-2025-24683718). This work was supported by the Ministry of Trade, Industry and Energy (MOTIE), Korea (RS-2025-13882968).
+
+Institutional Review Board Statement: The study was approved by the Institutional Review Board of Wonju Severance Christian Hospital (IRB No. CR325065, Approval Date: 12 August 2025).
+
+Informed Consent Statement: Patient consent was waived because the study used de-identified retrospective electronic health record data. The Institutional Review Board of Wonju Severance
+
+Christian Hospital approved the study protocol and confirmed the waiver of informed consent (IRB No. CR325065, Approval Date: 12 August 2025).
+
+Data Availability Statement: The data underlying this study are derived from electronic health records and cannot be shared publicly due to patient privacy and institutional regulations. De-identified data may be made available from the corresponding author upon reasonable request and with approval from the Institutional Review Board. Requests should be directed to the corresponding author.
+
+Conflicts of Interest: The authors declare no conflict of interest.
+
+Abbreviations
+
+The following abbreviations are used in this manuscript:
+
+Korean Standard Classification of Diseases International Classification of Diseases Institutional review board Quasi-identifier
+
+Electronic health records Model extraction attack Membership inference attack Clinical decision support systems Expected calibration error Differential privacy
+
+EHR MEA MIA CDSS ECE DP DP-SGD Differentially private stochastic gradient descent KCD ICD IRB QI AUROC Area under the receiver operating characteristic curve AUPRC CI BCa EC MAE RDP BH FDR AI TPR FPR
+
+Area under the precision–recall curve Confidence interval Bias-corrected and accelerated Equivalence classes Mean absolute error Rényi differential privacy Benjamini–Hochberg False-discovery rate Artificial intelligence True positive rate False positive rate
+
+References
+
+Mahmood, S.S.; Levy, D.; Vasan, R.S.; Wang, T.J. The Framingham Heart Study and the epidemiology of cardiovascular disease: A
+
+2.
+
+3.
+
+4.
+
+5.
+
+6.
+
+7.
+
+historical perspective. Lancet 2014, 383, 999–1008. [CrossRef] Andersson, C.; Johnson, A.D.; Benjamin, E.J.; Levy, D.; Vasan, R.S. 70-year legacy of the Framingham Heart Study. Nat. Rev. Cardiol. 2019, 16, 687–698. [CrossRef] Tsao, C.W.; Vasan, R.S. Cohort Profile: The Framingham Heart Study (FHS): Overview of milestones in cardiovascular epidemiology. Int. J. Epidemiol. 2015, 44, 1800–1813. [CrossRef] [PubMed] Colditz, G.A.; Hankinson, S.E. The Nurses’ Health Study: Lifestyle and health among women. Nat. Rev. Cancer. 2005, 5, 388–396. [CrossRef] Colditz, G.A.; Philpott, S.E.; Hankinson, S.E. The Impact of the Nurses’ Health Study on Population Health: Prevention, Translation, and Control. Am. J. Public Health 2016, 106, 1540–1545. [CrossRef] [PubMed] Zhang, Z.; Yan, C.; Malin, B.A. Membership inference attacks against synthetic health data. J. Biomed. Inform. 2022, 125, 103977. [CrossRef] Chen, J.; Wang, W.H.; Shi, X. Differential Privacy Protection Against Membership Inference Attack on Machine Learning for Genomic Data. Pac. Symp. Biocomput. 2021, 26, 26–37.
+
+Wang, K.; Wu, J.; Zhu, T.; Ren, W.; Hong, Y. Defense against membership inference attack in graph neural networks through graph perturbation. Int. J. Inf. Secur. 2023, 22, 497–509. [CrossRef]
+
+9.
+
+10.
+
+Cobilean, V.; Mavikumbure, H.S.; Drake, D.; Stuart, M.; Manic, M. Investigating Membership Inference Attacks against CNN Models for BCI Systems. IEEE J. Biomed. Health Inform. 2025, in press. [CrossRef] Famili, A.; Lao, Y. Deep Neural Network Quantization Framework for Effective Defense against Membership Inference Attacks. Sensors 2023, 23, 7722. [CrossRef] [PubMed]
+
+Zhang, Y.; Zhao, L.; Wang, Q. MiDA: Membership inference attacks against domain adaptation. ISA Trans. 2023, 141, 103–112.
+
+[CrossRef]
+
+Liu, Y.; Luo, J.; Yang, Y.; Wang, X.; Gheisari, M.; Luo, F. ShrewdAttack: Low Cost High Accuracy Model Extraction. Entropy 2023,
+
+25, 282. [CrossRef] [PubMed]
+
+Qayyum, A.; Ijaz, A.; Usama, M.; Iqbal, W.; Qadir, J.; Elkhatib, Y.; Al-Fuqaha, A. Securing Machine Learning in the Cloud: A
+
+Systematic Review of Cloud Machine Learning Security. Front. Big Data 2020, 3, 587139. [CrossRef]
+
+Boenisch, F. A Systematic Review on Model Watermarking for Neural Networks. Front. Big Data 2021, 4, 729663. [CrossRef]
+Han, D.; Babaei, R.; Zhao, S.; Cheng, S. Exploring the Efficacy of Learning Techniques in Model Extraction Attacks on Image
+
+Classifiers: A Comparative Study. Appl. Sci. 2024, 14, 3785. [CrossRef]
+
+Ni, Z.; Zhou, Q. Differential Privacy in Federated Learning: An Evolutionary Game Analysis. Appl. Sci. 2025, 15, 2914. [CrossRef]
+Tayyeh, H.K.; AL-Jumaili, A.S.A. Balancing Privacy and Performance: A Differential Privacy Approach in Federated Learning.
+
+Computers 2024, 13, 277. [CrossRef]
+
+Zhang, S.; Hagermalm, A.; Slavnic, S.; Schiller, E.M.; Almgren, M. Evaluation of Open-Source Tools for Differential Privacy.
+
+Sensors 2023, 23, 6509. [CrossRef]
+
+Namatevs, I.; Sudars, K.; Nikulins, A.; Ozols, K. Privacy Auditing in Differential Private Machine Learning: The Current Trends.
+
+Appl. Sci. 2025, 15, 647. [CrossRef]
+
+Chu, Z.; He, J.; Zhang, X.; Zhang, X.; Zhu, N. Differential Privacy High-Dimensional Data Publishing Based on Feature Selection and Clustering. Electronics 2023, 12, 1959. [CrossRef]
+
+Zheng, L.; Cao, Y.; Yoshikawa, M.; Shen, Y.; Rashed, E.A.; Taura, K.; Hanaoka, S.; Zhang, T. Sensitivity-Aware Differential Privacy for Federated Medical Imaging. Sensors 2025, 25, 2847. [CrossRef]
+
+Hernandez-Matamoros, A.; Kikuchi, H. Comparative Analysis of Local Differential Privacy Schemes in Healthcare Datasets. Appl.
+
+Sci. 2024, 14, 2864. [CrossRef]
+
+Yu, J.-X.; Xu, Y.-H.; Hua, M.; Yu, G.; Zhou, W. Enhancing Privacy-Preserving Network Trace Synthesis Through Latent Diffusion
+
+Models. Information 2025, 16, 686. [CrossRef]
+
+Zhang, Z.; Ma, X.; Ma, J. Local Differential Privacy Based Membership-Privacy-Preserving Federated Learning for Deep-Learning-
+
+Driven Remote Sensing. Remote Sens. 2023, 15, 5050. [CrossRef]
+
+Aloqaily, A.; Abdallah, E.E.; Al-Zyoud, R.; Abu Elsoud, E.; Al-Hassan, M.; Abdallah, A.E. Deep Learning Framework for
+
+26.
+
+Advanced De-Identification of Protected Health Information. Future Internet 2025, 17, 47. [CrossRef] Shahid, A.; Bazargani, M.H.; Banahan, P.; Mac Namee, B.; Kechadi, T.; Treacy, C.; Regan, G.; MacMahon, P. A Two-Stage De-Identification Process for Privacy-Preserving Medical Image Analysis. Healthcare 2022, 10, 755. [CrossRef] [PubMed]
+
+Baumgartner, M.; Kreiner, K.; Wiesmüller, F.; Hayn, D.; Puelacher, C.; Schreier, G. Masketeer: An Ensemble-Based Pseudonymiza-tion Tool with Entity Recognition for German Unstructured Medical Free Text. Future Internet 2024, 16, 281. [CrossRef]
+
+Mosteiro, P.; Wang, R.; Scheepers, F.; Spruit, M. Investigating De-Identification Methodologies in Dutch Medical Texts: A
+
+29.
+
+Replication Study of Deduce and Deidentify. Electronics 2025, 14, 1636. [CrossRef] Sousa, S.; Jantscher, M.; Kröll, M.; Kern, R. Large Language Models for Electronic Health Record De-Identification in English and German. Information 2025, 16, 112. [CrossRef]
+
+Negash, B.; Katz, A.; Neilson, C.J.; Moni, M.; Nesca, M.; Singer, A.; Enns, J.E. De-identification of free text data containing
+
+31.
+
+personal health information: A scoping review of reviews. Int. J. Popul. Data Sci. 2023, 8, 2153. [CrossRef] Johnson, A.E.W.; Bulgarelli, L.; Pollard, T.J. Deidentification of free-text medical records using pre-trained bidirectional transform-ers. Proc. ACM Conf. Health Inference Learn. 2020, 2020, 214–221. [CrossRef]
+
+Radhakrishnan, L.; Schenk, G.; Muenzen, K.; Oskotsky, B.; Ashouri, C.H.; Plunkett, T.; Israni, S.; Butte, A.J. A certified deidentification system for all clinical text documents for information extraction at scale. JAMIA Open 2023, 6, ooad045. [CrossRef]
+Rempe, M.; Heine, L.; Seibold, C.; Hörst, F.; Kleesiek, J. De-identification of medical imaging data: A comprehensive tool for ensuring patient privacy. Eur. Radiol. 2025, in press. [CrossRef]
+
+Liang, B.; Qin, W.; Liao, Z. A Differential Evolutionary-Based XGBoost for Solving Classification of Physical Fitness Test Data of
+
+College Students. Mathematics 2025, 13, 1405. [CrossRef]
+
+Wen, H.-T.; Wu, H.-Y.; Liao, K.-C. Using XGBoost Regression to Analyze the Importance of Input Features Applied to an Artificial
+
+Intelligence Model for the Biomass Gasification System. Inventions 2022, 7, 126. [CrossRef]
+
+Chen, Y.; Zhang, Y.; Li, C.; Zhou, J. Application of XGBoost Model Optimized by Multi-Algorithm Ensemble in Predicting
+
+FRP-Concrete Interfacial Bond Strength. Materials 2025, 18, 2868. [CrossRef]
+
+Hidayaturrohman, Q.A.; Hanada, E. Impact of Data Pre-Processing Techniques on XGBoost Model Performance for Predicting
+
+All-Cause Readmission and Mortality Among Patients with Heart Failure. BioMedInformatics 2024, 4, 2201–2212. [CrossRef]
+
+Dong, T.; Oronti, I.B.; Sinha, S.; Freitas, A.; Zhai, B.; Chan, J.; Fudulu, D.P.; Caputo, M.; Angelini, G.D. Enhancing Cardiovascular
+
+Risk Prediction: Development of an Advanced Xgboost Model with Hospital-Level Random Effects. Bioengineering 2024, 11, 1039. [CrossRef]
+
+Amjad, M.; Ahmad, I.; Ahmad, M.; Wróblewski, P.; Kami nski, P.; Amjad, U. Prediction of Pile Bearing Capacity Using XGBoost
+
+40.
+
+Algorithm: Modeling and Performance Evaluation. Appl. Sci. 2022, 12, 2126. [CrossRef] Sun, Z.; Huang, Y.; Zhang, A.; Li, C.; Jiang, L.; Liao, X.; Li, R.; Wan, J. Hybrid Uncertainty Metrics-Based Privacy-Preserving Alternating Multimodal Representation Learning. Appl. Sci. 2025, 15, 5229. [CrossRef]
+
+Riaz, S.; Ali, S.; Wang, G. Latif MA, Iqbal MZ. Membership inference attack on differentially private block coordinate descent.
+
+42.
+
+Peer J. Comput. Sci. 2023, 9, e1616. [CrossRef] [PubMed] Shen, Z.; Zhong, T. Analysis of Application Examples of Differential Privacy in Deep Learning. Comput. Intell. Neurosci. 2021, 2021, 4244040. [CrossRef] [PubMed]
+
+Xia, F.; Liu, Y.; Jin, B.; Yu, Z.; Cai, X.; Li, H.; Zha, Z.; Hou, D.; Peng, K. Leveraging Multiple Adversarial Perturbation Distances for
+
+44.
+
+Enhanced Membership Inference Attack in Federated Learning. Symmetry 2024, 16, 1677. [CrossRef] Jonnagaddala, J.; Wong, Z.S. Privacy preserving strategies for electronic health records in the era of large language models. NPJ Digit. Med. 2025, 8, 34. [CrossRef] [PubMed]
+
+Rathee, G.; Singh, A.; Singal, G.; Tomar, A. A distributed classification and prediction model using federated learning in healthcare.
+
+Knowl. Inf. Syst. 2025, in press. [CrossRef]
+
+Pati, S.; Kumar, S.; Varma, A.; Edwards, B.; Lu, C.; Qu, L.; Wang, J.J.; Lakshminarayanan, A.; Wang, S.-H.; Sheller, M.J.; et al.
+
+Privacy preservation for federated learning in health care. Patterns 2024, 5, 100974. [CrossRef]
+
+Abadi, M.; Chu, A.; Goodfellow, I.; McMahan, H.B.; Mironov, I.; Talwar, K.; Zhang, L. Deep learning with differential privacy. In
+
+Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security (CCS), Vienna, Austria, 24–28 October 2016; pp. 308–318. [CrossRef] Shokri, R.; Stronati, M.; Song, C.; Shmatikov, V. Membership inference attacks against machine learning models. In Proceedings of the 2017 IEEE Symposium on Security and Privacy (S&P), San Jose, CA, USA, 22–26 May 2017; pp. 3–18. [CrossRef]
+
+48.
+
+Wunderlich, S.; Haase, A.; Merkert, S.; Jahn, K.; Deest, M.; Frieling, H.; Glage, S.; Korte, W.; Martens, A.; Kirschning, A.; et al.
+
+Targeted biallelic integration of an inducible Caspase 9 suicide gene in iPSCs for safer therapies. Mol. Ther. Methods Clin. Dev. 2022, 26, 84–94. [CrossRef] Shang, S.; Shi, Y.; Zhang, Y.; Liu, M.; Zhang, H.; Wang, P.; Zhuang, L. Artificial intelligence for brain disease diagnosis using electroencephalogram signals. J. Zhejiang Univ. Sci. B. 2024, 25, 914–940. [CrossRef]
+
+50.
+
+Geng, Q.; Viswanath, P. Optimal noise adding mechanisms for approximate differential privacy. IEEE Trans. Inf. Theory 2015, 62,
+
+52.
+
+952–969. [CrossRef] Stacey, T.; Li, L.; Ercan, G.M.; Wang, W.; Yu, L. Effects of differential privacy and data skewness on membership inference vulnerability. arXiv 2019, arXiv:1911.09777. [CrossRef]
+
+Disclaimer/Publisher’s Note: The statements, opinions and data contained in all publications are solely those of the individual author(s) and contributor(s) and not of MDPI and/or the editor(s). MDPI and/or the editor(s) disclaim responsibility for any injury to people or property resulting from any ideas, methods, instructions or products referred to in the content.

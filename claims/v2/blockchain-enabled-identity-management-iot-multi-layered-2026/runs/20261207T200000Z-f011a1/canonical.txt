@@ -1,0 +1,1085 @@
+www.nature.com/scientificreports
+
+Blockchain-enabled identity management for IoT: a multi-layered defense against adversarial AI
+
+Muhammad Usama1, Arshad Aziz2,7, Nada Alasbali3,7, Nazik Alturki4,7, Muhammad Hanif5,7? & Mujeeb Ur Rehman6,7
+
+The growing deployment of the Internet of Things (IoT), especially in critical infrastructure, has increased the need for identity systems that are scalable and robust against attacks. However, existing centralized systems have fundamental weaknesses, especially where adversaries use artificial intelligence (AI)-based techniques, such as generative spoofing, model poisoning, and deepfakes to create fake identities. In this paper, we present a novel blockchain-based IoT security system that combines decentralized identity verification, zero-knowledge proofs, Byzantine-resistant federated learning, and formal verification of smart contracts. The proposed architecture eliminates single points of trust, allows device registration while preserving privacy, and provides defense against AI-driven attacks through formally modeled state transitions. Experimental results show that this method shows significant improvements over previous frameworks, including a 48% reduction in false acceptance rate during GAN-based spoofing and speedup the ZKP verification. This work provides a blockchain-enabled identity management system for IoT to encounter AI-based threats and maintain a balance between performance and security with the help of adversarial simulation, symbolic execution, and threshold cryptography.
+
+Keywords Internet of Things (IoT), Blockchain, Smart Contracts, Zero-Knowledge Proofs, Adversarial Machine Learning, Identity Management
+
+According to recent security reports, about 83% of IoT systems are still vulnerable to advanced attacks, including adversarial spoofing, model poisoning, and deepfake-based identity spoofing1,2. Centralized structures such as certificate authorities and platforms often prove to be single points of failure, making it easy to commit large-scale identity theft, denial-of-service (DoS) attacks, and unauthorized identity takeovers. In addition, the increasing use of generative adversarial networks (GANs) has led to an increase in biometric spoofing attacks, which defeat traditional authentication methods at a much higher rate3,4.
+
+Moreover, with the emergence of modern IoT security architectures, several new and very sensitive challenges have emerged. First, centralized institutions such as traditional public key infrastructure (PKI) and certificate authorities act as a single point of failure. If one of these institutions is compromised, the effects can spread throughout the system in the form of large-scale identity theft2,5. Second, the scope of threats has expanded significantly since artificial intelligence-based attacks, especially advanced generative models, have shown the ability to generate almost flawless fake signals in attacks such as biometric spoofing3,6. Third, empirical evidence suggests that a large number of Ethereum-based smart contracts have vulnerabilities that can be easily exploited by adversarial perturbations created by AI agents7.
+
+1Department of Cyber Security, Pakistan Navy Engineering College, National University of Sciences and Technology (NUST), Karachi 75350, Pakistan. 2Department of Computer Science, Main Campus, Iqra University, Karachi 75500, Pakistan. 3Department of Informatics and Computer Systems, College of Computer Science, King Khalid University, Abha 61421, Saudi Arabia. 4Department of Information Systems, College of Computer and Information Sciences, Princess Nourah bint Abdulrahman University, P.O. Box 84428, Riyadh 11671, Saudi Arabia. 5Department of Informatics, School of Business, rebro Universitet, rebro, Sweden. 6School of Computer Science and Informatics, De Montfort University, Leicester LE1 9BH, United Kingdom. 7Arshad Aziz, Nada Alasbali, Nazik Alturki, Muhammad Hanif and Mujeeb Ur Rehman contributed equally to this work. ?email: muhammad.hanif@oru.se
+
+| https://doi.org/10.1038/s41598-026-35208-y
+
+OPENwww.nature.com/scientificreports/
+
+To address these issues, this paper presents a Blockchain-Enabled IoT Security System that uses formal mechanisms, cryptographic techniques, and decentralized smart contract logic to make the device identification system secure, verifiable, and robust against adversarial attacks.
+
+Related work The convergence of blockchain, IoT security, and AI-protected authentication has generated a wide range of work across various research communities. This section provides a critical review of current research, divided into four main categories: decentralized identity (DID) frameworks for IoT, adversarial resistance in federated learning, formal authentication of smart contracts, and behavioral biometrics for user interface (UI) security.
+
+Decentralized identity in IoT Traditional centralized identity systems are now widely viewed as inadequate for IoT platforms, as they are highly dependent on trusted third authorities with limited scalability. Any failure or security breach at the central authority can disrupt the entire IoT ecosystem. To address these issues, blockchain-based decentralized identity (DID) models8 have emerged, which provide self-sovereign identity (SSI) and verifiable credentials. Initially, Sovrin and uPort introduced the concept of DID by enabling identity ownership and transfer. Later, Dorri et al.9 presented a lightweight blockchain architecture for IoT systems to reduce computational burden. However, it does not provide strong formal security mechanisms against identity spoofing or Sybil attacks.
+
+Fan et al.10 improved access control and privacy by incorporating verifiable credentials through DIAM- IoT. Similarly, Waleed and Kosta11 presented a comprehensive review of DID systems in IoT, but their research does not consider adversarial attacks arising from generative AI. Blockchain-based decentralized PKI systems (DPKI) are also becoming increasingly popular. Papageorgiou et al.12 proposed a blockchain-based PKI system that eliminates the single point of failure problem. However, most DPKI solutions do not natively provide zero-knowledge proof (ZKP). Panigrahi et al.13 improved the auditability and tamper resistance of PKI by incorporating smart contracts within it, but their work has not yet been fully tested against attacks such as deepfake-based credential fraud.
+
+Adversarial robustness in federated learning (FL) Federated learning (FL) enables collaborative model training across distributed nodes without sharing raw data15. This decentralized approach, while having practical advantages, is also quite susceptible to adversarial attacks, especially model poisoning16. To address this issue, Blanchard et al.14 introduced the Krum algorithm, which is a robust aggregation method and isolates malicious or irregular gradients. Other approaches include statistical filters such as Trimmed Man and Bulyan that attempt to reduce adversarial effects.
+
+In recent work, Yazdinejad et al.17 proposed a privacy-preserving FL framework based on homomorphic encryption, which provides better resistance to poisoning attacks. Similarly, Xia et al.18 presented a detailed review of the types of poisoning attacks in FL and the existing defense techniques against them. Colosimo and De Rango presented the method of dynamic gradient filtering19,20, while Daukantas et al.21 worked on improving statistical robustness through formal verification. Sasaki and Ura22 developed estimators that can maintain performance despite trimming bias in contaminated datasets. Furthermore, Baniecki and Biecek23 examined adversarial vulnerabilities in explainable AI (XAI), and Wortsman et al.24 presented proxy-based diagnostic methods for identifying instability of large transformer models.
+
+Although these techniques are effective in experimental environments, they are often inadequate against attacks that use adaptive or changing distortions generated with the help of artificial intelligence. Therefore, Krum was chosen for its ability to effectively exclude irregular gradients and provide resistance to poisoning attacks, while performing reliably in dynamic environments with minimal tuning.
+
+Formal verification of smart contracts Smart contracts are very useful to automated execution in blockchain systems, but they may lead to logic errors and exploits. Durieux et al.27 conducted a comprehensive review by considering Ethereum smart contract analysis tools and showed that many smart contracts used in practice contain serious security vulnerabilities. Smaragdakis et al.28 performed the symbolic value analysis by modeling Ethereum-based smart contract logic with greater depth and precision and presented the serious security flows. In another work, Singh et al.25 reviewed formal methods and presented two major issues in smart contracts: (1) The lack of interoperability and standardization in smart contract verification tools that cause serious issues to test smart contracts on different platforms. (2) Scalability and performance issue of the complex or large smart contracts with existing formal methods. Similarly, Tolmach et al.26 identified some notable issues by performing detailed classification of the formal specification languages and verification tools: (1) The expressiveness of existing languages is limited that cause the serious issue to fully understand the complex logic of the smart contracts. (2) The verification chain is often fragmented which required different tools on different stages; therefore, it makes the entire process complex, time-consuming, and error-prone. Proposed study employed the Manticore, a symbolic execution engine, to systematically analyze the logical correctness, state transitions, and all possible execution paths of the smart contracts to effectively identify potential vulnerabilities and ensure that smart contracts behave as expected.
+
+Behavioral biometrics and deepfake resistance Behavioral biometric methods are gaining popularity to verify a user’s identity as compared to the conventional passwords and physical biometrics methods. Behavioral biometric analyzes the user behavior by considering user’s typing style, screen touch patterns, and specific movement patterns and distinguish a genuine user from a potential attacker. In29, Ellavarason et al. reviewed the behavioral biometric systems that runs on mobile
+
+| https://doi.org/10.1038/s41598-026-35208-y
+
+Domain
+
+Representative Works
+
+Key Contributions
+
+Limitations
+
+Relevance to Proposed Framework
+
+DID in IoT
+
+Fan et al. (2020)10, Papageorgiou et al. (2020)12, Panigrahi et al. (2023)13
+
+Use of DIDs, smart contract-based PKI, privacy enhancement via blockchain
+
+Lack of integration with AI-resistant mechanisms; limited real-time scalability
+
+Supports privacy-preserving identity; basis for blockchain-based authentication
+
+Adversarial Robustness in FL
+
+Yazdinejad et al. (2024)17, Colosimo et al. (2024)19, Daukantas et al. (2021)21
+
+Homomorphic encryption, dynamic gradient filtering, robust estimation techniques
+
+Insufficient defense against adaptive attacks and deep poisoning strategies
+
+Core for secure AI model aggregation and verification in IoT
+
+Formal Verification of Smart Contracts
+
+Smaragdakis et al. (2021)28, Singh et al. (2020)25, Durieux et al. (2020)27
+
+Symbolic/static analysis, vulnerability scans on large-scale contracts
+
+Often underutilized in IoT; not resilient to AI-manipulated contract logic
+
+Formal foundation for secure device interactions and access control
+
+Behavioral Biometrics and Deepfake Resistance
+
+Ellavarason et al. (2020)29, Qin et al. (2024)31, Zhan et al. (2023)32
+
+Continuous authentication, XAI for adversarial defense, behavior sequence learning
+
+Deepfake resistance not fully addressed in large-scale settings
+
+Augments non-intrusive user validation under adversarial threats
+
+Table 1. Comparative analysis of the related work.
+
+FSM State
+
+Registration
+
+Verification
+
+Transaction
+
+Testing Phase
+
+Device Onboarding Test
+
+Biometric Authentication Test
+
+Secure Transaction Test
+
+$F = $ Testing Success Local Testing and Validation
+
+Table 2. FSM states and testing phases.
+
+platforms and found the tradeoff between usability and performance by identify that simpler systems have higher the accuracy rate. In30, Mhatre et al. studied how behavioral profiles change in the context of cybersecurity, and observed that AI-powered deepfake technology creates new and complex threats. Furthermore, Qin et al.31 proposed an explainable artificial intelligence (XAI) technique for detecting adversarial tampering in behavior-based authentication, while Zhan et al.32 presented an anomaly detection model that identifies fraud patterns by learning the user’s key behavioral units.
+
+Synthesis and gaps Table 1 presents a comparative review of the major research works on DID, FL robustness, smart contract verification, and behavioral biometrics. The comparison was mainly based on how scalable each method is, how effective it is in resisting various attacks, how interoperability it is with existing IoT infrastructure, and what level of security guarantees it provides. Specifically, this study evaluated each method based on execution time, throughput, and resistance to various attack models. Despite significant progress in improving the robustness of DID, FL, smart contract-based authentication, and behavioral authentication, most of these methods operate in isolation. To fill this gap, proposed work presents a blockchain enabled identity management system with multi-layered defense against adversarial AI that integrates formal authentication, secret identity management, and attack-resistant learning to provide secure and robust foundation for IoT systems. The integration of DID, FL, and smart contracts includes several key features such as, DID enables secure device identification without revealing sensitive information; Smart contracts allow users and biometric authenticated devices to interact and automatically enforce the strong access control.
+
+Blockchain-enabled IoT security system using ethereum framework The proposed system presents a blockchain enabled identity management system for IoT with multi-layered defense against adversarial AI. The proposed system consists of five components, as detailed in following subsections to ensure integrity and trust within the IoT ecosystem, while mitigating common AI threats. We assume that IoT devices have sufficient computational resources to perform cryptographic operations such as ZKP and digital signatures. In addition, we assume a reliable network with moderate latency and bandwidth to support communication between IoT devices and validators.
+
+Decentralized IoT device registration and authentication The proposed system starts with the registration of IoT devices, where each device must pass through identity verification process and prove authenticity before participating in the blockchain transactions. The identity verification process guarantees that only authenticated IoT devices are registered in blockchain network. Moreover, aligning the FSM with the identity verification process provides a fundamental and secure progression from device ’Registation’ to ’Transaction’ validation, as illustrated in the table. 2.
+
+In registration process, each IoT device Di generates key pair of public and private keys (pki, ski). The public key pki is then hashed using one-way cryptographic hash H(pki) to create device identity and submitted to the deployed smart contract on the blockchain for registration. Once the device identity is registered, it becomes immutable that cannot be changed or deleted. Therefore, this process provides protection from unauthorized access and enables verifiable device credentials. The process is formally defined as follows:
+
+| https://doi.org/10.1038/s41598-026-35208-y
+
+= (Q, ?, ?, q0, F )
+
+S
+
+Q
+
+of
+
+set the where, represents
+
+, ? } states Registration, V erif ication, T ransaction, T esting represents symbols set of { DeviceID, SmartContractCall, U IInteraction, T xSignature , the transition function ? defines how the { } V erif ication, the initial system move between two states, for example ?(Registration, DeviceID) state q0 is given by q0 = Registration, while the F represents final state, for instance F = T estingSuccess indicates successful completion of the end-to-end identity verification process. The transition function ? is implemented in the simulation environment using state transition logic defined by the input symbols ?. During the simulation, we control ? by tracking all states of the system Q and their transitions to ensure the expected behavior of the system under different input conditions. An automaton-based abstraction ensures that all formal verification steps of the IoT device registration process are performed in the correct order. The system implements principle of immutable identity binding for each registered device to ensure the integrity and uniqueness:
+
+system input the with the security property:
+
+H(pki) stored on-chain pkj
+
+= pki such that H(pkj) = H(pki)
+
+? ?
+
+This ensures that two different devices cannot generate the same hash code, thereby eliminating the possibility of collisions or identity forgery. The proposed system integrates the liveness detection and consensus-based validation to prevent attackers from penetrating the system using GAN generated or simulated devices:
+
+Liveness Detection: To determine liveness, each device sends a biometric signal Bi, such as an electromy-ogram or electrocardiogram, for comparison with registered biometric templates. The system makes a deci-sion to reject the registration attempt based on a specified threshold if the correlation is below the specified
+
+threshold:
+
+Corr(Bi, Bhistorical) < ?live
+
+The liveness detection process ensures that only physically present devices can complete the registration process.
+
+Consensus-Based Validation: To introduce a distributed layer of trust, a committee of validator nodes col-lectively evaluates each request of the device registration. This process is implemented using a ZKP, where
+
+the device must prove that it possesses the private key ski corresponding to the hash H(pki) of the public key pki:
+
+?ZK : Prove ( ski s.t. H(pki) = storedHash)
+
+After the consensus verification process, each validator node submits a binary vote to the system:
+
+Votereg = if ZKP-Verify(?ZK) otherwise
+
+{
+
+The device registration is accepted only if a majority of validators successfully verify the ZKP by ensuring the consensus in presence of f malicious participants to meet the equation 7 criteria.
+
+Smart contract framework for trustless identity verification and lifecycle management Smart contracts play a important role as decentralized and trusted agent in managing all key events on the blockchain, including device registration, identity verification, revocation, and status updates to ensure the security and integrity of IoT devices. Each smart contract ensures device identity integrity and authenticity through the use of cryptographic hash functions and ZKPs, thereby allowing only registered and verified devices to access the system.
+
+These smart contracts are modeled as deterministic components in an FSM; their output is completely predictable on given a set of inputs. They react to events like SmartContractCall and T xSignature, which, if satisfied produce transitions between the states. After registering a device, the system submits the hash of the device’s public key H(pki) to the blockchain to satisfy the condition specified in equation 3.
+
+This means that every single IoT device is provided with an exclusive, unalterable identity that cannot be faked or cloned. Besides, to maximize the dependability and fault tolerance of the proposed system, the smart contracts run in a Byzantine Fault Tolerant (BFT) condition. In such an arrangement, the security of the consensus is preserved as long as the number of the validators N satisfies the condition, as given below:
+
+N
+
+3f + 1 where, f refers to the number of malicious validators, whose presence can still be tolerated by the system to guarantee reliably executed smart contracts even one-third of the participating nodes are compromised.
+
+| https://doi.org/10.1038/s41598-026-35208-y
+
+Moreover, the smart contracts incorporate sophisticated validation logic to safeguard from AI-based threats. For example, gradient auditing is used to detect suspicious updates in a smart contract by checking the L2 normality condition for any model weight gradient
+
+W :
+
+W
+
+?2 ?
+
+??
+
+where ? is a given upper bound limiting the volume of malicious updates. Ultimately, the proposed system implements a proof-of-learning (PoL), denoted as SCFL, which is intended to verify that the device is indeed participating in the learning process. Formally, it can be defined as follows:
+
+SCFL : Verify(?,
+
+W ) where, ? indicates the ZKP that a gradient has been accurately computed, implying that attackers cannot add harmful updates or AI-generated data to the FL pipeline. As a result, the smart contracts which have been proposed in this research work are both mathematically validated and proved secured in offering robust protection against AI-driven threats.
+
+Decentralized user interface (UI) The user interface is a critical factor in delivering secure and user-friendly interactions between the users and the blockchain infrastructure. It allows for the most basic operations like connecting IoT devices, real-time status checking, and searching for cryptographic credentials using access management. Here, UI interactions are recorded as part of the input set ? = in the FSM model. Each state transition, such as going from ’Verification’ to ’Transaction’, is initiated based on inputs generated by the UI and results in signed transactions being sent to smart contracts. Each transaction generated by the UI is cryptographically signed with the user’s private key to maintain the integrity and authenticity.
+
+DeviceID, SmartContractCall, U IInteraction, T xSignature
+
+{
+
+}
+
+Behavioral biometrics is incorporated into the system as a proactive security measure to defend against AI-driven threats, such as deepfake UI phishing. By analyzing small interaction patterns such as mouse dynamics and keystroke behavior, the system generates a behavioral profile Ugenuine for each legitimate user. During any given session, the similarity score between the live behavior U and the saved profile is calculated using the cosine similarity:
+
+Score = 1
+
+CosineSim(U, Ugenuine)
+
+The system enables Multi-Factor Authentication (MFA) or completely block the access, in case if this score falls below a predefined threshold by indicating potential impersonation or cloning of the user interface. The probabilistic authentication method is incorporated into the state transitions of the UI, thereby making all the interactions with the front-end more trustworthy.
+
+In addition, the UI is constantly aware of the state because it is monitoring all the events on the blockchain. For example, when the device goes from the Registration state to the Verification, the UI is monitoring the events the blockchain is sending and is updating the user’s view to show the right system status. In this way, the UI acts like a state-aware component in the FSM, guaranteeing user-friendliness and accessibility at the same time. Moreover, it combines the use of cryptographic provocations and anomaly detection with the user-interaction level to counteract deepfake-phishing attacks and keep the trust in a decentralized environment.
+
+Secure wallet authentication and transaction control The Digital Wallet (DW) identifies and controls transactions in the proposed blockchain-based identity system with the help of a cryptographic primitives. The browser-based DW is responsible for two major functions; it enables users to manage their private keys locally and securely sign transactions on the blockchain without disclosing any sensitive information. A transaction that is initiated either through the UI or by the back-end system first goes to the DW where it is signed with the user’s private key and then sent to the blockchain network. Hence, the DW operates as a secure gateway on the basis of non-repudiation and message integrity.
+
+S
+
+In
+
+= (Q, ?, ?, q0, F ), system FSM the proposed
+
+DeviceID, SmartContractCall, U IInteraction, T xSignature { inputs , mainly through the T xSignature, ? = } which confirms the transitions that are linked to the critical operations. The DW plays the role of a validation layer, T esting is making sure that the transition of states like V erif ication cryptographically valid in every respect. Additionally, the system employs two main security tactics to avoid AI-driven threats, especially in the case of fraudulent transactions: (1) threshold signatures are utilized to secure vital transactions, such as device revocation or credential updates, by only letting the transaction go through if a predetermined number of trusted signers t provide the valid partial signatures, as given below:
+
+T ransaction or T ransaction the DW connects with the t
+
+Sigreq =
+
+Sig(ski) i=1
+
+The proposed system guarantees that, even in cases where access to a wallet by a attacker has been compromised, no high-value transactions can take place, thus preventing AI-driven threats from easily executing their plans unilaterally; (2) One of the features of the DW is the incorporation of artificial intelligence that recognizes anomalies as a module strictly monitoring the behavior of gas fees. By using long-short-term memory (LSTM)
+
+| https://doi.org/10.1038/s41598-026-35208-y models that have undergone training with past transaction data, the system arrives at the mean G and standard deviation ?G of the gas fee G. For a transaction to be considered suspect, it has to meet the following criteria:
+
+Flag if
+
+G
+
+|
+
+G
+
+|
+
+> 3?G
+
+The dynamic nature of the detection brings about the system’s ability to uncover and classify any suspicious activities in real time, ranging from adversarial threats generated by AI bots, gas fee manipulation to transaction flooding, all without the need for human intervention. By utilizing these methods, DW transforms into a not only monitor of the underlying system but also a major strategic force in the defense of the system. The inclusion of DW in a FSM guarantees transitions between states in which the data is stored securely, protected by cryptography, and impervious to AI-related cyber threats. In that way, DW is a necessary factor in the trustworthiness, traceability, and uninterrupted operation of the proposed blockchain-based identity verification methods.
+
+Simulation and verification environment The simulation and verification environment are pivotal components that guarantee secure and auditable development of the blockchain-based system. This environment renders a native blockchain that mirrors real-world network conditions but does not pose any risks related to the mainnet deployment. Developers can deploy, test, and debug smart contracts in a deterministic and transparent environment as the simulation offers full control over essential blockchain parameters like gas costs, block mining intervals, and event triggers.
+
+In the formal model of the system
+
+= (Q, ?, ?, q0, F ), the testing environment is defined as the final state F = Testing Success , ensuring that all previous state transitions, namely Registration, Verification, and Transaction, are fully validated before moving to the mainnet. Inputs such as ? = are simulated and evaluated to ensure that they operate within defined behavioral boundaries and conform to system invariants. Only after reaching this final validated state can a contract be considered safe for live deployment.
+
+SmartContractCall, T xSignature
+
+S
+
+{
+
+}
+
+Two robust security mechanisms are used during the testing phase to protect against AI-based threats that targets smart contract vulnerabilities. First, the Manticore tool is used for formal verification to mathematically prove that the smart contract preserves security changes across all accessible states as follows:
+
+s
+
+SCstates, ?(s) = True
+
+Where ?(s) denotes a set of logical statements that encode the desired security and correctness properties. This guarantees that the execution path of any adversarially altered logic will still maintain the contract’s defined semantics.
+
+Conversely, the testing framework integrates fuzz testing, which mimics AI generated adversarial inputs through gradient-based perturbations. The focal areas of our targeting are critical smart contract functions such as device registration, identity verification, and transaction processing. As a result of our method, we have unearthed weaknesses of the nature of reentrancy and denial-of-service attacks. The perturbation strength ? is modified based on the particular attack scenario and the defender’s risk tolerance. If for instance it is a high-risk scenario, ? may be increased to imitate the assailants who are more aggressive. Using techniques derived from adversarial machine learning, the input is produced as follows:
+
+Xadv = X + ?
+
+sign(
+
+X J(X, y)) where X is a valid input, J is a loss function that reflects the deviation from the expected behavior, and ? is the one that determines how much of the perturbation will be applied. This strategy brings the smart contracts into contact with a wide range of and almost limit cases of inputs and thus, the vulnerabilities that remain hidden in the context of normal testing are uncovered.
+
+Integrating a local simulation and verification environment into a state machine-based architecture guarantees that every smart contract is thoroughly adversarial-tested prior to its actual usage. The system handles the process to reach the final state F very quickly and also certifies the system’s performance and flexibility by simulating both regular and malicious interactions. This process is critical for guarding the blockchain infrastructure against AI-driven threats and for the overall robustness of the smart contracts that have been deployed in real-world adversarial environments.
+
+| https://doi.org/10.1038/s41598-026-35208-y
+
+Listing 1. Solidity source code for DeviceID smart contract.
+
+| https://doi.org/10.1038/s41598-026-35208-y
+
+Listing 2. Solidity source code for UserID smart contract.
+
+Proof-of-Concept Proof-of-Concept (PoC) has been developed to test the functionality of the proposed blockchain-based IoT security platform. PoC included a React-based front-end to enable user-side interaction with the blockchain via the MetaMask extension and connectivity to the native Ethereum network via Web3.js. Smart contracts were written in Solidity, compiled and deployed using the Truffle framework, and run on a deterministic Ganache blockchain instance. Development and debugging were performed in Visual Studio Code.
+
+The device onboarding process is based on secure provisioning, compatible with popular IoT ecosystems such as AWS IoT Core or Apple HomeKit. During this one-time setup, each device is provided with a unique secret key and an associated public identifier. The system does not require hardware security modules. Instead, it supports manufacturer-issued certificates, gateway-based provisioning, and secure short-range pairing. Once connected, all identification operations are performed using blockchain-based cryptographic mechanisms.
+
+| https://doi.org/10.1038/s41598-026-35208-y
+
+The identification layer is implemented by two Solidity contracts: UserID.sol, which manages users, and DeviceID.sol, which handles device registration and authentication. The full source code for these contracts is provided in listings 1 and 2.
+
+Contract enhancements To ensure the PoC is compliant with the formal identity and security model, a few key features were added to both smart contracts:
+
+Privacy-preserving identifiers: All identifiers are stored as bytes32 hashes to reduce storage requirements and prevent the risk of plaintext information being exposed.
+
+Immutable public-key binding: Each record contains a hash of the device or user’s public key, which protects the identity from tampering.
+
+Support for ZKPs: On-chain fields commitments and responses ((R, s)) were added so that validators can verify off-chain proofs without revealing sensitive data.
+
+Liveness metadata: A hashed nonce is provided for each device, which helps with future integrity checks and liveness verification.
+
+Validator-based approval: State transitions from Registration to Verification are controlled by a
+
+Byzantine Fault Tolerance (BFT)–aligned voting mechanism.
+
+Event instrumentation: Contract events enable near real-time monitoring and feedback through the front end.
+
+These improvements not only strengthen the security of the system but also remain suitable for the limited computational environment of IoT.
+
+Development and deployment A new Truffle project was initialized to compile and migrate the contracts. Next, the following command was used to deploy the contracts to Ganache’s local network:
+
+The addresses, transaction hashes, and gas usage of the contracts are shown in Fig. 1. In addition, the Ganache user interface (Fig. 2) was used to view account balances, contract creation events, and block-level state transitions.
+
+Fig. 1. Migration output from Truffle. Contract deployment logs recorded on a local Ganache network.
+
+| https://doi.org/10.1038/s41598-026-35208-y
+
+Fig. 2. Contract deployment overview. Ganache interface showing contract creation and block-level state changes.
+
+Fig. 3. Ganache accounts in MetaMask. Test accounts imported for transaction signing and execution.
+
+| https://doi.org/10.1038/s41598-026-35208-y
+
+Fig. 4. Contract deployment results. Visual confirmation of contract instantiation within Ganache.
+
+Fig. 5. Device registration workflow. React frontend invoking MetaMask for transaction signing.
+
+The React frontend imported ABI files and deployment metadata to support direct Web3.js interactions. A private key from a Ganache test account was imported into MetaMask (Fig. 3) to simulate a device owner.
+
+Registration forms in the frontend invoked contract functions such as addDevice(), isRegistered(), and getDetails(). Figure 4 illustrates the deployment of the DeviceID and UserID contracts. MetaMask surfaced transaction approvals, and successful operations were immediately reflected on-chain, as shown in 5.
+
+Correctness of contract behaviour was verified using the Truffle console, where repeated invocations confirmed deterministic responses across blocks. Ganache logs were used to analyse gas expenditure and storage updates.
+
+Frontend workflow The multi-step registration workflow implemented in the frontend consists of:
+
+Key-pair generation and hashing of identifiers.
+Submission of a registration transaction.
+Off-chain ZKP generation and on-chain submission of artefacts.
+Independent validator approval until a threshold is met.
+Real-time UI updates through event subscriptions.
+
+This architecture off-loads computationally expensive operations while ensuring verifiable on-chain state transitions.
+
+| https://doi.org/10.1038/s41598-026-35208-y
+
+Testing and adversarial evaluation The end-to-end functionality of the system was verified through a combination of automated Truffle tests and manual interaction. Symbolic and fuzz testing tools, such as Manticore and Mythril, were used to uncover edge-case vulnerabilities. Simulated adversarial scenarios, such as GAN-based biometric spoofing, ZKP replay attacks, and validator equivocation, failed to advance the system beyond the Registration state unless valid proofs and the required number of validator endorsements were present.
+
+ZKP verification on a representative edge-class IoT device showed an average latency of approximately 142 milliseconds (ms), as summarized in Table 4 . The use of 32-byte hashes and compact state variables introduced only minor gas overhead in testnet execution. Integration with an event-driven frontend enabled transparent provenance tracking and streamlined debugging.
+
+The PoC results demonstrate that enhanced DeviceID and UserID contracts, along with validator-driven ZKP verification, provide a practical and scalable foundation for decentralized IoT identity management. By moving cryptographic computations off-chain and storing only succinct commitments on-chain, this framework maintains strong security guarantees while also being suitable for resource-constrained IoT devices. These results confirm the feasibility of the proposed architecture and support further analysis in field deployments and formal verification studies.
+
+Formal security proofs and adversarial resistance analysis This section presents a detailed verification of the proposed system’s resistance to AI-enabled security threats. It combines cryptographic proofs, adversarial machine learning defenses, smart contract verification, and implementation-level pseudocode for basic security mechanisms. The goal is to demonstrate the system’s trustworthiness with proofs that demonstrate its resistance to intelligent adversaries.
+
+Cryptographic proof: zero-knowledge device registration A ZKP is used in the device registration process to ensure that an IoT device Di can prove ownership of its private key ski without revealing any sensitive cryptographic information. This proof is generated by the Sigma protocol, which is based on a discrete logarithm-based cryptographic group, and guarantees strong security and privacy33,34.
+
+Preliminaries and setup Suppose G is a cyclic group of prime order q and generator g, in which the discrete logarithm problem (DLP) is computationally hard. Each device Di generates a key pair:
+
+Private key: ski
+Public key: pki = gski mod p
+
+Zq
+
+The hash hi = H(pki) is then stored on the blockchain, where H is a cryptographically secure hash function.
+
+Sigma protocol for ZKP This proof system is based on a standard Sigma protocol with three phases: commitment, challenge, and response33,34. The device proves that it owns ski without revealing it, as shown in Algorithm 1. The smart contract verifies this proof using public parameters and a registered hash, as detailed in Algorithm 2.
+
+Algorithm 1. Prover’s Algorithm (Device-side).
+
+| https://doi.org/10.1038/s41598-026-35208-y
+
+Algorithm 2. Verifier’s Algorithm (Smart Contract).
+
+Security guarantees The protocol satisfies the following core security properties:
+
+Completeness: An honest prover who correctly follows the protocol will always be accepted by the verifier.
+
+That is, the verification equation gs = R pkc i mod p holds true for valid inputs.
+
+Soundness: A malicious adversary cannot produce a valid proof (R, s) without knowing ski, unless they can
+
+solve the discrete logarithm problem in G. The probability of successfully forging such a proof is negligible under the DLP assumption.
+
+Zero-Knowledge: The interaction reveals no information about the secret ski. A simulator can generate
+
+indistinguishable transcripts without access to the secret, fulfilling the zero-knowledge property under the honest verifier model.
+
+On-chain integration To ensure decentralized integrity, the smart contract performs two critical verifications:
+
+Proof Consistency: gs ?
+Hash Binding: H(pki) pkc i mod p
+
+=R =hi, ensuring the public key matches the recorded device identity.
+
+These verifications jointly ensure that only legitimate IoT devices can register on-chain without compromising their private keys.
+
+=
+
+W
+
+{?
+
+W1,
+
+W2, . . . ,
+
+Byzantine-robust aggregation bounds in federated learning (FL) Let be the set of gradient updates submitted by n FL clients, where up to f clients } 14,35,36. Assume that all honest are assumed to be Byzantine (malicious), contributing poisoned gradients Wtrue. Then, the Krum clients gradients are sampled i.i.d. from a distribution centered at the true gradient , ?, where ? = O Wtrue?2 ? Wagg ? ? algorithm returns an aggregate gradient provided that n
+
+2f + 3, as shown in Algorithm 3.
+
+Wagg satisfying that
+
+Wmal
+
+Wn
+
+??
+
+f n
+
+(
+
+)
+
+Algorithm 3. Krum Byzantine-Robust Aggregation.
+
+Algorithm (Krum Aggregation) Let Euclidean distance) to the majority of other updates.
+
+Wi denote the gradient from worker i. Krum selects a single update that is closest (in terms of pairwise
+
+Compute Pairwise Scores: For each client i, define the Krum score:
+
+si = j ?Ni
+
+Wi
+
+Wj
+
+?2,
+
+? ?
+
+??
+
+1, . . . , n where i
+
+N
+
+? {
+
+Select the minimum-scoring gradient with output:
+
+} \ { i is the set of the n } f
+
+2 nearest neighbors of i based on ?2-distance.
+
+| https://doi.org/10.1038/s41598-026-35208-y
+
+Wagg = arg min i si.
+
+Proof of security guarantee Wtrue with bounded variance Let us assume the honest gradients are drawn from a distribution centered at ?2, and the adversarial gradients are arbitrary. We prove the security bounds by analyzing the behavior of the Krum score function under adversarial presence.
+
+Soundness against model poisoning: By construction, Krum selects the gradient that is closest to the major-f honest
+
+be the set of honest clients. Then, for any ity of other gradients. Since the adversarial updates can affect at most f clients, the remaining n clients dominate the neighborhood of each honest client. Let honest client i , with high probability,
+
+H
+
+? H
+
+Wi
+
+Wj
+
+?2 ?
+
+? ?
+
+??
+
+j
+
+? H for some small ? > 0. Meanwhile, for any adversary k /
+
+Wk
+
+Wj
+
+?2 ?
+
+M
+
+? ?
+
+??
+
+? H ?,
+
+, we assume:
+
+for most j
+
+.
+
+? H
+
+Thus, the Krum score si for honest clients remains lower than for malicious clients, so Krum will select an honest client’s gradient.
+
+Bounded deviation: Since
+
+Wagg ? H
+
+, and all
+
+Wi
+
+? H are close to
+
+Wtrue, we obtain:
+
+Wagg ? ?
+
+Wtrue?2 ?
+
+??
+
+?, with ?
+
+f n
+
+This follows from concentration inequalities applied to the average of the honest gradients, assuming their number dominates.
+
+Assumptions and limitations:
+
+– The Krum algorithm assumes an upper bound f on the number of malicious clients is known a priori. – The bound n borhood.
+
+2f + 3 is necessary to ensure there are enough honest gradients to form a reliable neigh-
+
+– Gradient updates from honest clients are assumed to be i.i.d. and drawn from a light-tailed distribution.
+
+The Krum aggregation strategy formally guarantees resistance to poisoning attacks in FL under bounded Byzantine behavior36. By selecting a representative honest gradient based on distance metrics, it mitigates the influence of adversarial updates and keeps the learning trajectory close to the true gradient direction.
+
+C
+
+Soundness of smart contract logic under formal verification is a smart contract deployed on the Ethereum Virtual Machine (EVM), and its goal is to prevent Suppose duplicate device registrations. Suppose hpk = H(pki) is the hashed public key of an IoT device Di. This contract maintains a mapping registered[hpk] true, false, which is initially set to ’false’ for all hpk. We formally verify that: “A device cannot be registered more than once, i.e., for any hpk, if registered[hpk] = true then any subsequent invocation of register(hpk) must fail.” This invariant is formally proven using the Manticore framework37 via symbolic execution, to ensure that the contract logic is safe and reliable under all possible conditions.
+
+Algorithm 4. Smart Contract Logic for IoT Device Registration.
+
+Security property (no duplicate registration): Suppose the state space of the contract is represented by and the initial state s0 ? S is:
+
+P 1(hpk) ? ?
+
+s
+
+? S
+
+,
+
+S
+
+| https://doi.org/10.1038/s41598-026-35208-y
+
+Our goal is to prove that this safety property holds for all possible symbolic executions, i.e. if registered[hpk] = true then register(hpk) must fail in any state s.
+
+Verification strategy via Manticore: Manticore is a symbolic execution engine used for Ethereum smart contracts. The verification procedure is as follows:
+
+Contract Deployment: Instantiate the EVM and deploy the contract as an Externally Owned Account
+
+(EOA), with sufficient gas available.
+
+Symbolic input: Create a 256-bit symbolic variable hpk that represents the public key hash.
+Transaction sequence:
+
+– Execute the register(hpk) function twice with the same symbolic input. – The second invocation is expected to throw a revert error.
+
+Proof Sketch: We prove this by contradiction using symbolic execution paths.
+
+– Suppose that hpk is a 256-bit symbolic value. – Manticore tracks all execution paths that result from two consecutive register(hpk) calls. – The symbolic execution in the first call assumes that registered[hpk] = false, so the require condition succeeds.
+
+– The symbolic state in the second call shows that registered[hpk] = true, which violates the require condition.
+
+– Manticore marks this execution path as an exception (revert), which is stored in all_throws.
+
+Since only one revert is generated among all possible symbolic executions, we conclude that duplicate registration attempts will always fail, regardless of the value of hpk. Therefore, the proposed smart contract correctly enforces its registration invariant, for which formal verification is used through symbolic execution of Manticore37. We establish the safety property P 1(hpk) that the identity of an IoT device, once registered, cannot be replicated. This instills confidence in the integrity of on-chain device management, especially in an environment of adversarial or AI-driven threats.
+
+real and
+
+Bounded false acceptance under GAN-based spoofing attacks Let respectively, specifically, pulse oximetry waveforms. Consider a liveness detection function fake denote the probability distributions of genuine and GAN-generated biometric signals, 0, 1, where
+
+= 0 denotes a spoofed (fake) input. When the Kullback-
+
+= 1 indicates a genuine (live) signal, and
+
+: R
+
+D
+
+D
+
+L
+
+n
+
+L Leibler (KL) divergence38 between the two distributions satisfies the condition as:
+
+L
+
+DKL( real
+
+|D
+
+D
+
+fake)
+
+?, the system’s False Acceptance Rate (FAR) that is, the probability of erroneously accepting a spoofed biometric as genuine, is upper bounded as follows:
+
+FAR
+
+e?
+
+?.
+
+This exponential bound demonstrates that greater statistical divergence between genuine and synthetic signal distributions directly enhances the robustness of the liveness detection mechanism10,40.
+
+Adversarial threat and defense model The attacker aims to generate a synthetic biometric signal ˜s in order to bypass the liveness detection system.
+
+? Dfake that successfully imitates a legitimate signal
+
+Algorithm 5. Liveness detection via correlation analysis.
+
+The attacker’s goal is to create a fake biometric signal ˜s
+
+? Dfake that successfully mimics the real signal in order to bypass liveness detection systems. Advanced generative models, such as StyleGAN, can be used to mimic realistic temporal patterns in pulse oximetry signals.
+
+| https://doi.org/10.1038/s41598-026-35208-y
+
+Targeted modality: The chosen biometric signal for the attack is the pulse oximetry waveform, which is used for its unique biological identity and continuous authentication in resource-constrained IoT devices.
+
+Defense strategy: A real-time liveness detection function, as described in detail in Algorithm 4, verifies the
+
+correlation between the input signal and a stored physiological template T. This correlation, usually measured by normalized cross-correlation or Pearson similarity, provides a statistical basis for classification.
+
+Methodology: Signals are analyzed in real-time and classified based on statistical similarity to a ground-truth
+
+template. This method provides a lightweight but effective defense against adversarial spoofing, without additional computational overhead.
+
+real represents real biological signals, while s
+
+Formal analysis and theoretical bound Suppose that sreal ? D ? fake ? Dfake are artificial signals
+
+= 1 is assigned if and only if the cross-correlation between the
+
+generated by GANs. A labeling function signal s and the target template T exceeds a predetermined threshold ?, that is, cross_corr(s, T ) > ?. This means that to check the authenticity of a signal, we compare its correlation with a known template, and only those signals whose similarity exceeds the threshold are considered authentic. FAR describes the probability that a spoofed signal will be mistaken for the real one, and can be formally written as:
+
+L
+
+FAR = Pr s
+
+?Dfake
+
+[
+
+L
+
+= 1].
+
+Theoretical limit: Using the results of large deviations theory, in particular Sanov’s Theorem, the FAR can be bounded by the statistical divergence between the distributions of the real and the fake signal39,40. This tells us that the greater the difference between the real and fake signals, the lower the FAR will be and the more likely the spoofing will be successful.
+
+Sketch of Justification: Let A denote the acceptance region:
+
+FAR
+
+exp (
+
+DKL( real
+
+|D
+
+D
+
+fake)) .
+
+FAR =
+
+ˆA Dfake(s), ds.
+
+fake fall into A, where A is the region that According to Sanov’s theory, the probability that samples from real decreases rapidly with KL divergence39,40. That is, the greater the distance most closely resembles difference between the real and fake signals, the less likely it is that the fake signal will appear to pass close to the real signal:
+
+D ?
+
+D ?
+
+[s
+
+Pr ?D s fake
+
+A] e?
+
+DKL( n
+
+D
+
+real
+
+|D fake),
+
+Here n represents the number of independent samples or normalized signal components. When the length of the signals is fixed (n = 1), this formula takes the simpler form:
+
+FAR
+
+e?
+
+?, where ? = DKL( real fake).
+
+D
+
+|D
+
+Implications of the results: Equation 27 shows that maintaining a reasonable discrepancy between the data distributions of the real and artificial signals provides an inherent security advantage. In practice, this emphasizes that signal complexity and physical uniqueness are essential in biometric systems. When adversarial generators cannot reduce this discrepancy ?, their spoofing success rate decreases rapidly. Therefore, incorporating physical signal-based liveness checks into biometric authentication systems significantly increases the robustness against spoofing attacks by generative AI, and it provides a theoretically grounded defense mechanism for IoT-focused biometric security systems.
+
+Threshold signature security via Shamir’s secret sharing Threshold cryptographic schemes enable a secret signature to be generated in a distributed manner without any central trust, making them particularly suitable for applications that are fault-tolerant and robust against adversarial conditions in decentralized networks. In this context, a secret signing key sk Zq is distributed among n participants under a (t, n) threshold scheme, which is based on Shamir’s Secret Sharing (SSS). This scheme provides guarantees of both accuracy and strong security.
+
+Accuracy: The signing key sk can be recovered and a valid digital signature can be created by the joint effort of any subset of at least t participants.
+
+Security: No alliance of less than t participants has any knowledge of sk, ensuring complete informational confidentiality.
+
+Shamir’s secret sharing construction Suppose q is a large prime number, and all calculations are performed in the finite field Fq. A trusted dealer generates a random polynomial f(x) of degree t
+
+1 and with the secret key as a constant term:
+
+| https://doi.org/10.1038/s41598-026-35208-y f (x) = a0 + a1x + a2x2 +
+
+at
+
+1xt
+
+1, where a0 = sk.
+
+Each participant Pi is given a share, which is calculated as follows:
+
+si = f (xi), for i = 1, 2, . . . , n, xi
+
+Fq
+
+\
+
+0.
+
+These pairs (xi, si) form each participant’s privately held secret shares, which are kept only by the relevant party.
+
+Signature reconstruction To recover the original signing sk = a0, a group of at least t participants can use Lagrange interpolation:
+
+sk = f (0) = t j=1 sj
+
+?j mod q, where ?j are the Lagrange coefficients, which are defined as:
+
+?j = m ?1
+
+t m xm xm xj
+
+= j mod q.
+
+This method allows for decentralized signature generation in threshold-based signature schemes such as Threshold ECDSA and Threshold BLS, allowing the signature to be generated in a single location without having to recreate the entire key.
+
+Information-theoretic security proof
+
+Claim: If a group has fewer than t participants, they cannot obtain any information about the secret key sk = a0.
+
+may be.
+
+Proof Sketch: Imagine that a rival obtains t
+
+the results of a polynomial of degree (t
+
+at t
+
+1 different points.
+
+1 shares, namely (x1, s1), . . . , (xt
+
+1, st
+
+1). These shares are
+
+– There are infinitely many polynomials f(x) of degree t
+
+1 that are true at the given points, but f (0)
+
+= f ?(0)
+
+– The constant component a0 = sk can take any value, consistent with the observed shares.
+
+Therefore, the conditional entropy of sk is maximum after t between the observed shares and the secret key is zero:
+
+1 shares are observed, and the shared information
+
+I(s1, . . . , st
+
+1; sk) = 0.
+
+This shows that this scheme provides complete secret protection in terms of information, and does not require any computational assumptions.
+
+Security under AI-enabled inference attacks Even in situations where attackers analyze the secret shares using machine learning or AI-based analytical models, the system maintains its proven security, in particular:
+
+Each share is uniformly distributed in Fq, which prevents any bias or advantage from being gained through statistical analysis.
+
+The number of multi-dimensional functions corresponding to t making gradient or probability-based attacks fail.
+
+1 shares increases significantly with q,
+
+Therefore, until the attacker has at least t shares, the uncertainty about the secret key remains high, and AI-based methods cannot go beyond mere guesswork.
+
+| https://doi.org/10.1038/s41598-026-35208-y
+
+Attack Type
+
+GAN Spoofing
+
+Test Scenario
+
+Success Metric
+
+Fake device registration using AI-generated data FAR < 0.1%
+
+Model Poisoning
+
+Malicious gradients in FL
+
+Transaction Tampering Adversarial MetaMask transactions
+
+Accuracy drop
+
+Fraudulent Tx success rate = 0%
+
+Smart Contract Exploits
+
+Symbolic execution of edge cases
+
+0 vulnerabilities found
+
+Table 3. Adversarial testing scenarios and success criteria.
+
+Metric
+
+Result Target
+
+Status
+
+FAR (GAN Spoofing)
+
+Accuracy Drop (Poisoning)
+
+Fraudulent Tx Success Rate
+
+ZKP Latency
+
+0.07% < 0.1% ? 2% 1.5%
+
+0% 0% 142 ms < 150 ms ?
+
+Table 4. Empirical test results.
+
+Algorithm 6. FAR Evaluation against GAN-based spoofing.
+
+Algorithm 7. Robust aggregation against model poisoning (Krum-Based).
+
+Empirical validation process We developed an empirical verification framework by focusing on synthetic attack patterns and measurable performance data to ensure adversarial protection. It consist of structured test scenarios that reflects common adversarial threats in centralized AI systems. We considered four adversarial threats as shown in Table 3. To perform empirical validation, the blockchain environment was simulated using Ganache to monitor the performance metrics such as latency and throughput. The smart contracts were deployed using Ethers.js, where as adversarial AI experiments were performed using PyTorch and TensorFlow. The fake inputs and manage gradients were generated using Adversarial Robustness Toolbox (ART). Following thresholds were employed in performance metrics:
+
+FAR < 0.1% for GAN spoofing
+Accuracy drop
+Fraudulent Tx success rate = 0% for transaction tampering
+ZKP latency < 150 ms
+
+2% for model poisoning
+
+The first test case were mainly focused on spoofing detection in a GAN network to validate the FAR of biometric liveness. Spoofed samples were generated by the GAN network to calculate the acceptance rate using algorithm 5. We then evaluated the resistance level to the model poisoning in FL environment by introducing an adversarial gradients that were created by flipping the label of 20% participating nodes.
+
+For robust aggregation, Krum’s algorithm was used, as detailed in the algorithm 7, and the relative accuracy loss compared to the pure model baseline was calculated. For smart contract security, we deployed our contracts on the Manticore symbolic execution engine, which exhaustively explores all possible execution paths. This helped us detect flaws caused by edge case symbolic inputs, as shown in Algorithm 8.
+
+| https://doi.org/10.1038/s41598-026-35208-y
+
+Algorithm 8. Smart contract safety verification via symbolic execution.
+
+Table 4 shows the performance results, which were all within acceptable limits. The average ZKP verification latency was approximately 142 milliseconds, which was consistent across devices and network conditions, while the standard deviation was 5 milliseconds. Our latency is competitive compared to other ZKP implementations:
+
+Kaviani et al.41 reported a ZKP verification latency of 150-200 milliseconds
+Revuelta et al.42 reported a ZKP verification latency of 200-250 milliseconds
+
+The low latency of our implementation was possible because of improvements in the proof system and the use of effective cryptographic permutations. The FAR for GAN spoofing was only 0.07%, the accuracy loss under model poisoning was 1.5%, and the adversarial transaction success was 0%. Furthermore, we suggested to add additional biometric signals e.g., heart rate in case of the minor failures of specified FAR threshold to strengthen the resistance level against spoofing. After adding heart rate monitoring, the FAR improved from 0.07% to 0.035% with 50% reduction. Moreover, optimizing Krum’s fault tolerance parameter f, improved the FL model resistance level by 30%, and reduced the accuracy drop from 1.5% to 1.05% under poisoning. The empirical validation results were compiled and compared with the predefined thresholds as given below:
+
+FAR (GAN Spoofing): 0.07%, which is below the threshold of 0.1%.
+Accuracy Drop (Poisoning): 1.5%, which is within the acceptable threshold of 2%.
+ZKP Latency: 142 milliseconds, which is below the threshold of 150 milliseconds.
+
+These results show that the proposed blockchain-enabled identity management system for IoT is effective to counter AI-based threats and maintain a balance between security, accuracy, and performance. The inclusion of proposed multi-layered defense pipelines against adversarial AI ensures the rapid and timely detection of any vulnerabilities in the IoT ecosystem. The proposed system is specifically designed as a modular in class-based framework that can be implemented incrementally by integrating blockchain, ZKP, FL, and BFT. Each component operates independently and provides clear interfaces to apply necessary component without refactoring the entire system. Moreover, the proposed system explicitly ensures that complex and computationally expensive operations like ZKPs and blockchain state validation are not performed on resource-constrained IoT endpoints. These operations are performed on trusted local gateways or edge nodes, whereas IoT endpoints only perform lightweight authentication. However, proposed study uses the Krum algorithm to counter Byzantine attacks and we acknowledged that fully decentralized FL protocols, such as federated optimization and P2P model sharing techniques can further improve the security. Future work will explore these fully decentralized techniques to mitigate the limitations of centralized FL and improve the efficiency and security of the proposed system.
+
+Conclusion This study presented a blockchain-enabled identity management system for IoT designed to counter emerging AI-driven threats while maintaining a balanced between security and performance. A key contribution of this work is the modular, class-based architecture that allows incremental integration of blockchain, zero-knowledge proofs (ZKPs), federated learning (FL), and Byzantine fault tolerance (BFT). The seamless integration provides privacy-preserving device identification whereas smart contracts ensure automatically and verifiably controlled access to the users and the authenticated devices. These elements combined offer a strong identity management structure that is capable of operating securely even in the presence of adversaries. Also, the burden of the most resource-demanding tasks, such as the generation of ZKP and the validation of blockchain state, is transferred to the trusted gateways or edge nodes, while the resource-limited endpoints are only performing the lightweight authentication operations in order to be in line with the heterogeneous nature of IoT devices. The assessment through experiments proved the suggested design’s efficiency in gaining the set performance thresholds by showing that the proposed work keeps the false acceptance rate (FAR) low at 0.07%, the accuracy degradation is constrained to 1.5% under model-poisoning attacks and ZKP verification latency of 142 ms is reached. Hence, it is concluded that the proposed work upholds strong security along with reliability and efficiency in IoT operations. Future research will open new horizons and will concentrate on the incorporation of post-quantum cryptographic methods as well as the extension of the framework into new fields like computing at the edge and
+
+| https://doi.org/10.1038/s41598-026-35208-y autonomous systems. The integration of completely decentralized learning methods is also a crucial direction for increasing the system-level privacy, security, and resilience. The work overall, has laid a robust, flexible ground for IoT secure identity management and has pointed out the pressing need to tackle the rapidly changing AI-driven threats.
+
+Data availability All data generated or analysed during this study are included in this published article. Additional simulation scripts are available from the corresponding author on reasonable request.
+
+Received: 19 September 2025; Accepted: 3 January 2026
+
+References
+
+Guo, W. et al. Frontier AI’s Impact on the Cybersecurity Landscape. arXiv preprint arXiv:2504.05408, (2025).
+Sasi, T., Lashkari, A. H., Lu, R., Xiong, P. & Iqbal, S. A comprehensive survey on IoT attacks: Taxonomy, detection mechanisms and challenges. Journal of Information and Intelligence 2(6), 455–513. https://doi.org/10.1016/j.jiixd.2023.12.001 (2024).
+
+Striuk, O. S. & Kondratenko, Y. P. Generative adversarial networks in cybersecurity: Analysis and response, in Artificial Intelligence in
+
+Control and Decision-making Systems: Dedicated to Professor Janusz Kacprzyk 373–388 (Springer Nature Switzerland, Cham, 2023).
+
+Yao, A., Pal, S., Dong, C., Li, X. & Liu, X. A framework for user biometric privacy protection in UAV delivery systems with edge
+
+computing. In 2024 IEEE International Conference on Pervasive Computing and Communications Workshops (PerCom Workshops), 631–636 (IEEE, 2024).
+
+Kendzierskyj, S. & Jahankhani, H. The role of blockchain in supporting critical national infrastructure. In Proc. IEEE 12th Int. Conf.
+
+Global Security, Safety and Sustainability (ICGS3) London, UK 2019, 208–212 (2019).
+
+Kim, C. Strengthening image generative AI: Integrating fingerprinting and revision methods for enhanced safety and control,
+
+Ph.D. dissertation, Arizona State Univ., (2024).
+
+Alghuried, A. Learning-based Ethereum phishing detection: Evaluation, robustness, and improvement, [Online]. Available:
+
+https://stars.library.ucf.edu/etd2024/94 (2025).
+
+Avellaneda, O. et al. Decentralized identity: Where did it come from and where is it going?. IEEE Commun. Stand. Mag. 3(4), 10–13
+
+(2019).
+
+Lundkvist, C., Heck, R., Torstensson, J., Mitton, Z. & Sena, M. uPort: A platform for self-sovereign identity, 2017. [Online].
+
+Available: h t t p s : / / w h i t e p a p e r . u p o r t . m e / u P o r t _ w h i t e p a p e r _ D R A F T 2 0 1 7 0 2 2 1 . p d f
+
+Fan, X., Chai, Q., Xu, L. & Guo, D. DIAM-IoT: A decentralized identity and access management framework for internet of things,
+
+in Proc. 2nd ACM Int. Symp. Blockchain and Secure Critical Infrastructure (BSCI), Taipei, Taiwan, pp. 186–191, h t t p s : / / d o i . o r g / 1 0 . 1 1 4 5 / 3 3 8 4 9 4 3 . 3 4 0 9 4 3 6 . (2020).
+
+Waleed, M. & Kosta, S. Decentralized identity for IoT systems, in Encyclopedia of Cryptography, Security and Privacy (Eds Jajodia,
+
+S., Samarati, P. & Yung, M.) pp. 1–6, https://doi.org/10.1007/978-3-642-27739-9_1801-1. (Berlin, Heidelberg: Springer, 2019).
+
+Papageorgiou, A., Mygiakis, A., Loupos, K. & Krousarlis, T. DPKI: A blockchain-based decentralized public key infrastructure
+
+system. In: Proc. 2020 Global Internet of Things Summit (GIoTS), pp. 1–5, https://doi.org/10.1109/GIOTS49054.2020.9119673. (2020).
+
+Panigrahi, A., Nayak, A. K. & Paul, R. Smart contract assisted blockchain based public key infrastructure system. Trans. Emerg.
+
+Telecommun. Technol. 34(1), e4655. https://doi.org/10.1002/ett.4655 (2023).
+
+Blanchard, P., El Mhamdi, E. M., Guerraoui, R. & Stainer, J. Machine learning with adversaries: Byzantine tolerant gradient descent.
+
+In: Adv. Neural Inf. Process. Syst. (NeurIPS) 30, (2017).
+
+Yao, A. et al. FedShufde: A privacy preserving framework of federated learning for edge-based smart UAV delivery system. Future
+
+Gener. Comput. Syst., 107706 (2025).
+
+Fang, K. et al. & Wang, W (Mobile cluster federated learning, MoCFL, 2025).
+Yazdinejad, A., Dehghantanha, A., Karimipour, H., Srivastava, G. & Parizi, R. M. A robust privacy-preserving federated learning
+
+model against model poisoning attacks. IEEE Trans. Inf. Forensics Secur. 19, 6693–6708. https://doi.org/10.1109/TIFS.2024.3420126 (2024).
+
+Xia, G., Chen, J., Yu, C. & Ma, J. Poisoning attacks in federated learning: A survey. IEEE Access 11, 10708–10722. h t t p s : / / d o i . o r g / 1
+
+0 . 1 1 0 9 / A C C E S S . 2 0 2 3 . 3 2 3 8 8 2 3 (2023).
+
+Colosimo, F. & De Rango, F. Dynamic gradient filtering in federated learning with Byzantine failure robustness. Future Gener.
+
+Comput. Syst. 160, 784–797. https://doi.org/10.1016/j.future.2024.06.044 (2024).
+
+Colosimo, F. & De Rango, F. Byzantine-robust federated learning based on dynamic gradient filtering, in Proc. 2024 Int. Wireless
+
+Commun. Mobile Comput. Conf. (IWCMC), pp. 1062–1067, https://doi.org/10.1109/IWCMC61514.2024.10592438. (2024).
+
+Daukantas, I., Bruni, A. & SchSchürmann, C. Trimming data sets: A verified algorithm for robust mean estimation. In: Proc. 23rd Int.
+
+Symp. Principles and Practice of Declarative Programming (PPDP ’21), Art. no. 17, pp. 1–9, https://doi.org/10.1145/3479394.3479412. (Tallinn, Estonia, 2021).
+
+Sasaki, Y. & Ura, T. Estimation and inference for moments of ratios with robustness against large trimming bias. Econom. Theory
+
+38(1), 66–112. https://doi.org/10.1017/S0266466621000025 (2022).
+
+Baniecki, H. & Biecek, P. Adversarial attacks and defenses in explainable artificial intelligence: A survey. Inf. Fusion 107, 102303.
+
+https://doi.org/10.1016/j.inffus.2024.102303 (2024).
+
+Wortsman, M. et al. Small-scale proxies for large-scale transformer training instabilities, arXiv preprint arXiv:2309.14322,
+
+[Online]. Available: https://arxiv.org/abs/2309.14322 (2023).
+
+Singh, A., Parizi, R. M., Zhang, Q., Choo, K.-K.R. & Dehghantanha, A. Blockchain smart contracts formalization: Approaches and challenges to address vulnerabilities. Comput. Secur. 88, 101654. https://doi.org/10.1016/j.cose.2019.101654 (2020).
+
+Tolmach, P., Li, Y., Lin, S.-W., Liu, Y. & Li, Z. A survey of smart contract formal specification and verification, ACM Comput. Surv.
+
+54(7), 1–38 https://doi.org/10.1145/3464421. (2021).
+
+Durieux, T., Ferreira, J. F., Abreu, R. & Cruz, P. Empirical review of automated analysis tools on 47,587 Ethereum smart contracts.
+
+In: Proc. ACM/IEEE 42nd Int. Conf. Softw. Eng. (ICSE ’20), pp. 530–541, https://doi.org/10.1145/3377811.3380364. (Seoul, South Korea, 2020).
+
+Smaragdakis, Y.,  Grech, N.,  Lagouvardos, S.,  Triantafyllou, K.  & Tsatiris, I. Symbolic value-flow static analysis: Deep, precise,
+
+complete modeling of Ethereum smart contracts, Proc. ACM Program. Lang. 5(OOPSLA), 1–30 https://doi.org/10.1145/3485540. (2021).
+
+Ellavarason, E., Guest, R., Deravi, F., Sanchez-Riello, R. & Corsetti, B. Touch-dynamics based behavioural biometrics on mobile
+
+devices - A review from a usability and performance perspective, ACM Comput. Surv. 53(6), 1–36 https://doi.org/10.1145/3394713. (2020).
+
+J.  D.  Mhatre and A.  T.  Vaidya, Behavioural biometrics for continuous authentication in cybersecurity systems, Int. J. Comput.
+
+Technol. Electron. Commun., vol. 8, no. 1, 2025.
+
+| https://doi.org/10.1038/s41598-026-35208-y
+
+D. Qin, G. Amariucai, D. Qiao, and Y. Guan, Improving behavior based authentication against adversarial attack using XAI, arXiv preprint arXiv:2402.16430, 2024. [Online]. Available: https://arxiv.org/abs/2402.16430
+
+Zhan, D. et al. An adversarial robust behavior sequence anomaly detection approach based on critical behavior unit learning. IEEE
+
+Trans. Comput. 72(11), 3286–3299. https://doi.org/10.1109/TC.2023.3292001 (2023).
+
+Groth, J. & Kohlweiss, M. One-out-of-many proofs: or how to leak a secret and spend a coin, in Advances in Cryptology -
+
+EUROCRYPT 2015 (Eds Oswald, E. & Fischlin, M.) vol. 9057, Lecture Notes in Computer Science. pp. 253–280. h t t p s : / / d o i . o r g / 1 0 . 1 0 0 7 / 9 7 8 - 3 - 6 6 2 - 4 6 8 0 3 - 6 _ 9 . (Springer, Heidelberg, 2015)
+
+Libert, B., Peters, T. & Qian, C. Logarithmic-size ring signatures with tight security from the DDH assumption, in Computer
+
+Security - ESORICS 2018, J. López, J. Zhou, and M. Soriano, Eds., vol. 11099, Lecture Notes in Computer Science. pp. 480–499. https://doi.org/10.1007/978-3-319-98989-1_15. (Springer, Cham, 2018).
+
+Ji, J., Chen, X., Wang, Q., Yu, L. & Li, P. Learning to learn gradient aggregation by gradient descent. In: Proc. Int. Joint Conf. Artificial
+
+Intelligence (IJCAI), pp. 2614–2620 (2019).
+
+K. Yang and N. Imam, Secure and private federated learning: Achieving adversarial resilience through robust aggregation, arXiv preprint arXiv:2505.17226, [Online]. Available: https://arxiv.org/abs/2505.17226 (2025).
+
+Mossberg, M. et al. Manticore: A user-friendly symbolic execution framework for binaries and smart contracts. in Proc. 34th IEEE/
+
+ACM Int Conf. Automated Software Engineering (ASE) 1186–1189. https://doi.org/10.1109/ASE.2019.00133 (2019).
+
+Raiber F. & Kurland, O. Kullback-Leibler divergence revisited. In: Proc. ACM SIGIR Int. Conf. Theory of Information Retrieval pp.
+
+117–124 (2017).
+
+Zhang, Y. et al. Kullback-Leibler divergence-based out-of-distribution detection with flow-based generative models. IEEE Trans.
+
+Knowl. Data Eng. 36(4), 1683–1697 (2023).
+
+Li, S. & Xu, S. Enhancing stock price prediction using GANs and transformer-based attention mechanisms. Empir. Econ. 68(1),
+
+373–403. https://doi.org/10.1007/s00181-024-02644-6 (2025).
+
+Kaviani, D. & Setty, S. Low-latency zero-knowledge proofs over existing credentials (Cryptology ePrint Archive, Vega, 2025).
+Revuelta, A., Tikhomirov, S., Challani, A., Cornelius, H. & Vivier, S. P. Message latency in Waku relay with rate limiting nullifiers.
+
+Cryptology ePrint Archive (2024).
+
+Acknowledgements The authors extend their appreciation to the Deanship of Scientific Research at King Khalid University for funding this work through a Large Group Research Project under grant number RGP2/324/46. Princess Nourah bint Abdulrahman University Researchers Supporting Project number (PNURSP2026R333), Princess Nourah bint Abdulrahman University, Riyadh, Saudi Arabia.
+
+Author contributions M.U. and A.A. conceived the research idea and designed the blockchain-enabled IoT identity management architecture. N.Al. and N.At. carried out the literature review and contributed to writing the related-work section. M.H. implemented the formal verification framework, performed the empirical evaluation and drafted the initial manuscript. M.U.R. supervised the project, provided technical feedback on the cryptographic design and reviewed the manuscript. All authors discussed the results, contributed to manuscript revisions and approved the final version.
+
+Funding Open access funding provided by rebro University.
+
+Declarations
+
+Competing interests The authors declare no competing interests.
+
+Additional information Correspondence and requests for materials should be addressed to M.H.
+
+Reprints and permissions information is available at www.nature.com/reprints.
+
+Publisher’s note Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
+
+Open Access This article is licensed under a Creative Commons Attribution 4.0 International License, which permits use, sharing, adaptation, distribution and reproduction in any medium or format, as long as you give appropriate credit to the original author(s) and the source, provide a link to the Creative Commons licence, and indicate if changes were made. The images or other third party material in this article are included in the article’s Creative Commons licence, unless indicated otherwise in a credit line to the material. If material is not included in the article’s Creative Commons licence and your intended use is not permitted by statutory regulation or exceeds the permitted use, you will need to obtain permission directly from the copyright holder. To view a copy of this licence, visit http://creativecommons.org/licenses/by/4.0/.
+
+The Author(s) 2026
+
+| https://doi.org/10.1038/s41598-026-35208-y
