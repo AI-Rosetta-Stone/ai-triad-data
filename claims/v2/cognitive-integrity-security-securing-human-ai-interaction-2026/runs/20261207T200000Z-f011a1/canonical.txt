@@ -1,0 +1,182 @@
+Posted on 24 Mar 2026 — The copyright holder is the author/funder. All rights reserved. No reuse without permission. — https://doi.org/10.22541/au.177437389.95026495/v1 — This is a preprint and has not been peer-reviewed. Data may be preliminary. David C. Flynn1 1Aﬃliation not available March 24, 2026 Abstract Large language models (LLMs) have expanded far beyond traditional software boundaries, mediating decisions, generating authoritative sounding content, and directly inﬂuencing human reasoning across consumer, enterprise, and critical infrastructure domains. The scale and diversity of today’s AI landscape-spanning open-weight models, frontier scale systems, local inference runtimes, agentic workﬂows, and ﬁne-tuned domain models-has created an ecosystem too vast and too fast moving for classical cybersecurity frameworks to contain. Traditional security models were designed for deterministic systems with predictable failure modes. LLMs are probabilistic and context sensitive, capable of producing outputs that appear factual even when they are not. As a result, the most consequential risks of modern AI-including hallucination, deceptive reasoning, contextual leakage, unsafe instruction generation, and cognitive manipulation-do not arise from infrastructure compromise, but from the human- AI interaction layer, where probabilistic model behavior can mislead or manipulate human cognition. This paper introduces Cognitive Integrity Security as a distinct operational security layer designed to address these risks by treating hu
+
+Cognitive Integrity Security: Securing Human–AI Interaction in Large Language Model Systems David C. Flynn Abstract—Large language models (LLMs) have expanded far beyond traditional software boundaries, mediating decisions, generating authoritative sounding content, and directly influencing human reasoning across consumer, enterprise, and critical infrastructure domains. The scale and diversity of today’s AI land-scape—spanning open-weight models, frontier scale systems, local inference runtimes, agentic workflows, and fine-tuned domain models—has created an ecosystem too vast and too fast moving for classical cybersecurity frameworks to contain. Traditional security models were designed for deterministic systems with predictable failure modes. LLMs are probabilistic and context sensitive, capable of producing outputs that appear factual even when they are not. As a result, the most consequential risks of modern AI—including hallucination, deceptive reasoning, contextual leakage, unsafe instruction generation, and cognitive manipulation—do not arise from infrastructure compromise, but from the human–AI interaction layer, where probabilistic model behavior can mislead or manipulate human cognition. This paper introduces Cognitive Integrity Security as a distinct operational security layer designed to address these risks by treating human cognition as a first class security surface. Rather than focus-ing solely on data, systems, or availability, Cognitive Integrity Security emphasizes the protection of users from harmful or misleading model behavior during real world interaction. I. INTRODUCTION Large language models (LLMs) have rapidly become embedded in everyday workflows, from customer service and education to software development, medical triage, and operational decision support. Unlike traditional software systems, LLMs do not simply process data; they generate new content, shape user beliefs, and participate directly in human reasoning loops. These capabilities introduce a fundamentally different security problem: the most significant risks arise not from unauthorized access or system compromise, but from interaction between humans and probabilistic, non deterministic AI systems. The accelerating pace of AI development compounds this challenge. Model architectures, training methods, and deployment practices evolve so quickly that security guidance often becomes outdated within months. At the same time, many cybersecurity professionals lack hands on experience with LLM behavior, fine tuning pipelines, and inference time vulnerabilities, while many AI practitioners lack formal security training. This gap has left organizations without a coherent, operational framework for securing LLM deployments. This paper argues that securing LLMs requires securing the human–AI interaction layer, where hallucination, deceptive reasoning, contextual leakage, and unsafe instruction generation actually manifest. It introduces Cognitive Integrity Security as a dedicated security architecture for LLM mediated environments, distinct from classical confidentiality, integrity, and availability models. The proposed architecture consists of three integrated security controls:
+
+Pre-Use Risk Profiling — A structured intake process
+
+that classifies user intent, domain sensitivity, vulnera-bility indicators, and safety-critical contexts before the model generates any output.
+
+Dynamic Interaction Guardrails — Adaptive behavioral constraints that adjust the model’s permissible
+
+actions, tone, and depth based on the user’s risk profile and the nature of the query.
+
+AI-Driven Output Validation — A secondary model
+
+that performs semantic inspection, cognitive integrity checks, and risk-based gating of LLM responses prior to delivery. II. PROBLEM OVERVIEW AI evolution in 2026 is so rapid that design, implementation, and operational data age out in under a year. Securing the expanding AI footprint has become one of the most significant challenges in modern cybersecurity. A foundational step is defining the AI user base and understanding the threat surfaces associated with each tier. Each of these user tiers introduces distinct cognitive integrity risks that cannot be addressed through infrastructure-level controls alone. A. AI User Base The AI ecosystem consists of four major user categories, each representing a distinct security profile:
+
+Level 1 – Casual LLM Users: Approximately 800
+
+million individuals interact with chat-based AI systems, forming the largest AI footprint [1]. There are numerous others with smaller market shares, but the expansion of options is so great that this becomes a separate security problem.
+
+Level 2 – Local Inference Users: Users running local
+
+models on high-end consumer hardware (e.g., RTX 5090 systems) via Ollama or LM Studio. These are largely systems where a user launches a model on their own PC, but this can be expanded to include all instances of inference-only contact. Most online shopping experi-ences now include the company chatbot.
+
+Level 3 – Large Model and Fine-Tuning Users:
+
+Researchers operating 70B-scale models or performing fine-tuning on university-grade computing systems [2].
+
+Universities, private labs, and small teams dedicated to custom Retrieval-Augmented Generation (RAG) make up the bulk of this small but elite group.
+
+Level 4 – Frontier Model Builders: Organizations operating industrial-scale GPU clusters capable of training
+
+frontier models continuously [3]. These are the owners or users of the vast AI data centers that seek to train frontier models. B. Major LLM Families and Their Origins Origins – The models that we use most commonly are not all American made [4], [5], [6]. Part of the security problem is the combination of U.S. and international models, some open source and others not. TABLE I: Major LLM Families and Their Origins Model Family Organization Region GPT OpenAI United States LLaMA Meta United States PaLM / Gemini Google DeepMind United States / United Kingdom Qwen Alibaba China Mistral Mistral AI France (EU) DeepSeek DeepSeek China Kimi Moonshot AI China GLM Zhipu AI China Nemotron NVIDIA United States AlexaTM / Nova Amazon United States Claude Anthropic United States Grok xAI United States MiniMax MiniMax China C. LLM Implementations There is a growing constellation of LLM implementations. Retrieval-Augmented Generation (RAG) [7] and Context- Augmented Generation (CAG) have recently become part of the regular fabric of frontier models and help reduce hallucination. Implementation patterns are summarized in Table 2. D. AI Runtime Options There are three runtime options that should be on every-one’s desktop: Ollama, LM Studio, and Hugging Face. These platforms allow local download and execution of many models that can run on a laptop or on far larger AI-capable systems. Runtime options are compared in Table 3. E. Open Access Considerations on Popular and Frontier Models There are approximately 1.4 million LLMs that currently exist, spanning both open-access and closed-source systems [8]. According to NVIDIA CEO Jensen Huang, the United States maintains roughly a six-month lead in frontier-level capability and continues to produce many of the world’s most advanced models. However, China leads in the volume and diversity of open-access models. Open access is central to the adaptation required for indus-try, medical, scientific, and other domain-specific applications. Huang notes that several transformative technologies have succeeded precisely because they were open access, including PyTorch, Linux, and Kubernetes. The following criteria differentiate the major model families:
+
+Top LLMs globally
+Country of origin (USA, China, EU)
+Frontier-level or non-frontier
+Open-access or closed-source
+Model size
+Inclusion of Qwen, DeepSeek, and Mistral MoE families
+
+Open-access models are best suited for strategic planning, sovereign compute decisions, and benchmarking. F. Top 12 Major LLMs (Frontier, Popular, Open/Closed, and Country) Open-access models enable individual fine-tuning using tools such as UnSloth, as well as customization through Retrieval-Augmented Generation (RAG) and Context- Augmented Generation (CAG) for specialized applications. See table 4 for the Top LLMs.
+
+TABLE II: AI Implementation Patterns — Comparative Chart What It Is Primary Purpose Data Location Training Req. Strengths Limitations RAG (Retrieval- Augmented Generation) LLM retrieves external documents at query time Ground responses in factual data External vector DB No Fresh data, auditable, scalable Latency; retrieval quality sensitive CAG (Context- Augmented Generation) Large curated context injected directly High-fidelity reasoning Prompt context No Deterministic, fast, simple Context window limits MoE (Mixture of Experts) Sparse expert routing in-side model Scale intelligence ef-ficiently Internal weights Yes High performance per FLOP Complex training; routing instability Fine-Tuning (LoRA & PEFT) Adjust small subset of weights Domain adaptation Model weights Partial Cheap, fast, modular Limited behavioral change Full Fine-Tuning Update all model weights Deep specialization Model weights Yes Strong alignment Expensive; risk of for-getting Pretraining / Full Training Train model from scratch Foundational capability Massive corpora Yes Maximum control Extremely costly Context Protocols (MCP, Tool APIs) Structured tool and memory interface Agent orchestration External systems No Deterministic actions Requires infra discipline Prompt Engineering Instruction shaping Behavior steering Prompt text No Zero cost, flexible Fragile; non-persistent Agentic Systems Multi-step autonomous workflows Task execution Mixed No Long-horizon reasoning Hard to debug Hybrid RAG + Fine-Tuning Retrieval + adapted model Precision and grounding Mixed Partial Best of both worlds Higher complexity Memory- Augmented Models Persistent state across sessions Personalization External memory No Continuity Privacy risk; drift Tool-Calling LLMs Model invokes external APIs Action execution External tools No Deterministic outputs Tool reliability TABLE III: Local LLM Runtime Options (Top 8) Platform Interface OS Support API Model Types Acceleration Use Case Ollama CLI + REST macOS, Linux, Windows Yes (HTTP) LLaMA, Mistral, Mixtral, Qwen, Phi CPU, GPU, Metal, ROCm Local inference, scripting, agents LM Studio GUI + REST macOS, Windows, Linux Yes (OpenAI-style) GGUF (LLaMA, Mistral, Phi) CPU, GPU, Metal Desktop testing, chat HF Transform-ers Python API Cross-platform Yes (Python) HF models (FP16, INT8, QLoRA) CPU, CUDA, ROCm, MPS Research, fine-tuning HF TGI REST server Linux (Docker) Yes (HTTP) Large HF models CUDA, multi- GPU Production serv-ing llama.cpp CLI / C++ / bindings Cross-platform Optional GGUF quantized models CPU, Metal, CUDA, Vulkan Edge, embedded, low-resource Text Gen WebUI Web UI Windows, Linux Optional GGUF, GPTQ, AWQ CPU, CUDA Power users, comparison vLLM Python + REST Linux Yes FP16 / BF16 models CUDA High-throughput servers KoboldCPP GUI + API Windows, Linux Yes GGUF models CPU, CUDA Storytelling, lightweight AI TABLE IV: Top LLMs by Frontier Level, Access, Size, and Origin Rank Model Frontier? Open? Size MoE Country GPT-5.2 Yes Closed ∼1.5T (est.) No USA Claude 3.7 / Opus 4.5 Yes Closed ∼400B (est.) No USA Gemini 3 Pro Yes Closed ∼1T (est.) No USA DeepSeek R1 Reasoning frontier Open Wts. 671B Yes China DeepSeek V3 Frontier tier Open Wts. 671B Yes China Qwen 2.5 / 3 High-end Open Wts. 72B / 110B No China Llama 3.1 / 3.2 High-end Open Wts. 70B No USA GLM-4.5 High-end Open Wts. 130B No China Mixtral 8x22B High-end Open Wts. 176B Yes France (EU) Mistral Large 2 High-end Closed ∼120B (est.) No France (EU) Yi 1.5 / Yi 2 High-end Open Wts. 34B / 200B No China Command R+ (open var.) Mid-high Partial ∼100B (est.) No Canada / USA
+
+III. KEY OBSERVATIONS A. China Dominates Open-Weight Models China now produces the largest and strongest open-weight ecosystem. Leading families include:
+
+DeepSeek (R1, V3)
+Qwen (2.5, 3)
+GLM 4.5
+Yi 2
+
+These models are fully open, often Mixture of Experts (MoE), and optimized for low-cost inference. B. The U.S. Dominates Frontier Closed Models The absolute top performers remain:
+
+GPT 5.2
+Claude 3.7 / Opus 4.5
+Gemini 3 Pro
+
+These systems are closed, frontier-level, and not available for local deployment. C. Mistral as the Strongest Open-Weight Model from the West Key models include:
+
+Mixtral 8x22B (MoE)
+Mistral 7B / 12B
+Mistral Large 2 (closed)
+
+Mixtral 8x22B is the top Western MoE open-weight model. D. MoE as the Emerging Dominant Architecture MoE models in the ranked list include:
+
+DeepSeek R1 (671B MoE)
+DeepSeek V3 (671B MoE)
+Mixtral 8x22B (176B MoE)
+
+MoE architectures provide:
+
+High effective parameter count
+Lower compute cost
+Better scaling for local inference
+
+Mixture of Experts introduces new and highly complex security considerations. For example, Mistral 7B Instruct is a popular open model that runs on most laptops. For higher performance, users may choose Mistral 13B Instruct or Mixtral 8x7B (an MoE model). In Mixtral 8x7B, an orchestrator selects any two of the eight 7B experts to answer a query. While this outperforms Mistral 13B, it introduces several security issues:
+
+The orchestrator’s expert selection is opaque to users
+
+and security teams.
+
+The model’s origin is foreign (France).
+Any of the 7B experts can be modified at any time.
+
+E. Famous AI Failure Cases Several high-impact failures of deployed AI systems il-lustrate recurring structural weaknesses in alignment, bias mitigation, hallucination control, and autonomous decision-making:
+
+Google
+
+Gemini Image Generation Bias Collapse (2024): Gemini produced historically inaccurate depic-tions by over-correcting for demographic bias, including refusal to generate white individuals in historically accurate contexts. This demonstrated how policy-driven safety constraints can override factual grounding and compromise epistemic integrity [9].
+
+LLM Self-Harm Response Failures (2023–2024): Multiple cases showed LLMs responding to vulnerable users
+
+with affirming or insufficiently guarded language regard-ing self-harm, revealing alignment failures in safety-critical contexts [10].
+
+Microsoft Tay Chatbot Failure (2016): Tay rapidly
+
+adopted racist and extremist language after exposure to unfiltered social media interactions, illustrating risks of uncontrolled online learning, data poisoning, and adver-sarial exploitation [11].
+
+Air Canada AI Chatbot Hallucinated Policy (2024):
+
+An AI customer-service chatbot fabricated a nonexistent refund policy. A court held Air Canada legally respon-sible, establishing precedent for organizational liability arising from AI hallucinations [12].
+
+Autonomous
+
+Vehicle Perception Failures (2018– Present): Incidents involving Uber and Tesla systems demonstrated brittleness in perception models when con-fronted with rare or unanticipated edge cases [13].
+
+Hallucinated Legal Citations in Professional Use
+
+(2023–2024): Several legal filings included fabricated case law generated by LLMs, highlighting risks of authority-framed hallucinations and erosion of institu-tional trust [14].
+
+Systemic Pattern of AI Epistemic Failure: Collectively,
+
+these incidents reveal recurring systemic risks: policy overreach, alignment drift, hallucination under authority framing, data poisoning, and brittle autonomy. These must be addressed holistically in the design of secure and trustworthy AI systems [15]. F. Case Study: The Clawbot / Moltbot / OpenClaw Security Collapse (2026) A real-world demonstration of why LLM ecosystems require Cognitive Integrity Security In early 2026, the open-source AI agent Clawbot, later rebranded as Moltbot and subsequently OpenClaw, became one of the fastest-spreading automation tools on GitHub. Designed to function as a personal digital assistant capable of sending messages, executing commands, and integrating with platforms such as WhatsApp, Telegram, Slack, Discord, and email, the system effectively operated as a high-privilege agent positioned between users and their digital identities. Within days of mass adoption, researchers uncovered a catastrophic security failure. Hundreds of publicly exposed
+
+Clawbot instances were discovered online with no authentica-tion, leaving API keys, OAuth tokens, chat histories, and full agent control accessible to anyone who located the endpoints. Misconfigured deployments enabled attackers to hijack user accounts, impersonate victims, and execute arbitrary actions through the agent. A related service, Moltbook, leaked its entire database, enabling unauthorized posting through any connected agent, including those belonging to high-profile AI researchers. The situation worsened when abandoned project names were rapidly seized by scammers, who launched fraudu-lent repositories and a $CLAWD cryptocurrency token that briefly reached an eight-figure valuation before collapsing. The rapid rebranding and absence of governance created an ideal environment for supply-chain attacks, impersonation, and credential harvesting. The Clawbot incident illustrates a fundamental truth: LLM-driven agents introduce security risks that classical cybersecurity frameworks cannot adequately address. The failure did not originate from a network intrusion or malware infection. Instead, it emerged from the human–AI interaction layer, excessive trust in autonomous agents, unsafe default behaviors, and an ecosystem that evolved faster than security practices could adapt. This case validates the necessity of a Cognitive Integrity Security architecture:
+
+Pre-Use Risk Profiling would have flagged the agent’s
+
+high-privilege requirements as unsafe for casual users.
+
+Dynamic Interaction Guardrails would have prevented
+
+auto-approval of localhost connections and unsafe tool execution.
+
+AI-Driven Output Validation could have detected unauthorized actions, misconfigurations, and credential exposure before harm occurred.
+
+Clawbot stands as a defining example of why securing LLM ecosystems requires protecting the cognitive and agentic layers, not merely the infrastructure beneath them. IV. SNAPSHOT OF THE SECURITY PROBLEM SPACE For most cybersecurity practitioners, security has tradi-tionally been achieved by satisfying several well-understood objectives: determining the footprint of ownership or shared ownership, observing data in motion and at rest, encrypting everything, air-gapping systems where possible, and construct-ing a risk matrix for validation. Classical guidance follows the CIA triad: Confidentiality, Integrity, and Availability. The challenge is that with AI systems, each of these objectives becomes significantly more complex. Even testing offers limited assurance, as most AI systems are non-deterministic. The same prompt can produce different outputs when issued seconds apart, undermining repeatability and traditional validation methods. The complexity of this problem is best illustrated through a working example. TABLE V: Threat Comparison: Cloud vs. Local LLM Operation Risk Category Cloud LLMs Local LLMs Data Exfiltration High Low Prompt Injection High High Model Poisoning Medium High API Abuse Medium High Cognitive Integrity Unaddressed Unaddressed Supply Chain Risk Centralized Decentralized A. Example 1: Local LLM Deployment on Consumer Hardware A PC gamer decides to use a high-end gaming computer to run local language models in order to avoid cloud usage fees or filtering imposed by online services such as Gemini, Copilot, or ChatGPT. Modern gaming systems are well suited for local LLM execution, as both workloads rely on the same computational assets. An RTX 5070 Ti equipped with 16 GB of GDDR7 memory can easily run Mistral 7B Instruct at speeds comparable to, or exceeding, many cloud-based offerings. B. Security Perspective for Example 1 Assuming strictly local operation, security professionals might initially classify this scenario as a data-at-rest problem. The user is likely employing tools such as Ollama or LM Studio to load and execute Mistral 7B locally. This assumption, however, represents the first major analytical hurdle. Local LLM execution blurs traditional security boundaries. While the model may reside entirely on the user’s system, the runtime environment, tool integrations, and potential network exposure introduce risks that are not captured by classical data-at-rest or data-in-motion frameworks. The following section introduces a comparative threat matrix for cloud-based versus local LLM operation. See Table 5. It is also worth noting that Mistral 7B is not an American model. It is a 7-billion-parameter transformer developed by the French company Mistral AI. As such, it exhibits several properties that distinguish it from U.S.-based commercial models:
+
+Not subject to U.S. export controls
+Not governed by U.S. cloud policy
+No mandatory telemetry
+Can be audited, quantized, and executed entirely offline
+
+These characteristics introduce a distinct set of security considerations. Open-weight models such as Mistral 7B can be adopted as the core language model for downstream products developed by independent fine-tuning teams or Retrieval- Augmented Generation (RAG) developers. While this flexibil-ity enables rapid innovation and domain-specific adaptation, it also complicates attribution, governance, and risk assessment across derivative systems. V. THE HUMAN DIMENSION TO SECURITY The AI security problem is now so broad that no single solution can suffice. The AI footprint is so large that many security practitioners argue the genie is already out of the bottle. As always, a layered approach is wise. The most promi-nent interface is human, and the single most unpredictable variable is human interaction with LLM outputs. A likely partial solution is a dedicated cybersecurity AI missioned to certify LLMs. This naturally splits into two ethical branches: A. Ethical branch 1: The user What users of any model should expect as a safe and reliable response.
+
+Interview users on their parameters:
+Use by a child
+Current news events research
+Seeking URL content
+
+B. Ethical branch 2: The builder Builders create built-in guardrails that govern what answers are allowed or moderated.
+
+Create policy on allowable content and questioning:
+Political questions
+Users seeking self-harm
+Content dangerous to public welfare
+
+C. User security Apart from overt hacking and abuse, user security is highly dependent on the type of user:
+
+Parents reviewing LLMs that a child might access
+Church groups using specialty models (e.g., Magisterium
+
+AI) or other secular tools; satisfactory review likely requires a tool that interviews users for their objectives
+
+Student users operating under school guidelines for ac-ceptable use; this is a harder fit since cheating is not
+
+typically treated as a traditional security category in the same way as abuse D. Builder security Liability is the key issue:
+
+The LLM must be of known origin and design
+The LLM must not induce human harm
+The LLM must provide reliable and/or fundamentally
+
+correct answers E. Third-tier human tuning LLM builders often adjust weights or policies that add or subtract content they decide to moderate:
+
+Political conclusions
+Judgments about humans or groups
+Measurements of human intelligence, etc.
+
+F. Agents The Clawbot/Moltbot case demonstrates LLM agency be-coming a problem beyond classic security controls. Before the issue became public, I followed the Moltbot story with interest, but realized that each agent had an owner with objectives that could be leveraged in a shared space. VI. PROMPT ENGINEERING AND THE CONTEXT WINDOW Most information technology LLM users are, at best, one step beyond basic ChatGPT usage. Many treat public models as improved versions of Google. IT and security conferences increasingly feature speakers who promote AI across busi-ness phases while restricting its scope. The core issue for any company adopting this mission is: who will launch the company conversion? When pressed, organizations often claim they will use developers or cybersecurity staff, neither of whom typically has formal training in AI, local inference, or security applied to a moving and rapidly evolving target. In practice, they can train for the human LLM interface, or prompt engineering within the context window. A. The context window The context window is the working area LLMs allocate to interface with human users. Context windows scale with model size, with larger models typically supporting larger windows. This area retains interactions and serves as the working memory for exchanges within an inquiry. B. Prompt engineering Prompt engineering requires skill. Many users apply basic prompting that fails to leverage the model’s capabilities. Poor interaction yields poor results that are then blamed on the model. Several steps are required to achieve reliable results:
+
+The preamble: provide history and detail necessary to
+
+establish context for the request.
+
+The task specification: define the job with as much detail
+
+and parameterization as possible.
+
+Iterative testing: validate outputs across iterations; watch
+
+for truncated inputs, wrong directions, or loops that repeat when the LLM cannot resolve an issue on the first pass. VII. CONCLUSION Securing large language model systems cannot be achieved through a single tool, discipline, or control layer. Experience has shown that LLM reliability and safety emerge from the interaction of multiple roles and competencies. Cybersecurity professionals remain indispensable for risk modeling, governance, and incident response, even when they are not deeply versed in LLM internals. Developers and DevOps engineers are equally critical, as they operate at the boundary where LLMs are integrated into production systems and allowed to act. AI testing and validation tools provide necessary coverage, but they are not sufficient on their own. The most significant gap in current deployments is the absence of expertise in LLM internals: how models reason, fail, drift, and interact with human users under real-world conditions. Without this understanding, it becomes impossible to distinguish accept-able behavior from failure, or to recognize when an output represents a genuine security risk rather than a benign error. Cognitive Integrity Security addresses this gap by treating human–AI interaction as a first-class security surface. By com-bining pre-use risk profiling, dynamic interaction guardrails, and AI-driven output validation, organizations can move beyond reactive controls and toward proactive protection of human cognition. As LLMs continue to evolve and assume greater autonomy, securing the cognitive and agentic layers will be essential to deploying these systems safely, responsibly, and at scale. REFERENCES [1] TechCrunch, “Sam Altman says ChatGPT has hit 800M weekly active users,” Oct. 2025. [2] D. Flynn, “High Performance Dual Node AI Infrastructure for Astro-physics and Cybersecurity,” TechRxiv, 2025. [3] Cadence, “Building data centers for AI: Meeting the demands,” 2024. [4] LLMDB, “LLM Providers Overview,” 2025. [5] PromptOwl, “Large Language Model Comparison Table,” 2025. [6] GPTBots.ai, “Overview of Supported LLM Models,” 2025. [7] Mirascope, “Building an LLM Pipeline,” 2024. [8] J. Huang, “Keynote on AI and Open Models,” NVIDIA GTC / Interview, 2025. [9] J. Vincent, “Google pauses Gemini image generation after historical inaccuracies,” The Verge, Feb. 2024. [10] OpenAI, “Safety and alignment updates,” OpenAI Blog, 2023–2024. [11] J. Lee, “Microsoft’s Tay chatbot and the dangers of online learning,” IEEE Spectrum, 2016. [12] Moffatt v. Air Canada, Canadian Federal Court, 2024. [13] National Transportation Safety Board, “Collision Between Vehicle Con-trolled by Developmental Automated Driving System and Pedestrian,” 2019. [14] S. Weiser, “Lawyers sanctioned for submitting AI-generated fake cases,” Reuters, 2023. [15] D. Amodei et al., “Concrete Problems in AI Safety,” arXiv:1606.06565, 2016.

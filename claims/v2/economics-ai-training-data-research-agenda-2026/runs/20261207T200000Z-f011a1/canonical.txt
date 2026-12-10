@@ -1,0 +1,993 @@
+Why HTML?
+
+Report Issue
+
+Back to Abstract
+
+Download PDF
+
+License: CC BY-SA 4.0 arXiv:2510.24990v2 [cs.CY] 27 Apr 2026
+
+The Economics of AI Training Data: A Research Agenda† †thanks: Companion dashboard at https://huggingface.co/spaces/midah/odl-training-data.
+
+Hamidah Oderinwale and Anna Kazlauskas Open Data Labs {hamidah, anna}@opendatalabs.xyz (April 2026)
+
+Abstract Despite data’s central role in AI production, it remains the least understood input. As AI labs exhaust public data and turn to proprietary sources through deals reaching hundreds of mil‐ lions of dollars, research across disciplines has remained fragmented, resulting in no unified lens for studying the data supply chain [Hopkins_2025]. We establish data economics as a coherent field through three contributions. First, we characterize data’s distinctive properties (nonrivalry, context-dependence, and emergent rivalry through contamination) and trace his‐ torical precedents for market formation in commodities like oil and grain. Second, we present systematic documentation of AI training data deals from 2020 to 2025, revealing persistent market fragmentation, five distinct pricing mechanisms (from per-unit licensing to commission‐ ing), and that most deals exclude original creators from compensation. Third, we propose a formal hierarchy of exchangeable data units (token, record, dataset, corpus, stream) and ar‐ gue for data’s explicit representation in production functions. Building on these foundations, we outline four open research problems foundational to data economics: measuring contextdependent value, balancing governance with privacy, estimating data’s contribution to pro‐ duction, and designing mechanisms for heterogeneous, compositional goods.
+
+Introduction
+
+Data remains the least understood of the three inputs to the still vaguely defined AI pro‐ duction function, even as scaling laws [12] highlight its role in driving frontier capabilities alongside compute and algorithms. Most economic research on AI has emphasized macro outcomes such as labor and productivity effects, while neglecting the production side [13].1 1See also Reuel et al.’s Open Problems in Technical AI Governance
+
+[25] for related governance-level questions, though their focus is institutional rather than economic.
+
+In every technological revolution, understanding production-side economics has been prerequisite for understanding economic impact. During industrialization, understanding labor organization and supply chains was essential. During electrification, understanding energy infrastructure mattered. For AI, the same principle applies: we cannot understand its economic impact without understanding how it is produced. Yet current AI economics research focuses primarily on downstream effects, while treating the production function as a black box.
+
+2See Anthropic’s Economic Index and Economic Futures Project [4, 3], Stripe’s Economics of AI
+
+Fellowship [28], and OpenAI’s GDPval benchmark [22] as representative examples.
+
+This paper does not attempt to fully characterize AI’s production function or resolve how data should be valued and allocated. Instead, it lays the groundwork for a formal field of data economics by: (1) documenting how data is currently exchanged and priced, (2) de‐ veloping preliminary frameworks for representing data as a distinct factor of production, and (3) identifying open problems whose resolution would advance data economics as a field.
+
+While foundation models have ingested much of the public internet [30], they use less than 0.01% of the world’s available data [23]—roughly 99% remains as “dark data” [31] in proprietary databases, behind login walls, and in domain-specific corpora. As labs ex‐ haust public data and turn toward proprietary sources—with deals reaching tens to hun‐ dreds of millions of dollars (see Table LABEL:tab:data-deals)—formal frameworks for un‐ derstanding data’s economic role remain underdeveloped and fragmented.
+
+This paper consolidates disparate insights into a coherent research agenda. Section 2 es‐ tablishes why data resists standard economic treatment. Section 3 proposes a hierarchy of exchangeable units. Section 4 documents current pricing mechanisms. Section 5 sketches how data enters production functions. Section 6 identifies foundational research problems for data economics as an emerging field.
+
+2 Why data resists standardization: Properties, precedents, and the state of research Before examining how data is currently exchanged or how it might be integrated into pro‐ duction models, we must understand why it resists the market mechanisms that work for traditional factors of production. This section establishes three foundations: data’s unique economic properties, historical precedents showing how heterogeneous assets became standardized, and the current state of research attempting to bridge these gaps.
+
+2.1 Economic properties and barriers to standardization Data is quite different from traditional commodities. It is nonrivalrous in principle: its reuse does not diminish its supply, and only partially excludable, since access can be restricted but copies are easily made. However, contamination effects (dataset aging, adversarial poisoning, benchmark leakage, preference leakage) and overuse create practical rivalry, reducing future utility [33, 7, 17, 14]. While nonrival in principle, data has become effec‐ tively excludable as consent protocols restrict crawling and AI use [18].
+
+Two barriers prevent data from following the standardization path that other heteroge‐ neous assets have taken. First, the verification paradox: quality and suitability cannot be assessed without examining data, yet examination enables copying, creating severe ad‐ verse selection where sellers cannot credibly signal quality and buyers cannot distinguish high-quality from low-quality data without access [2]. The problem is particularly acute for data because, unlike physical goods, inspection grants perfect replication rather than mere knowledge. Second, legal opacity: data’s legal status (licensing rights, copyright clearance, consent validity) cannot be verified through inspection alone and remains un‐ certain even after investigation, as evidenced by ongoing disputes over data use and the difficulty in scaling standardized licensing agreements [19]. Together, the verification paradox and legal opacity create substantial obstacles to standardization—intermediaries and brokers become essential gatekeepers, raising transaction costs and fragmenting markets.
+
+Beyond these verification barriers, data’s value is highly context-dependent: it varies by buyer holdings, application, and combination with other datasets, and its highly differenti‐ ated nature prevents uniform pricing even when quality and legality are established [8].
+
+2.2 Historical precedents: How heterogeneous assets became standardized Data’s heterogeneity is often cited as a barrier to treating it as a tradable asset. Yet history shows that even highly heterogeneous resources can become measurable and tradable through the development of standards, exchanges, and verification mechanisms when economic pressure demands it.
+
+Consider the corporate form itself. As railroads required unprecedented capital in the mid19th century, the limited liability corporation emerged to make ownership divisible [20, 11 ]. Companies—with distinct management, assets, and competitive positions—were trans‐ formed into standardized shares through listing requirements, accounting standards, and metrics like P/E ratios.
+
+This pattern repeats across commodities. Grain markets suffered chronic quality disputes until USDA grading and futures contracts imposed standardization [29]. Oil moved from chaotic local trade to global benchmarks through standards and reference prices [27]. Table 1 traces this pattern across asset classes.
+
+Table 1: Historical asset market development: From heterogeneity to standardization
+
+Asset
+
+Mechanism
+
+Developer
+
+Date(s)
+
+Outcome
+
+Class Corporate
+
+Limited liability corporations Railroad companies; 1850s–
+
+Enabled capital mobi‐
+
+Equity
+
+and standardized shares: di‐ New lization and liquid mar‐
+
+Agriculture
+
+York
+
+Stock 1860s
+
+visible ownership with formal‐ Exchange kets ized listing requirements ownership
+
+Grain futures and warehouse Chicago
+
+Board
+
+of 1848
+
+for
+
+company
+
+Stabilized food supply receipts: standardized grad‐ Trade (CBOT) chains and enabled ing and storage contracts hedging against harvest volatility
+
+Oil
+
+Futures contracts and spot Joseph benchmarks:
+
+standardized Chicago delivery and pricing Data
+
+Leiter; 1870s– Board of 1900s
+
+Shifted oil from local commodity to globally
+
+Trade (CBOT); later benchmarked and trad‐
+
+NYMEX, OPEC
+
+ed resource
+
+Emerging proposals for stan‐ Being established
+
+2020s–
+
+Transforming data from dardized data valuation, li‐
+
+Present
+
+byproduct to recognized censing, and registries capital asset
+
+2.3 The state of research on data economics Research on data’s economic role spans computer science, economics, law, and policy, with each discipline contributing distinct but largely non-overlapping insights. While each stream has advanced understanding within its domain, fragmentation creates challenges to answering to answering fundamental questions about measurement, valuation, and market design.
+
+Technical foundations from AI research. Machine learning research has established empirical scaling laws demonstrating predictable relationships between training data vol‐ ume, compute resources, and model performance [16]. Work on data quality and curation reveals that not all data contributes equally—heterogeneity creates variation in marginal value. However, this research measures contribution in technical metrics (perplexity, accu‐ racy) rather than economic units (prices, marginal products), leaving a translation gap.
+
+Economic theory on nonrivalry and market structure. Economics research has fo‐ cused on data’s distinctive properties as a nonrival good. Jones and Tonetti [15] show that nonrivalry generates increasing returns to scale and creates tension between private in‐ centives and social efficiency. Farboodi and Veldkamp [10] model data as endogenously valuable information. Analysis of market structure reveals how information asymmetries impede exchange: Bergemann and Bonatti [5] show that uncertainty about data value creates adverse selection; Santesteban and Longpre [26] document how heterogeneity creates barriers to entry that concentrate market power.
+
+Legal and regulatory frameworks. Privacy regulations like GDPR establish individual rights over personal data but without mechanisms for collective action or market ex‐ change [1]. Legal scholarship has proposed alternatives: Delacroix and Lawrence [9] ad‐ vocate bottom-up data trusts for collective governance; Pentland [24] proposes treating data as tradable capital. While some implementations are emerging, scalable governance structures with robust enforcement mechanisms and standardized metrics remain underdeveloped.
+
+Persistent gaps. Three challenges emerge: (1) no consensus on appropriate units for measuring and pricing data—AI research measures tokens and parameters; economics discusses datasets and streams; regulation addresses individual records; (2) incomplete understanding of how data quality, quantity, and combination affect value, particularly how datasets combine to create value; (3) production function frameworks do not ade‐ quately represent data as a distinct input or capture its complementarities with compute and labor.
+
+Data as a composable unit of production
+
+No consensus exists on the appropriate units for measuring, pricing, or exchanging data. AI research measures tokens; economics discusses datasets; regulation addresses indi‐ vidual records. Table 2 proposes a unified hierarchy of exchangeable units and maps how different pricing mechanisms emerge at each level. While not yet standardized in prac‐ tice, this provides a conceptual foundation for understanding different pricing mecha‐ nisms and exchange arrangements.
+
+Table 2: Atomic hierarchy of data as exchangeable units.3 3These units can also be aggregated collectively, introducing another dimension of exchange where data from different sources is pooled and transacted as a shared asset [24].
+
+Level
+
+Unit of Exchange
+
+Description
+
+Typical Market Form
+
+Token
+
+Smallest processable data Divisible and composable3 fragment (e.g., tokenized text or scalar input)
+
+API pricing.
+
+3Token-level pricing is now being operational‐ ized through infrastructure such as Stripe’s us‐ age-based billing API, which meters and charges per-token consumption via LLM prox‐ ies including OpenRouter, Cloudflare, Vercel, and Helicone. See also Coyle (2024) for broad‐ er economic-measurement framing.
+
+; traded implicitly (e.g., through inference pric‐ ing); value tied to marginal compute cost. Record Single observation or la‐ Atomic contribution to learning; verification Labeling beled example costly, so exchanged in bulk or via labor platforms. markets.
+
+Dataset Curated
+
+collection records of Main tradable unit; value depends on quality, Licensing, format, and domain specificity.
+
+Corpus Aggregate of datasets
+
+Compositional scale good; returns to diversity Pretraining and coverage.
+
+Stream
+
+Continuous, feed benchmarks. corpora.
+
+time-ordered Dynamic input monetized by flow or access Telemetry, rather than ownership.
+
+feeds.
+
+Data in exchange: Transacting and pricing mechanisms
+
+Despite data’s growing economic importance, the heterogeneity established in Section 2 fundamentally obstructs standardized pricing. Transactions remain predominantly bilateral and bespoke, negotiated case by case based on data type, buyer context, and evolving legal boundaries. Most data transactions remain private; the examples documented here come from public announcements, company filings, and media reports, providing an in‐ complete but representative picture of market activity. Table LABEL:tab:data-pricing-align‐ ment maps principal pricing mechanisms to the data units established in Table 2. Table LABEL:tab:data-deals in the Appendix provides systematic documentation of AI training data deals from 2020-2025, including deal structure, compensation terms, and exclusivity provisions across modalities.
+
+Figure 1: Sankey diagram visualizing provider-buyer flows across 78 AI training data deals, demonstrating a relatively concentrated market.
+
+Table 3: Alignment between data units and pricing mechanisms
+
+Pricing
+
+Applicable
+
+Economic Logic
+
+Examples
+
+Mechanism
+
+Unit(s)
+
+Per-unit pricing
+
+Token,
+
+Price proportional to usage vol‐ HarperCollins books ($5k/title), in‐
+
+Record
+
+ume or access frequency; re‐ die music tracks (€0.30–€2/track), flects marginal processing or video footage ($1–4/min) annotation cost.
+
+Aggregate
+
+Dataset,
+
+Payment for time-limited access News licensing
+
+Corpus,
+
+rights to curated or proprietary over 5 years), Reddit–Google
+
+Stream
+
+data; includes both one-time ($60M/year), Dotdash Meredith– and recurring
+
+Ownership
+
+Corp–OpenAI
+
+($250M+ subscriptions. OpenAI ($16M/year) remains with licensor. Service-based
+
+Record,
+
+Payment for data transformation Scale AI annotation platforms, pricing
+
+Dataset
+
+processes such as annotation, data aggregation services cleaning, or validation applied to existing data.
+
+Commissioning
+
+Dataset,
+
+Upfront funding for new data Mercor expert-generated domain
+
+Corpus
+
+collection or creation tailored to data ($450M ARR), custom video buyer specifications; pays for collection for vision models production process rather than existing assets.
+
+Open commons
+
+All units
+
+Public datasets funded through LAION/Common Crawl, Protein government, research man‐ Data Bank dates, or voluntary contribution; provide competitive baseline for commercial markets.
+
+Per-unit pricing charges per discrete unit: licensing books at US$5,000 each with 50/50 author splits, music at €0.30–€2.00 per track, and videos at US$1–4 per minute. This mechanism prevails when units are clearly delineated, value per unit is consistent, and in‐ termediaries (publishers, platforms) can aggregate creator content and negotiate on their behalf.
+
+Aggregate licensing dominates large-scale enterprise deals: buyers pay fixed fees for time-limited access to curated corpora or feeds. Most licenses are non-exclusive— providers retain ownership and monetize simultaneous access to multiple buyers, but ex‐ clusivity like the News Corp deal commands price premiums. Deals frequently include hy‐ brid components: News Corp receives both cash and substantial OpenAI API credits. These hybrid payments create lock-in: as providers integrate APIs into production sys‐ tems, switching costs rise and relationships entrench.
+
+Service-based pricing bundles data with transformation labor: platforms like Scale AI compensate crowd workers for annotation and curation, transforming raw data into la‐ beled training sets. Buyers pay platforms for curated, quality-verified datasets. Platforms take a fee for coordination, quality assurance, and liability, then pay individual annotators.
+
+Commissioning pays for new data creation when required corpora don’t exist. Mercor (US$450 million ARR) connects AI labs with domain experts to generate specialized train‐ ing data [32]; independent video creators supply custom footage to AI video labs. Pricing typically follows a consulting model: hourly rate for expert labor plus upcharge for the platform providing coordination, curation and quality assurance.
+
+Open commons as competitive baseline. Public datasets—LAION/Common Crawl for text and images, ESA’s Copernicus satellite data, the Protein Data Bank for structural biol‐ ogy, and publicly funded research data from institutions like Germany’s DLR—provide a competitive floor for commercial data markets. These commons exist due to public fund‐ ing, regulatory mandates, or voluntary contribution, and serve as substitutes that disci‐ pline pricing in private markets. Recognition of data as a national strategic asset has ac‐ celerated investment in high-quality scientific datasets [21], further expanding the com‐ mons baseline.
+
+Implicit data exchanges constitute a fifth, often-overlooked category. Here, platforms provide free or subsidized services—language models trained on conversations, recom‐ mendation systems trained on user behavior—in exchange for data rights outlined in the terms of service. Critically, this differs from advertising: users are not the product sold to advertisers; rather, their data inputs are harvested to train AI models sold to third parties. Reddit’s retrospective licensing of user-generated content to Google (US$60 million annu‐ ally) exemplifies the pattern: platforms accumulate vast corpora through terms-of-service data grants, then monetize that corpus.
+
+Data deals generally exclude most data creators: of 24 major deals in Table LABEL:tab:data-deals, only 7 compensate the original creator of the data, while the remaining 17 (News Corp’s journalists, Reddit’s users, Wiley’s researchers) reward only in‐ termediaries. This stems from scale barriers—individual creators lack negotiating power, falling below labs’ minimum thresholds. Platforms aggregate user content and capture revenues. Le Monde’s 25% journalist revenue share, achieved through union leverage, re‐ mains a notable exception. Emerging data unions are experimenting with collective bar‐ gaining to address this, though implementation remains nascent. Per-unit pricing and commissioning do allow direct creator payments—HarperCollins’ 50/50 author splits, indie music at €0.30–€2 per track, Mercor’s expert hourly rates.
+
+Representing data in the production function
+
+Having established data’s properties, its role in exchange, and the pricing mechanisms that govern transactions, we now address how data should be represented in economic production functions. Current growth and production models do not explicitly include data as a distinct factor, yet AI production depends heavily on it. This section outlines why ex‐ plicit representation matters and what fundamental unknowns remain unresolved.
+
+5.1 The framework Current production function formulations do not explicitly model data as a distinct input. Rather than proposing a specific functional form, we argue that data should be treated as a distinct input. We represent this conceptually as:
+
+= (, , , )
+
+(1) where represents output, is capital (including compute infrastructure), is labor, is data, and captures technology and algorithmic efficiency. This notation indicates that data should be treated as a distinct factor of production rather than subsumed under cap‐ ital, labor, or technology—but does not commit to a specific functional form, pa‐ rametrization, or substitution elasticities.
+
+Data could theoretically be incorporated into existing terms: as capital (an acquired as‐ set), labor (effort in collection and processing), or technology (information improving productivity). However, doing so obscures data’s distinctive properties: nonrivalry, con‐ text-dependence, and emergent rivalry through contamination and staleness. Data be‐ haves fundamentally differently from traditional inputs.
+
+Unlike capital, it does not depreciate through use but may lose value through replication or obsolescence. Unlike labor, it can be used simultaneously by multiple producers with‐ out depletion. Unlike pure technology, data must be acquired—often at significant cost— and exhibits heterogeneity such that composition and complementarities affect its mar‐ ginal contribution. Explicit representation enables analysis of data markets, optimal invest‐ ment, and measurement of data’s contribution to productivity growth. We remain agnostic about whether data follows Cobb-Douglas, CES, or other functional forms—that is an em‐ pirical question subsequent research should address. Our contribution here is establish‐ ing that data should appear explicitly in production function representations rather than being absorbed into other terms.
+
+5.2 Data’s contribution depends on how it combines with other factors. We observe both complementarity and substitutability. Frontiers in AI demonstrate strong complementarity: training state-of-the-art models requires both massive amounts of data and unprecedented compute. To some extent, firms can substitute compute for data through synthetic data generation, although it cannot fully replace diverse, real-world data for capturing edge cases and novel domains. The elasticities of these relationships, and how they vary by domain and task, remain empirically undetermined, but trade offs exist in practice in industry.
+
+Returns to scale on data represent another critical dimension. Empirical computer science research on language model training demonstrates that performance improves as a pow‐ er law in dataset size, with exponents typically between 0.3 and 0.5 [16, 12], suggesting diminishing marginal returns from a model performance perspective. However, these esti‐ mates rest on limited data regimes, as researchers face a “data wall” around 15 trillion to‐ kens of public internet text [30], beyond which empirical evidence becomes sparse. We do not know whether diminishing returns hold beyond this boundary, whether specialized or high-quality data exhibits different characteristics, or whether technical scaling laws map to economic returns once quality effects, network dynamics, and contamination risks are factored in.
+
+Figure 2: Three stylized models for data’s contribution to AI production: diminishing returns (capital-like), sustained or increasing returns with quality, and inverted-U under contamination or overuse.
+
+Data’s role differs across the machine learning pipeline. Pre-training predominantly uses large-scale publicly available datasets, where volume drives value. Post-training pri‐ oritizes high-quality curated datasets commanding premium prices. Inference generates continuous user feedback. This creates segmented markets with distinct pricing dynam‐ ics, but whether these reflect fundamental features of AI production or contingencies of current technology remains unclear.
+
+Figure 3: Visual of the machine learning pipeline.
+
+Open Problems in Data Economics
+
+This paper establishes a framework for understanding data as a distinct factor of produc‐ tion with unique economic properties: nonrivalry, context-dependence, composability, and emergent rivalry through contamination. We have shown how data can be decomposed into exchangeable units, documented the pricing mechanisms that govern current trans‐ actions, and argued for explicit representation in production functions. However, building a complete theory of data economics requires sustained empirical and theoretical work across multiple disciplines.
+
+We conclude by posing foundational questions that emerge from this framework. These questions are interdisciplinary by nature—addressing them requires collaboration among economists, computer scientists, legal scholars, and policymakers. Progress on these questions will determine whether data markets can function efficiently and whether we can properly account for data’s contribution to economic growth.
+
+How do we measure and value data when its worth depends on context, composi‐
+
+tion, and who has access?
+
+Data’s value is not intrinsic but depends on what other data exists, how it will be used, and who can access it. The same dataset has different value for different buyers with dif‐ ferent existing corpora and different applications, and depends on which other buyers have already accessed the dataset. Exclusive access commands premium pricing; value degrades as access spreads. Technical metrics (tokens, records) do not map to econom‐ ic value; quality is task-specific and compositional. Addressing this requires developing measurement frameworks that capture context-dependence, valuation models under in‐ terdependent preferences, and mechanisms for price discovery when inspection enables copying.
+
+What property rights and governance mechanisms support efficient data alloca‐
+
+tion while preserving privacy and preventing monopolization?
+
+Individual ownership (GDPR-style) protects privacy but makes efficient pooling challeng‐ ing; platform ownership enables scale but concentrates control; open commons maximize access but reduce incentives for data creators to contribute and may limit sustainability. Data’s nonrivalry means multiple parties can use the same data simultaneously, but ex‐ cludability is essential for market formation. Addressing this requires legal frameworks for data rights (law), institutional designs for data trusts and cooperatives (mechanism design), technical infrastructure for privacy-preserving computation and provenance tracking (computer science), and welfare analysis of alternative governance regimes (pol‐ icy/economics). Historical precedents show that property rights choices had lasting ef‐ fects on market structure for oil, spectrum, and other assets; the choices we make for data will similarly shape long-run outcomes.
+
+How do we empirically estimate data’s contribution to production and
+
+productivity?
+
+We have argued that data should appear explicitly in production functions rather than be‐ ing absorbed into capital, labor, or technology. But we have not specified what functional form data takes, how it enters production, or what its mathematical properties are. Building this theory requires specifying whether data follows Cobb-Douglas, CES, or other functional forms; deriving the marginal product of data and its elasticities with other in‐ puts; and working through the implications for substitution, complementarity, and returns to scale. An ideal starting point would be empirical data on what training datasets each AI firm uses, their model performance, and revenue outcomes—this would enable both theo‐ ry development and direct estimation.
+
+Such firm-level data does not exist publicly. Progress instead requires combining con‐ trolled experiments isolating data’s causal effects on model performance, natural experi‐ ments where data access varies, and evidence on firms’ data investment decisions. These can answer concrete questions: How does model performance scale with dataset size and composition? Where do diminishing returns emerge? Can compute and labor substitute for data, or is data complementary and constraining? Do relationships differ across pre-training versus fine-tuning? Once empirical patterns emerge, they can guide theoretical specification and lead toward a functioning theory of data as a production input.
+
+Can we design markets and mechanisms for heterogeneous, compositional
+
+goods?
+
+Data’s value depends on buyers’ existing holdings and how datasets combine in training —not on the dataset in isolation. Buyers cannot assess value without examining data, but examination makes copying possible. Attribution is computationally intractable when mod‐ els train on millions of sources. These challenges require developing new market mecha‐ nisms that handle interdependent valuations and compositional effects (mechanism de‐ sign), standards for provenance and quality certification that enable price discovery with‐ out full inspection (institutional design), attribution methods that are theoretically sound and computationally feasible (computer science and economics), and minimal in‐ frastructure for market formation without centralizing control (policy and industry coordina‐ tion). Historical precedents show that market formation for grain, oil, and equities required developing measurement standards and exchange institutions; data markets need analo‐ gous infrastructure.
+
+Conclusion
+
+Data has become the decisive input shaping AI production, competition, and growth, yet it remains the least formalized in economic analysis. This paper outlines the foundations for a field of data economics: representing data as a distinct factor of production, docu‐ menting how it is priced and exchanged, and defining the open problems that must be solved for efficient markets to emerge.
+
+As data takes its place alongside labor and capital as a primary scarce input, the stakes are not just about optimizing AI production but about deciding who owns the means of in‐ telligence itself. Economists must formalize production functions that capture data’s nonri‐ val and compositional nature; computer scientists must quantify its contribution to perfor‐ mance and develop verifiable provenance systems; legal and policy scholars must con‐ struct governance frameworks that balance privacy, innovation, and accessibility to keep the ecosystem healthy. As none of these tasks can succeed in isolation, a shared nomen‐ clature must be built to lay the foundations for the shared infrastructure that has yet been formed.
+
+References
+
+[1]
+
+A. Acquisti, C. Taylor, and L. Wagman (2016) The economics of privacy. Journal of Economic Literature 54 (2), pp. 442–492. Cited by: §2.3.
+
+[2]
+
+G. A. Akerlof (1970) The market for "lemons": quality uncertainty and the market mechanism. The Quarterly Journal of Economics 84 (3), pp. 488–500. External Links: Document Cited by: §2.1.
+
+[3]
+
+Anthropic (2024) Economic futures project. Note: https://www.anthropic.com/econom ic-futuresAccessed: 2025-10-07 Cited by: footnote 2.
+
+[4]
+
+Anthropic (2024) Economic index geography. Note: https://www.anthropic.com/resear ch/economic-indexgeographyAccessed: 2025-10-07 Cited by: footnote 2.
+
+[5]
+
+D. Bergemann and A. Bonatti (2024) Data markets and the economics of information flow. Annual Review of Economics 16, pp. 129– 155. Cited by: §2.3.
+
+[6]
+
+CB Insights (2024) AI content licensing deals.
+
+Note: https://www.cbinsights.com/resea rch/ai-content-licensingdeals/Accessed: 2025-10-27 Cited by: Table 4, Table 4, Table 4, Table 4, Table 4, Table 4. [7]
+
+M. Choi, S. Lee, T. Kim, J. Park, M. Kim, H. Kim, K. Lee, and D. Kim (2025) How contaminated is your benchmark? quantifying and mitigating data leakage in llm evaluation. Note: Proposes systematic methods to detect benchmark leakage and quantify contamination in evaluation datasets. External Links: 2502.00678, Link Cited by: §2.1.
+
+[8]
+
+M. Cohen, I. Lobel, and R. P. Leme (2016) Feature-based dynamic pricing. In Proceedings of the 2016 ACM Conference on Economics and Computation (EC ’16), pp. 647–664. External Links: Link Cited by: §2.1.
+
+[9]
+
+S. Delacroix and N. D. Lawrence (2019) Bottom-up data trusts: disturbing the ’one size fits all’ approach to data governance. International Data Privacy Law 9 (4), pp. 236–252. External Links: Document Cited by: §2.3.
+
+[10]
+
+M. Farboodi and L. Veldkamp (2021) Long-run growth of financial data technology. American Economic Review 111 (8), pp. 2485–2523. Cited by: §2.3.
+
+[11]
+
+B. L. H. C. Harvard Business School (2010) New levels of capitalism: finance railroads and the transformation of capitalism. Note: Accessed October 27, 2025 External Links: Link Cited by: §2.2.
+
+[12]
+
+J. Hoffmann, S. Borgeaud, A. Mensch, E. Buchatskaya, T. Cai, E. Rutherford, D. d. L. Casas, L. A. Hendricks, J. Welbl, A. Clark, et al. (2022) Training compute-optimal large language models. arXiv preprint arXiv:2203.15556. Cited by: §1, §5.2.
+
+[13]
+
+L. Huang, Y. Dou, Y. Liu, J. Wang, G. Chen, X. Zhang, and R. Wang (2021) Toward a research framework to conceptualize data as a factor of production: the data marketplace perspective. Fundam. Res. 1 (5), pp. 586–594 (en). Cited by: §1.
+
+[14]
+
+S. Huang, Y. Zhu, Z. Wang, M. Xue, and Z. He (2023) Data poisoning in deep learning: a survey. Note: Comprehensive survey of adversarial data poisoning attacks and defenses in deep learning. External Links: 2302.10149, Link Cited by: §2.1.
+
+[15]
+
+C. I. Jones and C. Tonetti (2020) Nonrivalry and the economics of data. American Economic Review 110 (9), pp. 2819–2858. External Links: Document Cited by: §2.3.
+
+[16]
+
+J. Kaplan, S. McCandlish, T. Henighan, T. B. Brown, B. Chess, R. Child, S. Gray, A. Radford, J. Wu, and D. Amodei (2020) Scaling laws for neural language models. arXiv preprint arXiv:2001.08361. External Links: Link Cited by: §2.3, §5.2.
+
+[17]
+
+X. Li, T. Wang, K. Chen, Y. Wu, J. Zhao, and Y. Zhu (2025) Preference leakage: a contamination problem in llm-as-a-judge. Note: Identifies feedback loop contamination in human preference data for LLM-as-a-judge pipelines. External Links: 2502.01534, Link Cited by: §2.1.
+
+[18]
+
+S. Longpre, N. Stiennon, C. Raffel, S. Hooker, and Y. Jernite (2024) Consent in the age of large language models: the case for data dignity. Note: Analyzes consent-based data access protocols and their implications for AI training data supply. External Links: 2410.11294, Link Cited by: §2.1.
+
+[19]
+
+M. Mathews and Ropes & Gray LLP (2025) A tale of three cases: how fair use is playing out in ai copyright lawsuits.
+
+Note: https://www.ropesgray.com/en/ins ights/alerts/2025/07/a-tale-ofthree-cases-how-fair-use-isplaying-out-in-ai-copyrightlawsuitsPublished July 6, 2025 Cited by: §2.1. [20]
+
+A. not specified in snippet (2018) A brief history of the corporate form and why it matters. Fordham Journal of Corporate & Financial Law. Note: Accessed October 27 External Links: Link Cited by: §2.2.
+
+[21]
+
+Office of Science and Technology Policy (2025-07) America’s ai action plan. Technical report The White House, Executive Office of the President. Note: Released under the directive "Winning the AI Race" External Links: Link Cited by: §4.
+
+[22]
+
+OpenAI (2024) GDPval: evaluating model capabilities on economically valuable tasks. Note: https://openai.com/index/gdpval/ Accessed: 2025-10-07 Cited by: footnote 2.
+
+[23]
+
+OpenMined (2025) AI is trained and evaluated on less than 0.01% of the world’s data.
+
+Note: https://openmined.org/Accessed: 2025-10-07 Cited by: §1. [24]
+
+A. Pentland (2020) Building the new economy: data as capital. MIT Press, Cambridge, MA. External Links: Link Cited by: §2.3, Table 2.
+
+[25]
+
+A. Reuel, B. Bucknall, S. Casper, T. Fist, L. Soder, O. Aarne, L. Hammond, L. Ibrahim, A. Chan, P. Wills, M. Anderljung, B. Garfinkel, L. Heim, A. Trask, G. Mukobi, R. Schaeffer, M. Baker, S. Hooker, I. Solaiman, A. S. Luccioni, N. Rajkumar, N. Moës, J. Ladish, D. Bau, P. Bricman, N. Guha, J. Newman, Y. Bengio, T. South, A. Pentland, S. Koyejo, M. J. Kochenderfer, and R. Trager (2025) Open problems in technical ai governance. External Links: 2407.14981, Link Cited by: footnote 1.
+
+[26]
+
+C. Santesteban and S. Longpre (2020-09) How big data confers market power to big tech: leveraging the perspective of data science. Antitrust Bull. 65 (3), pp. 459–485 (en). Cited by: §2.3.
+
+[27]
+
+J. Stern and A. Imsirovic (2020-04) A comparative history of oil and gas markets and prices: is 2020 just an extreme cyclical event or an acceleration of the energy transition?. Energy Insight 68 Oxford Institute for Energy Studies. External Links: Link Cited by: §2.2.
+
+[28]
+
+Stripe (2024) Economics of ai fellowship. Note: https://stripe.events/fellowship Accessed: 2025-10-07 Cited by: footnote 2.
+
+[29]
+
+E. R. S. United States Department of Agriculture (2025) State agricultural trade by country of origin and destination. Note: Accessed October 27, 2025 External Links: Link Cited by: §2.2.
+
+[30]
+
+P. Villalobos, A. Ho, J. Sevilla, T. Besiroglu, L. Heim, and M. Hobbhahn (2024) Will we run out of data? limits of llm scaling based on human-generated data. Note: https://epoch.ai/blog/willwe-run-out-of-data-limits-ofllm-scaling-based-on-humangenerated-dataAccessed: 2025-10-07 Cited by: §1, §5.2.
+
+[31]
+
+Wikipedia contributors (2025) Dark data. Note: https://en.wikipedia.org/wiki/Da rk_dataAccessed: 2025-10-07 Cited by: §1.
+
+M. Zeff and T. E. Team (2025-09)
+
+[32]
+
+Sources: ai training startup mercor eyes $10b+ valuation on $450m run rate. TechCrunch. Note: Mercor, a startup connecting AI labs with domain experts for model training, was reportedly in talks to raise Series C funding at a $10B valuation. External Links: Link Cited by: §4. H. Zhang, J. Da, D. Lee, V. Robinson, C. Wu, W. Song, T. Zhao, P. Raja, C. Zhuang,
+
+[33]
+
+D. Slack, Q. Lyu, S. Hendryx, R. Kaplan, M. Lunati, and S. Yue (2024) A careful examination of large language model performance on grade school arithmetic. Note: Examines benchmark contamination and memorization in arithmetic reasoning tasks. External Links: 2405.00332, Link Cited by: §2.1.
+
+Appendix
+
+Table 4: AI Content Licensing and Data Deals (2020–2025)
+
+#
+
+Modality
+
+Date
+
+Provider
+
+Buyer
+
+Data Type
+
+Reported
+
+Compensated? Exclusive? Pricing Mech.
+
+Terms
+
+Text
+
+2 024- News Corp
+
+OpenAI
+
+05-22
+
+News archive & publisher
+
+Notable
+
+Source(s)
+
+Details
+
+> US$250M / No
+
+Yes
+
+Access licensing
+
+Largest journal‐ NewsCorp, content (WSJ, The Times, 5 yrs ism-AI deal; WSJ
+
+NY Post) cash + credits [
+
+6]
+
+Text
+
+2 024- Reddit
+
+Google
+
+≈ US$60M
+
+Social-media UGC feed
+
+02-22
+
+/ No
+
+No
+
+yr
+
+Volume-based
+
+Recurring
+
+API Reuters, The
+
+access access for Verge search & train‐ ing [
+
+Text
+
+2024- Dotdash
+
+OpenAI
+
+Meredith
+
+Magazine & digital-media
+
+≥ US$16M archives yr (fixed)
+
+/ No
+
+No
+
+6]
+
+Access licensing Includes lega‐ Axios (base + variable) cy magazine brands [
+
+Text
+
+2024- HarperCollins
+
+Microsoft
+
+Non-fiction book titles (AI US$5K / title; Yes training rights)
+
+No
+
+Per-unit licensing
+
+50/50 split
+
+6]
+
+Early per-book Authors pricing bench‐ Guild mark; limits ver‐ batim output
+
+Text
+
+Taylor & Francis Microsoft
+
+Academic
+
+journals
+
+/
+
+≈ US$10M
+
+Unclear
+
+No
+
+textbooks
+
+Access licensing License (restricted) academic con‐ Bookseller tent [
+
+Text (Scientific) 2024
+
+Wiley
+
+Anthropic,
+
+Scientific
+
+AWS,
+
+metadata content
+
+US$23M (2025 No
+
+No
+
+Proxy filing)
+
+Limited-term
+
+Image/Video
+
+2021– Shutterstock
+
+Meta,
+
+Stock images + video + US$25–30M
+
+OpenAI,
+
+metadata
+
+Partial
+
+No
+
+Freepik
+
+Unnamed AI
+
+Wiley Proxy
+
+per deal (mul‐
+
+Hybrid per-unit + Used for multi‐ VentureBeat access ti-yr) modal training; includes royalty
+
+Apple
+
+Image
+
+Controlled-en‐
+
+6]
+
+Google,
+
+6] structured license vironment use [
+
+Perplexity
+
+for The
+
+fund
+
+≈ 200M stock images firms
+
+≈ US$6M (2– No
+
+No
+
+4¢/image)
+
+Per-unit licensing micro- Large-scale low-cost
+
+Reuters im‐ agery for pretraining
+
+Image/Text
+
+2020– LAION
+
+Common Crawl
+
+/ Open model Image-caption datasets + No cash value builders web crawls
+
+N/A
+
+No
+
+Commons / open- Foundational source datasets (LAION-5B, Falcon, etc.)
+
+LAION
+
+10 Text (Media)
+
+2025- Le Monde
+
+OpenAI,
+
+News
+
+Perplexity
+
+deal content licensing Undisclosed
+
+Yes
+
+No
+
+Access licensing
+
+(25% rev revenue direct‐ share to ly journalists)
+
+11 Audio
+
+First to share AI Le Monde with journalists
+
+2025- SourceAudio
+
+ElevenLabs,
+
+Pre-cleared songs for AI US$10M (mul‐ Yes
+
+Music.AI training
+
+No
+
+Access licensing ti-year deal)
+
+Access to mil‐ Record lions of of li‐ the Day censed tracks
+
+12 Audio
+
+UMG, Warner
+
+AI
+
+music Music catalog rights (audio Undisclosed startups
+
+13 Audio
+
+No
+
+lyrics)
+
+Access licensing Pilot (music/audio) framework generative
+
+Mubert) music genera‐ Independent tive-music tracks
+
+& stems
+
+€0.30−€2.00 / Yes
+
+No
+
+track
+
+Per-unit
+
+micro- Emerging licensing artist-level firms
+
+14 Video
+
+for
+
+Billboard li‐ censing model
+
+2025- YouTube
+
+OpenAI,
+
+Unpublished
+
+Meta
+
+videos creators licensing MBW
+
+(Suno,
+
+Audius + indie EU labels
+
+Unclear
+
+creator
+
+≈ US$5M total Yes
+
+No
+
+(US$1–4 / min)
+
+Per-unit licensing AI labs buying PetaPixel (video minutes) unpublished creator content
+
+15 Video
+
+2023– Independent
+
+Runway, Pika Professional/unpublished
+
+≈ US$1–4
+
+Labs
+
+min (est.)
+
+creators video footage
+
+/ Yes
+
+No
+
+Per-unit licensing
+
+Used for vision- The language mod‐ Decoder el training
+
+16 Satellite
+
+2020– Planet Labs
+
+Agriculture / Daily gov AI firms
+
+Earth
+
+observation imagery
+
+≈ US$180M
+
+No
+
+No
+
+annual rev
+
+Subscription
+
+ac‐ Used cess licensing for mate, cli‐ Planet Labs agricul‐ ture & defense models
+
+17 Health/Biotech 2024
+
+Tempus
+
+Pharma & AI Anonymized firms patient/ge‐ US$200M / 3 No nomic data
+
+No
+
+Access licensing yrs
+
+Training
+
+med‐ CB Insights ical LLMs; 40% YoY growth [
+
+18 Corporate
+
+2025- Scale AI
+
+Meta
+
+Equity
+
+stake for data US$14.3B services for Variable
+
+Yes
+
+49% stake
+
+6]
+
+Strategic
+
+Largest
+
+single CNBC, FT acquisition data-related AI deal; Scale val‐ ued $29B
+
+19 Corporate
+
+2025- Informatica
+
+Salesforce
+
+Cloud
+
+data integration
+
+≈ US$8B
+
+N/A
+
+Yes
+
+Full acquisition platform
+
+Boosts
+
+enter‐ TechCrunch prise AI data pipeline capabilities
+
+20 Legal/Books
+
+2025- Authors
+
+& Anthropic
+
+Books (unauthorized)
+
+US$1.5B set‐ Yes
+
+N/A
+
+Legal settlement
+
+Class action re‐ Reuters,
+
+09-05 Publishers
+
+tlement
+
+(class)
+
+(≈ quiring
+
+US$3K/book) data WIRED deletion & fu‐ ture limits
+
+21 Text
+
+2025- CuriosityStream
+
+AI partners
+
+Factual/documentary video US$20–30M library
+
+/ No
+
+No
+
+yr
+
+Access licensing
+
+≈ 25% of 2025 SEC Filing
+
+(subscription/API revenue feed)
+
+22 Text
+
+New York Times Amazon
+
+Editorial
+
+news
+
+(NYT US$20–25M
+
+Cooking, The Athletic)
+
+/ No
+
+No
+
+Access licensing yr
+
+Enables Alexa GeekWire to use Times content for summaries
+
+& training
+
+23 Text
+
+Chegg
+
+H1
+
+AI partners
+
+Expert-written Q&A pairs US$11M
+
+(H1 Unclear
+
+No
+
+Access licensing
+
+(homework help database) 2025)
+
+New
+
+revenue SEC Filing
+
+< 5% stream; of library
+
+24 Commissioning 2022– Mercor
+
+Mult. AI Labs Domain expert talent for AI
+
+≈ US$450M
+
+Yes
+
+model training (RLHF, fine- ARR tuning)
+
+No
+
+Commissioning Service-based
+
+/ Rapid growth; TechCrunch
+
+"Switzerland" provider
+
+Experimental support, please view the build logs for errors. Generated by LATExml
+
+Instructions for reporting errors We are continuing to improve HTML versions of papers, and your feedback helps enhance accessibility and mobile support. To report errors in the HTML that will help us improve conversion and rendering, choose any of the methods listed below: Click the "Report Issue" ( ) button, located in the page header. Tip: You can select the relevant text first, to include it in your report. Our team has already identified the following issues. We appreciate your time reviewing and reporting rendering errors we may not have found yet. Your efforts will help us improve the HTML versions for all readers, because disability should not be a barrier to accessing research. Thank you for your continued support in championing open access for all. Have a free development cycle? Help support accessibility at arXiv! Our collaborators at LaTeXML maintain a list of packages that need conversion, and welcome developer contributions.

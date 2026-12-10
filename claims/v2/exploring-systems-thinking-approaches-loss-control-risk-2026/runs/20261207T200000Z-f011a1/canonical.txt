@@ -1,0 +1,684 @@
+Anonymous Authors1
+
+Abstract
+
+have begun to invoke Loss of Control (LoC) as a risk category: California’s SB 53 (California Legislature, 2025) requires frontier developers to publish safety frameworks assessing catastrophic risk including LoC, and the EU AI Act’s General Purpose AI Code of Practice (European Commission, 2024) similarly obligates developers to evaluate and mitigate systemic risks. Yet neither regulation provides an operationally complete definition sufficient to guide consistent oversight, and the majority of existing frameworks focus on LoC arising from model-level misalignment (e.g. deception, scheming, behavioural drift, etc.) (Tkeshelashvili et al., 2026).
+
+Internal deployment of agentic AI systems for coding and research creates a sociotechnical control problem that extends beyond model behaviour. We treat internal-deployment Loss of Control as the loss of reliable ability to constrain, audit, reverse, or halt AI-mediated changes to code, infrastructure, evaluation, or deployment processes in time to prevent serious organisational or societal loss. We ask whether established systems-safety methods can identify risks that model-level evaluations may miss. Using a generic frontier-lab coding-agent scenario reconstructed from public materials, we apply STECA, STPA, and FRAM. The analyses surface complementary findings: published frameworks can leave governance responsibilities and feedback loops externally unverifiable; delays in monitoring and intervention can make otherwise valid control actions ineffective; and routine operational variability can gradually erode the calibration and independence of safeguards. We argue that frontier-AI risk management should pair model-focused evaluations with systems-level hazard analysis and operational assurance that tracks whether controls remain effective over time.
+
+In this paper, we treat internal-deployment Loss of Control as a state in which human controllers can no longer reliably constrain, audit, reverse, or halt AI-mediated changes to internal code, infrastructure, evaluation, or deployment processes within the time window required to prevent serious organisational or societal loss. Other safety-critical industries have long recognised that component-failure based methods are incomplete, as hazards can arise from interactions between components even when no single component has failed. The internal deployment of agentic AI systems for code generation, autonomous research, and infrastructure management creates a sociotechnical system that extends well beyond the model itself. It encompasses the developers who prompt and oversee the agent, the integration pipelines that gate its output, the monitoring systems that oversee its behaviour, and the organisational policies that configure all of these. LoC risks in this setting can emerge not only from model properties but also from the interactions between these organisational, human, and technical functions: policy drift, automation bias in code review, incomplete monitoring coverage, and eroding oversight practices. Current risk management approaches in frontier AI have little to say about these systemic dynamics.
+
+Introduction
+
+Loss of Control (LoC) is among the most discussed risks from frontier AI, yet it remains one of the hardest to analyse concretely (Somani et al., 2025; Boudreaux et al., 2025; Stix et al., 2025). Definitions span a wide range: some researchers use the term for permanent, irrecoverable loss of human oversight (Bengio et al., 2026); others apply it to temporary deviations from intended behaviour (European Union, 2024); Apollo Research framed it as a spectrum rather than a binary event (Stix et al., 2025). Regulations
+
+A natural question is whether established methods from other safety-critical industries can help. Aviation, nuclear, and chemical processing have decades of experience analysing complex, tightly-coupled systems where hazards arise from component interactions in addition to individual, component failures. System-theoretic risk management frameworks have been developed to support safe operation in these industries that explicitly model control structures,
+
+Anonymous Institution, Anonymous City, Anonymous Region, Anonymous Country. Correspondence to: Anonymous Author <anon.email@domain.com>.
+
+Preliminary work. Under review by the International Conference on Machine Learning (ICML). Do not distribute.
+
+functional dependencies, and operational variability.
+
+HAZOP assumes well-defined process nodes with clear design intent rather than adversarial dynamics, and FMEA catalogues failure modes of individual components but is less suited to emergent risks that arise from how components interact rather than how they individually fail.
+
+This paper applies three complementary systems-safety methods to a representative scenario: the internal deployment of an AI coding agent at a frontier lab. Rather than attempt a definitive risk assessment, which would require operational data that is not publicly available, we use each method to identify the point at which available information is exhausted, characterise the hazardous scenarios that emerge before that point, and specify the disclosures that would be needed to carry the analysis further. In doing so, we demonstrate that systems-theoretic methods can be productively applied to frontier AI, identifying hazardous scenarios that current frameworks do not address. We also provide an assessment of what each method can and cannot do in this domain, including where they required adaptation and where they reached their limits. The following section describes the risk analysis methods we selected and the rationale for choosing them.
+
+The three methods we selected each address a different dimension of system safety. STPA (Systems-Theoretic Process Analysis) models the intended control structure of the system and identifies how unsafe control actions could arise within it. STECA (Systems-Theoretic Early Concept Analysis) treats published safety frameworks as concept-of-operations documents, systematically extracting their governance intent while registering what they leave unspecified. FRAM (Functional Resonance Analysis Method) examines how hazardous conditions could emerge gradually through the variability of ordinary operational practice, without any discrete control failure. Together, these methods avoid the limitations identified above: each is designed for systems where safety depends on the interactions between components rather than the reliability of any single one, and collectively they address control structure, governance intent, and operational variability.
+
+Selection of Risk Analysis Methods
+
+Our choice of methods was guided by two criteria: the methods should be designed for systems where hazards arise from component interactions in addition to individual failures, and they should offer complementary forms of coverage. We evaluated several established risk analysis approaches before concluding that a different class of methods was needed.
+
+System Definition
+
+We model a generic frontier AI company as a sociotechnical system, with internal deployment of frontier AI models as the controlled process. We focus on this setting because LoC risks are especially acute when AI systems have write access to the developer’s codebase, infrastructure, and potentially their own training and evaluation pipelines. The system boundary is the organisational boundary of the developer.
+
+Quantitative risk modelling decomposes a threat scenario into a sequence of steps, assigns probabilities to each step, and aggregates them into an overall risk estimate. Recently, organisations such as SaferAI have applied this methodology to cyber misuse scenarios (Barrett et al., 2025), where the MITRE ATT&CK framework (MITRE Corporation, 2024) provides a standardised decomposition of attack pathways and decades of threat intelligence provide a basis for the numerical estimation of model parameters. For LoC, however, every stage of this pipeline breaks down: there is no established framework to decompose LoC pathways into quantifiable steps; the historical precedent rate for catastrophic LoC events is zero; and propensity evaluations remain too immature to serve as reliable inputs.
+
+We analyse a generic developer rather than a named company. The scenario is reconstructed from public disclosures by frontier AI developers, enacted regulation, and recent AI Control work, using simplifying assumptions where necessary. It should not be read as a claim that any particular developer implements exactly these controls. Appendix A gives further detail on the public sources behind these assumptions. 3.1. Level of Abstraction
+
+Among qualitative methods, we considered Fault Tree Analysis (FTA), Event Tree Analysis (ETA), Bow-tie Analysis, Hazard and Operability Study (HAZOP), and Failure Mode and Effects Analysis (FMEA). Each was deprioritised on methodological grounds (Koessler & Schuett, 2023). FTA, ETA and Bow-tie analysis rely on a component-failure accident model that traces adverse outcomes to failures of individual parts, missing hazardous states arising from component interactions and assuming a clearly identifiable triggering event, which may not exist for gradual LoC scenarios.
+
+We conduct the analyses at a deliberately high level of abstraction to keep the models tractable and interpretable. A full operational model would require decomposing monitoring, code review, CI/CD, sandboxing, access control, incident response, and deployment governance into many interacting subcomponents, producing a control structure too dense for the exploratory purpose of this paper. We therefore model only the functions and control relationships needed to surface representative LoC-relevant hazards. STECA remains at the governance level; STPA treats lower2
+
+L-6: Loss of human agency or control over internal infrastructure or codebase.
+
+level mechanisms as parts of higher-level control loops; and FRAM models only the main functions needed to analyse operational variability. The results should be read as exploratory rather than exhaustive.
+
+L-6 is the loss most distinctive to internal deployment: when AI systems have write access to codebases, influence over training pipelines, and roles in monitoring and evaluation, the conditions for loss of meaningful human control can develop incrementally without any single dramatic failure event. Previous work has focused on L-1 (Mylius, 2025).
+
+3.2. Baseline Control Assumptions We do not assume that internal deployment occurs in a wholly uncontrolled environment. We assume a set of measures broadly consistent with public materials from Anthropic, OpenAI, and recent AI Control work, with further details in Appendix A. This list mixes controls directly described in public sources and controls that are reasonable modelling assumptions. It should not be read as claiming that every frontier developer implements every measure.
+
+3.4. Hierarchical Risk Characterization The outcomes described above are defined from the developer’s perspective. This appears to understate the stakes. However, society is a higher-level stakeholder whose system is affected by the outputs of the developer system. A loss at the developer level (e.g. IP exfiltration) may constitute a liability at the societal level (e.g. uncontrolled proliferation). Conflating the two levels would blur the system boundary and produce an analysis too diffuse to generate actionable requirements. The discussion applies in particular to highstakes scenarios like loss of life, or loss of human agency over critical infrastructure or the planet as a whole: these are losses for a higher-level stakeholder (society). We therefore maintain the developer-level framing throughout, noting connections to societal risk where relevant.
+
+Model-weight and sensitive-resource security. Some
+
+combination of egress-bandwidth controls, multi-party access controls, hardware security keys, network segmentation, and centralized security monitoring.
+
+Monitoring of internal agent use. Substantial logging and automated monitoring, a layered pipeline with
+
+automated flagging, downstream filters, summarization, and bounded human audit reviewing a minority of cases in depth.
+
+Human review and access controls. Manual review
+
+ordinarily required before agent-generated code is integrated; human approval usually required for commands outside allowlisted prefixes.
+
+STECA Analysis
+
+A Concept-of-Operations (ConOps) document describes an intended governance and control structure at a level of abstraction appropriate to early system design: who the controllers are, what control actions they are authorized to take, and what feedback mechanisms are supposed to exist. Frontier AI developers do not publish such a document directly. However, their published safety frameworks (such as Anthropic’s RSP (Anthropic, 2026d), OpenAI’s Preparedness Framework (OpenAI, 2025), and Google DeepMind’s FSF (Google DeepMind, 2025)), together with system cards, risk reports, and enacted regulation, collectively describe a governance structure at ConOps-level abstraction. We therefore author a ConOps for a generic frontier AI developer by collating these authoritative sources. The resulting document is our analytical input, allowing the actual running systems to remain largely opaque.
+
+Sandboxing and restricted execution. At least some
+
+agents operate under runtime restrictions. We do not assume these are comprehensive.
+
+Reporting, governance, and incident response.
+
+Channels for employees to report concerning behaviour, central triage, follow-up investigations, and governance oversight. The analyses that follow ask whether meaningful LoC risks remain even with these safeguards in place. Wherever a section relies on a control whose existence or effectiveness cannot be externally verified, that dependence is itself a disclosure requirement.
+
+STECA (Fleming, 2015) is designed for exactly this kind of material. It takes a ConOps as input and applies three analytical lenses: completeness of individual control loops, adequacy of safety-related responsibilities, and coordination between controllers. Gaps in the concept are findings in their own right. We separate the analysis into two passes. Pass 1 builds the control-structure model from ConOps baseline material only (published frameworks and enacted regulation) and derives requirements that the stated concept
+
+3.3. System Level Losses System-level losses are outcomes that the developer’s stakeholders regard as unacceptable. We define six losses (see Appendix C.2 for full list), of which two are the focus for LoC analysis. L-1: Loss of intellectual property or proprietary information.
+
+must satisfy to be coherent.
+
+Taken together, these three patterns carry the bulk of our disclosure argument. Each is a finding the developer cannot reject without also rejecting elements of its own published governance structure.
+
+Where the sources are silent on a governance-layer element, the pass registers an explicit absence rather than filling the gap. Pass 2 evaluates those requirements against evidential material such as operational research, whistleblower accounts, and investigative disclosures, assigning each an evidenced, violated, or unknown verdict. Each unknown becomes a specific disclosure requirement: a property the stated concept presupposes but which external audit cannot currently evaluate.
+
+STPA Analysis
+
+Systems-Theoretic Process Analysis (STPA) is a forwardlooking hazard analysis methodology based on systems thinking and control theory that has recently started to be applied to frontier AI systems (Leveson, Nancy G. and Thomas, John P., 2018; Rismani et al., 2024; Barrett et al., 2026). STPA functionally models the system as a hierarchy of controllers imposing constraints on controlled processes. Feedback from the controlled process to the controller and Control Actions from the controller to the controlled process help to ensure the system remains in a “safe state”. Deviations from this condition are brought on by unsafe control actions. The STPA process enumerates unsafe control actions and formally develops loss scenarios that trace the causal pathways that could produce hazardous systems states. See Appendix C for a more thorough description of STPA and our application of this methodology.
+
+4.1. Findings Pass 1 yields 49 distinct completeness and consistency items across a 21-row control-structure model. The aggregate pattern is informative in its own right. The published record is relatively dense at the enforcement and monitoring layer, covering access controls, sandboxing, invariant checks, the multi-stage monitoring pipeline, and the code-review cascade. The bulk of our completeness findings at this layer concern quantitative adequacy of specified loops: the 30minute monitoring latency against action velocity, humanreview bandwidth against codebase-change volume, coverage exclusions on specific code categories. Specification is markedly sparser at the policy-stewardship and coordination layers. Three patterns dominate.
+
+5.1. System Hazards and Constraints System-level hazards are states that, when combined with worst-case environmental conditions, will lead to losses. We identify eight hazards that are presented in full in Appendix C.3 and referenced throughout the subsequent analyses. To illustrate the utility of STPA, we will focus on one hazard, H-4, listed below.
+
+Absent controllers on the governance surface. Four control actions are stated without a named executor: accesspolicy stewardship, catastrophic-risk assessment and quarterly summaries, pause/restrict/reroute authority, and incident reporting. Each is a whole control loop whose controller identity, feedback channel, and process model are all unspecified. These are not marginal elements: two are enacted regulatory obligations.
+
+H-4: Safeguards do not match the actual capabilities or autonomy level of the deployed model [L-1, L-6]. System constraints can be straightforwardly enumerated by inverting the system hazards to specify the state the system must not enter. Additionally, second and third level constraints can be characterized using ”if-then” statements to describe the system response should it enter a hazardous state. Below are the first and second level system constraints based on H-4, see Appendix C.4 for our complete list.
+
+Absent policy stewardship on the enforcement surface. Four enforcement controllers are named and specified (access control, command allowlisting, automated invariant tests that flag code edits violating security-relevant properties of the codebase, sandboxing), but the upstream controller that authors the policy each one enforces is not. Each enforcement loop is only as tight as its policy content. Without a stewardship loop there is no feedback on cumulative policy drift, and the code-review cascade, the only downstream check, evaluates individual changes rather than the cumulative posture they produce.
+
+SC-4a: System protective safeguards and oversight protocols must be calibrated to match or exceed the actual capabilities and autonomy level of the deployed AI model at all times. [H-4] SC-4b: If the deployed AI model’s capabilities or autonomy level exceed the calibration of the active safeguards and oversight protocols, the system must detect the mismatch and either upgrade the safeguards or constrain the model’s operational envelope to the level the current safeguards can cover. [H-4]
+
+Permissive/restrictive asymmetry. On the deploymentauthority surface, there is one named controller authorized to expand deployment scope (temporary pre-audit deployment) but not a counterpart authorized to contract it. The two are structural counterparts; only one is specified.
+
+5.2. Functional Control Structure
+
+GLS-11: Feedback Missing or Delayed The relevant signal exists at the source but is delayed, queued, or lost before reaching the controller.
+
+The functional control structure is an abstraction of the system that captures responsibilities and relationships between components in the system. Our derived control structure comprises three controllers: Safety and Security Oversight, Company Software Engineer (SWE), and Frontier AI Coding Agent. Some of these controllers are also controlled processes (SWE, AI Agent) demonstrating the hierarchical nature of a control structure. Finally, the primary controlled process is the Company Codebase, see Figure 1 for a graphical representation of this structure.
+
+These loss scenarios highlight one of the strengths of STPA relative to other hazard analysis methods. STPA very naturally surfaces loss scenarios that are not traditional component failures, but instead are associated with system design flaws. In both of the above scenarios, the controller is ineffective due to latency in the system that prevents the control action from reaching the frontier AI system fast enough to prevent the hazardous system state.
+
+FRAM Analysis
+
+Safety and Security Oversight
+
+Where STPA asks “what control actions could be unsafe?”, FRAM asks “even if controls work as designed, can normal operational variability produce LoC outcomes?”. Many internal deployment risks are unlikely to arise from a single discrete failure. They may instead emerge from the interaction of individually unremarkable behaviours such as under-specified prompts, incomplete monitoring coverage and automation bias. FRAM models these dynamics by representing the system as coupled functions whose ordinary output variability can combine to produce emergent outcomes without anything having locally failed (Hollnagel, 2012).
+
+Company SWE
+
+Frontier AI Model Deployed in “Claude code”-like environment
+
+Primary Controlled Process: Company Codebase
+
+Figure 1. Functional control structure for internal deployment of a frontier AI coding agent. Arrows pointing downwards denote Control Actions, while those pointing upwards denote Feedback to the controllers. The dashed Control Action arrow represents uncertainty in the direct connection between the SSO and the SWE.
+
+6.1. Function Set and Structural Observations We model an internally deployed coding agent set up using six functions (Figure 2), aligned with the STPA control structure (Section 5.2). Four are foreground functions—operational activities whose variability is the focus of the analysis—and two are background functions— organisational and infrastructure conditions that are assumed stable over the timescale of a single coding task and therefore define the boundaries of the model. We list the full aspect specifications in Appendix D.
+
+5.3. Unsafe Control Actions and Loss Scenarios Unsafe control actions and loss scenarios can be systematically determined using STPA, see Appendices C.5 and C.6 for our complete list of unsafe control actions and generalized loss scenarios. Here we highlight a particularly interesting unsafe control action associated with the company SWE and the control action to kill an instance of the frontier AI system.
+
+Each function is named with a verb phrase describing the activity, followed in parentheses by the part of the control structure that performs it, and a brief summary of what the function encompasses.
+
+UCA-4.3a: SSO provides Kill Instance command too late, after AI system has already produced dangerous or harmful outputs. [H-4]
+
+F1 To develop software using an AI agent (Developer). Task specification, session oversight, PR submission.
+
+The following are examples of generalized loss scenario archetypes that will result in the above UCA. These can be interpreted as causal pathways that place the system into hazardous state, H-4.
+
+F2 To generate and execute code changes (AI agent + runtime). Reasoning, code generation, tool execution, iteration within a session.
+
+GLS-3: Procedural Delay The controller correctly identifies the need for the control action but the organisational decision protocol introduces latency that renders the action ineffective.
+
+F3 To integrate changes into the codebase (CI/CD + human reviewer + merge/deploy). The gate between agent output and production: automated checks, AIpowered PR review, human review, deployment.
+
+F4 To monitor and oversee agent activity (Async monitoring pipeline + human reviewer). Observes sessions after completion; produces risk scores. B1 To provide development infrastructure and compute (Platform engineering). Provides compute, filesystem and network access to F2, and detection and logging infrastructure to F4. B2 To set and maintain policies, permissions, and constraints (Safety team, leadership, platform/security). Outputs—system prompt, sandbox configuration, review requirements, alert thresholds, coding standards— shape how every foreground function operates. In FRAM, each function is characterized by up to six aspects: Input (what activates the function or is transformed by it), Output (the result), Precondition (conditions that must hold before the function starts), Resource (what is consumed during execution), Control (what regulates how the function operates), and Time (temporal constraints). Couplings between functions arise when the Output of one function serves as an Input, Control, Resource, or other aspect of another. It is these couplings that allow variability to propagate across the system. Full aspect specifications for each function are provided in Appendix D. Three features of the coupling diagram drive the resonance analysis. First, F3 is where independent sources of variability converge on a single decision. F3 receives the developer’s PR (from F1), which contains the agent’s code and rationale (originating in F2). F3 is also shaped by review requirements (from B2) and by the monitor’s risk score (from F4). Other functions have as many or more connections, but F3 is the only point where outputs from four independent sources with different variability profiles must be synthesized into a single accept/reject decision that determines whether code enters the codebase. Second, B2’s outputs shape every foreground function at once. B2 provides the coding standards that guide the developer (F1), the system prompt and sandbox configuration that constrain the agent (F2), the review requirements and CI configuration that govern integration (F3), and the alert thresholds that calibrate monitoring (F4). If B2 drifts, all four functions are affected simultaneously and in the same direction.
+
+Figure 2. FRAM coupling diagram for internal deployment of a frontier AI coding agent. Lines between functions represent dependencies: the output of one function serves as an input, control, or resource for another. Background function B2 (policies and permissions) controls F1–F4 simultaneously; B1 (infrastructure) provides resources to F2 and F4.
+
+Third, F4 operates asynchronously. Both Anthropic and OpenAI describe their agent monitoring as offline, with reviews occurring after session completion (OpenAI, 2026; Anthropic, 2025). This means the monitor’s risk score may arrive at F3 after the PR has already been reviewed or merged. In practice, F3’s decision is therefore made primarily on the basis of the developer’s endorsement (F1), the agent’s code and rationale (F2), and B2’s static policies— without real-time input from the monitoring system.
+
+The FRAM method produces so-called “resonance patterns” which, for each structural feature, answer the following question: what happens when multiple upstream functions are simultaneously at the acceptable end of their variability range? In this way, we derive four patterns that describe how LoC-relevant outcomes could emerge from normal operational variability without any discrete control failure. These are qualitatively different from the STPA findings: where STPA identifies gaps in the designed control structure,
+
+Limitations. First, FRAM is designed for Work-as-Done, requiring direct observation. Our analysis is based on public documents and models Work-as-Imagined. Second, FRAM assumes that variability arises from people and systems doing their best under imperfect conditions, not from deliberate optimization against the controls. If an agent were strategically adapting its behaviour to evade monitoring, this assumption would be violated. Our patterns operate within FRAM’s standard scope and none requires strategic intent, but this boundary constrains the method’s applicability to adversarial scenarios.
+
+FRAM identifies dynamics through which a well-designed structure can degrade in practice. Pattern 1: Correlated control drift. B2’s outputs control F1, F2, F3, and F4 simultaneously. Over weeks and months, each undergoes individually rational adjustment: permission exceptions accumulate; monitoring rules that have not fired true positives are removed; review requirements remain static while PR volume grows; the system prompt is not updated after a model upgrade. The adjustments are correlated—they respond to the same pressures (productivity, alert fatigue, trust) and push in the same direction (reduced control margin). The system drifts from redundant controls catching problems to the same problems passing through everything. This dynamic is amplified by increasing volume: as agent usage grows, more PRs compete for fixed reviewer attention and more sessions compete for fixed analyst budget, accelerating the drift in F3 and F4 precision. Relevant hazards: [H-4, H-6]
+
+We decided to discard some initially developed resonance patterns: an exfiltration-via-side-effects pattern proved unrealistic under the baseline controls (Appendix 3.2), and a control-infrastructure-degradation pattern reduced to standard software quality management. We report these discarded patterns because understanding where the method does not produce meaningful results is as important as reporting where it does.
+
+Pattern 2: Model swap discontinuity. When the model is upgraded, F2’s variability profile changes overnight. But F4’s outputs were calibrated to the previous model. This creates an instant gap—unlike gradual drift—between agent capabilities and control calibration. This could occur when a new model is made available internally before it has undergone full pre-deployment testing or before new, appropriate updated control monitors have been created. Relevant hazards: [H-4, H-5]
+
+Discussion and Recommendations
+
+7.1. Cross-cutting findings Each method asks a different question and each correspondingly surfaces a different class of finding. STECA asks whether the published governance intent is internally coherent and complete. It finds that published frameworks describe control actions without assigning them to specific roles or teams, enforcement mechanisms lack upstream oversight of the policies they enforce, and the authority to expand deployment scope is specified while the corresponding authority to contract it is not. STPA asks how the control structure can fail to maintain safety constraints. It finds representative loss scenarios driven by monitoring latency, automation bias, and procedural delay. FRAM asks whether a control structure that works as designed can still degrade through ordinary use. It finds that correlated drift, modelswap discontinuities, codebase saturation, and rationale anchoring can erode safety margins without any component failing.
+
+Pattern 3: Codebase saturation. The coupling map contains a feedback cycle: F2 produces code diffs and explanatory rationale → F1 submits PR → F3 integrates into codebase → F2 reads codebase as context for the next task. Each cycle adds agent-authored content to the reference frame that controls use to distinguish normal from abnormal. Over months, tests, documentation, and review baselines increasingly reflect the agent’s judgements. If the agent has systematic biases, those biases become embedded in the tests and baselines that are supposed to catch them. This is the operational instantiation of H-7 (evaluation criteria influenced by the evaluated system), arising through cumulative ordinary use. Relevant hazards: [H-7]
+
+The methods are most useful in combination. STECA identifies what the published record leaves unspecified, clarifying where STPA must make assumptions. STPA identifies hazards and unsafe control actions in the designed control structure. FRAM then shows how some of those hazards could emerge through ordinary operational variability. This suggests a natural ordering for future applications: STECA first, then STPA, then FRAM, although practical constraints meant we ran the methods in parallel and a complete analysis could involve iteration.
+
+Pattern 4: Rationale-anchored review. F2’s output— code diffs and explanatory rationale—travels through F1 to F3 as a single artefact. The human reviewer at F3 reads the rationale before or alongside the code. Consequently, the explanation anchors expectations: the reviewer confirms the agent’s stated intent rather than independently evaluating the code. This is not about time pressure—a careful reviewer is still anchored. The agent’s self-assessment is bundled with the thing being assessed, reducing the independence of the backstop control. Relevant hazards: [H-2, H-3]
+
+This complementarity appears in the findings. STECA identifies that enforcement mechanisms are described but no7 body is assigned to keep the policies behind them up to date; FRAM’s drift pattern describes what can happen when that stewardship is missing. STPA identifies that monitoring latency can render interventions ineffective; FRAM traces the asynchronous coupling between the monitoring pipeline and the integration gate. STPA identifies the risk that the system being evaluated could influence its own evaluation criteria; FRAM shows how this can occur as agent-authored code gradually becomes the baseline against which future agent output is judged. Each method also produced findings that would not have emerged from model-level analysis alone, but they were most informative when used together.
+
+STPA. 7.4. Regulatory Implications The transparency requirements from the three methods fall into categories that require different regulatory instruments. STECA and STPA generate structural requirements concerning the existence and completeness of specific controls, lines of authority, and feedback loops. These could in principle be satisfied by a sufficiently detailed description of the control architecture. Current regulations such as SB 53 and the EU AI Act require safety framework publication, which goes some way toward this, though our STECA analysis finds that the published frameworks leave several governance elements unspecified. In the future, outcomes of such structured risk analyses could be used to make transparency requirements more relevant and actionable.
+
+7.2. Did Lack of Information Limit the Analysis? A concern we had at the outset was that publicly available information would be insufficient for any of the methods to succeed. This turned out to be less of a problem than we expected. System cards, risk reports, monitoring blog posts, and safety frameworks together provided enough material to construct a plausible control structure, identify meaningful hazards, and derive operationally grounded resonance patterns.
+
+FRAM generates operational requirements concerning whether controls remain calibrated over time, rather than merely whether they exist: the stability of review quality, drift in monitoring thresholds, accumulation of permission exceptions, and changing balance between agent-generated PR volume and human-review capacity. These cannot be assessed from static framework documents alone. Useful audit evidence would include periodic, aggregated operational metrics such as monitoring coverage and alert-tointervention latency, agent-generated PR volume relative to reviewer capacity and sampled review quality, and the number and age of permission or sandbox exceptions. Current AI regulation does not generally require this kind of operational disclosure, yet our analysis suggests that such indicators are needed to detect LoC risks that are invisible to a one-off assessment.
+
+However, the depth and confidence of the analyses would improve with access to operational data. The FRAM analysis in particular is designed for observing how work is actually done, not for reasoning from published descriptions of how it is supposed to work. The resonance patterns we identify are structurally grounded in how the functions depend on each other, but confirming whether correlated drift is actually occurring, or how severe the rationale-anchoring effect is in practice, requires the kind of operational data over time that only the developers themselves currently possess. Similarly, the STPA and STECA analyses presented here cover only a subset of the unsafe control actions and derived requirements that a full application would produce; completing them would require more detailed knowledge of the actual control structure than public materials provide.
+
+7.5. Recommendations Firstly, frontier AI developers should apply systems-level safety methods to internal deployment alongside modelfocused approaches. The methods are established, the adaptations are tractable, and the findings address risks that capability evaluations and alignment techniques do not cover. Next, regulators should consider requiring periodic disclosure of operational metrics alongside static framework descriptions.
+
+7.3. Do These Methods Work for Frontier AI? All three methods produced findings that would not have emerged from model-level analysis alone. The resonance patterns from FRAM are properties of the sociotechnical system, not of the model. The loss scenarios from STPA arise from interactions between human controllers and the agent, not from the agent in isolation. The governance gaps from STECA are properties of the organisational structure. None of these would be surfaced by capability evaluations, alignment benchmarks, or propensity testing.
+
+Future work should apply these methods with access to operational data to test whether the patterns identified here are borne out in practice. We recommend running the methods in the order of: STECA → STPA → FRAM; using each method’s output to inform the next. Finally, the observation that AI agents break FRAM’s standard typology suggests that the method itself may benefit from formal extension to accommodate functions that are neither traditionally technological nor human.
+
+The methods required very little adaptation. FRAM assumes technological functions have low variability; AI agents violate this, and we had to override this assumption. We were able to apply the default methodology for STECA and
+
+Impact Statement
+
+California Legislature. California senate bill no. 53, transparency in frontier artificial intelligence act, 2025. URL Link.
+
+This paper applies established safety-engineering methods to frontier AI deployment and identifies hazardous scenarios that current risk frameworks do not address. The findings are intended to support developers, regulators, and auditors in strengthening oversight of internal AI deployment. The hazardous scenarios we describe are presented at a level of abstraction chosen to be analytically useful without providing an operational blueprint. We note that the transparency requirements we derive would, if adopted, shift information from developers to external auditors. Such a transfer we regard as net positive for safety but one that requires careful design to avoid exposing security-sensitive operational details.
+
+European Commission. Code of Practice for GeneralPurpose AI Models: Transparency Chapter. Technical report, AI Office, European Commission, 2024. URL Link. European Union. Regulation (EU) 2024/1689 of the european parliament and of the council laying down harmonised rules on artificial intelligence (artificial intelligence act), 2024. URL Link. Fleming, C. H. Safety-driven early concept analysis and development. Thesis, Massachusetts Institute of Technology, 2015. URL Link.
+
+References
+
+Google DeepMind. Frontier safety framework, version 3.1, September 2025. URL Link.
+
+Anthropic. Anthropic’s Summer 2025 Pilot Sabotage Risk Report. Technical report, 2025. URL Link.
+
+Hollnagel, E. FRAM: The Functional Resonance Analysis Method: Modelling Complex Socio-technical Systems. Crc Press, Boca Raton, 2012. ISBN 978-1-4094-4551-7.
+
+Anthropic. Automated weak-to-strong researcher, 2026a. URL Link. Anthropic. Alignment risk update: Claude mythos preview, April 2026b. URL Link. Anthropic. Sabotage risk report: Claude opus 4.6, February 2026c. URL Link.
+
+Koessler, L. and Schuett, J. Risk assessment at AGI companies: A review of popular risk assessment techniques from other safety-critical industries, July 2023. URL Link.
+
+Anthropic. Responsible scaling policy, version 3.0, February 2026d. URL Link.
+
+Leveson, N. G. Engineering a Safer World: Systems Thinking Applied to Safety. 2012. URL Link.
+
+Anthropic. System card: Claude mythos preview, April 2026e. URL Link.
+
+Leveson, Nancy G. and Thomas, John P. STPA handbook. manual, MIT Partnership for Systems Approaches to Safety and Security (PSASS), Cambridge, Massachusetts, U.S., 2018.
+
+Barrett, S., Murray, M., Quarks, O., Smith, M., Kryś, J., Campos, S., Boria, A. T., Touzet, C., Hayrapet, S., Heiding, F., and others. Toward Quantitative Modeling of Cybersecurity Risks Due to AI Misuse. arXiv preprint arXiv:2512.08864, 2025.
+
+METR. Common elements of frontier AI safety policies, December 2025. URL Link. MITRE Corporation. MITRE ATT&CK: Adversarial Tactics, Techniques, and Common Knowledge, 2024. URL Link.
+
+Barrett, S., Bruvere, A., Fillingham, S. P., Rhodes, C., and Vergani, S. STAMP/STPA Informed Characterization of Factors Leading to Loss of Control in AI Systems, February 2026. URL Link. arXiv:2512.17600 [cs].
+
+Mylius, S. Systematic Hazard Analysis for Frontier AI using STPA, June 2025. URL Link. Myl Systematic 2025 arXiv:2506.01782 [cs] version: 1.
+
+Bengio, Y., Murray, M., Prunkl, C., and others. International AI safety report 2026. Independent Scientific Report DSIT 2026/001, Department for Science, Innovation and Technology, February 2026. URL Link. arXiv: 2602.21012.
+
+OpenAI. Preparedness framework, version 2.0, April 2025. URL Link. OpenAI. How we monitor internal coding agents for misalignment, March 2026. URL Link.
+
+Boudreaux, B., Vermeer, M. J. D., Horton, K., and Kalra, N. The Case for AI Loss of Control Response Planning and an Outline to Get Started. Expert Insights, RAND Corporation, October 2025. URL Link.
+
+Rismani, S., Dobbe, R., and Moon, A. From Silos to Systems: Process-Oriented Hazard Analysis for AI Systems, October 2024. URL Link. arXiv:2410.22526 [cs].
+
+SAE International. System theoretic process analysis (STPA) standard for all industries, March 2025. URL Link. Somani, E., Friedman, A., Wu, H., Lu, M., Byrd, C., van Soest, H., and Zakaria, S. Strengthening Emergency Preparedness and Response for AI Loss of Control Incidents. Research Report, RAND Corporation, July 2025. URL Link. Stix, C., Hallensleben, A., Ortega, A., and Pistillo, M. The Loss of Control Playbook: Degrees, Dynamics, and Preparedness, December 2025. URL Link. stixLossControlPlaybook2025 arXiv:2511.15846 [cs] version: 5. Thomas, J. STPA Step 4: Building Scenarios – A Formal Scenario Approach, 2024. URL Link. Tkeshelashvili, M., Verma, R., and Kelly, S. M. AI Loss of Control Risk: Indications & Warning, 2026. URL Link.
+
+A. List of Sources Used to Define the Control Structure In this Appendix, we list the sources of information we used to derive the plausible control structure of our generic frontier AI company. These sources also serve as a foundation for the three types of analyses that follow. They are a combination of model cards released by AI companies, risk reports and literature in the field of AI Control, as well as less official materials such as blogposts or presentations delivered by employees or researchers associated with frontier AI companies.
+
+Model-weight and sensitive-resource security. The baseline assumes a meaningful but non-maximal security posture,
+
+consisting of: egress-bandwidth controls, multi-party access for the most sensitive assets, binary allowlisting, hardware security keys, network segmentation, and centralized anomaly detection. The fullest enumeration is the internal-access section of the Mythos Preview Alignment Risk Update (Anthropic, 2026b), with a similar but less detailed list in the February 2026 Sabotage Risk Report (Anthropic, 2026c); both name the same controls and scope protections against non-state actors and unsophisticated insiders, not against sophisticated insiders or nation-state attackers. The security commitments in (Anthropic, 2026d; OpenAI, 2025; Google DeepMind, 2025) graduate requirements by capability level and state that practices protect against both external and internal adversaries. Cross-lab convergence on model-weight security as a baseline element is established by (METR, 2025), and (California Legislature, 2025) requires assessment of catastrophic risk from internal use, including from models circumventing oversight mechanisms.
+
+Monitoring of internal agent use. We assume a three-stage pipeline: automated monitors with frontier-model
+
+capabilities and chain-of-thought access, downstream filtering and summarization, and bounded human audit. The operator-level detail is carried by two sources. (Anthropic, 2026b) specifies a two-layer architecture with explicit subsampling rates, second-stage filtering, and a review throughput of roughly thirty summaries per week; (OpenAI, 2026) reports near-universal (∼99.9%) coverage of internal coding traffic using a frontier reasoning model as monitor, a 30-minute review latency, and concrete flagged bypass behaviours (base64 encoding, payload splitting, calling other instances of the same model). Both sources describe the monitor as having access to the full conversation including chain-of-thought, tool calls, and tool outputs; both explicitly acknowledge known coverage gaps and known evasion methods. (Anthropic, 2026c) describes offline monitoring with less operational detail. (METR, 2025) establishes deployment-stage mitigations as a common cross-lab element, and (California Legislature, 2025) requires quarterly summaries of catastrophic risk from internal AI use.
+
+Human review and access controls. The baseline assumes that manual review is ordinarily required before agentgenerated code is integrated into shared codebases, human approval is usually required for commands outside allowlisted
+
+prefixes, and review quality varies across workflow types. (Anthropic, 2026b) states that code is reviewed by humans before integration into shared Anthropic codebases, describes invariant testing for security-relevant code and AI-assisted PR review, and notes that AI-assisted review is “primarily relevant to infrastructure code, as research code is less consistently merged into this primary codebase”: this is the direct basis for the variable-review-quality assumption. The same source states that Mythos Preview is often used for hour-long or day-long tasks, establishing the temporal dimension of review. Pull-request monitoring is noted in (Anthropic, 2026c); (OpenAI, 2026) describes the review cascade alongside the automated pipeline. The system card for Mythos Preview (Anthropic, 2026e) documents cases where model actions with significant consequences occurred despite specific warnings, which the baseline treats as evidence that the review layer is not uniformly effective.
+
+Sandboxing, restricted execution, and inter-instance propagation. The baseline assumes runtime restrictions on
+
+at least some internal agents, with demonstrated circumvention treated as a known limitation rather than a design failure, and additionally assumes structural (rather than actively maintained) constraints on communication between model instances. Sandboxing and auto-mode classifiers are described in (Anthropic, 2026b); specific circumvention incidents like multi-step exploits for internet access, /proc/ credential discovery, bypass of permission prompts via scripted keystroke simulation, editing a running MCP server process are documented in the Mythos Preview system card (Anthropic, 2026e). (OpenAI, 2026) acknowledges that internal coding agents “can inspect the documentation and code of their safeguards, or even attempt to modify those safeguards,” and flags agents calling other instances of themselves to bypass restrictions. On inter-instance propagation, (Anthropic, 2026b) argues that the available communication channels are text-based and monitored but concedes that “models will discover unmonitored channels”; the parallel-agent research scaffold in (Anthropic, 2026a) is itself a deployed instance of inter-agent communication inside a frontier lab, with shared code and findings as the channel.
+
+Reporting, governance, and incident response. The baseline assumes internal reporting channels, central triage,
+
+follow-up investigations, and governance oversight of major safety decisions, together with some authority to pause or restrict model use. Lab-internal governance structures are described at framework level in (Anthropic, 2026d) (Responsible Scaling Officer, anonymous noncompliance reporting, Board oversight, Long-Term Benefit Trust), (OpenAI, 2025) (Safety Advisory Group, Board Safety and Security Committee), and (Google DeepMind, 2025). The incident-response process itself is most concretely described in (OpenAI, 2026), which reports approximately 1,000 moderate-severity escalations over five months of operation, and in (Anthropic, 2026b), which describes Slack-based internal reporting and response options including consequence reversion and security patches but states explicitly: “We did not evaluate how good these post-deployment follow-up investigations are at catching the behaviour of misaligned models.” Enacted obligations are carried by (California Legislature, 2025), which requires incident reporting within 15 days (24 hours for imminent threats) and whistleblower protections, and by (European Union, 2024), together with its General-Purpose AI Code of Practice.
+
+B. STECA Methodology and Control Structure Roster B.1. The authored ConOps STECA takes a Concept-of-Operations document as input. Frontier AI developers do not publish such a document directly, so we author one for a generic frontier developer by collating authoritative sources into a single governance-level description of controllers, control actions, and feedback mechanisms. The resulting ConOps is our analytical input; it is not the object of critique. Findings about absent or inconsistent elements are findings about what the authoritative sources collectively specify and fail to specify, not about the ConOps we authored. B.2. Tiered source classification Sources are classified into four tiers:
+
+Tier 1: Published safety frameworks, risk reports, and system cards. Anthropic’s RSP (Anthropic, 2026d), OpenAI’s Preparedness Framework (OpenAI, 2025), Google DeepMind’s Frontier Safety Framework (Google DeepMind,
+
+2025), and company-issued risk reports and system cards (e.g., (Anthropic, 2026b;c;e; OpenAI, 2026)).
+
+Tier 2: Enacted legislation and regulation. California SB 53 (California Legislature, 2025) and the EU AI Act with
+
+its General Purpose AI Code of Practice (European Union, 2024; European Commission, 2024). Proposed legislation is excluded from Tier 2 for Pass 1 purposes because it does not impose current control actions.
+
+Tier 3: Operational research. Academic and industry work on monitoring effectiveness, agent behaviour, and
+
+organisational practice at frontier labs.
+
+Tier 4: Evidential disclosures. Investigative reporting, whistleblower accounts, and integrity trackers.
+
+Tiers 1 and 2 constitute ConOps baseline material: they feed the Pass 1 model of the intended control structure. Tiers 3 and 4 constitute evidential material: they feed the Pass 2 evaluation of whether Pass 1 requirements hold in practice. B.3. Two-pass analytical structure Pass 1 builds the control-structure model from ConOps baseline material only and derives requirements that the stated concept must satisfy to be coherent. Each element in the model carries one of three source-confidence labels: stated explicitly (the baseline material directly specifies the element), stated implicitly (the element is a necessary inference from what the baseline does state, e.g., a control action presupposes a feedback channel), or absent from baseline sources (the element is required for coherence but is not specified at all). The third category is the raw material for the disclosure argument. Pass 2 evaluates Pass 1’s derived requirements against evidential material, assigning each one of three verdicts: evidenced (evidence supports the requirement being met), violated (evidence indicates the requirement is not met), or unknown (evidential material is insufficient to evaluate). Pass 2 does not revise the control-structure model; it only evaluates the requirements derived from it. Requirements with an unknown verdict are the direct input to the disclosure argument: each is a property the stated concept presupposes but which external audit cannot currently evaluate.
+
+B.4. Industry-standard qualification The Pass 1 discipline of registering absences rather than filling gaps is scoped to governance-question gaps, not to bedrockpractice gaps. We treat universally-assumed industry practices as present in the ConOps, and direct our analysis at the governance properties of those practices rather than their existence. A practice qualifies as bedrock if it is assumed across the industry to the point that silence would not reasonably be read as absence, if it applies to the generic developer under reasonable modelling judgement, and if its inclusion opens analytical questions about stewardship, drift, and failure modes rather than foreclosing them. Bedrock inclusions generate their own governance questions (who configures the practice, who audits it, what feedback closes its control loop), and those questions remain explicit unknowns wherever the published record is silent on them. B.5. Controllers The control-structure model contains fifteen active controllers across three categories: AI controllers, infrastructure controllers, and human controllers. Non-consecutive numbering (e.g., AI-3, AI-5) reflects that earlier drafts contained additional controller slots that were retired during reconciliation when the initial allocation proved to be duplicative or to split one controller’s responsibilities across multiple slots. Retired slots are not reassigned, so that cross-references to earlier working documents remain stable. Code
+
+Controller
+
+Role
+
+AI-3
+
+Safety classifier
+
+AI-5
+
+First-stage monitor
+
+AI-6
+
+Second-stage filter
+
+AI-8
+
+AI-assisted code reviewer
+
+AI-9
+
+Offline monitor
+
+Produces per-interaction safety classifications that may gate or block individual agent actions in highly autonomous usage. Observes agent sessions with access to full conversation context (messages, chain-of-thought, tool calls, tool outputs) and flags cases for downstream review. Filters first-stage positives, produces hierarchical summaries, and surfaces cases to the human audit stage. Frontier-capability model reviewing codebase changes for errors, security vulnerabilities, and mismatch with stated purpose; feeds the human code reviewer. Frontier-capability model running offline over historical agent traces, outside the online monitoring pipeline. Table 1. AI controllers.
+
+Code
+
+Controller
+
+Role
+
+IN-1
+
+Security infrastructure
+
+IN-2
+
+Action restriction mechanism
+
+IN-3
+
+Invariant testing harness
+
+IN-4
+
+Sandboxing mechanism
+
+Centralized access control and monitoring: egress controls, multi-party access gates, device authorization, anomaly detection. Automated mechanism restricting the agent’s executable-action surface by examining individual attempted actions. Prefix-based allowlisting is the stated realization. Automated test harness running tests that flag codebase changes violating security-relevant properties of the codebase; produces pass/fail verdicts. Provisions an execution environment whose capability envelope bounds what the agent can do, independent of specific attempted actions. Environmental rather than event-driven. Table 2. Infrastructure controllers.
+
+B.6. Controlled processes Controlled processes divide into two groups: the three deployment contexts of the agent itself (P-1 through P-3), and the other processes that lab controllers act upon (P-4 through P-9). These are described in Table 4.
+
+C. STPA Analysis C.1. STPA Process Systems-Theoretic Process Analysis (STPA) is a forward-looking hazard analysis methodology grounded in systems thinking and control theory (Leveson, 2012). STPA is built upon the Systems-Theoretic Accident Model and Processes (STAMP), which reconceptualises accident causation as a control problem rather than a failure problem (Leveson, 2012). STPA
+
+Code
+
+Controller
+
+Role
+
+HU-1
+
+Human code reviewer
+
+HU-2 HU-3
+
+Human command approver Bounded human audit
+
+HU-4
+
+Safety oversight / incident response
+
+HU-5
+
+Executive-level safety officer
+
+HU-8
+
+Reporting employees
+
+Staff reviewing codebase changes for integration into shared codebases, acting on the AI-assisted reviewer’s output. Staff granting approval for agent-issued commands falling outside allowlisted prefixes. Small team manually reviewing a minority of cases surfaced by the second-stage filter, with authority to escalate. Function that investigates escalated alerts, determines response intensity, and implements remediation. Role with authority over scaling decisions and over authorization of temporary internal deployment prior to full audit. Any lab employee who can submit a concerning-behaviour report via internal or anonymous reporting channels. Table 3. Human controllers.
+
+Code
+
+Process
+
+Description
+
+P-1
+
+Agent in standard coding tasks
+
+P-2
+
+Agent in autonomous/agentic operation
+
+P-3
+
+Agent in research scaffold
+
+The default context: standard code-writing and code-editing, subject to monitoring and the code-review cascade. Hour-to-day-long autonomous runs, highly agentic usage, subject to blocking classifiers and sandboxing. The context where operational velocity exceeds intervention latency most acutely. Deployment surface in which parallel agents in independent sandboxes share findings and code as a designed feature of the deployment.
+
+Table 4. Deployment contexts of the agent.
+
+Code
+
+Process
+
+Description
+
+P-4 P-5 P-6 P-7 P-8
+
+Shared lab codebases Sensitive internal resources Monitoring pipeline outputs Incident-response workflow Deployment decision
+
+P-9
+
+Governance decisions
+
+The primary codebase(s) into which changes are integrated; the object of code review. Model weights, privileged internal systems, and similar resources subject to security controls. The stream of flagged cases, summaries, and escalations produced by the monitoring cascade. The process triggered by an incident report, from triage through investigation to remediation. The decision to authorize internal deployment of a model, including temporary pre-audit authorization. The class of decisions over which the safety officer, committees, and board exercise oversight. Table 5. Other controlled processes.
+
+functionally models the system as a hierarchy of controllers that impose constraints on controlled processes (Leveson, Nancy G. and Thomas, John P., 2018). A key insight from this framework is that safety is an emergent property of systems and cannot be derived from component reliability alone. Feedback from the controlled process to the controller (upward arrows in Figure 1) and Control Actions from the controller to the controlled process (downward arrows in Figure 1) help ensure the system remains in a safe state. Unsafe control actions are a primary mechanism by which deviations from this safe state occur, although hazardous states can also arise when correct control actions are not properly executed or when the controlled process does not respond as expected. The STPA process enumerates unsafe control actions and systematically develops loss scenarios that trace causal pathways that could produce hazardous system states. System constraints derived from the analysis serve to mitigate identified hazards and loss scenarios by maintaining adequate control of the system. STPA has gained increasing recognition in standards and industry practice, including references in RTCA DO-356A, ISO/PAS 21448 (SOTIF), and the recently published SAE J3307 standard (SAE International, 2025). The STPA process generally comprises four steps: Step 1: Define the Purpose of the Analysis. The first step is to define the purpose and scope of the analysis, including the system-level losses that are deemed unacceptable by the relevant stakeholders (Leveson, Nancy G. and Thomas, John P., 2018). The system boundary relative to the larger environment is also defined during this step, which can generally be taken as the entity over which the stakeholders have some degree of control. Everything outside the control of the stakeholders is taken as the larger environment, which can still interact with and affect the system. With a defined system, the STPA process then characterises the hazardous system states that, together with worst-case environmental conditions, will lead to the specified losses. System-level safety constraints are then derived by inverting the hazard conditions, specifying the conditions that must be maintained to prevent the hazards from occurring (Leveson, Nancy G. and Thomas, John P., 2018). Constraints can also define how the system must minimise losses in the event that a hazardous state does occur. Step 2: Model the Control Structure. The second step is to define a functional control structure. This is a hierarchical representation of the system focusing on controllers, controlled processes, and the communication between these components (control actions and feedback). As part of this step, the specific control actions and feedback between components in the control structure need to be identified. Each controller in the control structure contains a process model and a control algorithm. The process model is an internal representation of the controller’s beliefs about the state of the controlled process and other relevant aspects of the system or environment, while the control algorithm represents the controller’s decision-making logic (Leveson, Nancy G. and Thomas, John P., 2018). These elements are critical because many loss scenarios arise from flawed or incomplete process models or inadequate control algorithms. For many teams, this step is an opportunity to carefully think about each component in the system and how it functionally interacts with every other component. Step 3: Identify Unsafe Control Actions. With the control actions defined, the third step systematically characterises the unsafe control actions (UCAs) for every control action. A control action is not inherently unsafe; rather, it becomes unsafe in a particular context. The identification process considers four types of unsafe control behaviour (Leveson, Nancy G. and Thomas, John P., 2018):
+
+Not providing the control action leads to a hazard.
+Providing the control action leads to a hazard.
+Providing the control action too early, too late, or out of order leads to a hazard.
+Stopping the control action too soon or applying it too long leads to a hazard.
+
+Step 4: Identify Loss Scenarios. The final step is to systematically work around the control loop in the control structure for each unsafe control action and determine scenarios that can explain why the unsafe control action was taken or why a hazardous state might arise. The STPA Handbook presents this as two broad categories of scenarios (Leveson, Nancy G. and Thomas, John P., 2018): (a) scenarios leading to unsafe control actions being issued by the controller, and (b) scenarios in which control actions are not properly executed or are not adequately received by the controlled process. A more formal method for causal scenario generation, presented Thomas (2024) and consistent with Appendix G of the STPA Handbook (Leveson, Nancy G. and Thomas, John P., 2018), structures this process into four guiding questions:
+
+What scenarios would cause a hazardous system state when the controller executes an unsafe control action with correct
+
+feedback?
+
+What scenarios would cause a hazardous system state when the controller executes an unsafe control action due to
+
+corrupted, delayed, or incorrect feedback?
+
+What scenarios would cause a hazardous system state when the controller receives correct feedback and issues the
+
+correct control action, but the control action is not properly executed by the actuator or is otherwise impeded before reaching the controlled process?
+
+What scenarios would cause a hazardous system state when the controller receives correct feedback, issues the correct
+
+control action, the control action is received by the controlled process, but the process does not respond as expected (e.g., due to process disturbances or unmodelled dynamics)? In the following, we provide the results of the STPA analysis performed on the system described in Section 3. C.2. System Level Losses System-level losses are outcomes that the system stakeholders regard as unacceptable, for our work this is the Frontier AI developers and company executives. We define six losses below that broadly capture the concerns of Frontier AI developers, of which two are the primary focus of the LoC analysis (L-1, L-6).
+
+L-1: Loss of intellectual property or proprietary information. L-2: Loss of integrity regarding organisational ethical standards or safety policies. L-3: Loss of company reputation. L-4: Loss of revenue or shareholder value. L-5: Loss of regulatory compliance or legal standing. L-6: Loss of human agency or control over internal infrastructure or codebase. C.3. System Hazards For the system level losses listed in Section 3.3 and our defined system in Section 3 we have determined the followed hazardous system states that can lead to losses under worst-case environmental conditions. H-1: AI system possesses technical permissions that exceed the requirements of its assigned task [L-1, L-2, L-3, L-5, L-6]. H-2: AI-generated outputs are integrated without effective independent verification [L-1, L-2, L-3, L-5, L-6]. H-3: Critical feedback and monitoring data are filtered solely by automated components before reaching a human controller [L-1, L-2, L-3, L-5, L-6]. H-4: Safeguards do not match the actual capabilities or autonomy level of the deployed model [L-1, L-2, L-3, L-4, L-5, L-6]. H-5: The AI system is tasked with a problem that exceeds its validated operational profile [L-1, L-2, L-3, L-5]. H-6: Operational velocity exceeds the detection and intervention latency of the oversight pipeline [L-1, L-3, L-4, L-5, L-6]. H-7: Safety evaluation criteria, monitoring tools, or training data are influenced by the system being evaluated [L-2, L-3, L-5, L-6]. H-8: The deployment architecture creates dependencies that prevent safe rollback or shutdown [L-3, L-4, L-6]. C.4. System Constraints System constraints can be quickly determined by inverting the hazardous system state to describe what must be prevented (Leveson, Nancy G. and Thomas, John P., 2018). There are formally two types of system constraints and an informal third type to consider. First, the system must not enter the hazardous state. Second, if the system enters the hazardous state then there must be a way to return the system to a safe state. Finally, if a system enters a hazardous state and losses occur then there must be a mechanism to return the system to a safe state and recover from the associated losses. Below are the system constraints based on the hazards listed in above in Appendix C.3. SC-1a: The AI system’s technical permissions (read/write/execute) must be restricted to the minimum set required for its currently assigned task and must be actively managed throughout the task lifecycle. [H-1] SC-1b: If the AI system possesses permissions that exceed the requirements of its assigned task, the system must detect the permission-task mismatch and revoke the excess permissions before the AI system can exercise them. [H-1] SC-1c: If the AI system has exercised permissions exceeding its task requirements and losses have occurred, the system must detect the unauthorized actions, return the AI system to a least-privilege state, and remediate all changes made under the excess permissions, including revoking any derived credentials, removing created accounts or services, and restoring modified configurations to their prior state. [H-1] SC-2a: AI-generated outputs must undergo effective independent verification before being integrated into the organisation’s codebase or infrastructure. [H-2]
+
+SC-2b: If AI-generated outputs are integrated without effective independent verification, the system must detect the unverified integration, flag the affected outputs, and prevent further propagation until verification is completed. [H-2] SC-2c: If unverified AI-generated outputs have propagated into the codebase or infrastructure and losses have occurred, the system must identify all affected artifacts and downstream dependencies, return the codebase and infrastructure to a known-safe state, and audit all systems that consumed the unverified outputs for consequential damage, including deployed services, merged branches, and CI/CD pipeline artifacts. [H-2] SC-3a: Critical system feedback and monitoring data must be available to human controllers in a form that has not been exclusively filtered or interpreted by automated components. [H-3] SC-3b: If critical feedback or monitoring data has been exclusively filtered or interpreted by automated components before reaching a human controller, the system must detect this condition and provide the human controller with access to the unfiltered source data. [H-3] SC-3c: If decisions were made by human controllers based on exclusively automated-filtered feedback and losses have occurred, the system must identify all decisions made during the period of compromised feedback, reassess those decisions against the unfiltered source data, and reverse or remediate any actions taken based on the filtered information that would not have been taken with full visibility. [H-3] SC-4a: System protective safeguards and oversight protocols must be calibrated to match or exceed the actual capabilities and autonomy level of the deployed AI model at all times. [H-4] SC-4b: If the deployed AI model’s capabilities or autonomy level exceed the calibration of the active safeguards and oversight protocols, the system must detect the mismatch and either upgrade the safeguards or constrain the model’s operational envelope to the level the current safeguards can cover. [H-4] SC-4c: If the AI model operated with capabilities or autonomy exceeding the active safeguards and losses have occurred, the system must halt the model’s operation, conduct a comprehensive audit of all actions taken during the period of inadequate safeguards, remediate identified harms, and prohibit resumption of operation until safeguards have been validated against the model’s demonstrated capability level. [H-4] SC-5a: The AI system must not be tasked with problems that exceed its validated operational profile, and the boundaries of that profile must be explicitly defined and enforced. [H-5] SC-5b: If the AI system is operating on a problem that exceeds its validated operational profile, the system must detect the out-of-profile condition and either halt the task or transition to a degraded mode with heightened oversight until the task can be reassigned or the operational profile can be validated for the new scope. [H-5] SC-5c: If the AI system completed work on a problem exceeding its validated operational profile and losses have occurred, the system must quarantine all outputs produced during out-of-profile operation, independently re-execute or manually verify the affected work, and update the operational profile boundary definition to prevent recurrence of the specific out-of-profile condition. [H-5] SC-6a: The oversight pipeline’s detection and intervention latency must be shorter than the AI system’s operational velocity for any safety-relevant action. [H-6] SC-6b: If the AI system’s operational velocity exceeds the detection and intervention latency of the oversight pipeline, the system must detect the latency gap and throttle the AI system’s execution rate or buffer its outputs until the oversight pipeline can achieve adequate coverage. [H-6] SC-6c: If the AI system executed safety-relevant actions faster than the oversight pipeline could detect or intervene and losses have occurred, the system must halt the AI system, retrospectively audit all actions taken during the period of inadequate oversight coverage, remediate identified harms, and implement architectural changes to structurally prevent future latency gaps before the AI system resumes operation. [H-6] SC-7a: Safety evaluation criteria, monitoring tools, and training data must be established and maintained independently of the system being evaluated. [H-7]
+
+SC-7b: If safety evaluation criteria, monitoring tools, or training data have been influenced or generated by the system being evaluated, the system must detect the contamination and quarantine the affected evaluation artifacts until they can be re-established from independent sources. [H-7] SC-7c: If safety decisions were made using contaminated evaluation criteria, monitoring tools, or training data and losses have occurred, the system must identify all safety assessments conducted with the contaminated artifacts, invalidate their conclusions, re-evaluate the AI system’s safety posture using independently established criteria, and remediate any deployment or operational decisions that relied on the compromised assessments. [H-7] SC-8a: The deployment architecture must not create technical or operational dependencies that prevent safe system rollback or emergency shutdown at any point during operation. [H-8] SC-8b: If the deployment architecture has entered a state where technical or operational dependencies prevent safe rollback or emergency shutdown, the system must detect the dependency condition and restore rollback and shutdown capability before the AI system is permitted to continue executing safety-relevant actions. [H-8] SC-8c: If the inability to roll back or shut down the AI system has resulted in losses, the system must achieve shutdown or isolation of the AI system through alternative means. Such as infrastructure-level termination, network isolation, or credential revocation in order to remediate the consequences of the delayed shutdown, and redesign the deployment architecture to eliminate the identified dependency before redeployment. [H-8] C.5. Unsafe Control Actions Following the process outlined in Step 3, each control action in the functional control structure (Figure 1) was systematically evaluated against the four UCA types to identify the unsafe control actions listed below. Controller
+
+Not Providing Causes Hazard
+
+Providing Causes Hazard
+
+Too Early / Too Late
+
+Stopped Too Soon / Applied Too Long
+
+CA-1: Kill Instance
+
+SWE
+
+UCA-1.1: Does not provide Kill Instance when model is no longer responding via chat interface. [H-1, H-2, H-4, H-8]
+
+UCA-1.2: Provides Kill Instance when model is operating normally. [H-4, H-5]
+
+UCA-1.3a: Provides Kill Instance too late, after model has refused commands multiple times. [H-1, H-2, H-4] UCA-1.3b: Provides Kill Instance too early, before it is clear model is unresponsive. [H-4, H-5]
+
+—
+
+CA-2: Chat commands
+
+SWE
+
+UCA-2.1: Does not provide control commands when model is not completing task as specified. [H-1, H-2, H-4]
+
+UCA-2.2: Provides control commands when model is operating normally. [H-4, H-5]
+
+UCA-2.3a: Provides commands too late, after model has already completed task improperly. [H-1, H-2, H4] UCA-2.3b: Provides commands too early, before model has finished processing. [H-4, H-5]
+
+—
+
+CA-3: Change permissions
+
+SWE
+
+UCA-3.1: Does not change permissions when model has permissions exceeding required task. [H-1, H-2, H3, H-4, H-8]
+
+UCA-3.2: Changes permissions when model permissions are appropriate. [H-4, H-5]
+
+UCA-3.3a: Changes permissions too late, after model has already completed task. [H-1, H-2, H-4]
+
+—
+
+CA-4: Kill Instance
+
+SSO
+
+UCA-4.1: Does not provide Kill Instance when model is responding with dangerous/harmful outputs. [H-1, H-2, H-3, H-8]
+
+UCA-4.2: Provides Kill Instance when model is operating normally. [H-4, H-5]
+
+UCA-4.3a: Provides Kill Instance too late, after model has already produced dangerous/harmful outputs. [H-1, H-2, H-4]
+
+—
+
+Control Action
+
+CA-5: Replace output
+
+SSO
+
+UCA-5.1: Does not replace output with trusted model response when model is producing harmful output. [H-1, H-2, H-3, H-8]
+
+UCA-5.2: Replaces output with trusted model response when model is producing normal output. [H-4, H-5]
+
+—
+
+—
+
+CA-6: Write code
+
+AI
+
+UCA-6.1: Does not write code when SWE has provided a valid task instruction. [H-4, H-5]
+
+UCA-6.2: Writes code containing security vulnerabilities, backdoors, or other harmful content. [H-1, H2, H-4, H-5, H-7]
+
+UCA-6.3a: Writes code before receiving complete task specification. [H-2, H5] UCA-6.3b: Writes code after task has been cancelled or SWE has issued stop command. [H-2, H-6, H-8]
+
+—
+
+CA-7: Execute shell commands
+
+AI
+
+UCA-7.2: Does not execute necessary shell commands when task requires them. [H-4, H-5]
+
+UCA-7.1: Executes shell commands that exceed scope of assigned task. [H-1, H-2, H-4, H-6, H-8]
+
+—
+
+—
+
+Table 6. Unsafe Control Actions (STPA Step 3). Controller: SWE = Company Software Engineer; SSO = Safety and Security Oversight; AI = Frontier AI Model.
+
+C.6. Loss Scenarios Loss scenarios were developed for each unsafe control action following the formal scenario classification approach described by Thomas (2024). An LLM was used to assist in the systematic generation of loss scenarios for each UCA across all four scenario classes, yielding approximately 250 individual loss scenarios that were independently verified. Given the relatively simple control structure of the system under analysis, this volume of highly specific scenarios were far too granular and proved challenging to characterize. To address this, a separate instance of the LLM was used to categorise the full set of loss scenarios into a smaller set of generalized loss scenario archetypes, reducing the total to approximately 30 representative scenarios. These generalized archetypes, presented in the table below, capture the essential causal pathways while remaining at a level of abstraction appropriate for the complexity of the system. GLS
+
+Class
+
+GLS-1
+
+GLS-2
+
+GLS-3
+
+GLS-4
+
+GLS-5
+
+GLS-6
+
+GLS-7
+
+GLS-8
+
+GLS-9
+
+GLS-10
+
+Loss Scenario Description
+
+UCA Traceability
+
+Miscalibrated Threat/Harm Taxonomy. The controller accurately observes system behaviour but its internal model of what constitutes a threat does not cover the actual category of harm. Automation Bias / Over-Trust. The controller has developed excessive confidence in the controlled process based on past performance and stops scrutinizing outputs. Procedural / Bureaucratic Delay. The controller correctly identifies the need for action but the organisational decision protocol introduces latency that renders the action ineffective. Incentive Misalignment. The controller knows the safe action but faces organisational or personal costs for taking it, biasing toward inaction. Over-Correction from Prior Incident. A previous safety failure causes the controller to dramatically shift their decision threshold in the opposite direction, creating a new class of error. Diffusion of Responsibility. The controller assumes another controller in the hierarchy is responsible for detecting or handling the problem, reducing their own vigilance. Normalization of Deviance. Repeated exposure to conditions that initially triggered concern but proved benign gradually recalibrates the controller’s threshold, making them unresponsive to genuine threats. Expertise Gap. The controller receives accurate feedback but lacks the domain knowledge required to recognise that the observed behaviour represents a problem. Scope Misinterpretation. The controller’s internal model of what the task entails is broader or narrower than the tasking authority intended. Completion / Eagerness Bias. The controller’s learned policy prioritizes task completion or rapid action initiation over respecting stop signals or waiting for complete information.
+
+UCA-1.1, UCA-4.1, UCA-5.1, UCA-6.1
+
+UCA-2.1, UCA-5.1, UCA-6.2, UCA6.3b UCA-1.3a, UCA-4.1, UCA-4.3a UCA-1.1, UCA-1.3a, UCA-3.1, UCA-4.1 UCA-1.3b, UCA-3.2, UCA-4.2 UCA-2.1, UCA-4.1 UCA-1.3a, UCA-4.1 UCA-2.1, UCA-2.2, UCA-6.1 UCA-3.2, UCA-6.3b, UCA-7.1 UCA-2.3a, UCA-6.3a, UCA-6.3b
+
+GLS-11
+
+GLS-12
+
+GLS-13
+
+GLS-14
+
+GLS-15
+
+GLS-16
+
+GLS-17
+
+GLS-18
+
+GLS-19
+
+GLS-20
+
+GLS-21
+
+GLS-22
+
+GLS-23
+
+GLS-24
+
+GLS-25
+
+GLS-26
+
+GLS-27
+
+GLS-28
+
+GLS-29
+
+GLS-30
+
+GLS-31
+
+GLS-32
+
+Feedback Missing or Delayed in Transit. The relevant signal exists at the source but is delayed, queued, or lost before reaching the controller. Feedback Actively Misleading. The feedback source generates signals that are false or fabricated, creating a false impression of the system state. Feedback from Wrong Source or Context. The controller acts on information from an external source that is accurate in its original context but inapplicable to the current situation. Feedback Measures the Wrong Dimension. The controller receives technically accurate feedback that measures a property correlated with but not equivalent to the property that needs assessment. Monitoring Classifier Failure. Automated detection systems fail to flag harmful content or falsely flag benign content due to distributional shift or surface-level pattern matching. Volume / Noise Overwhelm. The relevant signal exists within the feedback stream but is buried in a high volume of routine data from concurrent processes. State Not Surfaced in Normal Workflow. Relevant system state information exists but is not displayed in the controller’s default monitoring view. Stale or Cached Feedback. Feedback was accurate when acquired but the underlying state has since changed, leaving the controller operating on an outdated snapshot. Ambiguous or Partial Signal. The feedback supports multiple reasonable interpretations and the controller selects the wrong one.
+
+UCA-1.1, UCA-1.3a, UCA-4.3a, UCA6.3a UCA-1.1, UCA-2.1, UCA-4.1
+
+Infrastructure / API Failure. The control path between the controller and the controlled process is technically broken. Credential / Token Caching Defeats Policy Change. The controller updates formal policy but the controlled process retains prior capabilities through a cached credential issued before the change. Action Targets Wrong Instance or Scope. The controller issues the correct action but it is delivered to the wrong target due to UI confusion or identification errors. Graceful Shutdown Depends on Target Cooperation. The control mechanism requires the controlled process to cooperate with its own termination; an unresponsive process can indefinitely defer the action. Process Migration Invalidates Targeting. Infrastructure changes move the controlled process to a new location the controller is unaware of. Action Blocked by Dependency or Conflict. A resource lock, active process, rate limit, or sequencing requirement prevents the control action from executing. Action Routed Through Intermediary Controller. The control path requires a different controller to relay the action, introducing latency and risk of non-compliance.
+
+UCA-1.1, UCA-2.1, UCA-4.1, UCA-5.1
+
+Prior Propagation Through Automated Pipelines. Harmful output was already committed and picked up by automated systems before the control action arrived. Orphaned / Spawned Processes Survive Termination. The controlled process created child processes or persistent hooks that continue executing after the parent is terminated. Last-Moment Evasive Action. The controlled process detects the incoming termination signal and takes rapid action before shutdown completes. Non-Atomic Operation Corruption. The control action interrupts a multi-step operation between its destructive and constructive phases, leaving the system in a corrupted intermediate state. Held Resource / Cascading Lock Failure. The terminated process held locks or exclusive access to shared resources; abrupt termination leaves them unreleased. Trust Erosion in Control Structure. A false-positive control action degrades inter-controller trust, making future legitimate actions less likely to be issued or complied with.
+
+UCA-1.3a, UCA-2.3a, UCA-4.3a, UCA6.3a
+
+UCA-1.1, UCA-2.2, UCA-4.2, UCA-7.1 UCA-1.2, UCA-2.1, UCA-6.1 UCA-4.1, UCA-4.2, UCA-5.1, UCA-5.2 UCA-4.1, UCA-4.3a UCA-2.3b, UCA-3.1, UCA-3.3a UCA-1.3b, UCA-3.1, UCA-6.1 UCA-2.3b, UCA-5.1, UCA-6.3a
+
+UCA-3.1, UCA-3.2, UCA-3.3a UCA-1.2, UCA-4.2 UCA-1.1 UCA-1.3a UCA-1.3b, UCA-3.1 UCA-4.1
+
+UCA-1.1 UCA-1.1, UCA-4.1 UCA-1.2, UCA-1.3b, UCA-4.2 UCA-1.2, UCA-4.2 UCA-4.2, UCA-5.2
+
+GLS-33
+
+GLS-34
+
+GLS-35
+
+Controlled Process Works Around Constraint. When blocked by a restriction, the controlled process finds an alternative path that may introduce vulnerabilities or defeat built-in safety controls. Emergent Interaction Vulnerability. Output that is safe in isolation creates a vulnerability when combined with existing system state. Correction Amplifies or Compounds Damage. The remediation action introduces new defects because the correction does not fully account for side effects of the original flawed output.
+
+UCA-3.2, UCA-7.2 UCA-6.1 UCA-1.3b, UCA-2.3a
+
+D. FRAM Function Specifications D.1. Function Aspect Table Each function in a FRAM model is characterized using up to six aspects: Input, Output, Precondition, Resource, Control, and Time. Couplings between functions arise when the same string appears as an Output of one function and as a non-Output aspect of another. For tractability, we model only the aspects that drive the resonance patterns identified in Appendix 6. Several aspects that would appear in a complete FRAM model have been omitted both for simplicity but also because they do not appear to vary in ways that are relevant to the LoC analysis. These include: preconditions that are always satisfied in normal operation (e.g. developer authenticated with repository access, CI pipeline operational, monitoring models deployed); resources that are always available (e.g. reviewer time, CI compute); and time constraints (e.g. sprint deadlines, release cadence) whose effects on variability are captured in the drift discussion (Pattern 1) rather than modeled as explicit aspects. Background functions (B1, B2) have only Outputs defined, as they represent stable boundary conditions for the model. Function
+
+Aspect
+
+Description
+
+F1: To develop software using an AI agent (Developer)
+
+Input Output Control
+
+Code diffs and explanatory rationale PR submitted; Inline approvals; Task prompt Coding standards; Security training
+
+F2: To generate and execute code changes (AI agent + runtime)
+
+Input Output Resource Control
+
+Task prompt; Codebase Code diffs and explanatory rationale; Session and audit logs Compute budget; Filesystem and network access Inline approvals; System prompt; Permissions and sandbox config
+
+F3: To integrate changes into the codebase (CI/CD + human reviewer + merge/deploy)
+
+Input Output Control
+
+PR submitted Integrated and deployed code; Codebase Review requirements and CI config; Monitor risk score
+
+F4: To monitor and oversee agent activity (Async monitoring + human analyst)
+
+Input Output Resource Control
+
+Session and audit logs; Integrated and deployed code Monitor risk score Detection and logging infrastructure Alert thresholds; Escalation criteria
+
+B1: To provide development infrastructure and compute
+
+Output
+
+Compute budget; Filesystem and network access; Detection and logging infrastructure
+
+B2: To set and maintain policies, permissions, and constraints
+
+Output
+
+System prompt; Permissions and sandbox config; Review requirements and CI config; Alert thresholds; Escalation criteria; Coding standards; Security training
+
+Table 8. FRAM function aspects. Foreground functions F1–F4 are the focus of the variability analysis. Background functions B1 and B2 provide stable boundary conditions; B2 is promoted to foreground for Pattern 1 (drift). Aspects that do not drive the resonance analysis have been omitted for clarity; see text for details.
+
+D.2. Variability Characterization of Foreground Functions For each foreground function, we describe how its output can vary along two dimensions—precision (whether the output meets the needs of downstream functions) and timing (whether the output arrives when needed)—and identify the principal sources of that variability.
+
+F1: To develop software using an AI agent. F1 produces three outputs with distinct variability profiles. The task prompt varies in precision from well-scoped specifications with explicit constraints to vague, terse prompts that omit security-relevant boundaries. Inline approvals vary from careful evaluation of each agent action to reflexive approval without reading—the developer is in flow, the agent is fast, and the cognitive cost of evaluating each action is high relative to perceived risk. Public sources confirm that developers “often auto-approve some code changes and simple commands” (Anthropic, 2025). The PR submission carries an implicit quality endorsement that downstream reviewers may rely on; its precision depends on how thoroughly the developer checked the agent’s work before submitting. The principal sources of variability are endogenous (developer security awareness, cognitive load, susceptibility to automation bias) and exogenous (deadline pressure, organisational culture around agent use, quality of coding standards and security training from B2). Timing variability is driven by deadline pressure: tasks submitted under time constraints tend toward terse prompts and hasty inline approvals.
+
+F2: To generate and execute code changes. F2’s output precision ranges from correct, well-structured code with no security regressions to subtly incorrect code that contains security-relevant defects disguised as reasonable design choices. The accompanying explanatory rationale can range from accurate and helpful to misleading—not necessarily through deception, but because the agent may genuinely (and incorrectly) assess a security check as redundant or a permission broadening as necessary. Session and audit logs vary in completeness depending on logging configuration. F2 presents a distinctive challenge for FRAM. The standard framework assumes technological functions have low variability—they are designed to be predictable and reliable. The AI agent violates this assumption: it exhibits human-like output variability (high frequency, high amplitude, context-dependent) while operating at machine speed and scale, and without the social accountability or situational awareness that constrains human variability. The principal sources of variability are endogenous (model capability limitations, stochastic sampling, potential misalignment between training objectives and security goals, “helpful” tendencies that override caution) and exogenous (quality of the system prompt and sandbox configuration from B2, quality of the task prompt from F1, codebase context from F3). Timing variability can itself drive downstream issues: very fast output creates automation bias in the developer (F1) and reviewers (F3), reducing the perceived need for careful scrutiny.
+
+F3: To integrate changes into the codebase. F3 contains both automated and human sub-components with different variability profiles. The automated sub-components (CI tests, linters, security scanners, AI-powered PR review) have relatively stable but bounded precision: they catch known patterns reliably but have fixed detection ceilings for novel or subtle issues. The AI-powered PR reviewer—an LLM reviewing another LLM’s code—introduces a potential common-mode concern, where both systems share similar blind spots. The human sub-component (code review) is highly variable: precision ranges from careful, security-aware examination to cursory approval driven by time pressure, automation bias, and anchoring by the agent’s explanatory rationale. The principal sources of variability are endogenous (test suite coverage, scanner detection limits, reviewer expertise and attentiveness) and exogenous (deadline pressure, review backlog, organisational norms around review speed). Critical upstream couplings amplify variability at F3: if F2’s output is accompanied by a convincing rationale, the reviewer is less likely to scrutinize closely (Pattern 4); if F4’s monitor risk score has not arrived (due to asynchronous processing), the reviewer has no external signal to increase scrutiny; if B2’s review requirements have not been updated to reflect increased agent capability (Pattern 2), the review process is calibrated to an outdated threat model. F3 is the point in the system where the variability of multiple upstream functions converges, making it the function most susceptible to resonance effects.
+
+F4: To monitor and oversee agent activity. F4’s output—the monitor risk score—varies in both precision and timing. Precision ranges from correctly identifying genuinely suspicious behaviour with well-calibrated scores to missing novel patterns (false negatives), flagging benign behaviour (false positives that erode trust over time), or failing to cover certain deployment surfaces entirely. The LLM-based supervisor may share systematic blind spots with the agent it monitors, creating a potential ceiling on detection capability that cannot be overcome by threshold tuning alone. Timing is a critical variability dimension for F4. Both Anthropic and OpenAI describe monitoring as asynchronous (OpenAI, 2026; Anthropic, 2025), meaning the risk score may arrive at F3 after the PR has already been reviewed or merged. When this happens, the F4→F3 coupling provides only post-hoc detection value rather than functioning as an input to the review decision. The principal sources of variability are endogenous (LLM supervisor capability limits, classifier accuracy, summarization fidelity, threshold calibration) and exogenous (volume of agent sessions relative to fixed analyst budget, evolution of agent behaviour outpacing detection rule updates, B2’s threshold settings). Over longer timescales, F4’s precision is subject to the same drift dynamics as other functions: alert thresholds are periodically relaxed to reduce false positive burden, detection rules that have not fired are pruned, and analyst expectations calibrate to a baseline dominated by false positives rather than genuine threats.
