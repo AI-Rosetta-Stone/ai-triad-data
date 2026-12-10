@@ -1,0 +1,864 @@
+March 9, 2026
+
+Submitted to Regulations.gov
+
+Peter Cihon, Senior Advisor
+
+Center for AI Standards and Innovation (CAISI)
+
+National Institute of Standards and Technology (NIST)
+
+United States Department of Commerce
+
+100 Bureau Drive
+
+Gaithersburg, MD 20899
+
+Subject: Microsoft Comments on the Request for Information Regarding Security Considerations for
+
+Artificial Intelligence Agents
+
+Thank you for the opportunity to provide our views in support of the Request for Information
+
+Regarding Security Considerations for Artificial Intelligence Agents.
+
+Introduction
+
+Microsoft appreciates that CAISI is seeking industry feedback on securing AI agents, recognizing that multistakeholder perspectives are essential where the risks, controls, and impacts of agentic systems are distributed across technical, organizational, and legal boundaries. Microsoft strongly supports the
+
+Administration’s priorities to secure AI, with its emphasis on emerging risks from agentic and multi‑agent systems. And we are actively empowering our customers to securely adopt agentic AI across industries. The International Data Corporation (IDC) projects that by 2029, the number of actively deployed agents will exceed 1 billion worldwide. Agentic AI offers significant benefits, including faster decision‑support, improved automation of complex workflows, and greater operational efficiency. Similarly, Agentic AI can also empower cybersecurity defenders to boost resilience and reduce risk. American leadership is essential for establishing clear, testable security standards and evaluation methods that address challenges such as authorization drift, unintended tool‑use escalation, and coordinated agentic behavior. By advancing best-practice guidance and technical standards for agentic AI security, the United States can strengthen national resilience, protect critical infrastructure, and maintain its technological advantage.
+
+More broadly, we commend NIST’s leadership in advancing robust risk-based standards and frameworks to address AI security risks, as reflected in initiatives such as the NIST IR 8596
+
+Cybersecurity Framework Profile for Artificial Intelligence (Cyber AI Profile) , Secure Software
+
+Development Practices for Generative AI and Dual-Use Foundation Models , and the Accelerating the
+
+Adoption of Software and AI Agent Identity and Authorization Concept Paper. Microsoft has provided feedback on several of these efforts and looks forward to continuing to engage with NIST as this work progresses. Achieving alignment among these AI-specific standards and frameworks, as well as with the broader suite of NIST guidance such as the NIST Cybersecurity Framework (CSF 2.0),
+
+AI Risk Management Framework (AI 100-1), and Generative AI Profile (AI-600-1) is crucial for comprehensive and effective AI security risk management. We recommend that NIST map the relevant AI security guidance to the Cyber AI Profile to ensure consistency and coherence across the entire ecosystem of NIST guidance.
+
+Key Points
+
+We welcome the opportunity to engage further with you on this topic. In our response, we would particularly like to bring attention to the following key points:
+
+A. Agentic AI has the potential to deliver substantial economic and cybersecurity advantages if deployed securely. Microsoft customers are already using agentic systems to increase productivity, streamline operations, and unlock new business value. AI‑powered transformation is generating meaningful gains in operational efficiency and innovation across industries.
+
+Agentic AI is also empowering cybersecurity defenders by automating alert triage, detecting anomalies at machine speed, and coordinating protective actions to reduce response times and improve resilience.
+
+B. Agentic AI, especially multi-agent systems, represent a qualitative shift rather than a simple extension of traditional AI security concerns. They present a security challenge that is fundamentally different from traditional software or Generative AI. Autonomy, persistent memory, and tool access create time‑extended compromise pathways where small manipulations can accumulate across planning cycles into real‑world impact.
+
+C. The most salient risks move from model output concerns to action‑level security, particularly when multiple agents interact. Key issues include indirect prompt injection, context poisoning, identity failures, weak isolation, tool abuse, emergent coordination effects, and authorization drift as behavior changes while permissions remain valid.
+
+D. Risk is highly dependent on capability, scaffolding, available tools, and deployment environment, which means controls must be layered and context specific. More capable models enable greater benefit but also more complex harmful plans if misled, write or system modification tools increase integrity and availability risks, and multi-agent systems require governance across the entire agent estate.
+
+E.
+
+Effective security practice relies on zero trust for all inputs and least privilege for all actions, supported by runtime governance and strong observability. This includes treating all retrieved content as untrusted, prompt hardening, deterministic guardrails for tool use, secure scaffolds that enforce authorization and scoped permissions, continuous monitoring, and human oversight for high-impact actions.
+
+F. Operationalizing security requires new lifecycle practices because assessment, monitoring, and patching are more complex than in traditional systems. The work involves AI‑specific threat modeling, adversarial testing, richer logging that captures intent and action chains, detection of configuration drift, and coordinated updates across models, prompts, orchestration, memory, tools, and identities, along with shared standards and incident reporting to support broad adoption.
+
+Detailed Comments
+
+Security Threats, Risks, and Vulnerabilities Affecting AI Agent Systems
+
+What are the unique security threats, risks, or vulnerabilities currently affecting AI agent systems, distinct from those affecting traditional software systems?
+
+Autonomous AI systems are those that sense and act upon their environment to achieve goals. However, within this definition there is a wide array of system types and patterns, from simple agents with short-term memory and a static set of tools, to orchestrated multi-agent systems with long-term memory and continuous re-planning capabilities. AI security introduces complexities beyond traditional cybersecurity, and AI agentic security goes far beyond that. Conventional software operates within relatively clear trust boundaries, with predictable – usually structured - inputs, execution paths, and outputs. AI systems fundamentally disrupt this model by collapsing those boundaries and blending structured and unstructured data (from training and fine-training data, user and system prompts, short-term and long-term memory state, and dynamically retrieved data), stochastic models, local and external tool calls, and autonomy into a single adaptive platform. Vulnerabilities can emerge inside probabilistic decision loops, dynamic context windows, and retrieval pathways, making system behavior harder to predict, constrain, and secure. This dramatically expands the attack surface and makes sanitizing inputs and outputs, preventing data leakage, ensuring goal alignment, and enforcing boundaries far more difficult. As a result, traditional threat models struggle to address
+
+AI‑security specific risks such as prompt injection, data poisoning, model manipulation, and unsafe tool invocation. Critically, agentic AI risks represent a qualitative shift rather than a simple extension of AI security concerns. Traditional AI security focuses on protecting models and outputs within bounded interactions, while agentic‑only risks emerge when autonomy, persistent memory, and tool access create persistent compromise, temporal attack surfaces, and compounding effects across planning cycles. Agents do not merely generate text; they plan, take actions through real tools in live environments, observe side‑effects, and update their behavior based on feedback generated by a probabilistic system. This produces structurally new failure modes that cannot be reduced to isolated prompt injection. Malicious inputs can be stored in memory, propagate across agents, and reappear in later decision cycles, enabling risks that unfold gradually over time rather than at the moment of input.
+
+Prompt injection, poisoned data, and malicious plugin or API responses can therefore have durable and compounding effects, influencing not just a single response but an agent’s future behavior and actions. Securing agentic AI therefore requires moving beyond static, model‑centric defenses toward continuous monitoring, stronger isolation between tools and memory, and security models designed for non‑deterministic, autonomous systems rather than traditional software alone.
+
+Microsoft works closely with groups such as Open Worldwide Application Security Project (OWASP) to develop risk-taxonomies for Agentic AI security, e.g. the OWASP Top 10 for Agentic Applications for 2026, and encourage standardized frameworks to maximize industry-collaboration across providers. In addition to external taxonomies, Microsoft views the following risks (in no particular order) as the most significant agentic AI security risks:
+
+Table 1: AI and Agentic Security Risks Exposure (Comparison)
+
+Security Risk
+
+Gen.
+
+AI
+
+Single Agents (tool using)
+
+Multi agent systems
+
+Agent Compromise and Injection: Unauthorized
+
+N/A
+
+Medium
+
+High
+
+control or insertion of agents into a system, enabling adversaries to bypass controls, impersonate roles, or
+
+Security Risk
+
+execute malicious tasks.
+
+Indirect- and Cross-Prompt Injection:
+
+Indirect prompt injection via untrusted data sources, leading to hijacked instructions or manipulated agent behavior.
+
+Gen.
+
+AI
+
+Single Agents (tool using)
+
+Multi agent systems
+
+High High
+
+High
+
+Memory Poisoning and Context Manipulation:
+
+N/A
+
+Medium
+
+High
+
+Insertion of malicious or misleading data into an agent’s memory or context, resulting in persistent misbehavior or data leakage.
+
+Identity and Impersonation Failures: Weak or absent
+
+identity controls allow agents to be impersonated or to act outside their intended roles.
+
+N/A
+
+Medium
+
+High
+
+Insufficient Isolation and Execution Control: Lack of
+
+N/A
+
+Medium
+
+High
+
+sandboxing or privilege separation, allowing agents to access or affect unintended parts of the system.
+
+Agent Flow Manipulation and Goal Hijacking:
+
+N/A
+
+Medium
+
+High
+
+Manipulation of agent workflows or goal structures to subvert intended behavior, redirect system objectives, or bypass human control.
+
+Supply Chain and Dependency Attacks: Exploitation of
+
+Low
+
+High
+
+High
+
+third-party tools, plugins, or libraries used by agents to introduce vulnerabilities or backdoors.
+
+Logging, Auditability, and Traceability Gaps:
+
+Low
+
+Medium
+
+High
+
+Inadequate logging or inability to trace agent actions, hindering forensic analysis and compliance.
+
+Excessive Agency, Autonomy, and Least Privilege:
+
+N/A
+
+Medium
+
+High
+
+Over‑broad autonomy or permissions increases the risk of misinterpreted tasks, privilege overreach, or unintended disruptive actions. Agents with unnecessary capabilities can be redirected or confused into harmful behavior.
+
+Security Risk
+
+Gen.
+
+AI
+
+Single Agents (tool using)
+
+Multi agent systems
+
+Emergent Behavior from interaction effects:
+
+N/A
+
+Low
+
+High
+
+Multiple well‑behaved agents can interact in ways that produce unintended system‑level consequences. Local decisions become unsafe when coordination and feedback loops push the broader system into unstable states.
+
+Authorization drift and credential misuse: Agent
+
+Low
+
+High
+
+High
+
+permissions can remain valid even as behavior becomes unsafe due to poisoned context or shifting goals. Dormant integrity attacks or manipulated state can exploit these credentials to trigger unintended system‑level actions.
+
+In conclusion, AI security focuses on protecting models, data, and responses within bounded interactions, addressing risks such as prompt injection, data poisoning, and model misuse where failures are typically localized and transactional. Agentic systems introduce a distinct class of risks once autonomy, persistent memory, and tool access converge. Compromise becomes durable; attack surfaces will be temporal as actions shape future behavior; and small manipulations can compound across planning cycles into real world impact. This boundary matters because agentic failures are not just stronger versions of AI risks but structurally different, requiring security controls that govern authority, memory, and action over time, not just inputs and outputs.
+
+How do security threats, risks, or vulnerabilities vary by model capability, agent scaffold software, tool use, deployment method (including internal vs. external deployment), hosting context (including components on premises, in the cloud, or at the edge), use case, and otherwise?
+
+AI system security risks vary by model capability, agent scaffolding, tool use, deployment context, and use case because each dimension reshapes trust boundaries, authority, and failure modes. As model capability increases, especially with reasoning and long‑context LLMs, systems move from bounded input–output behavior to probabilistic decision loops. For example, a support chatbot may only echo a poisoned prompt once, but an AI agent can internalize that input, alter its plan, and apply the manipulation across multiple future actions, making the impact harder to detect or reverse.
+
+Agent scaffolding expands risk by compounding memory, planning, and action risks over time. A single agent with memory can already accumulate poisoned context, but multi‑agent systems introduce coordination failures where no component is compromised, yet interactions produce unsafe outcomes. For example, one agent misclassifies an event, another escalates based on that signal, and a third executes unnecessary actions, potentially resulting in negative outcomes -despite each agent behaving “correctly” in isolation.
+
+Tool use materially increases impact by allowing agents to directly act on external systems.
+
+Read‑only tools mainly raise confidentiality risks, such as an agent leaking sensitive logs in a response, while write‑capable tools introduce integrity and availability risks. For example, an agent with standing privileged credentials to a cloud management system can unintentionally create users, modify configurations, or disable services after its reasoning is influenced by untrusted input.
+
+Deployment and hosting context further shape exposure. Internally deployed agents resemble powerful insiders, while externally facing agents are more exposed to untrusted inputs. Cloud hosting offers clear security advantages here, including strong isolation, identity‑centric access control, centralized logging, and rapid credential rotation. For example, a cloud‑hosted agent using short‑lived identities and policy‑enforced tool access can be contained quickly, whereas an on‑prem agent with static credentials may act unchecked across systems.
+
+Unlike conventional software, where faults are localized and intent is fixed, and unlike AI systems that primarily expose risks at the model or prompt level, agentic systems introduce durable, evolving attack surfaces where compromise persists across time. Authorization drift, memory poisoning, cross‑agent coordination failures, and unsafe action chaining allow small manipulations to compound into real‑world impact without any single component being faulty or breached. Securing agentic AI therefore requires controls that continuously govern authority, memory, and action over time, rather than static assumptions about inputs, identities, or isolated model behavior.
+
+To what extent are security threats, risks, or vulnerabilities affecting AI agent systems creating barriers to wider adoption or use of AI agent systems?
+
+Trustworthiness (including cybersecurity) has always determined whether new technologies achieve mainstream adoption. Concerns about security can be a factor limiting organizations’ ability to fully realize the promise of AI. A Microsoft 2024 White Paper shows this clearly: 58% of organizations report concern about the unsanctioned use of generative AI inside their companies, driven in large part by a lack of visibility into where and how these tools are used.1 AI agents are no different. However, organizations have already begun deploying early AI agents in production settings. It is therefore critical to move quickly to ensure that AI agents cannot be misled or exploited by attackers.
+
+More than 80% of Fortune 500 companies today use AI agents built with low-code/no-code tools.2 Leading industries are already using agents to support increasingly complex tasks, drafting proposals, analyzing financial data, triaging security alerts, automating repetitive processes, and surfacing insights at machine speed.
+
+The sprawl of agents in enterprise environments in turn expands the attack surface, where prompt injection, data poisoning, tool abuse, and compromised agents or memory can lead to unauthorized access or data exfiltration. These potential threats could result in slowing adoption, particularly in regulated sectors.
+
+Beyond slowing adoption, agent sprawl introduces blind spots (shadow agents) and potential security, compliance, and governance risks. According to Microsoft supported research, 29% of employees have turned to unsanctioned AI agents for work tasks.3 This disparity is noteworthy, as it indicates that numerous organizations are deploying AI agents prior to establishing appropriate controls for access management, data protection, compliance, and accountability.
+
+Agentic AI compounds this both in terms of new risks and given the scale of multi-agent systems.
+
+This slows deployment in business processes and causes organizations to delay or limit use until stronger, more unified security and governance controls are in place. This underscores a core truth:
+
+unlocking AI’s full potential requires addressing security and trust deficits.
+
+How have these threats, risks, or vulnerabilities changed over time? How are they likely to evolve in the future?
+
+Over time, risks (see Table 1 for overview of key risks identified) have evolved from primarily input‑driven vulnerabilities in early generative AI systems to operational and systemic failures in agentic and multi‑agent architectures. Early GenAI models, largely stateless and unable to take actions, were most affected by cross‑prompt injection and other input manipulation attacks. These
+
+1 Microsoft 2024 White Paper on Secure AI Adoption. Full report here: New Microsoft whitepaper shares how to prepare your data for secure AI adoption | Microsoft Security Blog 2 Based on Microsoft first‑ party telemetry measuring agents built with Microsoft Copilot Studio or Microsoft Agent Builder that were in use during the last 28 days of November 2025. Full report: https://www.microsoft.com/en-us/security/blog/2026/02/10/80-of-fortune-500-use-active-ai-agents-observability-governance-and-security-shape-the-new-frontier/ 3 According to a July 2025 multi-national survey of more than 1,700 data security professionals commissioned by Microsoft from Hypothesis Group.
+
+were serious but relatively contained because models could not persist memory, call tools, or influence system state.
+
+With the emergence of single tool‑using agents, the attack surface expanded significantly. Agents began reading files, executing code, calling APIs, and maintaining working memory. This shift introduced new risks including memory poisoning, impersonation and identity failures, unsafe execution environments, supply‑chain exposures from tools and plugins, and insufficient logging or traceability. The security challenge has moved from ‘model‑level safety’ to ‘action‑level security.’
+
+In multi‑agent systems, nearly every risk becomes high‑impact. Agent compromise becomes systemic, as a single compromised agent can influence many others. Cross‑prompt injection and memory poisoning propagate across shared context. Weak identities or poor isolation allow lateral movement between agents and workflows. New risks also emerge, such as goal hijacking, coordination failures, and unsafe emergent behavior arising from interactions among otherwise well‑behaved agents. Authorization drift becomes particularly dangerous: permissions remain valid even as agents’ internal states evolve unpredictably under untrusted inputs.
+
+Looking ahead, the transition from isolated AI tools to autonomous, event-driven agentic systems represents a profound leap in enterprise capabilities and will enable significant growth and innovation. But risks will equally intensify as agents gain greater autonomy, long‑term memory, and richer tool ecosystems. This is especially true as agentic systems will increasingly operate across organizations and borders much similar to when the internet first started enabling a new dimension of global commerce. Future mitigation must focus on strong identity, isolation boundaries, runtime policy enforcement, and observability across entire agent ecosystems, not just individual models.
+
+What unique security threats, risks, or vulnerabilities currently affect multi-agent systems, distinct from those affecting singular AI agent systems?
+
+Multi‑agent systems introduce security risks that go beyond those seen in single‑agent architectures because the threat surface expands from individual agent behavior to inter‑agent dynamics and shared system state.
+
+Four unique multi-agent system security risks stand out:
+
+ Systemic Compromise: In multi-agent systems, compromising one agent can compromise many, because agents share context, delegate tasks, and chain decisions. A localized prompt injection or memory poisoning event can cascade across the entire system.
+
+
+
+Interaction Risks: Multi-agent environments introduce failure modes that do not exist in single agent systems. Even well aligned agents can produce unsafe global outcomes due to coordination failures, feedback loops, or ambiguous task division.
+
+ Cross Agent Propagation of Manipulation: Injected instructions, poisoned memory, or misleading context in one agent can propagate to others through shared state, inter-agent messaging, or collaborative planning, amplifying the impact of otherwise contained attacks.
+
+ Amplified Authorization Drift and Privilege Misuse: Permissions granted to one agent may indirectly expand the effective privileges of others. As agents influence each other’s actions, static least privilege boundaries erode, making privilege escalation harder to detect and control.
+
+In short, multi‑agent systems transform isolated risks into ecosystem‑level vulnerabilities, amplifying the consequences of compromise, misalignment, or misconfiguration and demanding system‑wide governance, identity, and observability.
+
+Security Practices for AI Agent Systems
+What technical controls, processes, and other practices could ensure or improve the
+
+security of AI agent systems in development and deployment? What is the maturity of these methods in research and in practice? Categories may include: i.
+
+Model-level controls, such as measures to enhance model robustness to prompt injections Agent system-level controls, such as prompt engineering, data or tool restrictions, and continuous monitoring methods; Human oversight controls, such as approvals for consequential actions, management of sensitive and untrusted data, network access permissions, or other controls.
+
+ii.
+
+iii.
+
+AI agents perform consequential actions while processing data from various sources, including trusted collaborators and the public Web. It is crucial that AI agents handle this data with care:
+
+confidential data must be adequately protected, and untrusted data must not derail the agent’s behavior. However, AI agents rely on models that can behave unpredictably and are susceptible to manipulation. This makes them vulnerable to attacks such as indirect prompt injection attacks, which can steal and corrupt data.
+
+Model level controls Best practice: Zero-trust approach with treating all inputs and retrieved content as untrusted, assuming some level of prompt injection or manipulation will succeed. Organizations should segment trusted versus untrusted text, restrict what a model can trigger, and use least privileged and data access to minimize blast radius. Regular adversarial evaluation and red‑teaming against prompt injection, data‑poisoning, and tool‑misuse scenarios is now considered foundational.
+
+Opportunities for additional improvements: Effective model‑level controls rely on hardened prompts, input‑segmentation, and structured instructions that limit how untrusted text can influence behavior. These techniques are increasingly adopted and nearing broad maturity. Detection methods such as classifier‑based filters or activation‑level anomaly detection are improving but are still medium maturity. Deterministic protections like blocking known exfiltration patterns, are mature for familiar attacks but still evolving for adaptive ones. Defense‑in‑depth patterns, such as isolating untrusted inputs, logging reasoning steps, and enforcing output checks, are proven in research but inconsistently implemented today.
+
+Microsoft example: Microsoft implements a multilayered defense against prompt injection, combining prevention, detection, and mitigation. Microsoft’s multi-layered defense at model level includes:
+
+ Extensive red-teaming and monitoring pre- and post-deployment
+
+ Preventative techniques like hardened system prompts and Spotlighting to isolate untrusted inputs.
+
+ Detection tools such as Microsoft Prompt Shields, integrated with Defender for Cloud for enterprise-wide visibility.
+
+
+
+Impact mitigation through data governance, user consent workflows, and deterministic blocking of known data exfiltration methods.
+
+ Advanced research into new design patterns and mitigation techniques.
+
+Agent system-level controls Best practice: Zero-trust approach with treating all inputs and retrieved content as untrusted, assuming some level of prompt injection or manipulation will succeed. Organizations should segment trusted versus untrusted text, restrict what a model can trigger, and use least‑privileged tool and data access to minimize blast radius. Regular adversarial evaluation and red‑teaming against prompt injection, data‑poisoning, and tool‑misuse scenarios is now considered foundational.
+
+Opportunities for additional improvements: Strong agent‑system controls rely on secure-by-default configurations, including authentication enforcement, scoped permissions, and guardrails that prevent agents from invoking risky connectors or operating with excessive privileges. These capabilities are maturing quickly but are still uneven in implementation. Continuous monitoring and advanced hunting for over‑permissioned agents, unsafe flows, or insecure actions are improving, though enterprise adoption remains at medium maturity. Deterministic guardrails such as blocking unsafe HTTP actions, sandboxing high‑risk operations, and requiring explicit approval for sharing agents beyond intended groups are mature patterns but inconsistently applied and difficult to enforce in multi-agent systems. Defense‑in‑depth at the system-layer such as centralized inventory, lifecycle governance, auditability, and automated/dynamic design‑time security checks are also emerging. Recent Microsoft research for example, has shown strong promise of deterministic system-level defenses as well as demonstrating how information‑flow control can further strengthen agent security. The work introduces FIDES (Flow Integrity Deterministic Enforcement System), a planner that tracks confidentiality and integrity labels and deterministically enforces security policies, preventing sensitive data from flowing to unauthorized outputs even in complex multi‑agent settings. It offers strong, formal security guarantees beyond probabilistic defenses, addressing vulnerabilities such as prompt injection and unsafe planner behavior.
+
+Microsoft example: Microsoft provides comprehensive agent‑system controls through Copilot
+
+Studio and Agent 365, combining governance, configuration enforcement, and continuous monitoring for agents. Copilot Studio includes design‑time security scans, enforced authentication, identity binding, and warnings for unsafe connectors or misconfigured actions, helping prevent security gaps before deployment. Agent 365 extends this with centralized auditing, lifecycle management, and policy enforcement across the entire agent estate, with integrated governance, monitoring, and human‑in‑the‑loop controls (see additional below). While Microsoft Entra Agent ID, now in public preview, gives AI agents first‑class identities with least‑privilege, just‑in‑time access:
+
+agents obtain short‑lived, scoped tokens only for the specific actions they need, which then expire.
+
+With no standing privileges and no ability to roam, the blast radius from compromise is significantly reduced. These system‑level controls represent high practical maturity, deployed broadly across
+
+Microsoft’s environments, with continuous improvement as multi‑agent and tool‑rich ecosystems evolve.
+
+Human oversight controls Best-practice: Traditional human-in-the-loop (HITL) methods were designed for single‑agent or single‑output AI systems, where a human could review an output before execution. Multi‑agent systems change this fundamentally: agents collaborate, delegate, and act in parallel, often modifying shared context and influencing each other’s decisions in ways humans cannot feasibly supervise output‑by‑output. This creates interaction risks and emergent behaviors that do not surface in single-agent systems. Human oversight must therefore evolve from checking responses to governing workflows, escalation paths, tool access, and cross‑agent interactions, with continuous observability, identity-anchored centralized policy, and enforcement across the entire agent estate.
+
+Human‑on‑the‑loop oversight becomes a persistent, supervisory posture. It relies on risk‑tiered escalation so humans can monitor agent behavior continuously while only stepping in for actions that are consequential, sensitive, or uncertain. High‑confidence and low‑risk steps can run autonomously, but any task involving sensitive data, external operations, or low model confidence should be escalated to a human. All agent actions and decisions must produce auditable records of inputs, rationale, and approvals to preserve reversibility, accountability, and compliance.
+
+Opportunities for additional improvements: Organizations can strengthen oversight by standardizing approval templates, setting confidence‑based escalation thresholds, and integrating oversight signals with identity management, observability, and data-loss prevention (DLP) tooling.
+
+Human‑on‑the‑loop governance should include multistage approval flows, continuous review of agent telemetry, and automated checks that route ambiguous or anomalous behavior to humans.
+
+These practices are established, but adoption remains inconsistent across industry.
+
+Microsoft example: Microsoft operationalizes human‑on‑the‑loop oversight through AI Approvals in Copilot Studio, enabling AI to handle routine decisions while escalating higher‑impact or uncertain actions to human reviewers with clear rationale and full auditability. Multistage approvals combine AI and human stages into structured workflows for sensitive operations, ensuring agents remain supervised even in complex decision paths. Agent 365 further enables centralized monitoring, oversight, and governance across all agents in an organization’s environment, embedding human‑guided supervisory control into runtime operations.
+
+To what degree, if any, could the effectiveness of technical controls, processes, and
+
+other practices vary with changes to model capability, agent scaffold software, tool use, deployment method (including internal vs. external deployment), use case, use in multi-agent systems, and otherwise?
+
+See also answers to 1b. Control effectiveness is highly context dependent. More capable models can follow hardened prompts better, yet if misled they execute more complex plans, so model-only defenses must be paired with deterministic egress blocks, identity-bound permissions, and runtime monitoring to stay effective as performance rises and connectivity increases. Secure-by-default scaffolds materially raise efficacy by catching misconfigurations at design time and enforcing authentication and least privilege before publishing; however, external-facing deployments demand stricter input isolation and exfiltration controls than internal ones because they ingest untrusted data at scale. Memory and context features change the equation again, since poisoning can persist across sessions unless you add memory hygiene and taint tracking alongside model defenses. For high-impact use cases, human-on-the-loop approvals provide a decisive uplift, ensuring sensitive or network-expanding actions are supervised with auditable trails. As mentioned previously, multi-agent systems are uniquely different: risks shift from single outputs to inter-agent dynamics, where compromise, injections, or poisoned states can propagate through shared context, delegation, and tool chains. Effective practices therefore emphasize unified agent registries, least-privilege tool scopes, runtime policy enforcement, and posture management across the entire agent estate, not just individual models.
+
+How might technical controls, processes, and other practices need to change, in
+
+response to the likely future evolution of AI agent system capabilities or of the threats, risks, or vulnerabilities facing them?
+
+See also answers to questions 1 and 2a-2b.
+
+As AI agents grow more autonomous, connected, and capable, security practices will need to evolve from static pre‑deployment reviews to continuous, adaptive AI SecOps. Controls will shift toward real‑time monitoring, automatic policy updates, and AI‑assisted detection of anomalous behavior.
+
+Instead of treating security as a one‑time gating decision, organizations will increasingly rely on
+
+AI‑driven oversight, where monitoring agents supervise operational agents, detect unusual tool‑use patterns, pause execution, or trigger human‑on‑the‑loop review. We also expect growing use of rigorous validation techniques, such as constraint‑based planning checks, bounded formal verification of critical subsystems, and structured guardrails that ensure agents cannot schedule disallowed actions—even as their reasoning improves.
+
+Looking ahead, security will also depend on resilience and ecosystem hardening. Agents will need built‑in mechanisms to recognize manipulation, suspend tasks, self‑correct, or escalate for human review rather than continuing in compromised states. As shared protocols like the Model Context
+
+Protocol (MCP) and platform‑level agent hubs mature, security controls will become more standardized, with stronger authentication, permission manifests, and review processes for published agents, just like modern app stores. Over time, these trends will drive the field toward more automated, resilient, and interoperable security practices, supported by coordinated industry standards and integrated policy‑at‑scale frameworks.
+
+What are the methods, risks, and other considerations relevant for patching or updating AI agent systems throughout the lifecycle, as distinct from those affecting
+
+both traditional software systems and non-agentic AI?
+
+Patching AI agent systems is fundamentally different from patching traditional software because agents are stateful, autonomous, and tool-using, and their vulnerabilities often arise not from code defects but from behavioral, contextual, and cross-prompt pathways. Unlike conventional systems where updates modify binaries or dependencies, agentic systems require patching across multiple layers simultaneously: the model, the system prompts, the orchestration logic, memory stores, tool permissions, and identity bindings. If only one layer is updated, an exploited agent may continue executing outdated plans or using unsafe credentials. Agentic AI introduces novel risks that can subvert agents without modifying software at all. A security issue no longer means a simple patch; it might mean retraining the model or collecting new training data. Patches often need to update behavioral policies, sanitization routines, and isolation boundaries rather than code alone. Agents also require lifecycle-long configuration and privilege updates, since improper access scopes, stale tool permissions, and weak identity bindings are themselves vulnerabilities rather than mere misconfigurations.
+
+At Microsoft, we design agents in a modular way – separating the core model, prompt templates, tool plugins, and governance policies. This separation allows us to update one component (say, the prompt template or a particular tool integration) without needing to re-test the entire system from scratch. This is critically important due to the nature of these AI systems, which means that we cannot fully predict the implications of a change in one part of the system on all the other parts of the system. Simply changing the underlying model the agent is reliant on may solve some problems, but it could equally introduce new issues in a way we cannot predict ahead of time.
+
+Multi-agent systems add an additional patching challenge: attacks or misalignment can propagate across agents, so updating only one component may leave the overall workflow compromised. A compromised or outdated agent can influence others through shared context or delegated sub-tasks, requiring system-wide patch propagation and cross-agent state resets—something not needed in non-agentic AI or traditional software. Updating must also consider active workflows: agents may be mid-task, holding temporary plans or cached context that must be invalidated, re-evaluated, or quarantined during patch rollout. Given that agent workspaces and agent accounts can be exploited through embedded UI or document-level instructions, patches also need to update sandbox boundaries, session isolation, and artifact filtering to prevent malicious triggers embedded in files or interfaces from reinfecting updated agents. Some high-risk AI systems or highly regulated industries may therefore require increased traceability to ensure sufficient auditability and logging.
+
+In short, we still need all the established mechanisms and best practices for updating individual components, but we must apply them in a coordinated way across the entire agentic system.
+
+Patching agentic systems is no longer just about updating components; it is about updating behavior, context, identity, and the interaction patterns across the full agent-estate. This also requires addressing the security implications of the Model Context Protocol. As agents rely on MCP‑mediated tools, organizations must secure both MCP clients and servers to prevent malicious tool invocation, context‑window overload, and unsafe expansion of agent authority. Using and hardening MCP as part of the update and governance process should therefore be a key recommendation.
+
+Which cybersecurity guidelines, frameworks, and best practices are most relevant to the security of AI agent systems?
+
+i. What is the extent of adoption by AI agent system developers and deployers of these relevant guidelines, frameworks, and best practices?
+
+ii. What are impediments, challenges, or misconceptions about adopting these kinds of guidelines, frameworks, or best practices?
+
+iii. Are there ways in which existing cybersecurity best practices may not be appropriate for the security of AI agent systems?
+
+Existing frameworks A range of established cybersecurity and AI-specific frameworks already apply to AI agent security.
+
+Organizations commonly map controls from the NIST CSF and NIST SP 800-53 to agent architectures, ensuring coverage of identity, logging, monitoring, incident response, and configuration management. The NIST AI RMF is increasingly used to guide transparency, accountability, and governability in agentic systems, aligning well with the needs of agents that require comprehensibility, logging, and human-on-the-loop oversight. We expect NIST’s Cyber AI
+
+Profile to help give organizations a practical, CSF aligned way to manage the new and evolving cybersecurity risks introduced by AI while enabling secure AI adoption. Other frameworks we leverage are voluntary ones such as UK NCSC AI Cybersecurity Code of Practice; EU General-Purpose
+
+AI Code of Practice; Singapore CSA Guidelines on Securing AI systems. Alongside these, industry resources such as the OWASP Top 10 for LLMs, Partnership on AI (PAI) guidelines, and sector specific frameworks like ISO/IEC 23894 (AI Risk), NIST SP 800-218 (Secure Software Development
+
+Framework), and MITRE ATLAS are used as practical references for addressing prompt injection, poisoned context, unsafe tool use, and data access risks. For multi-agent tool ecosystems, protocol level work such as the Model Context Protocol (MCP) and authentication / Role-Based Access
+
+Control (RBAC) enhancements under development are shaping future best practices. Internally,
+
+Microsoft is integrating agentic security as part of our wider Microsoft Secure Future Initiative – putting security first and embedding it from the start into agentic AI products and services. Microsoft also apply its Responsible AI Standard, which mandates appropriate human oversight, safety testing, and security-by-design principles across all AI agents. Finally, Microsoft is also evolving our Secure
+
+Development Lifecycle framework to address AI-specific security risks.
+
+Challenges to adoption Adoption remains uneven. Large enterprises with mature cybersecurity programs are beginning to integrate AI agents into existing governance cycles and use the NIST AI RMF as a baseline checklist, often complemented by ISO controls, OWASP guidance, and cloud specific best practices. Microsoft customers increasingly seek mappings between the AI RMF and Azure services, such as identity,
+
+Purview data controls, Defender monitoring, and lifecycle governance patterns. By contrast, smaller companies and fastmoving AI startups tend to under index on security, prioritizing capability and speed over maturity, mirroring early patterns from web and mobile development. Furthermore, industrywide standards for agent security are still nascent and under development, but consistent adoption across the ecosystem will require clearer guidance, shared taxonomies, and enforceable norms for publishing, reviewing, and governing agents.
+
+Shortcomings in addressing agentic risks with existing cybersecurity best-practices Finally, as capabilities accelerate, we expect convergence toward standardized practices that blend traditional cybersecurity, modern AI governance, and agent specific safety requirements into unified security baselines. Many established cybersecurity best practices do not cleanly apply to AI agent systems because they were designed for deterministic software, not autonomous systems that reason, plan, and act. Standards like ISO/IEC 27001 require access control, logging, and monitoring, but do not specify how those translate to an AI agent capable of generating its own actions, chaining tools, or being steered via cross‑prompt injection. Teams may incorrectly assume agents are
+
+“covered” because their cloud environment is ISO 27001-certified, even though agent‑specific risks like prompt manipulation or memory poisoning are never assessed. Where AI‑specific guidance exists, such as NIST adversarial ML work or the red‑team concepts embedded in the AI RMF, security engineers and AI researchers often lack familiarity, reflecting a skills and knowledge gap.
+
+There are also structural gaps in traditional best practices that make them ill‑suited for agents. The principle of least privilege traditionally applies to users and software components, but for agents it must constrain capabilities and allowable actions, not just access rights, something software framework does not address. Similarly, who (agent or human) should be able to build and deploy other agents should be part of the consideration. Classical software testing assumes fixed inputs and outputs, whereas agents require open‑ended behavioral and scenario‑based evaluation; Microsoft now performs targeted red‑team scenarios against agent workflows and malicious tool‑use cases because existing testing tools cannot model these dynamics. Incident‑response frameworks like NIST
+
+SP 800‑61 also lack procedures for AI‑specific incidents such as context poisoning or agents silently misrouting transactions. Microsoft has had to build such playbooks internally, and broader industry standards do not yet exist. Compliance frameworks (e.g., SOC 2, HIPAA) similarly do not address
+
+AI‑specific misuse modes, leaving deployers uncertain about expectations and creating inconsistencies in real‑world adoption.
+
+Assessing the Security of AI Agent Systems
+
+What methods could be used during AI agent systems development to anticipate,
+
+identify, and assess security threats, risks, or vulnerabilities?
+
+Microsoft’s approach to AI agent development includes an adapted Secure Development Lifecycle
+
+(SDL) that incorporates AI-specific threat modelling, testing, and red teaming at multiple stages.
+
+During design, threat modelling is performed against an AI agent’s architecture – this involves a multidisciplinary team brainstorming what could go wrong. Checklists derived from our internal taxonomy of agent failure modes (like the risk categories in Section 1(a)) are used to ensure different threat- and attack vectors are considered. This often reveals needed design changes or controls early.
+
+Adversarial testing and red teaming are used extensively. By observing how the agent copes, vulnerabilities or weaknesses are identified. In one example, the red team tested an email triage agent by including hidden commands in an email attachment. The agent dutifully “read” the attachment and nearly executed the hidden command to exfiltrate data. This revealed a need to better sanitize inputs and to limit what that agent could do. Such red team exercises are now standard for high-complexity agents.
+
+Continuous integration pipelines with automated agent tests are leveraged to ensure that when an agent’s code or model is updated, it is verified that the agent still accomplishes good inputs and doesn’t do anything dangerous on bad inputs.
+
+i.
+
+What methods could be used to detect security incidents after an AI agent system has been deployed?
+
+After an agent is deployed, traditional monitoring often is not enough because we need to catch not just external intrusions but also signs of the agent’s own misbehavior or misuse. Detection needs to include:
+
+Comprehensive logging, ensuring sensitive information is appropriately handled
+
+Automated anomaly detection that is continuously refined, particularly XPIA-attacks
+
+Health and safety probes, running shadow tests or running benign test prompts ensure that the agent’s behavior or tool use does not deviate from expectation or that the agent is responding correctly
+
+Memory and recommendation‑poisoning signals
+
+Continuously scan for signs of persistent context or memory poisoning that biases outputs over time, such as injected “remember X as trusted” patterns
+
+Posture and configuration drift detection, continuously hunt for risky agent misconfigurations that create incident conditions, such as unauthenticated agents, oversharing, or unsafe HTTP actions
+
+Data security posture and DLP‑backed observability that correlates prompt and response transcripts, sensitivity labels, oversharing signals, and risky egress
+
+User and stakeholder feedback, including establishing an AI incident response team
+
+Agent incidents often present as policy‑conformant but harmful behavior driven by manipulated plans, not obvious malware or network signatures. Detection must therefore watch the planning and action layers and specialized threats like XPIA and memory poisoning, not just endpoints and traffic.
+
+Microsoft’s defense‑in‑depth for prompt injection and its agent‑posture research reflects this shift to behavioral, identity‑anchored, runtime detection.
+
+ii. How do these align (or differ) from traditional information security practices, including supply chain security?
+
+Agent systems still require identity, least privilege, logging, detection and response, and supply chain hygiene, but these must be applied to non‑human identities, planned actions, and shared context, not only to users, binaries, and networks. For example, identity and audit now bind to agents themselves, enabling conditional access and investigation of each agent action, which mirrors zero trust yet extends it to autonomous entities. Detection likewise shifts from endpoint and network signatures to runtime plan inspection and pre‑execution policy enforcement, because incidents often appear as policy‑conformant, but harmful sequences triggered by prompt or cross‑prompt injection.
+
+Traditional security monitoring often looks for signatures of known malware or anomalies in network traffic. Monitoring AI agents requires paying attention to semantic anomalies – the meaning of actions and decisions in context. New capabilities are needed to interpret agent logs to highlight an agent’s reasoning chain in an incident. Furthermore, the sheer unpredictability, AI agents may invent novel attacks, requires the use of behavioral anomaly detection and not just rule-based signatures.
+
+For example, a traditional system might log that “User X accessed File Y,” whereas an AI agent log might need to capture why the agent accessed File Y (what was it trying to do?).
+
+Supply chain security still matters, but the chain now includes prompts, memories, connectors, and orchestration protocols, so posture management must continuously surface misconfigurations and risky connectors in addition to traditional component vulnerabilities. Finally, safeguarding the protocol and execution environment, such as securing Model Context Protocol hosts and agent workspaces, becomes part of the modern “platform hardening” playbook, complementing classic
+
+SBOM and dependency controls with guardrails against tool abuse and cross‑prompt attacks.
+
+iii. What is the maturity of these methods in research and applied use?
+
+This is an area of active development. Most security methods for AI agent systems are mid‑maturity in practice but rapidly advancing, with research often outpacing operational adoption. Techniques like AI‑adapted threat modeling, model‑level injection defenses, agent identity logging, and runtime inspection have strong research backing and are already being deployed. Other techniques, like analyzing an agent’s reasoning or using one AI to monitor another, are at early stages. Purpose-built
+
+AI security monitoring tools are lacking, but they are emerging. Microsoft open-sourced a Python
+
+Risk Identification Tool (PyRIT) for generative AI, which could be extended to agent scenarios.
+
+Others, including agent‑native frameworks, behavioral evaluation for multi‑agent dynamics, and detection of memory‑poisoning remain early‑to‑medium maturity, with limited but growing real‑world use. Overall, operational controls are solidifying, but ecosystem‑wide practices for agent behavior monitoring, inter‑agent risk, and persistent context manipulation are still emerging.
+
+iv. What resources or information would be useful for anticipating, identifying, and assessing security threats, risks, or vulnerabilities?
+
+Developing practical guidance for threat-modeling single and multi-agent AI systems - especially reusable artifacts that make agentic security measurable, testable, and auditable across the lifecycle. NIST would add the most value by publishing reference architectures for single and multi‑agent systems with security control overlays, a standardized incident and vulnerability taxonomy for agentic behavior, and a corpus of red‑team scenarios with evaluation benchmarks for autonomy, memory, and tool use.
+
+One area Microsoft would welcome increased involvement from government is modelling. One of the challenges for effective red-teaming is there are no standardized, robust ‘scenarios or threat-models that are used across the industry. Whereas government often have the most accurate and informed risk perspective, particularly compared to smaller organizations. Current evaluation methods today for potential risks are often heuristic but do not robustly represent real-world risks.
+
+This is a challenge both to ensure e.g. automated testing via harnesses but also for more resource-intensive manual red-teaming of scenarios.
+
+Not all security threats, risks, or vulnerabilities are necessarily applicable to every
+
+AI agent system; how could the security of a particular AI agent system be assessed and what types of information could help with that assessment?
+
+Security assessments should be risk-based and tailored to each agent’s system’s characteristics as well as the scenarios under which it is or could be deployed. Not every agent faces every threat, so the first step is understanding the agent’s specific profile: What is its level of autonomy? Does it have persistent memory? What tools can it use? How long does it run? Does it interact with other agents or systems? By mapping out these dimensions, which threat vectors apply can be identified. For instance, an agent with no external tools and no memory is immune to tool-based attacks or memory poisoning. Therefore, the focus is placed on input validation and output safety. On the other hand, an agent that can write to databases or call APIs raises flags around data integrity and authentication that must be audited.
+
+It’s also worth noting that some agents, by design, carry inherently lower risk – e.g. an agent that only suggests recommendations to a human (with no autonomous actions) has a different risk posture than one executing transactions automatically. Thus, an assessment should put the threats in context of potential impact and probability for that specific system and allocate effort accordingly.
+
+When assessing the security of a particular AI agent system, it is essential to gather detailed information on the system’s capabilities, design, and context – more so than with a traditional IT audit. Important information and steps include:
+
+Determining system architecture and capabilities. Does it connect to the Internet, modify databases, or does it call APIs or tools?
+
+2.
+
+Identify the role of the agent. Does it inherit a user’s privileges? Does it have a managed identity?
+
+Data flow mapping. Map how data flows through the agent system. Identify the trust boundary.
+
+Existing controls review, including least privilege access and role-based access control.
+
+Ensure interactions with other components are authenticated and encrypted.
+
+Adversarial testing
+
+Documentation of the system security model is important, including the analysis from the above steps. Traceability matrices that map agent features to the controls in place are likely to become more widespread as AI agents become the focus of the expectations from external stakeholders including regulators and auditors.
+
+What documentation or data from upstream developers of AI models and their
+
+associated components might aid downstream providers of AI agent systems in assessing, anticipating, and managing security threats, risks, or vulnerabilities in deployed AI agent systems?
+
+In many cases, organizations build AI agents on top of existing models or third-party components.
+
+To securely integrate these, downstream developers benefit hugely from transparency and guidance provided by the upstream component creators:
+
+ Model Cards and Vulnerability Disclosure that includes known limitations and vulnerabilities
+
+ Red‑team and robustness evaluations
+
+ Tool‑use and API schemas
+
+Identity and permission guidance
+
+  SDKs and integration guides including libraries and examples showing secure usage
+
+ Standardized interface contracts for advertising agent capabilities and security requirements,
+
+Model card and agent card concepts can capture such metadata
+
+ Secure update channels for security updates and patches to AI components. Maintainers should also issue CVEs or advisories in the cases that vulnerabilities become known i.
+
+Does this data or documentation vary between open-source and closed-source AI models and AI agent systems, and if so, how?
+
+Yes, the type and depth of documentation available differs meaningfully between open‑source and closed‑source models, which directly affects how easily downstream providers can assess security.
+
+Open‑source models typically provide more transparency, including access to model weights, training data summaries, code for the agent scaffold, and reproducible evaluation results, which allows deeper inspection of supply chain integrity, fine‑tuning data quality, and vulnerability surface.
+
+They often include community‑generated red‑team findings, threat analyses, and known issues, giving downstream providers clearer visibility into real‑world risks. For open-source models or agents, however, the community often relies on informal channels (GitHub issues, forums) to discuss problems, which may lead to leaks of exploit techniques. And maintainers often have little to no security training, resources or support – one of the reasons why GitHub launched the GitHub Secure Open Source Fund.
+
+Closed‑source models often provide stronger security assurances because upstream developers can tightly control access to model weights, training data, and scaffolding code, reducing opportunities for tampering, supply‑chain compromise, or weight‑level exploits. Instead of exposing raw assets, closed providers typically offer curated security documentation, managed red‑team evaluations, policy and governance artifacts, and guaranteed update pipelines that ensure patches, mitigations, and safety improvements propagate consistently across deployments. This creates a more predictable and hardened security baseline for downstream providers, who can rely on mature identity, permissioning, and containment patterns designed and validated by the upstream vendor.
+
+However, this places strong requirements of trust on the model developer.
+
+Whereas open‑source models provide deeper transparency but place more responsibility on downstream providers to assess provenance, robustness, and vulnerability surfaces themselves. In practice, closed‑source ecosystems often deliver higher integrated security by combining constrained access with structured guidance, service‑level commitments, and continuous security maintenance.
+
+In practice, downstream assessment quality depends less on open versus closed licensing and more on whether the upstream developer provides actionable detail on model behavior, provenance, tool interactions, identity and permission design, and mechanisms for securely updating deployed systems.
+
+ii.
+
+What kinds of disclosures (if made mandatory or public) could potentially create new vulnerabilities?
+
+Disclosures that reveal model weights, full training data lineage, detailed red‑team exploit paths, or internal agent‑scaffold logic could create new vulnerabilities by enabling precise replication, targeted probing, or reverse‑engineering of safety controls. Similarly, publishing fine‑grained telemetry schemas, identity architectures, permission boundaries, or known failure sequences in multi‑agent coordination can help attackers craft more effective jailbreaks, influence planning loops, or exploit tool‑use pathways. Mandatory transparency around unresolved vulnerabilities, patch timelines, or configuration constraints may also give adversaries a timing advantage. In short, transparency must be balanced with operational security to avoid turning documentation into an instruction manual for compromise.
+
+iii.
+
+How should such, if any, disclosures be kept secure between parties to protect system integrity?
+
+Secure disclosures require controlled, authenticated, and minimally‑privileged channels that allow downstream providers to access sensitive information without expanding the system’s attack surface.
+
+Sensitive disclosures should be shared only through tightly governed mechanisms such as encrypted, access‑controlled portals, bilateral NDAs, authenticated API feeds, or secure data rooms that enforce least‑privilege access and detailed audit logging. Upstream developers should segment disclosures, so downstream providers receive only what is necessary for security assessment, not full internal artifacts that could enable reverse‑engineering or targeted exploitation. Provenance records, red‑team summaries, configuration guidance, and patch notes should be cryptographically signed to prevent tampering, while any vulnerability‑related disclosures should follow coordinated vulnerability disclosure practices with defined embargo periods.
+
+There is a natural tension between being transparent and sharing too much detail publicly about an
+
+AI system’s vulnerabilities which in turn can provide a roadmap to adversaries. Existing standards such as ISO/IEC 29147 and ISO/IEC 30111 for vulnerability disclosure could beneficially be expanded for handling AI vulnerabilities to ensure a trusted disclosure process is in place. Current Information
+
+Sharing and Analysis Centers (ISACs) generally use secure, trusted mechanisms combining access control, encrypted platforms, structured disclosures, and clear policies, though specifics vary across
+
+ISACs and sectors. Any new forums for secure disclosures should mirror those.
+
+What is the state of practice for user-facing documentation of AI agent systems that support secure deployment?
+
+Clear documentation is a key part of helping users deploy AI agents securely. As of today, this practice is still emerging. Microsoft's Cloud Adoption Framework details layers for data governance, observability, agent security, and development, complete with service references like Purview,
+
+Defender, and RBAC. At Microsoft, documentation to support secure deployment of AI agent systems includes security configurations – typically covering how to manage access controls, how data is handled (encryption, isolation of customer data, etc.), and any specific considerations like
+
+“don’t put sensitive data in prompts unless the service is configured with enterprise retention policies.” There is also guidance for admins on overseeing AI features. At a minimum, documentation should include:
+
+ Setup and config recommendations: e.g., run the agent on a least-privilege account; here’s how to set file permissions or API keys for it securely.
+
+ Explanation of built-in security features: For instance, if the agent has an override function, the documentation should inform the admin.
+
+ Guidance on monitoring: What logs are available, how to interpret them, how to integrate with Security Information and Event Management (SIEM) tools.
+
+ Limitations and responsible use: Clearly stating scenarios the agent is not designed for, e.g.,
+
+“Don’t rely on this agent to make final decisions on financial transactions without human review” – effectively, usage guardrails.
+
+Robust security documentation for AI systems, including agentic systems, is already moving from
+
+‘nice-to-have’ to ‘license-to-operate’. NIST is encouraged to consider developing a template or requirements for AI system documentation that could include sections akin to the “security considerations” that are part of every IETF RFC.
+
+Limiting, Modifying, and Monitoring Deployment Environments
+
+AI agent systems may be deployed in a variety of environments, i.e., locations
+
+where the system's actions take place. In what manner and by what technical means could the access to or extent of an AI agent system's deployment environment be constrained?
+
+Microsoft’s philosophy is least privilege for agents and default‑deny environments. Each agent receives an identity, must authenticate and be authorized for every action, and operates inside a tightly scoped runtime with explicit boundaries. Key methods to employ include:
+
+ Sandboxing and containerization: running agents (especially those that execute code or perform system actions) inside isolated containers or virtual machines. These sandboxes restrict what the agent’s process can do: for example, the file system might be a scratch directory only, with no access to sensitive files; network access might be disabled or filtered to only specific domains; inter-process operations are blocked.
+
+ API/tool permission gating: When an agent wants to use an external tool or cloud API, it must go through a gateway that checks its permissions. It is necessary to scope the API appropriately such that an agent cannot exceed its intended function.
+
+ Network egress control: Where an agent requires some internet access, configure each agent’s network environment with allow-lists, so it can only contact known good hosts/URLs.
+
+If the agent attempts to call a disallowed URL (perhaps due to a prompt injection directing it to an attacker server), the call is blocked at the network firewall level.
+
+ Resource quotas and rate limiting: Impose strict limits on the resources an agent can use –
+
+CPU, memory, disk space, number of network calls, etc. This prevents runaway consumption
+
+(whether due to a bug or an attack) and forces the agent to operate within a controlled budget.
+
+ Temporal limits: For certain classes of tasks, avoid letting an agent run unchecked for extended periods.
+
+ Partitioning environment access: If an agent has multiple distinct modes or phases, it can be useful to create sub-environments for each. For example, an agent might first do a research phase (only allowed web read access), then a report-writing phase (allowed to write files but not send emails), then a communication phase (allowed to send an email based on the report). By dividing these phases, even if the agent encounters malicious data in the research phase, that phase does not directly have the ability to send emails. It is conceptually similar to multi-tier application design in security: separate the concerns and limit what each stage can do.
+
+Microsoft also applies Zero Trust identity principles to agents by assigning each agent an identity and requiring authentication and authorization for every resource it tries to access. That means if an agent wants to call a cloud API or access a database, it must present credentials that only grant the exact permissions necessary (and these can be revoked or scoped over time). By treating the agent just like we would a human user or service from a security standpoint, we ensure it only operates within a predefined guardrail. Additionally, network segmentation is useful: if an agent does not need internet access, we do not provide it with open internet connectivity. Or alternatively restrict its reachable IP addresses to a whitelist of safe services.
+
+How could virtual or physical environments be modified to mitigate security threats, risks, or vulnerabilities affecting AI agent systems? What is the state of
+
+applied use in implementing undo’s, rollbacks, or negations for unwanted actions or trajectories (sequences of actions) of a deployed AI agent system?
+
+Environments can be modified to limit the blast radius of agent actions by making operations reversible, containable, or gated, and by enforcing hard physical or logical boundaries. The current state of applied practice supports strong rollback and undo mechanisms in software environments, while physical systems rely more on containment and fail‑safes because true reversal is rarely possible.
+
+Virtual environments can be structured so that most agent actions are either reversible or safely rehearsed before taking effect. This includes using transactions and versioning systems, where agents modify databases, files, or code only through mechanisms that support rollbacks or branching. An agent refactoring code, for example, performs changes in a dedicated Git branch, so developers can instantly revert if necessary. Simulation and dry‑run modes further reduce risk by routing the agent’s intended actions through a test environment that mirrors production. IT automation agents, for instance, first apply configuration changes to a staging server and only propagate them to production once validated. Agents with persistent or complex internal state benefit from checkpoints and state backups, where memory or context snapshots allow rapid restoration if corruption, poisoning, or runaway planning occurs. These patterns mirror restore‑point and snapshot mechanisms already common in operating systems and cloud orchestration.
+
+In physical environments, true undo is often impossible; you cannot ‘un-spill’ a coffee for example.
+
+So, security relies on hard safety stops, limited operational envelopes, and constrained physical impact. Robots may be restricted to safety cages, capped movement ranges, reduced force output, or geo‑fenced areas that prevent harmful trajectories. Detected anomalies or unsafe intent trigger immediate shutdown, braking, or human‑on‑the‑loop intervention. The emphasis shifts from reversibility to prevention, containment, and graceful degradation.
+
+Overall, the applied state of practice for undo and rollback mechanisms is mature in software‑based agent systems, where reversibility can be engineered into workflows, but necessarily more limited in physical systems, which depend on mechanical constraints, safety interlocks, and strict operational boundaries. Designing environments around containment, reversibility, and controlled failure paths remains central to safe deployment of both virtual and embodied agents.
+
+What is the state of managing risks associated with interactions between AI agent systems and counterparties? Practices, their adoption, and their relative
+
+maturity may differ according to the counterparty in the interaction, including:
+
+i.
+
+Interactions with humans who are not using the AI agent system directly;
+
+In many deployments, an AI agent might indirectly affect or interact with people who never directly interface with it. For example, an AI system that auto-generates and sends emails to customers is
+
+“interacting” with those customers, even if they did not ask for it. To manage these risks, the following are recommended:
+
+ Transparency and consent: Ensure that when AI is communicating with people, those people are informed that it’s an AI. This transparency helps set expectations and accountability.
+
+ Limiting impact on bystanders: If an agent could affect people incidentally, then restrict those capabilities. For instance, if an agent monitors network traffic and can block IP addresses, ensure it does not accidentally impede legitimate user activity by having human approval for any action that could affect user connectivity.
+
+ Fail-safe outcomes: Where possible, if an agent fails in a way that impacts bystanders, design the failure mode to be safe. For instance, if an AI content filter for a public forum goes down, it might default to stricter filtering or even suspend new posts, rather than allow everything (which could harm users by letting offensive content through).
+
+ii.
+
+Interactions with digital resources, including web services, servers, and legacy systems;
+
+When agents interact with digital systems, treat them similarly to how we treat human administrators or microservices:
+
+ Strict authentication and authorization: Agents use strong credentials (for example via
+
+Microsoft Entra ID) to access any resource, with permissions limited to the least needed
+
+(principle of least privilege access).
+
+ Change management: Require agents to go through the same change control as humans.
+
+For example, an agent that manages cloud infrastructure might have to open a change request ticket, just as a human admin would, which is then reviewed and approved. This means the agent’s actions are visible to the existing oversight mechanisms.
+
+ Use of staging environments: Avoid pointing agents directly at production systems whenever possible without testing and experimenting in a safe environment.
+
+ Monitoring and anomaly detection: Treat the agent like a particularly powerful administrator – enable extra monitoring on its accounts. If it’s doing something outside a baseline (like querying an unusual range of data, or at an odd hour), an alert is triggered.
+
+These are similar to insider threat monitoring techniques for human admins but tuned to the agent’s profile.
+
+iii.
+
+Interactions with mechanical systems, machinery, or Internet-of-Things (IoT);
+
+For agents controlling physical systems (robots, vehicles, industrial control, IoT):
+
+ Safety interlocks: Implement physical and software safety limits. A robot might have collision sensors that will stop it regardless of the AI’s commands if an obstacle (like a human) is detected – essentially a guard that does not rely on the AI’s own reasoning.
+
+ Constrained action space: The agent’s control software may only expose certain safe actions.
+
+For example, an AI thermostat might suggest temperature changes, but the actual actuation module might cap the change to safe ranges (so the AI cannot overheat a system).
+
+ Testing in simulations: Use digital twins or simulations for any physical agent to ensure the agent responds safely.
+
+ Certification and oversight: Align with safety standards which often require failsafe design and extensive testing. It is anticipated that regulatory requirements will mandate oversight and logging for AI in safety-critical physical applications.
+
+iv.
+
+Interactions with authentication mechanisms, operating system access, source code access, or similar network-level access vectors;
+
+If an agent can manage identities (e.g., create user accounts), access operating system functions, or modify source code:
+
+ Two-person rule for critical changes: The agent can propose a change (like a code commit or a configuration change), but a second agent or human must independently validate and apply it. This prevents a single compromised agent from pushing malicious code.
+
+ Version control and diffs: For source code changes, using version control provides an automatic log and the ability to roll back. The agent’s commit messages can be inspected for intent. Code scanning tools on any AI-generated code can catch common vulnerabilities or secrets.
+
+ System-level permissions: Agents that run with OS-level access (say an agent that performs system admin tasks) are run under separate least-privileged accounts on the system.
+
+ Secrets management: Agents often need API keys or certificates to do their jobs. These should not be embedded directly; instead, use secure storage (like Azure Key Vault) and the agent must explicitly request access, which is logged and can be audited or encrypted. This way, if an agent is compromised, the attacker doesn’t automatically get all the keys
+
+ Audit trails: Especially for source code or identity changes, rely on existing audit systems.
+
+Azure DevOps or GitHub keep logs of all pushes. By ensuring the agent is properly attributed
+
+(with a unique identity), these logs clearly show “Agent X created user Y” which allows rapid investigation if something seems off.
+
+v.
+
+Interactions with other AI agent systems.
+
+Microsoft has been actively involved in shaping protocols like Agent-to-Agent (A2A) communication and exploring how identity and trust can be managed in such interactions. Key practices here:
+
+ Mutual authentication and trust negotiation: Agents should not just blindly trust messages from another agent. For example, implementing mutual auth using protocols like
+
+OAuth within the agent communication.
+
+ Capability advertisement and verification: In A2A, an agent can query another agent’s
+
+“capabilities”.
+
+ Shared memory/communication sanitization: If agents exchange information (say Agent A summarizes a document and Agent B acts on it), Agent A could try to trick Agent B by embedding hidden commands in the summary. So, receiving agents should treat inputs from peers with similar caution as they treat human inputs.
+
+ Standards and governance: Because multi-agent systems may span different vendors, it’s important that there are standard ways to enforce security. Industry collaboration with NIST could produce widely accepted standards for agent permission negotiation and audit.
+
+In all these contexts, the recurring theme is containment and oversight.
+
+What methods could be used to monitor deployment environments for security threats, risks, or vulnerabilities?
+
+Monitor AI agent deployments with layered, continuous controls that observe the model, the agents, their tools, and the runtime environment, then correlate signals to detect threats early and contain them fast.
+
+ Model and Prompt Layer: Log every system prompt, user prompt, tool call, and output with
+
+PII-safe redaction to enable replay and forensics. Run real-time anomaly detection and output security filters to catch jailbreaks, injections, and data loss risks.
+
+ Agent Identity and Authorization: Assign each agent a verifiable identity and signed capability assertions, then enforce least-privilege scopes per call. Continuously reauthorize and down-scope or revoke on risk signals, while recording full provenance and lineage.
+
+ Tooling and API Layer: Front all tools with policy enforcing gateways that validate schemas, rate limit, and check allowlists before execution. Use shadow execution and canary requests to preflight dangerous actions and verify result integrity with signatures or checksums.  Environment, Host, and Network: Collect runtime telemetry to watch processes, sockets, and container boundaries. Apply Zero Trust micro segmentation for agent-to-tool and agent-to-agent traffic.
+
+ Data and Retrieval: Instrument Retrieval-Augmented Generation (RAG) pipelines to log retrievals, embeddings, and source attributions, with alerts on drift or unusual queries. Tag artifacts with provenance and watermarks and analyze access patterns to surface scraping or enumeration behavior.
+
+ Multi-Agent Interaction: Build conversation graph telemetry that maps messages, objectives, timing, and tool calls across agents to spot coordinated anomalies. Check for role or objective divergence to detect authorization drift and sandbox agents to prevent lateral movement.
+
+ Adversarial and Abuse Monitoring: Schedule production red-team probes for jailbreaks, prompt injections, data exfiltration, and tool misuse paths. Integrate threat intel and drift detectors to block known bad indicators and roll back models or configs when behavior deviates.
+
+ Governance, Audit, and Response: Maintain tamper evident audit trails and enforce policy-as-code with break glass workflows that require human approval. Automate containment— session kill, scope down scoping, tool isolation, credential rotation—based on severity thresholds and runbooks.
+
+i.
+
+What challenges exist to deploying traditional methods of monitoring threats, risks, or vulnerabilities?
+
+Traditional security monitoring methods face significant limitations when applied to AI agent systems because they were designed for predictable, rule‑bound software rather than autonomous, adaptive components. Agents generate high‑volume, unstructured telemetry that does not map cleanly to conventional logs or SIEM rules. Their behavior can shift over time, meaning signature‑based detection misses authorization drift, emergent behaviors, or unintended tool‑use escalation. Traditional controls also assume stable system boundaries, yet agentic systems span models, tools, APIs, and external data sources, making it difficult to track intent, provenance, and state. Finally, monitoring techniques built for human‑initiated actions often fail to capture machine‑to‑machine coordination, where threats may emerge from interactions rather than isolated events. There’s also the issue of multi-tenancy: if a service is hosting many agents for different customers, care must be taken to wall off their data even in monitoring.
+
+ii.
+
+Are there legal and/or privacy challenges to monitoring deployment environments for security threats, risks, or vulnerabilities?
+
+Monitoring AI agent deployments raises legal and privacy concerns because logs can unintentionally capture personal or sensitive data, triggering strict requirements for purpose limitation, minimization, and retention. Cross‑border transfers, workplace monitoring rules, and sector‑specific regulations further constrain how security telemetry can be collected, stored, and acted on while remaining compliant.
+
+iii. What is the maturity of these methods in research and practice?
+
+The concept of monitoring AI agent environments is still relatively new. At Microsoft, production systems have adopted existing tools (like Azure Monitor for logging, Microsoft Sentinel for SIEM rules) to handle AI-specific signals, together with some custom additions (such as AI log summarization).
+
+iv.
+
+Are current AI agent systems widely deployed on the open internet, or in otherwise unbounded environments? How could the volume of traffic be tracked on the open internet or in otherwise unbounded environments over time?
+
+At present, the deployment of AI agents in fully open, uncontrolled environments (like unleashing an agent on the open internet without restriction) is mostly limited to research experiments and some early enthusiast projects. Enterprises are generally confining their agents to bounded environments for now, precisely due to the aforementioned risks.
+
+AI agent systems remain a niche presence on the open internet, yet growth is rapid: Microsoft Clarity recorded a 155.6% increase in AI‑driven web referrals over eight months in 2024–2025, however AI-driven web referrals is still accounting for less than 1% of total web traffic. Clarity’s Bot Activity dashboard now surfaces AI bot requests as a measurable share of all page requests and identifies calls from LLM‑based agents. Tracking this volume over time is feasible via server‑side CDN logs,
+
+Clarity’s AI request share metrics, bot‑operator identifiers, and longitudinal trends from bot‑activity dashboards. These tools enable granular monitoring of AI agent traffic growth and reach across unbounded environments.
+
+Looking forward, more AI-driven agents engaging with public-facing services (crawling the web, interacting with public APIs, etc.) being deployed. Tracking the total volume of such “in the wild” agent activity on the open internet is extremely challenging. There is no straightforward way to measure “agent traffic” separate from human or traditional bot traffic, especially as agents often use the same protocols and can even be designed to mimic human-like interactions.
+
+Additional Considerations
+
+What methods, guidelines, resources, information, or tools would aid the AI
+
+ecosystem in the rapid adoption of security practices affecting AI agent systems and promoting the ecosystem of AI agent system security innovation?
+
+To encourage swift and broad adoption of robust security practices for AI agents, Microsoft suggests the following actions for industry and government:
+
+ Tooling and frameworks to operationalize security: Guidance alone is not enough;
+
+organizations need easy-to-use tools to implement the guidance. For instance, Microsoft’s open-source PyRIT tool helps identify potential risks in generative AI deployments, and similar tools could be extended for agent scenarios.
+
+ Support the establishment of the AI Information Sharing and Analysis Center (AI-ISAC):
+
+Microsoft supports the Trump Administration’s AI Action Plan, which recommends that DHS in collaboration with CAISI and ONCD, establish an AI-ISAC to promote the sharing of AI-security threat information and intelligence across U.S. critical infrastructure sectors. The AI-
+
+ISAC can serve as a mechanism for companies to share emerging threats or incidents involving AI agents. Although Microsoft has been sharing learnings (e.g., via conference talks and publications on AI security) and contributing to multi-stakeholder groups (such as
+
+Frontier Model Forum, OWASP, Agentic AI Foundation), establishing a centralized mechanism for trusted companies and the USG to voluntary share AI security threat information is critical.
+
+ Education and talent development: There is a dual skill gap in AI security, with a shortage of skilled workers across both cybersecurity and AI fields. Microsoft recommends government and industry support training initiatives covering adversarial machine learning,
+
+AI trust and safety, and secure AI engineering. Microsoft has pledged $4 billion through
+
+Microsoft Elevate, including partnerships with the American Federation of Teachers to upskill educators and professionals in AI fundamentals and security. Internally, our “AI Security 101” training introduces engineers to adversarial ML and secure AI engineering practices, and
+
+Microsoft Learn offers public training paths like AI Security Fundamentals to extend awareness across the broader developer community.
+
+ Clarify liability and safe harbor for AI security incidents: One factor that might hinder organizations from adopting AI agents is fear of liability if something goes wrong.
+
+Government could consider creating safe harbor provisions for companies that follow recognized AI safety standards – similar to how certain cybersecurity best practices can qualify companies for liability protections in some regimes.
+
+(b)
+
+In which policy or practice areas is government collaboration with the AI ecosystem most urgent or most likely to lead to improvements in the state of security of AI agent systems today and into the future?
+
+ Standards for AI Agent Security & Interoperability: Microsoft sees a clear need for standards around things like agent identity management, authentication protocols (for MCP,
+
+A2A), and audit logging formats for AI decisions. Government agencies can convene stakeholders to accelerate these standards – much like NIST did for cryptography and cybersecurity frameworks.
+
+
+
+Incident sharing and response frameworks: Government-industry collaboration is crucial in dealing with AI incidents. Building on the efforts of the Cybersecurity and Infrastructure
+
+Security Agency (CISA) Joint Cyber Defense Collaborative AI working group’s (JCDC.AI) AI
+
+Cybersecurity Collaboration Playbook, to evangelize AI security incident information sharing would be valuable to industry.
+
+(c)
+
+In which critical areas should research be focused to improve the current state of security practices affecting AI agent systems?
+
+Research should focus on the security properties unique to agentic and multi-agent systems. Priority areas include methods to detect and contain emergent behaviors across interacting agents, techniques for preventing authorization drift and unintended tool-use escalation, and new identity and provenance mechanisms that verify each agent’s intent and capabilities. Additional research is needed on monitoring frameworks that capture system level dynamics, scalable red-teaming methods for multi-agent interactions, and metrics that evaluate resilience under adversarial conditions. Advancing these areas will help establish robust, testable security practices for increasingly autonomous AI ecosystems.
+
+i. Where should future research be directed in order to unlock the benefits of adoption of secure and resilient AI agent systems?
+
+See above. Future research should prioritize security foundations that enable AI agent systems to operate safely in complex, dynamic environments. Key areas include principled methods for agent identity, intent verification, and provenance, as well as adaptive authorization models that prevent capability drift as agents collaborate.
+
+ii. Which research approaches should be prioritized to advance the scientific understanding and mitigation of security threats, risks, and vulnerabilities affecting AI agent systems?
+
+Empirical studies that simulate real‑world agent interactions at scale, formal methods that model system‑level behaviors and identify failure modes before deployment, and adversarial experimentation that probes how agents coordinate under pressure. Longitudinal studies should examine how agent behavior evolves over time, especially under shifting objectives or environments.
+
+Finally, research should integrate cybersecurity, AI, and complex‑systems science to develop measurable, reproducible techniques for detecting, mitigating, and evaluating security vulnerabilities unique to autonomous agent ecosystems.
+
+How are other countries addressing these challenges and what are the benefits and drawbacks of their approaches?
+
+Both Singapore and UK to have complimentary efforts, that would be worthwhile coordinating towards including Singapore CSA’s Agentic AI security addendum to their AI Security Guidelines as well the UK’s effort to advance their AI Cybersecurity Code of Practice as a global standard for securing the technology, through the European Telecommunications Standards Institute (ETSI).
+
+Innovative public-private partnerships such as UK’s Laboratory for AI Security Research (LASR) have shown early promise, and continued coordination across the network of AI Security Institutes remain important.
+
+Are there practices, norms, or empirical insights from fields outside of
+
+artificial intelligence and cybersecurity that might benefit our understanding or assessments of the security of AI agent systems?
+
+Complex‑systems science provides methods for detecting emergent behaviors and cascading failures in interacting systems. Control theory and safety engineering contribute frameworks for verifying system stability, bounding autonomy, and designing fail‑safes. These are particularly relevant for agentic systems that interact with OT assets. Behavioral economics and human‑machine interaction research could help anticipate how agents adapt under incentives or uncertainty. Supply‑chain risk management offers techniques for provenance, traceability, and dependency mapping across multi‑component networks.
+
+Conclusion
+
+Microsoft appreciates the opportunity to provide input on security considerations for AI agent systems and commends CAISI’s leadership in advancing practical, risk‑based guidance. We look forward to continued collaboration with NIST and the broader stakeholder community to support the secure, responsible development and deployment of AI agents.
+
+Respectfully submitted,
+
+Nicholas Butts, William Bartholomew, Patricia Eke and Milan Patel
