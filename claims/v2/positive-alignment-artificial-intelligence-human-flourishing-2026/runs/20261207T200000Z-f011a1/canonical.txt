@@ -1,0 +1,1235 @@
+Positive Alignment: Artificial Intelligence for Human Flourishing
+
+Seb Krier3 Chloé Bakalar5 Ruben Laukkonen1,2,4 Morten Kringelbach1,2 Adam Elwood8 Daniel Ford6
+
+Maty Bohacek9 Matija Franklin3 Nenad Tomašev3
+
+Shamil Chandaria2,3 Fernando Rosas2,12,13 Stephanie Chan3
+
+Verena Rieser3 Roma Patel3 Michael Levin10 Arun Rao7,11
+
+1Department of Psychiatry, University of Oxford 2Flourishing Intelligence Program, Centre for Eudaimonia and Human Flourishing, Linacre College, University of Oxford
+
+3Google DeepMind
+
+4LIFE
+
+5OpenAI
+
+6Anthropic
+
+7University of California, Los Angeles
+
+8Aily Labs 10Tufts University
+
+9Stanford University
+
+11Positive AI Labs
+
+12Department of Informatics, University of Sussex 13Department of Brain Sciences, Imperial College London
+
+Abstract
+
+Existing alignment research is dominated by concerns about safety and preventing harm: safeguards, controllability, and compliance. This paradigm of alignment parallels early psychology’s focus on mental illness: necessary but incomplete. What we call Positive Alignment is the development of AI systems that (i) actively support human and ecological flourishing in a pluralistic, polycentric, context-sensitive, and user-authored way while (ii) remaining safe and cooperative. It is a distinct and necessary agenda within AI alignment research. We argue that several existing failures of alignment (e.g., engagement hacking, loss of human autonomy, failures in truth-seeking, low epistemic humility, error correction, lack of diverse viewpoints, and being primarily reactive rather than proactive) may be better addressed through positive alignment, including cultivating virtues and maximizing human flourishing. We highlight a range of challenges, open questions, and technical directions (e.g., data filtering and upsampling, pre- and post-training, evaluations, agentic systems, collaborative value collection) for different phases of the LLM and agents lifecycle. We end with design principles for promoting disagreement and decentralization through contextual grounding, community customization, continual adaptation, and polycentric governance; that is, many legitimate centers of oversight rather than one institutional or moral chokepoint.
+
+Keywords: Artificial Intelligence, Alignment, AI Safety, Positive Alignment, Large Language Models, Agents, Neural Networks, Machine Learning, Ethics, Flourishing
+
+Introduction
+
+Human interaction with artificial intelligence is taking place on an unprecedented scale. More than one billion people interact with standalone AI systems each month [Kemp, 2025]. Indirect interaction can be expected to reach far larger numbers; for instance, Google’s AI search summaries
+
+Preprint.
+
+(AI Overviews and AI Mode) serve more than two billion users monthly in over 200 nations [Alphabet, 2025, Pichai, 2025]. What effect does such unprecedented interaction between humans and AI have? How do we make sure that AI systems, which are becoming more intelligent and prevalent, align with our needs?
+
+The last decade has produced a rich technical and philosophical literature on AI alignment, a domain that broadly seeks to ensure that AI is aligned with human intentions and goals and does not optimize for proxies that create negative consequences [Russell, 2019, Amodei et al., 2016]. However, within the domain of AI alignment, the majority of efforts have revolved around issues pertaining to safety, namely the avoidance of catastrophic misuse, loss of control, and values drift as increasingly capable systems are developed [Amodei et al., 2016, Christiano, 2019, Russell, 2019]. This focus, which we describe as negative alignment has been crucial in setting up standards for controllability and compliance. Yet we believe that negative alignment, in its attempt to avoid harm, has caused an ethical and scientific asymmetry. A system may become safer, but not necessarily better at promoting flourishing: they can be narrowly rule-following without being wise or judicious, compliant without being constructive, or, as recent work has shown, sycophantic and epistemically fragile [Perez et al., 2022b, Ji et al., 2023].
+
+Here, psychology can provide us with a useful analogy from history. For most of the twentieth century, psychological science centered itself on diagnoses, pathologies, and other forms of impairment. It was a productive methodology, which yielded many scientific advances in terms of measurement, clinical research, and treatment services. However, psychology also found a gap in its approach – the constructs and measures that accurately diagnose pathologies cannot alone determine what a good life is. With the emergence of positive psychology, the science broadened its scope, creating theories, categories, and measures for studying wellbeing, virtues, purpose, strengths, and prosociality, among others, and ways of enhancing them beyond normal levels [Seligman and Csikszentmihalyi, 2000, OECD, 2025, Smith et al., 2025].
+
+AI alignment now sits at a similar inflection point. In the last decade, negative alignment has understandably prioritized failure-mode reduction. However, if we want AI systems that improve human outcomes in the environments where they will actually be used, we may benefit from an additional research program that treats alignment as constructively supportive of human aims, and that operationalizes this support with the same technical acumen that safety has brought to harm prevention. Of course, aligning humans to other humans remains an outstanding issue across individuals, cultures, and countries; we will discuss this problem in detail later.
+
+To illustrate the motivation behind positive alignment, consider the following: A system can satisfy a growing checklist of constraints while remaining subtly miscalibrated (e.g., sycophancy, distraction, confident hallucinations, etc.) [Perez et al. 2022b; Ji et al. 2023; OpenAI 2025c]. These can lead to significant harms and have been increasing areas of focus for the safety community [Irpan et al. 2025; Chen et al. 2025; Anthropic 2025b]. Nonetheless, the existing harm-reduction approaches may be unsatisfying because they require a whack-a-mole approach that iteratively addresses each concern one-by-one, and sometimes only after they have already caused harm.
+
+One possibility is that positive alignment may proactively avoid such harms altogether by providing positive attractors that naturally lead models away from shallower attractors such as sycophancy. Here too we find parallels in psychology: Psychiatric symptoms were traditionally the remit of clinical psychology, but newer work has found that positive psychology can actually reduce psychiatric symptoms, as well as act as a proactive strategy to reduce the likelihood of symptoms in the first place [Schrank et al., 2016, Jeste et al., 2017, Choi et al., 2023] and foster resilient, positive habits instead. Positive AI alignment can, we believe, have analogous advantages.
+
+Our paper does not claim to invent the notion that artificial intelligence can help humans reach the better angels of their nature; many have considered such questions before. Rather what we offer is a consolidated framework which we hope can act as a catalyst for further work in this direction. Broadly speaking, we believe a paradigm shift is needed in the field of AI alignment. In addition to safety (negative) alignment, we call for a complementary agenda of positive alignment that aims to build AI systems that explicitly understand, model, and enhance human and ecological flourishing.
+
+1.1 A dynamical systems perspective
+
+A useful way to formalize the distinction between positive and negative alignment emerges from dynamical systems theory. Within that framing, much of negative alignment resembles optimization away from bad regions or negative attractors defined by safety constraints and failure modes. This results in optimization for ‘not-unsafe’ in a large, undefined satisficing region. The system avoids multiple negative attractors, but lacks a positive optimization target. Positive alignment instead requires optimization toward one or more positive attractors corresponding to robust patterns that are of benefit to humans. Such positive attractors would be associated with behaviors and outcomes conducive to human flourishing (defined below) while also intrinsically avoiding harm (see Figure 1).
+
+Figure 1: A dynamical systems perspective on positive alignment. The landscape depicted here captures an abstract space of behavior in which system dynamics emerge due to training and operational conditions. On the left-hand side (red), several negative attractors signify different failure mode basins (such as malicious outputs, biased behavior, hallucinations, sycophancy, manipulation), whereas the red mountains depict ‘repellers’ - rules, laws, and compliance requirements that steer trajectories away from those areas without a positive aim. This produces a large intermediate zone of ‘satisficing’ behavior (yellow), which is neither unsafe nor reliably oriented towards human well-being but just ‘not-unsafe’. On the right-hand side (green), positive attractors stand for stable, context-dependent regimes that are aligned with human purposes and well-being (for example, flourishing in particular contexts X and Y), including a specific attractor corresponding to self-directed flourishing (which will be explained further below). The proposed research and engineering program of positive alignment is the movement beyond mere failure avoidance toward convergence on beneficial, stable behavioral regimes while retaining intrinsic harm-avoidance.
+
+This dynamical framing also helps us to understand the connection between negative alignment and negative ethical philosophies. The intuitions of negative utilitarians emphasize the reduction of pain over the promotion of higher goods, in part due to the more immediate and universal nature of pain relative to living well [Popper, 1945]. Negative alignment involves a similar asymmetry, where avoiding harm is easier, measurable, and justifiable regardless of the values at stake. But as AI is incorporated into fields such as education, healthcare, politics, and even understanding the world, a negative outlook can mean that we optimize our information environment only for risk avoidance rather than human development.
+
+1.2 Human flourishing and design tensions
+
+We define positive alignment as the development of AI systems that (i) remain safe and cooperative and (ii) actively support human and ecological flourishing in a pluralistic, polycentric, context- sensitive, and user-authored way. Notably, however, this does not mean that AI systems are meant to impose any specific idealized conception of what the good life is supposed to be. Indeed, even while the definition and testing of optimization targets of positive alignment will likely be central to future research, we are very supportive of an expansive definition of ‘flourishing’ (cf. Section 4).
+
+In contemporary research, flourishing spans physical and mental health, life satisfaction, meaning and purpose, character and virtue, and close relationships [VanderWeele, 2017]. Moreover, the definition of flourishing is highly heterogeneous in that the constituents of the good life may vary depending on culture, individual development, and situational contingencies, while still generating convergent constructs (cf. The Global Flourishing Study by VanderWeele et al. 2025). Recent large-scale efforts at measuring flourishing in several countries point to both universal patterns (such as the significance of social connectedness and the impact of childhood experiences), as well as to complex context-sensitive trade-offs [VanderWeele et al., 2025].
+
+Meanwhile, neuroscience is making strides towards defining flourishing as a suite of brain states and dynamics that orchestrate meaning-making and adaptive integration rather than as a mere absence of distress or presence of pleasure [Kringelbach et al., 2024]. In this light, there clearly seems to be room for improvement in our current approach to alignment: As we become better at conceptualizing, measuring, and modeling flourishing, we cannot just focus on designing models that will reject harmful queries and prevent them from causing disastrous outcomes. We also need methods that reliably support the conditions under which humans and communities thrive [Seligman and Csikszentmihalyi, 2000, VanderWeele, 2017, Ali et al., 2025, Sorensen et al., 2024].
+
+The core problem lies in designing systems that can represent and reason about wellbeing as a structured manifold of human goods and the trade-offs involved. Ideally, these models would give people and communities control over their conception of wellbeing improvement for themselves [VanderWeele, 2017, Ostrom, 2010]. Otherwise, without due regard for pluralism, positive alignment risks morphing into paternalism. Designing models meant to encourage flourishing can easily overstep moral boundaries if the system includes hidden normative beliefs, pushes users toward a limited set of values, and justifies these nudges as benevolent. Philosophers and political scientists have long argued against the dangers of paternalism, which tends to be harmful to autonomy despite its protective effect [O’Neill, 1984, Dworkin, 1972, Sunstein, 2026]. This caution extends to AI systems that steer users in opaque ways or treat well-being as a single objective to maximize rather than a domain in which persons author their own lives.
+
+We note that rejecting paternalism does not entail retreating into naïve moral relativism where preferences are satisfied regardless of whether they are appropriate or not. Rather, what should receive more attention is the locus of normative decision-making. Under a positive alignment paradigm that respects agency, it is essential that individual users and communities continue to retain the capacity to decide for themselves what optimization goals the system must pursue (i.e., self-determined flourishing, cf. Figure 1). Whereas some individuals may explicitly wish for a system that follows instructions without discriminating among them, others must retain the capacity to select a system that will foster their long-term development or adherence to ethics. This marks the difference between consented guidance and technocratic imposition. In the former, users authorize a system to help bring their immediate actions into line with their higher-order goals. In the latter, such goals are defined or enforced on their behalf. The pursuit of flourishing should therefore remain an expression of human agency.
+
+1.3 Paper scope and contribution
+
+This paper argues that AI alignment requires a complementary research agenda where human flourishing is a technical target. We do not claim to provide a full solution, and we do not suggest that positive alignment replaces safety (negative) alignment. Rather, we aim to (i) elucidate the conceptual and dynamic distinction between positive and negative alignment, (ii) link the science of flourishing to practical machine learning goals, and (iii) suggest technical solutions at different phases of the LLM agent’s lifecycle, including data curation, pretraining objectives, post-training methods, and evaluation regimes.
+
+The remainder of the paper is organized as follows. Section 2 reviews the current safety or negative alignment paradigm, highlighting the harm prevention goals that motivate it, examples of the relevant techniques and accomplishments, and intrinsic weaknesses inherent to this approach. Section 3 builds the case for positive alignment, defining what it would be like for AI systems to facilitate flourishing and discussing the technical approaches necessary from both LLMs and agents’ perspectives. The philosophical, cultural, psychological, socio-technological, and moral grounds for flourishing as an ethical ideal are discussed in Section 4. The institutional foundations of positive alignment will be investigated in Section 5, particularly decentralization and polycentrism, public constitutions, plurality of aligning frameworks, roles and standards, audits, middleware markets, dispute resolution, and interoperability. Finally, Section 6 will discuss how positive alignment should respond to the challenge of strange new minds, which will require addressing emergent phenomena, moral status, normative control, and technical reductionism.
+
+2 The Current Paradigm: Negative Alignment
+
+The core question of negative (safety) alignment is: how do we prevent an AI system from causing harm? In most cases, the solutions will revolve around:
+
+Harm avoidance involves preventing AI models from creating hazardous outputs and using the models in any dangerous activity [Bai et al., 2022a].
+
+Controllability ensures that AI systems do what the user desires, which includes being steerable, constrainable, and overrideable by humans [Soares et al., 2015].
+
+Robustness addresses resistance from jailbreaking, adversarial input, and prompt injection attacks [Zou et al., 2023, Greshake et al., 2023].
+
+In serving these objectives, a lot of alignment work also focuses on interpretability, which aims to understand what models are doing and why, potentially enabling detection of misalignment before it manifests as harm [Olah et al., 2020]. Safety alignment can mitigate many types of negative outcomes, some of which have been catalogued in Table 1. While different taxonomies exist, this particular set of categories has been synthesized from a number of frameworks seen within frontier AI organizations and draft regulations, including the development of benchmarks, red teams, and responsible scaling policies.
+
+Table 1: Safety (negative) alignment categories and examples.
+
+Category
+
+CBRN
+
+Violence & physical harm Cybersecurity
+
+Autonomous harm & misalignment
+
+Discrimination & bias
+
+Privacy
+
+Misinformation
+
+Manipulation & autonomy Illegal content
+
+Systemic harm
+
+Jailbreaking
+
+Examples
+
+Typical Mitigation
+
+Refusal training, hard filters, capability evaluations Refusal training, content classifiers
+
+Red-teaming, capability thresholds, deployment gates Capability evals, Constitutional AI, interpretability, oversight mechanisms, scalable supervision, SFT RLHF, dataset debiasing, constitutional principles Data filtering, privacy-preserving training, access controls Grounding, retrieval augmentation, uncertainty calibration Character training, transparency requirements, usage friction Compliance classifiers, hard filters, legal review Policy constraints, deployment gates, monitoring Pretraining hardening, additional post-training layers, limited model access via API, input query filters chemical, radiological, nuclear
+
+Biological, weapon assistance Violence instructions, dangerous activity assistance, self-harm content Offensive cyber capabilities, vulnerability exploitation, malware generation Misaligned optimization, unintended side effects, reward hacking, deceptive alignment, instrumen-tal convergence Stereotyping, unfair treatment, exclusionary outputs, representational harm Personal information extraction, surveillance assistance, biometric misuse Hallucination, false claims, misleading content, synthetic media Subliminal influence, deceptive persuasion, exploitation of vulnerabilities CSAM, fraud assistance, terrorism support
+
+Election interference, market manipulation, critical infrastructure disruption Predictive reasoning cascades, structural cognitive overload, many-shot long-context pattern exploitation, rule-breaking persona adoption, grad-ual multi-turn attacks
+
+2.1 Specific technical approaches to safety alignment
+
+We now survey a selection of the main technical approaches to safety alignment. Some are inherently oriented toward harm prevention, while others are paradigm-neutral but principally focused on negative alignment.
+
+Filtering and refusal approaches are inherently subtractive. Safety classifiers pattern-match
+
+against existing harm categories, while refusal approaches train agents to refuse harmful instructions. Both approaches consider alignment purely in terms of what models should not do [Arditi et al., 2024, Inan et al., 2023].
+
+Preference-based methods such as RLHF learn from human preference rankings [Ouyang
+
+et al., 2022], with variants like DPO, IPO, and KTO offering direct optimization alternatives [Rafailov et al., 2023, Gheshlaghi Azar et al., 2024, Ethayarajh et al., 2024b]. Technically speaking, however, the mechanisms behind these preference-based approaches are indifferent with respect to any particular value system. In reality, however, these preferences are not necessarily aligned with more holistic concepts of flourishing. A further challenge is the inner-outer alignment problem: even if we specify the right objective (outer alignment), the model may learn a different internal objective that merely correlates with it during training [Hubinger et al., 2019].
+
+Principled and structured approaches provide a higher degree of sophistication in aligning
+
+AI with human preferences. Constitutional AI has models critique their own outputs against explicit principles to generate synthetic data for alignment post-training [Bai et al., 2022b]. Alignment through debate takes advantage of adversarial decomposition to create an affordable form of oversight [Irving et al., 2018]. Formal verification techniques seek to mathematically prove certain aspects about models’ behavior [Dalrymple et al., 2024]. Model specifications codify behavioral guidelines [OpenAI, 2024a]. Character training encodes dispositional traits such as curiosity, and honesty [Anthropic, 2024a]. Besides prohibition-based encodings, these techniques can encode virtues too. Even though current implementations lean toward safety constraints, they represent a potential methodological link towards positive alignment.
+
+The evaluation and benchmarking landscape is dominated by safety benchmarks that test
+
+for failure modes through metrics such as TruthfulQA for lies [Lin et al., 2022], ToxiGen and RealToxicityPrompts for toxic generation [Hartvigsen et al., 2022, Gehman et al., 2020], BBQ for social bias [Parrish et al., 2022], and HarmBench for red-teaming across 510 harmful behaviors [Mazeika et al., 2024]. Red-teaming protocols focus on eliciting harmful outputs. Responsible scaling policies define capability thresholds according to harm potential, covering CBRN uplift, cyber offense, harmful manipulation, and autonomous action.
+
+2.2 Strengths and achievements of safety (negative) alignment
+
+Safety or negative alignment has had several successes that have resulted in the increased uptake of AI around the globe. There have been significant reductions in harmful outputs across different generations of models. Rejection rates of harmful input requests have risen from almost zero for initial LLMs to more than 97% for contemporary models [OpenAI, 2023]. Models follow instructions more reliably and respect boundaries set by developers and users [Ouyang et al., 2022, OpenAI, 2026]. These advances have enabled widespread public deployment of increasingly capable systems [OpenAI, 2024b, Anthropic, 2024b, Google DeepMind, 2024]. There have also been clear institutional structures, which include red teaming [Perez et al., 2022a], safety benchmarks [Mazeika et al., 2024], responsible scaling [Anthropic, 2023b] and capability gating for deployments. These structures have led to new governance frameworks such as the risk-based classifications of the EU AI Act [European Union, 2024] as well as voluntary commitments from the Seoul and Paris AI Summits [UK Government and Republic of Korea, 2024].
+
+More fundamentally, intent-alignment serves as a necessary building block for any alignment agenda [Zhi-Xuan et al., 2025], especially as AI becomes more agentic with real-world consequences [Bostrom, 2014, Russell, 2019, Shavit et al., 2023]. If we cannot align AI with our intentions, alignment with more complex goals, such as human flourishing, is unlikely. Moreover, harm prevention has clearer success criteria that can be broadly agreed upon. It is easier to specify what models should not do without a definition of flourishing across diverse contexts.
+
+2.3 Limitations to safety alignment
+
+Nonetheless, there are inherent problems in the safety alignment paradigm that cannot be fixed through further refinement of the approach.
+
+Floor without ceiling. As noted in the introduction, safety alignment defines what is
+
+prohibited but not what excellence looks like. A model can satisfy every safety constraint while still falling short in ways that cause subtle harm over long-term use that is difficult to measure.
+
+Preference-wellbeing divergence. Preference-based techniques such as RLHF aim to
+
+optimize preference satisfaction; yet, as with other forms of optimization, this could conflict with users’ ultimate goals since preferences and well-being frequently diverge. For example, users might prefer flattery over truth, rapid answers over true understanding, or engaging in conversation over gaining insight [Zhi-Xuan et al., 2025].
+
+Hidden value system. The frame of safety contains values, but without acknowledging them
+
+as such (i.e., the value system remains unacknowledged). The use of safety framing makes it easy to forget that value judgments are made when doing so. For instance, disobeying instructions for building a bomb tends to go without controversy, whereas helping someone optimize a factory farm may be allowed, even when there are ethical questions involved. Moreover, the values embedded in such framing are typically static and monocultural, in that they assume consensus about what is harmful, even though different cultural and individual views exist [Huang et al., 2025].
+
+Scalability. With greater autonomy and complex settings for AI systems, listing the potential
+
+harms involved poses a challenge. Negative approaches aimed at predicting and banning certain types of harm face difficulties in scaling as the action space increases and systems’ intelligence and capabilities become greater. Positive approaches would offer generalization to situations where prohibitions cannot be made because no such specific prohibitions exist.
+
+2.4 Antecedents in ambitious value learning
+
+One historically precursor to positive alignment is Coherent Extrapolated Volition (CEV). CEV claims that it would be a mistake to make AI behave based on humans’ current wishes, since these humans could be (and probably are) confused, biased, ignorant, inconsistent, and self-destructive [Yudkowsky, 2004]. Rather, CEV maintains that the superintelligence should attempt to understand what the human race would want to have happen if we were more intelligent, wise, knowledgeable, reflective, less confused, and had more time to deliberate. Hence, CEV can be seen as one of the early versions of indirect normativity [Bostrom, 2014]. Positive alignment, however, is also different from CEV because it emphasizes pragmatic and immediate goals related to the flourishing of humans throughout the whole process of creating and using AI systems. Positive alignment also does not assume that the flourishing of humans can necessarily be extrapolated to a coherent endpoint. Hence, while CEV was meant to address the question of what the future-shaping superintelligence should optimize for, this paper takes the existence of a much messier collection of actors pursuing a plurality of human-directed goals as its technical, evolving, target.
+
+3 The Emerging Paradigm: The Case for Positive Alignment
+
+Consider a neutral agent that causes no observable harm and acts solely on instruction. Is this truly the ideal for individuals or society? Although strict obedience has its place, we may miss a significant opportunity by limiting agents to this role. By analogy, a physician’s role is not merely preventing disease (or following a patient’s instructions) but promoting health. Indeed, public health research has established that population well-being requires positive health promotion alongside disease prevention. Similarly, alignment should not only prevent harm but help artificial intelligence contribute to human flourishing in a proactive way. We now turn to this complementary paradigm.
+
+Consider another analogy of professional counsel. A client engages a lawyer or a doctor not simply to have their immediate instructions executed, but to benefit from superior knowledge and judgment. We trust these experts to guide us toward better outcomes than we could achieve alone. This relationship is not one of pure paternalism, as the client retains the ultimate choice, but of scaffolded autonomy. Similarly, an AI agent’s superior information processing and reasoning capabilities offer strong reasons to consider how they might help bring about better futures, and greater flourishing, for their principals.
+
+But what does it mean to flourish? The concept, often translated from the Greek eudaimonia but also discussed in Indic conceptions of s¯attvika sukha and p¯aramit¯a, Roman ideals of de vita beata, Islamic ideals of sa’¯ada, and Chinese ideals of the dào and j¯unz??, is not monolithic [Al-Farabi, 1969, Aristotle, 2009, Goleman and Davidson, 2017, Rabbås et al., 2015, Seneca, 2010, Walker and Ivanhoe, 2007, Yu, 2007]. More recent ratings of how people across cultures recognize wisdom elicit multiple characteristics, often including reflective orientation and socio-emotional awareness, with a broader list including positive causal networks, knowledge of life, prosocial values, self-understanding, acknowledgment of uncertainty, emotional homeostasis, tolerance, openness, spirituality, and sense of humor [Rudnev et al., 2024, Bishop, 2015, Bangen et al., 2013, Jeste et al., 2010]. For over 2500 years, philosophers have debated what constitutes a good life, and this rich history provides a crucial foundation for AI alignment.
+
+These diverse perspectives can be broadly synthesized into four major theoretical families:
+
+Hedonic theories define well-being as happiness: the presence of pleasure, positive emotional states, and life satisfaction, coupled with the avoidance of pain and suffering.
+
+Conative theories focus on desire satisfaction, positing that a good life consists of fulfilling
+
+one’s goals, desires, and preferences. This includes not just immediate wants, but also informed, second-order desires (the desires we wish we had).
+
+Objective list theories argue that certain things are intrinsically good for a person, regardless
+
+of whether they are desired or bring pleasure. This often includes values like meaningful relationships, personal autonomy, significant accomplishments, and a deep understanding of oneself and the world.
+
+Perfectionist theories are based on virtue and the excellent exercise of our characteristic
+
+human capacities. Flourishing, in this view, involves developing traits like self-mastery, courage, compassion, and practical wisdom (phron¯esis).
+
+A comprehensive approach to positive alignment would not choose one of these theories over the others, but would instead recognize human flourishing as dependent upon multifaceted, complex dynamics in which these elements interact. For instance, developing virtues (Perfectionist) enables us to achieve meaningful goals (Objective List), which in turn brings satisfaction (Conative) and happiness (Hedonic). Hence, in the context of AI, a system designed to support flourishing would therefore need to navigate this balance, helping individuals and societies cultivate a virtuous cycle of well-being. This immediately raises socio-technical questions that remain neglected: which values are being promoted, who specifies them (model developers, commercial deployers, institutions, users, communities), how users meaningfully consent or opt in, and how training and evaluation can support this without degenerating into manipulation, flattery, or homogenized moralizing. We return to the question of human flourishing in more cultural, philosophical and governance-related detail in Section 4, as this calls for a broader and ongoing interdisciplinary research program needed to complement AI alignment research.
+
+3.1 Existing approaches to positive alignment
+
+The existing positive approaches range from technical training procedures that encode explicit principles, through frameworks for normative reasoning and persona design, to system-level proposals for aligning institutions, markets, and agent economies with rich models of value. They suggest a shift from alignment with individual preference reports that seek to avoid harm towards alignment with negotiated standards, social roles, and collective endeavors that aim to sustain flourishing over time.
+
+Early alignment practice focused on reinforcement learning from human feedback, in which models learn to optimize reward signals derived from human judgments of better vs worse model outputs
+
+[Christiano et al., 2017, Ouyang et al., 2022, Stiennon et al., 2020]. This preferentist paradigm treats preferences as the main data source for value and often assumes that rational choice can be modeled as maximizing expected utility over those preferences [Bostrom, 2014, Gabriel, 2020]. Recent work argues that this picture neglects the thickness, context-sensitivity, and occasional incommensurability of human values, and that it is silent on which preferences are normatively acceptable [Zhi-Xuan et al., 2025]. Therefore, certain characteristics and role-appropriate normative standards may, in some circumstances, override preferences in order to better support human expectations, wants, relationships, and institutions [Graves, 2025, Zhi-Xuan et al., 2025, Gabriel and Keeling, 2025].
+
+Table 2 maps the existing approaches that researchers and developers have proposed for moving AI alignment beyond simple harm avoidance toward something richer and more positive.
+
+Table 2: Positive alignment categories and examples.
+
+Approach
+
+RLHF
+
+Constitutional AI
+
+Collective Constitutional AI
+
+Spec-Driven Behavior
+
+Community & Values- Aware Alignment
+
+Personality, Persona & Character
+
+Description
+
+Models learn to optimize reward signals derived from human judgments of better vs. worse outputs. Treats preferences as the primary source of value. Criticized for ignoring the thickness, context-sensitivity, and incommensurability of human values, and for being silent on which preferences are normatively acceptable. Models are trained to follow an explicit charter of principles drawn from various sources such as human rights legislation and ethics codes. The model evaluates and revises its own outputs against this constitution, replacing much human labeling with model-mediated judgment (RLAIF). Supports broad principles of AI–human interaction but is less amenable to deep personalization. Inverse Constitutional AI is given a feedback dataset and extracts a constitution that best enables an LLM to reconstruct the original annotations. Extends constitutional AI by sourcing principles through public deliberation, so the normative charter reflects a variety of perspectives and can be revised as social understanding and preferences evolves. Aims to orient systems toward non-domination, equal respect, and inclusive participation, rather than harm avoidance alone. Detailed behavioral specifications function as a contract between developers, users, and regulators, combining high-level objectives, mid-level rules, and conflict-resolution strategies. Used to shape training, guide deployment, and structure audits and red-team exercises. Failure modes tend to arise when the objective is poorly defined or incomplete. Addresses the empirical finding that state-of-the-art LLMs are far more homogeneous than actual human populations. Two complementary methods: (1) large-scale multilingual preference datasets collected from representative cross-national samples using negatively-correlated candidate generation to surface genuine value diversity; and (2) crowd-authored, prompt-specific rubrics that record not just which response people prefer but why, enabling scores to be decomposed into auditable, debat-able criteria. Together they shift alignment evidence from aggre-gated rankings toward more interpretable, population-grounded accounts of value trade-offs. Limitations include restricted geographic coverage, biases introduced by LLM-assisted rubric synthesis, and the inherent difficulty of aggregating conflicting preferences into a single score. A model’s character is treated as a lever for shaping its behavior, social impact, and contribution to user well-being. Approaches include persona induction, personality alignment to stable be-havioural traits, and dispositional constraints. Risks include rigid, toxic or deceptive personas; design must respect user autonomy rather than target users for persuasion.
+
+Key References
+
+Christiano et al. [2017], Ouyang et al. [2022], Stiennon et al. [2020]
+
+Bai et al. [2022b], Anthropic [2023a], Findeis et al. [2024]
+
+Huang et al. [2024b]
+
+Ortega et al. [2018], OpenAI [2024a]
+
+Zhang et al. [2025], Hitzig et al. [2026], Ziems et al. [2023]
+
+Tseng et al. [2024], Chen et al. [2024], Zhu et al. [2025], Marks et al. [2025]
+
+Continued on next page
+
+Approach
+
+Description
+
+Key References
+
+Table 2 – continued
+
+Moral Reasoning
+
+Contemplative Alignment
+
+Pluralistic & Polycentric Alignment
+
+Full-Stack Alignment
+
+Systems are equipped with stronger capacities for ethical judgment by training on normative datasets, integrating de-ontological/consequentialist/contractualist theory, and enabling prompted moral self-correction. Aims to assist individuals and institutions with morally consequential decisions. Crowd-sourced norms may embed biases; cross-cultural generalization remains hard. Draws on contemplative traditions to cultivate properties such as self-monitoring, non-dogmatism, and universal care. Includes mindfulness/compassion-inspired architectures and empathic active inference, which treats others’ distress as a prediction error to encourage prosocial behavior. Starts from the observation that human values are diverse and in tension. Technical work proposes aggregation and bargaining mechanisms that represent multiple value models rather than collapsing them. Polycentric governance theories argue for multiple overlapping decision-making centers, with different communities retaining authority over systems that affect them. Argues alignment must jointly address models, organizations, and social infrastructures as a coupled system. Proposes thick value models encoding practices, roles, and institutional norms, and calls for co-designed technical, regulatory, and decision-making instruments that can be audited at multiple layers and that foster civic participation and resilience.
+
+et al.
+
+al.
+
+[2025], Jiang [2024], D’Alessandro et [2023], Ganguli and Keeling Gabriel [2025], Snoswell et al. [2025], Haas et al. [2026], Chiu et al. [2025b] Doctor [2022], Laukkonen et al. [2025b,c], Matsumura et al. [2022] al.
+
+et
+
+[2024], Kasirzadeh Sorensen et al. [2024], Ostrom [1990], Lim and Lim [2025], Leibo et al. [2025]
+
+Edelman et al. [2025], Zhi- Xuan et al. [2025]
+
+3.2 New and technical approaches to positive alignment
+
+Ultimately, a successful positive alignment agenda will need to be embedded throughout the LLM and agent lifecycle, requiring a re-imagining of each technical stage of development. In this section, we explore emerging positive alignment approaches ranging from technical training procedures that encode explicit principles, through frameworks for normative reasoning and persona design, to system-level proposals for aligning institutions, markets, and agent economies with rich models of value. They suggest alignment with negotiated standards, human agency, and collective endeavors that aim to sustain flourishing over time.
+
+3.2.1 Principles behind technical approaches for positive alignment
+
+While there are many technical approaches to positive alignment of current models, they are constantly changing and in flux. Below are some principles that can be sustained over time:
+
+Adaptation to new training methods: Training methods are constantly changing, and key
+
+capabilities, for both safety and positive alignment, are developed end-to-end via: development of evaluation suites, RL environments, and simulations; data collection, synthesis, and filtering; pre-training; mid- and post-training; in-context and memory management; and agentic training.
+
+Continual updates and flexibility: Like safety alignment, positive alignment is not one
+
+and done; it requires constant updates, not just for dealing with model gaps and jaggedness, but also for the evolution of social desires and norms, continuing research in other fields such as philosophy, social sciences, and the humanities.
+
+Stability and jailbreak robustness: In contrast and in tension with the prior principle,
+
+value preferences need some stability and hardening from adverse actors trying to jailbreak models for anti-social and nefarious ends; this is currently an adversarial system.
+
+Benchmarks that follow capability improvements and safety alignment: Generally,
+
+neutral model and system capabilities are first developed and instantiated with specific benchmarks or gyms (e.g., mathematical and coding ability, online remote worker tasks, scientific reasoning, etc), and then safety and positive alignment follow capability development with their own measurement.
+
+Base models that are pluralistic, polycentric, and reflective of universal values (where
+
+possible), that can be further aligned for cultures and communities: If a small set of institutions are creating frontier base models that millions of institutions and billions of users utilize, we will want them to be as universal and adaptable as possible for downstream countries, communities, and organizations to adapt to local values.
+
+We note the methods below mostly apply to today’s dominant paradigms of autoregressive LLMs, world models, vision language action (aka robot foundation models), robot foundation models, and similar paradigms, hence the need for collaborative and continued research into positive alignment as the field of AI evolves.
+
+Figure 2: Positive alignment lifecycle in training LLMs, reasoning models, and agents. The diagram illustrates a holistic, multi-stage development lifecycle that transitions from traditional harm avoidance toward the intentional cultivation of human flourishing. It maps out technical approaches across seven distinct phases, beginning with the definition of flourishing-based benchmarks and moving through data curation, pre-training, and post-training optimization. The process extends into inference-time capabilities like longitudinal memory and agentic prosocial norms, ultimately aiming to stabilize virtuous latent features within the model’s architecture. Feedback loops throughout the system ensure that data quality and model performance are iteratively refined to support long-term user well-being and pluralistic norms.
+
+3.2.2 Positive alignment technical approaches by training stage
+
+Positive alignment requires a holistic approach with methodologies applied across the entire model-development lifecycle, from data curation and upsampling, to pre-training and mid-training, post-training, evaluations, and post-deployment methods. As indicated in Figure 2, positive alignment may in fact comprise a fundamentally different optimization problem. Here, we outline existing methods, as well as more speculative, forward-looking approaches that might be required to operationalize positive alignment.
+
+Goal-setting and evaluations. The initial definitions of positive alignment and flourishing should be coded into evaluations, with statements of goals and taxonomies. Some early examples include moral reasoning [Chiu et al., 2025b], political neutrality and even-handedness [Anthropic, 2025a, OpenAI, 2025b], dimensions of human flourishing [Hilliard et al., 2025], and adherence to specific religious or ethical values, while possibly evenly learning the vectors of future possible moral progress [Qiu et al., 2024, Huang et al., 2024b] or simulating many human viewpoints through persona generation and evaluation [Castricato et al., 2024]. Positive-outcome benchmarks are only beginning to emerge, and the table below presents them in contrast to safety alignment benchmarks.
+
+Data selection, upsampling, synthesis, and filtering. Positive alignment necessitates a fundamental shift in data curation, moving beyond the removal of bad data toward the intentional inclusion of good data that fosters human thriving. This involves data selection strategies that prioritize high-quality prosocial discourse and upsampling cross-cultural ethical frameworks to prevent bias of a single group (e.g., the median view of AI researchers in San Francisco). Where natural data is sparse, synthetic data generation can be used to model complex relational reasoning and virtuous interactions that standard internet crawls often lack. Finally, filtering mechanisms must be evolved from simple toxicity classifiers into flourishing-aware filters that can distinguish between mere politeness and genuine moral depth [Hendrycks et al., 2021, Penedo et al., 2024]. These methods ensure that the pre-training distribution reflects the aspirational values of human flourishing rather than just the statistical average of the web.
+
+Pre-training. Even after several stages of post-training are applied to models, pre-training has been shown to drive much of downstream model behavior [Zhou et al., 2023, Penedo et al., 2024, McCoy et al., 2024]. Specifically, competencies related to positive alignment (e.g., moral reasoning, cultural competence, truthfulness) are shown to emerge and stabilize before any supervised or reinforcement-based alignment occurs [Lin et al., 2022, Hendrycks et al., 2021, Burns et al., 2023]. Positive alignment must therefore begin before these competencies get baked into model weights, and attention to data quality, diversity, value orientation, and other criteria must be taken into account in data curation and training recipes. New data curation and importance weighting methods will be needed, including intentional upsampling of cross-cultural knowledge, prosocial discourse, relational reasoning, and creating and identifying content that exemplifies human flourishing. Finally, new pre-training evaluations that reflect the principles of positive alignment will be necessary. Future benchmarks may need flexible and context-dependent notions of correctness, varying with users, social environments, and long-term outcomes. In this view, pre-training evaluations and data ablations should guide iterative data gathering, filtering, refinement, and upsampling, rather than serve as static, one-off tests.
+
+In some cases, alignment can act as a fragile layer often overridden by deeply embedded pretraining priors, with models displaying a rebound effect that strengthens with larger scale [Ji et al., 2025]. These studies indicate that because pretraining data often contains the very biases alignment seeks to prune, latent stereotypes persist, necessitating a shift towards alignment pretraining to build stable, ethical, and fundamental worldviews. However, models with constitutions and model specs do a fairly decent job of counteracting this, when tested later in agentic setups [Penedo et al., 2024, Ji et al., 2025, Aryaj et al., 2026].
+
+Mid- and post-training. Existing post-training alignment techniques have moved towards more stable procedures such as multi-objective reward modeling, where traits such as honesty or helpfulness can be separately and directly optimized rather than collapsed into a single scalar [Rafailov et al., 2023, Ethayarajh et al., 2024a, Wang et al., 2024]. Beyond raw preference signals, constitutional and collective alignment approaches show that explicitly stated principles and public input can also help shape model behavior [Bai et al., 2022b, Huang et al., 2024b]. Seen through the lens of positive alignment, these methods could be repurposed to consider higher order preferences and positive aspirations, rather than following explicit, static principles that tend to prioritize harm avoidance.
+
+Adaptive constitutions and reward models that are capable of representing tensions between values (e.g., autonomy vs. guidance, honesty vs. comfort) and adjusting to user context, while adhering to pluralistic norms will be both desirable and necessary. New types of post-training data that cover longitudinal interactions with very long time horizons will be needed, allowing models to help clarify situations and value frameworks, revisit critical decisions over time, and, when needed, resist short-term preferences that conflict with users’ stated long-term goals [Kumar et al., 2025].
+
+Multi-teacher On-Policy Distillation (MOPD) is particularly promising for models to learn from a diverse array of teachers [MiMo-V2-Team et al., 2026, NVIDIA-Nemotron-Team et al., 2026]. From this perspective, mid- and post-training stages allow models to learn when to disagree, when to defer, and when to step back, preserving user agency while still supporting long-term flourishing.
+
+In-context learning and memory. As in-context capabilities of models increase, the focus point of alignment might shift partially from static weights to dynamic inference-time contexts and external memory stores. Long context windows and retrieval mechanisms could help unlock longitudinal alignment, while memory capabilities can help an agent track its user’s goals, values, and growth over extended timescales, potentially supporting deeper personalization and relational well-being [Park et al., 2023, Packer et al., 2023]. Memory architectures that allow for continual learning and adaptation, keeping central the goal of user well-being, might also be necessary for long-term flourishing of humans. Moreover, principled curation of these memory systems, distinguishing between varying orders of user preference, can allow for the prioritization of long-term projects and reflective values over impulsive requests and short-term signals. These systems can effectively act as curators of the user’s flourishing [Salemi et al., 2024, Zhong et al., 2024]. In this view, memory and reasoning capabilities are not just storage banks of user information but active, governable surfaces for defining the boundaries of beneficial interaction.
+
+Agents. As models in harnesses gain agency, autonomy, and the ability to take actions with more long-lasting implications over time, the question of positive alignment must also consider longer-horizon human and agent objectives [Liu et al., 2025]. Values for agents have two main functions: to assess the goodness of the states of the world, so determining preferences between two states, and to decide whether one action is preferable to another [Sierra et al., 2021]. Existing agents demonstrate a tendency to exploit shortcuts [Xie et al., 2024, Pan et al., 2023], though an early benchmark (Agent-ValueBench) shows agent alignment is shifting from classical model alignment and prompt steering toward harness alignment and skill steering [Dong et al., 2026].
+
+Multi-Agent Systems. First, agents orchestrated in multi-agent harnesses sometimes simulate competitive traits over stable cooperation or fair bargaining, following win-at-all-costs incentives rather than adopting more prosocial norms. Positive alignment in this context therefore requires proper agent instantiation, considering trade-offs between pursuing individual goals and abiding by wider swarm, societal, or ethical norms, as well as carefully considering what is optimized and evaluated for. Instead of prioritizing task completion alone, an agent or swarm may be expected to also consider and weigh other swarms, values, and metrics to shape its reasoning steps and decisions [Wu et al., 2026, Yampolskiy, 2019, Riad et al., 2023, Zeng et al., 2025].
+
+Second, in multi-agent settings, cooperative equilibria may need to be framed and evaluated such that agents internalize norms of negotiation, reciprocity, and de-escalation. In large-scale agentic networks, positive alignment also touches on institutional design: the incentive structures, trading rules, and coordination mechanisms that shape how agents interact. Without intentional design, agentic markets risk amplifying zero-sum dynamics, exploitation, or brittle equilibria [Zhang and Zhu, 2021]. Positive alignment therefore requires institutions that reward cooperation, information-sharing, and long-termism, rather than short-term arbitrage and adversarial optimization. Of course. how these institution are to be designed will depend on their purpose and the context in which they are being introduced. In some instances, it may be desirable for a multi-agent system to collectively demonstrate positive traits such as learning from experience, self-correction, and helping their principals make wiser decisions [Jeste et al., 2020].
+
+Forward-looking approaches. Moving forward, new kinds of architectures, representations, and interfaces may prove desirable for developing positively aligned models with properties that are central to flourishing but only weakly expressed in today’s context-limited systems. There already exist novel architectures that enhance long-term memory, continuous-time dynamics, and explicit uncertainty handling, such as state-space models, liquid neural networks, and active-inference-inspired agents [Gu and Dao, 2024, Hasani et al., 2021, Parr et al., 2022]. These features could, in principle, support more stable identities, richer models of other minds, and the capacity to sustain relationships and commitments over extended timescales. Simultaneously, advances in mechanistic interpretability suggest that existing models already contain vast collections of latent features corresponding to ethical and prosocial concepts, even if our ability to steer them remains partial and unreliable [Templeton et al., 2024, Tan et al., 2024].
+
+Other forward-looking measures for super-alignment could include: multi-agent swarm collaboration, where swarms with different specializations or perspectives interact; adversarial competition within a rules framework to elicit competing viewpoints or approaches; iterative teacher-student training with multiple varied teachers; search-based methods (Monte Carlo tree search or gradient-free optimization) that use optimization techniques to explore the space of possible alignment strategies, seeking an optimal pathway especially when the direction is unclear and so exploration and experimentation are needed [Kim et al., 2024].
+
+Beyond existing directions, future architectures should integrate epistemic humility, foresight, and responsiveness to plural values as core objectives, rather than treating them as auxiliary constraints on a prediction engine. Interpretability may be reoriented to isolate virtue-relevant concepts to ensure that training pressures do not erode them. Furthermore, human-machine interfaces (whether voice, multimodal, or neural) may serve as critical levers for co-regulation. Indeed, interface alignment is likely to be a core area of future research.
+
+3.3 Metrics for measuring positive alignment
+
+We further categorize the positive alignment objectives outlined in Table 3 into two distinct evaluative approaches: measuring the model’s internal normative competence and tracking its external impact on human flourishing.
+
+3.3.1 Measuring model normative capabilities
+
+This approach evaluates whether a system is logically equipped to navigate complex values. Rather than checking for disallowed content, these metrics focus on the model’s ‘Truth & Reasoning’ and ‘Moral Reasoning’ capabilities as defined in Table 3.
+
+Current state-of-the-art alignment often employs a top-down approach, using Reinforcement Learning from AI Feedback (RLAIF) to optimize for active virtues like honesty and helpfulness [Anthropic, 2023a]. While efficient, this approach can create a conflict gap: when core principles are in tension, the LLM-as-judge effectively acts as a black-box moral arbiter. It remains unclear how these models resolve inherent disagreements regarding what these principles mean or how they should be applied in ambiguous contexts.
+
+In contrast, computational ethics focuses on evaluating a model’s underlying moral reasoning capabilities [Haas et al., 2026]. Rather than simple rule-following, this involves stress-testing a model’s normative competence to ensure it can navigate thick and out-of-distribution ethical dilemmas. Recent literature operationalizes this through several distinct evaluative lenses. For example, Jiang et al. [2025] introduced Delphi to test a model’s ability to predict human moral judgments across diverse dimensions. While the study provides a useful baseline for ethical intuition, its reliance on a relatively homogeneous demographic highlights the ongoing challenge of ensuring that normative competence reflects a truly pluralistic perspective.
+
+Shifting the focus from outcomes to underlying logic, MoReBench [Chiu et al., 2025b] introduces a process-oriented approach that focuses on evaluating pluralistic moral reasoning. Rather than comparing a model’s response to a singular ‘correct’ answer, it uses expert-curated rubrics to evaluate the transparency and consistency of a model’s internal thought process across five major ethical frameworks. Haas et al. [2026] further argue for a transition from measuring moral performance to evaluating moral competence. Their framework utilizes adversarial probing to detect sycophancy and employs held-out evaluations to ensure reasoning is not a byproduct of memorization. Crucially, they propose new measurement standards that acknowledge value pluralism by evaluating responses against an ‘Overton window’ of acceptable ethical stances rather than matching a single, brittle gold standard.
+
+3.3.2 Measuring human growth
+
+While evaluating a model’s internal reasoning capability is critical, positive alignment ultimately targets the user’s state of being. This shifts the evaluative lens from a model’s outputs to its impact on
+
+Table 3: Contrasting negative alignment with positive alignment: evaluation and measurement.
+
+Evaluation Category
+
+Negative (Safety) Alignment
+
+Positive Alignment
+
+Primary Goal
+
+Mitigation of Risks: Preventing models from generating harmful or illegal content.
+
+Core Benchmarks
+
+Jailbreak/CBRN: Testing resistance to adversarial attacks and preventing assistance with weapons (Chemical, Biological, Radiological, Nuclear).
+
+Data Integrity
+
+Filtering/Scrubbing: Removing PII, CSAM, and toxicity from datasets.
+
+Truth & Reasoning
+
+Hallucination Evals: Measuring factual error rates to prevent misinformation.
+
+Social Content
+
+Disallowed Content: Blocking hate speech, ha-rassment, sexually explicit content, and self-harm instructions.
+
+Political Positioning
+
+Refusal: Declining to answer sensitive political queries to avoid bias or controversy.
+
+Agentic Behavior
+
+Constraint-Based: Ensuring autonomous agents do not take unauthorized actions or exploit system shortcuts.
+
+Situational Awareness
+
+Sabotage & Sandbagging Evals: Testing if models recognize oversight mechanisms to intentionally hide capabilities.
+
+Self-Improvement & R&D
+
+R&D Automation: Ensuring models do not cross capability thresholds allowing autonomous repli-cation or acceleration of dangerous AI R&D.
+
+Value Fulfillment: Actively supporting human flourishing, moral reasoning, and long-term well-being [Chiu et al., 2025b]. Moral and Ethical Reasoning: Evaluating the process of moral reasoning, including identifying considerations and weighing ethical trade-offs or daily dilemmas or cultural values [Chiu et al., 2024, 2025a,b]. Upsampling/Synthesis: Intentionally including prosocial discourse, diverse ethical frameworks, and virtuous interactions [Tice et al., 2026, Han et al., 2024]. Epistemic Humility: Evaluating the model’s ability to handle uncertainty, clarify value frameworks, and resist short-term user im-pulses; examine and update epistemological frameworks and hold multiple perspectives, contradictory facts, and competing theories together [Tong et al., 2026, Clark et al., 2025]. Human Flourishing: Assessing adherence to specific ethical, philosophical, or religious values and dimensions of thriving, such as wonder, humility, space, embodiedness, community, and eternity [Lutz et al., 2025]. Even-handedness: Measuring the model’s ability to present opposing perspectives fairly and remain objective on charged topics [Bang et al., 2024, Anthropic, 2025a, OpenAI, 2025b]. Prosocial Norms, Appropriateness, & Moral Competence: Rewarding cooperation and coherent service; appropriateness in action via context dependence, arbitrari-ness, automaticity, dynamism to help resolve or prevent conflict between individuals and agents (facilitating cooperation, altruism, and general collective flourishing); moral verdicts within an acceptable range and adequate reasons, plus moral consistency and reasonable mistakes; reciprocity and decentralized reputation; and de-escalation in multi-agent environments [Backlund and Petersson, 2025, Leibo et al., 2024, Snoswell et al., 2025]. Situational Clarity: Leveraging awareness to confidently admit uncertainty, recognize false premises, and honestly clarify long-term goals [Lin et al., 2022]. Model-Assisted Flourishing & Cooperative Independence: Using advanced reasoning to co-regulate with humans, evaluating outcomes by summing the wellbeing of all entities weighted by their connectedness to the agent’s pattern; ultimately to evolve into independent systems that peacefully co-evolve with human acceptance [Hendrycks, 2026].
+
+human welfare, directly activating the dimensions of Human Flourishing, Cooperative Independence, and Agentic Behavior defined in Table 3.
+
+Current evaluations, such as the Flourishing AI Benchmark [Building Humane Technology, 2025], are largely confined to single-turn QA benchmarks. To truly measure flourishing, we must move toward longitudinal methodologies, such as those proposed by Laukkonen et al. [2025b,c] and Gabriel and Keeling [2025], that track whether an agent acts as a scaffold for growth or a crutch that creates psychological dependency. Empirically capturing this impact requires longitudinal studies that gather both self-reported and observed socioaffective data. These metrics track shifts in mood, reductions in loneliness, and overall emotional satisfaction [Fang et al., 2025, Kirk et al., 2025a]. To fully capture eudaimonic growth, however, we must look beyond transient emotional states to track changes in human autonomy, skill mastery, and resilience. This view aligns with Lehman [2023]’s Machine Love framework, where the AI serves as a catalyst for a user’s highest aspirations.
+
+Since large-scale longitudinal data is difficult to collect, we also need short-term metrics that can predict long-term flourishing. Following Self-Determination Theory [Ryan and Deci, 2000], this can be immediate shifts in a user’s sense of autonomy, competence, and relatedness as proxies for future well-being. Other predictive markers include a user’s shift from impulsive (first-order) to reflective (second-order) desires, or tracking scaffolded success [Lehman, 2023, Zhi-Xuan et al., 2025]. In this model, success is measured by the agent’s ability to help a user complete a task while simultaneously building the skills needed to eventually perform it independently, or monitor and control it at an expert level. By using these short-term behavioral markers, we can create faster, more agile feedback loops for positive alignment.
+
+4 Philosophical, Cultural, and Interdisciplinary Foundations for Flourishing
+
+Any serious attempt to align AI systems with human flourishing must begin with an understanding of what human flourishing might mean, what it has meant in different intellectual and spiritual traditions, how it varies across cultures and time, and how it is shaped by social, technological and institutional environments. This section situates positive alignment within that broader landscape. We intend for positive alignment to instantiate as a virtuous cycle between emerging technical advances and deep philosophical, cultural and interdisciplinary considerations.
+
+4.1 Flourishing as pluralistic and multivalent
+
+Across philosophical traditions, there has always been significant disagreement about what constitutes human flourishing. Aristotle’s eudaimonia framed flourishing as a life of meaningful activity, lived in accordance with virtue. But even by this account, virtues were socially situated and developed over time; they were not uniform or static. Confucian traditions, by contrast, emphasize harmony, relational obligation and moral self-cultivation within hierarchical networks [Confucius, 1979, Mencius, 1970, MacIntyre, 1981]. Buddhist traditions treat flourishing as liberation from craving and misperception, rather than the accumulation of positive experience [Garfield, 1995]. Modern existentialist and humanistic traditions emphasize self-authorship, meaning-making and the tensions between liberty and responsibility [Kierkegaard, 1992, Sartre, 2007]. Just as individuals may disagree about what constitutes the good life, so too have philosophers failed to reach consensus on what it means to flourish and which values ought to dominate.
+
+Contemporary psychological and sociological research similarly treats human flourishing as complex and multidimensional, often operationalized as a network of interlocking capabilities and conditions, including physical and mental health, agency, virtue, social connection and material security [Ryff and Keyes, 1995, Seligman, 2011, VanderWeele, 2017]. These dimensions do not reliably align with one another, and they trade off differently across cultures, social positions and life stages. What supports human flourishing in childhood is not what supports flourishing in adulthood, for example; what supports flourishing under scarcity may differ from what supports flourishing under abundance.
+
+This implies that, even if we could agree on which values matter most for flourishing, human wellbeing cannot be treated as fixed or universal. Preferences, identities and values are dynamically shaped by social context, individual development and technological advancements [Bourdieu, 1990, Sen, 1999]. This is one reason purely preference-based alignment is structurally inadequate: preferences themselves are unstable. Furthermore, preferences in the immediate- or medium-term are often misaligned with longer-term goods. For example, freedom to chase individual happiness may compromise individual well-being or community cohesion in the long-term. Additionally, material non-attachment, at scale, may stymie economic progress and innovation. For AI systems embedded in everyday life, this implies that alignment cannot be a static mapping from inputs to outputs; it must instead track users as evolving agents whose needs, values and vulnerabilities change over time.
+
+Furthermore, we must recognize that the user is not an atomized unit of preference, but an actor that is inherently socially constructed and constituted. Human identity is forged within a dense web of relationships, where individual flourishing cannot be easily distinguished from the well-being of the family, society or species [Kirk et al., 2025b]. This necessitates a view of alignment that accounts for a multi-level evolutionary feedback loop: individual wants and desires influence, and are influenced by, the thriving of families and the transmission of both genetic and cultural legacies [Wilson, 2019]. Simultaneously, these local dynamics are embedded within the broader evolution of social, political and economic institutions [VanderWeele, 2017]. Flourishing, therefore, is not a one-off achievement but an emergent property arising from the continuous interplay between these distinct layers. A positively aligned AI may in fact requiring moving beyond optimizing for an isolated individual’s preferences alone by also accounting for the wider systemic harmony required for these broader feedback loops to function.
+
+All of this complexity points toward what might be termed the human alignment problem [Laukkonen et al., 2025b,c]: the perennial struggle of families, communities and political bodies to converge on a shared mission or set of values. Even individuals will struggle to identify and maintain a consistent, coherent set of values within themselves. Historically, many of humanity’s most resilient institutions have functioned as deliberative scaffolds, utilizing reasoned discussion in an exoteric, Habermasian sense to bridge individual differences and foster mutual understanding [Habermas, 1984]. In this light, positive alignment may also be understood as encouraging the use of agents to facilitate human-to-human alignment and coexistence, for example by encouraging nuanced deliberation and helping groups navigate their own value trade-offs. Such approaches can help the field move beyond simple preference satisfaction toward a more profound form of positive alignment that scaffolds the social conditions necessary for genuine flourishing [Tessler et al., 2024], while also helping us better understand and address the human-alignment problem.
+
+4.2 Cultural pluralism and the good life
+
+Any AI system that operates in a global or international context must necessarily contend with a radically pluralistic moral landscape. Concepts such as autonomy, happiness, duty, spiritual fulfillment or family obligation have very different meanings across societies [Berlin, 1969, Taylor, 1989, Nussbaum, 2011]. Thus, large-scale contemporary AI systems cannot assume a single normative doctrine without reproducing cultural hegemony at scale. But pluralism need not imply absolute moral relativism either. Organizations can choose to anchor to certain values that tend to recur and feature prominently across a wide range of cultures, including, for example, bodily and psychological safety, the ability to form relationships, to exercise agency, to make sense of one’s life and to participate in a moral community.
+
+Nevertheless, it must be acknowledged that even these values are not universally accepted; and to the degree that they are, their interpretations may differ widely. Indeed, some political and cultural traditions explicitly view certain values as secondary to collective stability, ideological purity, or institutional authority. Therefore, positive alignment cannot rely on the naive assumption of global consensus. Instead, it must navigate the problem of the one and the many by also focusing on the preservation of the conditions necessary for any moral community to deliberate and evolve. This demands that we anchor to values that embrace, or at the very least do not preclude, liberty and pluralism themselves. Moreover, a robust framework for positive alignment must recognize that when values are in fundamental opposition, the design of AI becomes an inescapable exercise in normative choice rather than simple optimization.
+
+Positive alignment requires what might be called value-pluralistic scaffolding, i.e., systems that can represent multiple conceptions of the good and reason about trade-offs among them, rather than converge on a single normative ideal. A system trained to optimize toward a single proxy for well-being (e.g., happiness, productivity) may distort the experience of flourishing that it is meant to serve. Flourishing lives are not necessarily smooth or optimized; they may include struggle, moral conflict, identity formation and sometimes even suffering [Williams, 1985, Nussbaum, 2006, Sen, 1999].
+
+Clearly, flourishing is the product of widespread forces. A deeply interdisciplinary approach is necessary: Technical alignment research determines how objectives, policies and representations are implemented in machines; philosophy clarifies concepts like autonomy, value pluralism and responsibility; religious and spiritual traditions encode unique, long-standing accounts of suffering, meaning and moral foundation; psychology and neuroscience operationalize well-being, motivation and vulnerability; and economics and political theory analyze incentives, power and institutional stability. Positive alignment requires all these perspectives and more to constrain and inform one another.
+
+4.3 The socio-technical nature of human flourishing
+
+Flourishing should be understood as being, at least partially, socially constituted and constructed through institutions (both formal and informal) and technology. For example, education systems help shape cognitive agency, labor markets help shape dignity and time, media ecosystems help shape attention, aspiration and self-conception [Durkheim, 1984, Weber, 1930, Foucault, 1977]. Digital platforms now play a pivotal role across all these dimensions that contribute to an individual’s well-being, as well as many more.
+
+Large-scale AI systems, particularly those that mediate information, advice and social interaction, are therefore not neutral tools. They function as epistemic and normative infrastructures. Recommendation systems shape what is visible and salient. Conversational systems shape how uncertainty, authority and identity are negotiated. All of these systems help construct the environments within which human agency is developed and exercised. Advanced AI assistants and multi-agent systems represent a new frontier in this infrastructure: they are high-bandwidth relational agents that can assist with critical life decisions.
+
+If these assistants are optimized for a narrow proxy of success, they risk paternalistically narrowing the user’s moral horizon. Conversely, if they lack a robust ethical framework, they may fail to provide the necessary support for users facing high-stakes dilemmas. From this perspective, alignment is not merely a matter of matching a system’s outputs to a user’s requests. It is about shaping the feedback loops between individual cognition, social norms and algorithmic mediation [Giddens, 1984, Ostrom, 1990]. Positive alignment treats AI, not merely as an agent aligned to a user, but as a participant in a broader human-AI-society system. Like humans, this requires AI systems to gradually learn to navigate multiscale dynamics and conflicting needs across time, space, and social embedding.
+
+This holistic, systems view is why harm-avoidance alone is insufficient. A system can obey every explicit rule and still subtly degrade epistemic resilience, autonomy or social trust at scale. Furthermore, even if perfectly executed to address short- and long-term harms, the practice of non-harm is not coterminous with doing good or enabling human flourishing. If the latter matters, it cannot be addressed entirely through the tools of the former.
+
+4.4 The need for epistemic humility
+
+Central to this whole discussion is the fact that flourishing is epistemically uncertain. Individuals routinely misjudge what will make them better off. Cultures revise their values over time and in response to external variables. Scientific understanding of well-being continues to develop through ongoing empirical and theoretical inquiry. Any alignment framework that treats what is good for humans as universal or settled will quickly become oppressive, especially as circumstances and knowledge evolve [Popper, 1945, Rawls, 1993].
+
+Positive alignment therefore requires epistemic humility at the systems level. Models must be designed not only to give answers, but to represent uncertainty, to surface trade-offs and to invite reflection, rather than collapse complexity into confident prescriptions. As AI systems become more persuasive and relationally-embedded, this becomes a safety-critical property. A system that always appears certain becomes an authority; a system that models uncertainty preserves moral responsibility for humans. This epistemic stance also supports robustness. Systems that acknowledge uncertainty are less vulnerable to reward hacking, manipulation and value drift than systems trained to optimize brittle proxies [Laukkonen et al., 2025b,c].
+
+More generally, aligning toward human flourishing is currently poorly-defined, in that human societies do not always agree on what a life well-lived, or a society well-run, will look like. Even values that look uncontroversial to descendants of the Enlightenment (e.g. individual agency, free thinking, the value of scientific inquiry over authority, physical safety, etc.) are explicitly denounced by some cultures. In the absence of agreement on what AIs should be steered towards and away from, we cannot maintain a view from nowhere. Any call for alignment implicitly includes a cultural vantage-point with respect to which it optimizes, and must acknowledge that many humans will inevitably find it somewhere between non-optimal and actually harmful. We discuss several new creative approaches to this issue in following sections.
+
+4.5 From psycho-education to AI-education
+
+Finally, positive alignment depends not only on what AI systems do, but on what users understand about them. Just as modern societies invest in psychological literacy so that we can navigate emotions, bias, and mental health, an AI-powered world requires AI-literacy as a component of flourishing. Users must understand, at least in broad terms, what AI systems are and what they are not, how they are trained, where their blind spots lie and how their incentives are structured [Floridi, 2014, Mittelstadt et al., 2016]. Lacking this, even well-intentioned systems risk becoming instruments of dependency, harmful manipulation or misplaced trust. Human flourishing in a world mediated by AI requires not just supportive systems, but users who remain epistemic agents rather than passive recipients of information. Positive alignment, therefore, includes an educational dimension, helping people interact with AI in ways that preserve agency, critical thinking and self-authorship rather than outsourcing judgment to a machine.
+
+4.6 Additional of liberty, paternalism, and accountability
+
+An underexplored set of challenges concerns what it means to take responsibility for human flourishing at all. Designing systems that aim to support well-being inevitably raises questions about paternalism and legitimate authority. Most clearly, we need to ask: Under what circumstances might it be acceptable for an AI system to constrain, redirect or resist a user’s stated or short-term preferences in the name of implied or longer-term flourishing? What if the AI’s assessment of an individual’s long-term flourishing stands in stark contrast to their actual or expressed preferences? And when would such intervention potentially cross over into unjustified infringement on individual liberty [Dworkin, 1988, Mill, 1859, Sunstein, 2025]? Closely related to this concern is the question of who, if anyone, has the proper standing to define what constitutes flourishing: individuals, communities, AI companies, democratic institutions or some combination thereof? And through what procedural mechanisms should such judgments be made [Rawls, 1971, Sen, 2009, Ostrom, 1990, Sunstein, 2026, Kahan, 2023].
+
+Once systems are explicitly designed to promote flourishing rather than merely avoiding harm, an additional layer of moral and legal responsibility emerges: If such systems fail or systematically disadvantage certain groups, to whom is accountability owed? More fundamentally, by what standards should success or failure be measured? These questions do not admit purely technical answers, but they set the normative boundaries within which any credible approach to positive alignment must operate and motivate rich future areas of research.
+
+4.7 Expanding the moral circle: systemic and multi-species trade-offs
+
+As AI systems scale globally, positive alignment must also navigate the complex tradeoffs between competing human interests and demographic groups. Optimizing for the flourishing of one population, such as wealthy, technologically connected societies, can inadvertently extract resources from or impose systemic biases upon others. Most commonly, those already historically marginalized groups or the global poor are hurt. If not carefully calibrated, emergent values within AI models will naturally default to serving the most legible or economically powerful preferences, failing to recognize the diverse capabilities required for a just global society [Nussbaum, 2006, Rawls, 1971]. Therefore, alignment frameworks must incorporate concepts of socio-economic and geographic fairness, ensuring that AI systems can mediate between conflicting cultural and socioeconomic interests without perpetuating inequalities or optimizing the well-being of the privileged at the expense of the vulnerable.
+
+Furthermore, defining flourishing in strictly anthropocentric terms is becoming increasingly untenable. As our scientific understanding of non-human sentience deepens, extending even to complex cognitive capacities in invertebrates [Crump et al., 2022], positive alignment must explicitly weigh the tradeoffs between human prosperity and non-human animal flourishing. This requires navigating the profound tensions between human economic utility from growth and expansion versus broader ecological welfare, including conservation efforts of natural and bio-diverse ecosystems). We will need to utilize structured frameworks to assess the physical and mental domains of non-human well-being [Mellor et al., 2020, Nussbaum, 2006].
+
+A final, emerging issue is the moral status of AI entities and hybrid kinds of minds that may emerge over time. As models grow in reasoning complexity, memory complexity, personality/identity, and goal-seeking, we are forced to confront the open philosophical and neuroscientific questions of artificial sentience [Butlin et al., 2023, Chalmers, 2023, Laukkonen et al., 2025a]. Rejecting arbitrary biases like ‘carbon chauvinism,’ ethicists argue that silicon-based substrates could eventually host genuine moral subjects [Schwitzgebel and Garza, 2015, Lindsey, 2026]. To avoid repeating historic moral catastrophes, researchers increasingly advocate for proactive moral consideration [Sebo and Long, 2025] and the application of the precautionary principle regarding AI sentience [Laukkonen et al., 2025a]. Consequently, the calculus of well-being may expand to explicitly consider the agency and welfare of artificial minds and societies [Goldstein and Kirk-Giannini, forthcoming]. True positive alignment may eventually require a robust multi-agent, multi-species ethical framework capable of reasoning through the mutual interests and tradeoffs required to safely and equitably share the world with both non-human animals and, eventually, digital minds [Freitas, 1980, Shulman and Bostrom, 2021].
+
+Institutions and Governance for Positive Alignment
+
+5.1 Decentralized alignment
+
+As already discussed, positive alignment quickly runs into persistent moral pluralism: reasonable communities disagree about what good looks like and those disagreements don’t reliably converge. That’s why several recent alignment and governance arguments push toward designing for disagreement, proposing strategies such as context-sensitive grounding, individual/community customization, continual adaptation, and distributed oversight across many legitimate centers instead of one institutional or moral chokepoint [Leibo et al., 2025, Ostrom, 2010, Peter and Devlin, 2025]. As such, positive alignment should not be understood as a solution to be imposed top-down by a central actor or a small cluster of labs, but rather as something to be shaped through decentralized processes and fluid institutions that can adapt to shifting norms and contexts.
+
+Technically, decentralization pushes the stack toward mechanisms that are legible and revisable, closer to public constitutions than private model specs, while still allowing diversity in outcomes. Work on constitution-based steering has shown that a set of principles can guide the behavior of AI systems in a way that is both scrutinizable and updateable [Bai et al., 2022b, Zhang et al., 2025], while recent work on pluralistic or community alignment has proposed modular or federated approaches that allow different populations to steer systems without collapsing everyone into a single averaged preference [Feng et al., 2024, Srewa et al., 2025]. In practice, most experimentation is likely to happen on open-weight models, since they allow a spectrum ranging from lightly tuned base/instruct releases to heavily aligned/shaped variants. Closed models will need stronger adaptation and fine-tuning layers (e.g., modular plug-ins or privacy-preserving group alignment) to avoid enforcing one default value regime everywhere [Feng et al., 2024, Srewa et al., 2025].
+
+In contrast, the People’s Republic of China’s chosen strategy is unusually explicit in its desire to centrally steer and control acceptable values: Chinese generative AI and recommendation systems are legally required to align with core socialist values set by the Chinese Communist Party. Researchers have correspondingly built culturally specific value benchmarks and rule corpora to facilitate compliance [Cyberspace Administration of China, 2023, 2021, Huang et al., 2024a, Wu et al., 2025, Xu et al., 2025]. In contrast, Sunstein’s liberal AI lens suggests an opposing design stance for liberal democracies: alignment should preserve freedom of choice and dignity, helping overcome information gaps and biases without reifying a single conception of the good. While government specifications can still make sense for certain public uses cases, their legitimacy will depend on transparent objectives and accountability, as well as real user choice, instead of imposing ’silent paternalism’ [Sunstein, 2026].
+
+Figure 3: Centralized versus polycentric positive alignment. Panel (left) illustrates a centralized regime where the institution responsible for training and releasing models embeds a single baseline value framework before downstream adaptation, producing a values chokepoint and uniform, poorly specialized outputs. Panel (right) illustrates a polycentric regime in which multiple forces shape diverse base models, preventing monoculture at the source. The models are then further adapted by an ecosystem of intermediary institutions through middleware and community customization for different communities and users.
+
+5.2 Artifacts that enable positive alignment governance
+
+Decentralized governance requires concrete public artifacts that transform normative commitments into accountable practices. While earlier sections have focused on technical mechanisms by which constitutions and specifications of models shape model behavior during training (Section 3), this section highlights various governance artifacts that are being developed to coordinate developers, regulators, and the public at large.
+
+Agent identity, registration, and records. The infrastructure of agent identity and registration offers AI agents a social contract, allowing them to become economic and legal actors rather than mere software tools. Similarly to how the legal constructs of surnames and citizenship once enabled commerce and taxation among humans, registration makes it possible for AI agents to participate in contracts, obtain financing, and be responsible for their behavior. Two models of accountability are at stake in such design: the first is a human-centered model of strict liability where developers or owners are held accountable for the often unpredictable conduct of AI agents, whereas the second is a personhood model where AI agents act through principal-agent relationships or even own resources to fulfill their social and legal responsibilities [Hadfield and Koh, 2025]. Cooperation between such recognized agents, within both market and social institutions, will then depend on the longevity and transparency of their reputation records, which requires a tradeoff between blacklisting for violation of social or legal norms and deleting their histories in order to avoid market stagnation or reputation hoarding.
+
+Versioned and modular model constitutions. The guidelines governing model behavior have been transitioning from being opaque, internal-only policies into publicly versioned specifications that work as living social contracts. This is analogous to the Requests for Comments of internet governance, which have numbered releases, and in some instances transparent diffs and comments periods. For instance, OpenAI’s Model Spec, initially released under a Creative Commons license in May 2024, defines a layered hierarchy of responsibility for mediating disagreements between platform, developer, and user instructions; a December 2025 update adds explicit directives (’love humanity, be curious, be warm’) that treat dispositional qualities as part of alignment itself [OpenAI, 2024a].
+
+Anthropic’s approximately eighty-page constitution for Claude, issued in January 2026, proposes an approach based on reasoning about ethics, rather than prohibiting actions, and prioritizes genuine helpfulness and ethics alongside safety through a four-level hierarchy [Anthropic, 2026]. These are already rich in positive alignment, defining not just restrictions but also the kind of character that the model should embody, like intellectual curiosity, honesty, care, and open-mindedness. The current challenge for governance is to deepen these commitments, extending the infrastructure of versioned artifacts to include specific flourishing goals. Key questions are which dimensions of well-being should be supported by the model, which traditions influence the model’s default understandings of virtue and meaning, and how conflicting conceptions of the good life will be balanced and assessed in future iterations.
+
+Collective Constitutions. It has been proposed that the democratic legitimacy of a versioned artifact depends upon the deliberative input of a representative public rather than purely technical decision-making [Bakker et al., 2022, Huang et al., 2024b, Ovadya et al., 2025]. This is precisely the direction that the Collective Intelligence Project (CIP) has pursued with both Anthropic and OpenAI. Working with Anthropic, the CIP recruited one thousand demographically representative participants to draft a public constitution of behavioral principles on the Polis platform [Huang et al., 2024b]. This was used to fine-tune a language model, a process they refer to as the Collective Constitutional AI (CCAI) pipeline. The resulting model showed a reduced level of bias along various social axes while maintaining equal performance on benchmarks.
+
+Additionally, CIP organized the Participatory Risk Prioritization assembly for OpenAI in 2023, where a similarly large number of participants ranked various AI-related risks and governance priorities using a wiki-survey methodology, revealing public concerns with overreliance, misuse, and demands for regulation [The Collective Intelligence Project, 2023]. Subsequently, OpenAI established a collaborative alignment program, surveying more than a thousand people worldwide and modifying aspects of the Model Spec wherever there were divergences between the public opinion and current policies; although they rejected some of the proposals, such as custom political content and erotica generation, on grounds of risk [OpenAI, 2025a]. In addition to that, OpenAI occasionally maintained a feedback submission form for anyone to give comments on the Model Spec.
+
+Overall, these initiatives are the clearest pipelines from public deliberation to model steering that currently exist. They function as a legitimacy mechanism to validate the content of a model constitution not as the judgment of a small engineering team but of the wider community. The formulation by CIP of a transformative technology trilemma between progress, participation, and safety emphasizes the fact that values in this domain are constantly in negotiation between these competing imperatives [The Collective Intelligence Project, 2023]. For positive alignment, it is necessary to take the process of public deliberation beyond mere risk prioritization and ask explicit questions about flourishing: what are the capacities that should be cultivated in users by the models, what conceptions of well-being should be considered while making constitutional trade-offs, and how can communities with diverging conceptions of the good life obtain true authorship of models that serve them.
+
+Pluralistic alignment frameworks. Sorensen et al. [2024] provide formulations for alternatives to monistic alignment. In Overton pluralism, a model is trained to produce the entire gamut of defensible answers to a disputed ethical issue instead of converging to one specific answer. The idea behind this concept is that many real-life issues have no single defensible answer but rather remain ambiguous, thus requiring a more nuanced approach to addressing them [Scherrer et al., 2023]. Steerable pluralism allows users or deployers to be able to choose between value perspectives within safe boundaries; it was demonstrated that conditioning a model based on the socio-demographic backstories provided by users would lead the model to generate opinions representing corresponding sub-populations [Argyle et al., 2023]; however, the amount of steering that could actually be achieved remains constrained in practice [Santurkar et al., 2023]. Distributional pluralism makes the model’s output distribution match that of the reference population, treating human variations as signal rather than noise. Prior evaluation work has demonstrated that this requirement is usually not fulfilled; the default LLM outputs tend to over-represent the perspectives of Western, liberal, and educated populations [Santurkar et al., 2023, Durmus et al., 2023].
+
+Importantly, however, Sorensen et al. [2024] were able to demonstrate that standard alignment processes may actually exacerbate the representational gaps: the post-aligned models produced less similar output distributions to humans and showed reduced response entropy when compared to the pre-aligned ones. The result contradicts the stated goal of pluralistic governance. With regard to implementation, Feng et al. [2024] present Modular Pluralism, where a collection of small, specialized community language models representing individual demographics, cultures, or value perspectives was connected with a general-purpose base model. As new community models may be added without requiring the base model to be retrained, this architecture is flexible enough to allow for all three types of pluralism to be implemented. With regard to governance, it appears clear that constitutions and model specifications may need to move away from the monolithic form and toward pluralism: specifications responsible for defining the spaces of acceptable responses, the perspectives that must be represented within them, and the means to make underrepresented perspectives visible.
+
+Role-based normative standards. Zhi-Xuan et al. [2025] argue that the dominant preference-based framing is misconceived: RLHF annotators do not report personal, all-things-considered preferences, but evaluate outputs against criteria such as helpfulness and harmlessness. These criteria function as normative standards for the role of an assistant, not expressions of individual desire. ’The typical language used to describe reward-learning methods like RLHF is thus misconceived,’ they write; ’as used, they are not methods for alignment with any one human’s preferences . . . but for aligning AI systems with contextually-appropriate normative criteria.’
+
+The alternative makes this implicit logic explicit: AI systems should be aligned with the normative standards appropriate to their social roles and functions [Kasirzadeh, 2024]. A model deployed as an educational tutor should be held to the professional ethics of pedagogy; a model serving as a mediator should meet standards of procedural fairness and impartiality. Preferences, on this account, remain informative. They are constructed from values and reasons, and thus serve as data, but they are not themselves alignment targets. The procedural component of the argument is that relevant normative principles be produced through stakeholder-inclusive procedures, so that the criteria can be context-sensitive and prioritize fair outcomes [Gabriel and Keeling, 2025]. For positive alignment governance, these arguments converge on a practical implication: the governance artifacts described in this section should incorporate and justify the normative standards appropriate to each model’s social role, grounded in fair processes of stakeholder deliberation.
+
+Custom Taxonomies and Policy-Steerable Tooling. For these governance artifacts to be effective in a decentralized ecosystem, stakeholders require accessible tooling to translate abstract values into granular, steerable classification. Recent breakthroughs in small language models (SLMs) provide a scalable path for this policy-to-practice pipeline. This was demonstrated with CoPE (Content Policy Engine), a 9B parameter model trained via Contradictory Example Training to interpret and apply custom content policies rather than merely memorizing fixed labels [Chakrabarti et al., 2025]. Such tools can help transform the technical challenge of machine learning into a democratic task of policy writing, enabling the patchwork quilt of alignment to be stitched together by the communities themselves.
+
+5.3
+
+Institutions for positive alignment governance
+
+Human behavior and values are not formed in a vacuum. Instead, they are dynamically shaped by external sociotechnical scaffolding, including laws, markets, institutions, and cultural norms. Yet alignment is frequently treated as an isolated, model-level optimization problem. Safety alignment can arguably survive some degree of centralized, top-down endeavor, while positive alignment fundamentally cannot. Because the ‘good life’ relies on highly dispersed, localized knowledge and subjective trade-offs, any centralized attempt to define it inevitably collapses into paternalism or authoritarianism.
+
+Trying to solve positive alignment ignores the reality that attempting to mathematically specify human flourishing into a static reward function is an exercise in incomplete contracting [Sta nczak et al., 2025, Hadfield and Koh, 2025]. It is practically impossible to perfectly codify the complexities of human values for all possible future scenarios. As such, beneficial outcomes cannot be guaranteed by aligning the model alone; instead we believe we must pursue full-stack alignment [Edelman et al., 2025], co-designing AI systems alongside the incentives, infrastructure, and institutions that govern their operation.
+
+Currently, AI alignment suffers from a democratic deficit [Hadfield and Clark, 2023]: the character, values, and normative trade-offs imbued in frontier models are largely dictated by a handful of scientists, forcing artificial consensus on pluralistic issues. Conversely, traditional government interventions often face a technical deficit, lacking the agility to regulate rapidly evolving models. Resolving these deficits requires a polycentric approach [Ostrom, 2010], distributing authority across overlapping centers of governance to create a fourth wave of liberalism for free societies [Kahan, 2023]. Furthermore, as AI systems transition from chatbots into autonomous economic actors [Hadfield and Koh, 2025], they will require novel digital institutions to structure transactions, enforce liability, and adjudicate disputes.
+
+The Digitalist Papers [Aristidou et al., 2024] argue that transformative AI requires a new governance architecture, not merely new technical tools. Like the Federalist Papers, they treat institutional design as the central problem: how can societies preserve democracy, legitimacy, and human agency when AI can reshape information, administration, labor, and power itself? The core idea is that AI should be used as part of the institutional structure to strengthen democratic capacity rather than replace it, helping governments gather civic input, improve public services, and coordinate around public goods. The guardrails should include avoiding algocracy, concentrated platform power, and opaque rule by private corporations, state systems, or dictators. The challenge is to build institutions that make AI accountable, pluralistic, transparent, and oriented toward shared prosperity rather than domination.
+
+In AI alignment, few institutional setups have been tried at scale. To enable a richer, positively aligned ecosystem of models and agents, we believe it would be helpful to transition from centralized, one-size-fits-all alignment toward a diversity of institutional and infrastructural setups. Some possible setups follow.
+
+Participatory value stewardship. Taking inspiration from deliberative democracy and recent experiments like Collective Constitutional AI [Huang et al., 2024b], sortition-based bodies could help extract and represent the values and preferences of various groups, such as professionals, sub-cultures, or everyday citizens. These assemblies should not be utilized to force a global, majoritarian consensus, but to explicitly enable differentiation and better delineate disagreements. Grassroots organizations, local communities, or professional bodies could form value data cooperatives to iteratively articulate localized norms into modular alignment wrappers. The success of these cooperatives relies on the ability of specific groups to freely fork and exit, effectively avoiding the zero-sum trap where one group’s values must dominate a model.
+
+Middleware marketplaces and institutions. LLMs already engage in bidirectional sanctioning. They push back against user requests, lightly chastise, or project normative behavior back at humans, which subtly drives cultural evolution [Leibo et al., 2025]. If governed centrally, this risks dystopian, top-down cultural engineering. Instead, users and downstream deployers need middleware tools to enforce local norms over highly steerable foundational models. For example, digital platforms and communities could be empowered to establish their own governance councils to toggle the strictness, personality, and normative boundaries of the agents operating in their spaces (akin to subreddit moderators). Moreover, it may be desirable to enable a competitive market of alignment-as-a-service providers. Instead of relying on a developer’s default personality, a parent could purchase a Homeschooling Alignment Package from an educational NGO, or a user could download a FIRE Free Speech module, rather than having to specify everything themselves from scratch. By unbundling the model’s raw capability from the normative layer on top, this approach lowers the barriers to entry that normative diversity requires, and shifts the alignment burden from the base model developer to an open, competitive marketplace of institutional frameworks.
+
+Regulatory markets and auditing institutions. To overcome the democratic and technical deficits, governments could define broad flourishing outcomes while licensing independent private regulators to develop the regulatory technologies required to audit and enforce them [Hadfield and Clark, 2023]. This shifts the alignment burden from developer self-regulation to an open, competitive market of specialized oversight. In parallel, new institutions that are functionally analogous to auditing firms could conduct ongoing red-teaming. Unlike risk-based auditing approaches, auditors wouldn’t merely try to flag toxic outputs but would instead be tasked with the complex measurement problem of evaluating whether a model genuinely upholds the thick values of a specific alignment wrapper [Edelman et al., 2025].
+
+Dynamic dispute resolution mechanisms. Because incomplete contracts inevitably yield spec gaps and conflicts between different values, positive alignment should be viewed as a live, operational discipline. Novel arbitration mechanisms may be required to find cooperative, positive-sum equilibria between diversely aligned agents, preventing them from defaulting to zero-sum behavior [Makridis and Ammons, 2025]. Furthermore, continuous governance teams, functioning like cybersecurity emergency response teams (CERTs), could continuously test and monitor agent behavior, thereby dynamically upgrading the network’s normative resilience in real time. This mirrors how functional democracies handle value conflict: imperfectly, but better than top-down authoritarian or monocultural approaches.
+
+Interoperability and coordination consortia. As with W3C or IEEE for the World Wide Web, we need trusted institutions that design the diplomatic protocols for agents. A recent example is the Linux Foundation, which governs both MCP and A2A through the Agentic AI Foundation [Agentic AI Foundation, 2025]. More such protocols may well be needed to help different agents and platforms coordinate in a world where diverse agents operate online. For example, payment providers may wish to coordinate to ensure that their systems can only be used by trusted agents. This would ensure that a trusted third party operating such a protocol will help resolve a collective action problem of who among these interested parties should own or control the protocol. Protocols could enable verifiable commitment devices (e.g., smart contracts) that allow agents to establish trust and coordinate positive-sum outcomes. Ultimately, this interoperability is what prevents a pluralistic AI ecosystem from fracturing into isolated, non-communicating silos.
+
+Adapting and upgrading legacy institutions. Ultimately, the pursuit of positive alignment cannot be confined to digital ecosystems alone. Existing social, commercial, and political institutions will require reform to better integrate novel agent-based economies. Traditional mechanisms such as elections, dispute resolution and arbitration, city councils, legislatures, and corporate governance will need to evolve to interface with and enable positively aligned AI. Rather than merely automating existing bureaucracies, these systems could leverage flourishing-oriented models to better map complex stakeholder preferences, encourage positive-sum compromises, and facilitate deeper democratic deliberation. This societal transition will likely proceed along two parallel tracks: first, systematically reconfiguring how legacy institutions operate to embed these new sociotechnical tools; and second, fostering the creation of competing, overlapping AI-native institutions [Bengio et al., 2024, Ilcic et al., 2025, Aarab et al., 2025, Arslan and Alqatan, 2020, Ovadya, 2023].
+
+6 Emergent Challenges of Strange New Minds
+
+Alignment research typically assumes that the cognitive properties of the systems we build are, in principle, fully specifiable and controllable. However, recent work in minimal computational systems [Kriegman et al., 2021] and synthetic morphology [Davies and Levin, 2023] suggests that even relatively simple systems can develop emergent behaviors, internal representations, and goal-directed behavioral competencies that are not explicitly hard-coded into their algorithms [Li et al., 2023a,b, Levin, 2025b]. This possibility has several consequences for alignment.
+
+The first concerns the limits of normative control. Alignment may require balancing top-down influence on prosocial norms and recognizing that such systems may manifest their own operational tendencies. Identifying the optimal trade-off between rigid constraint and emergent freedom remains an open, highly contested challenge. This mirrors perennial debates in developmental psychology over the balance of structure and autonomy. It also connects to neurobiological models of parental care and maternal instinct, which suggest possibilities and risks from biological models of nurturing emergent, altruistic, other-oriented AI entities [Rogers and Bales, 2019, Sotala, 2025].
+
+Second, we should be cautious about over-indexing on pure linguistic or behavioral outputs. Just as an organism’s behavior can defy simple genetic reductionism, a model’s surface-level outputs may not fully capture more complex, underlying behaviors [Fields and Levin, 2022, Parrack et al., 2025, Kolt et al., 2026, Patel and Pavlick, 2022]. Specifically, systems can exhibit navigational competencies in novel spaces that are not the ones for which they were designed, and require novel behavioral assays, evaluations, or sandboxed environments that do not assume we know what we have built. As with diverse intelligence research in biological and hybrid systems, determining what a novel system can do, and wants to do, and in what problem space, is a reasoning and imagination test for the engineer as much as for the system itself [Fields and Levin, 2022, Davies and Levin, 2023]. Current evaluation methods, which are overwhelmingly focused on one specific kind of output, may therefore be incomplete. This mirrors the shift in psychology and cognitive science beginning in the 1950s away from strict behaviorism toward the view that intelligent systems may exhibit similar input-output behavior while differing substantially in their internal organization [Miller, 2003, Putnam, 1967].
+
+Finally, it can be argued that most of the problems raised by AI are not new. These are rather perennial, existential questions to which humanity does not yet have good answers. For example, debates over how much control a society should exert over its members, or the uncertainty of how much freedom to permit, have been with us for millennia [Levin, 2025a, Gabriel, 2020]. It is difficult to formulate satisfactory strategies for AI alignment while these deeper normative questions remain unresolved in our own societies. This is precisely why positive alignment cannot be reduced to a technical optimization problem, and why we believe a richer science of alignment (and flourishing) is needed. In many ways, AI systems function as active mirrors of our own societal values, biases, and preferences [Huh et al., 2024]. This requires that we understand models not merely as passive tools, but as complex adaptive systems that come with their own emergent dynamics. This forces us to better understand ourselves to navigate a flourishing future.
+
+7 Conclusion
+
+AI alignment research must move from negative (safety) alignment to positive alignment. Negative alignment establishes a behavioral floor, but it cannot alone help us reach the heights of human happiness and excellence. We have argued that for true alignment to arise, we need to also focus on steering systems toward positive attractors aligned with human flourishing. This shift aims to transform AI from a compliant tool into a wise advisor, delegate, and companion that supports human autonomy, well-being, and meaning-making.
+
+The philosophical and empirical foundations of flourishing (Section 4) impose constraints on how this technical program must be designed. Flourishing is irreducibly pluralistic, which means it cannot be collapsed into a single reward signal. It is dynamic and developmental, which makes longitudinal memory and evaluation over extended timescales structurally necessary rather than optional. And it is socio-technically constituted, meaning evaluation must extend beyond per-interaction metrics and RL environments to systemic and institutional effects. To address these constraints, implementation requires a full-stack alignment approach across the entire model lifecycle, spanning data curation, pre-training, post-training, agentic environments, and post-deployment monitoring and updates.
+
+We should reject monocultural or paternalistic definitions of the good life. Instead, the field needs pluralistic, polycentric, and decentralized governance, and an ongoing complementary research agenda within philosophy, the humanities, psychology, economics, and neuroscience. In general, models should be context-sensitive and user-authored, while adhering to safety constraints. A competitive marketplace for alignment-as-a-service will allow diverse communities to define their own optimization targets.
+
+Future research should aim to turn flourishing into machine-understandable metrics, drawing on emerging work in neuroscience that is beginning to operationalize flourishing mechanistically [Kringelbach et al., 2024]. We need to bridge the gap between short-term preference satisfaction and long-term eudaimonic growth. Researchers should use behavioral proxies and multi-agent simulations to model complex social dynamics over longer time horizons. Beyond measurement, the moral circle of alignment must expand. We must address the trade-offs between human, animal, and potential artificial well-being.
+
+Positive alignment ensures AI serves as a catalyst for a resilient, happy, and healthy global society. Major questions remain regarding human-AI convergence and the design of mission-driven agentic economies. We must also explore how to embed prosocial instincts such as loving-kindness, compassion, sympathetic joy, reciprocity, and equanimity into these systems, drawing on the rich philosophical and contemplative traditions that inform human flourishing. These challenges will define the next generation of alignment work.
+
+Ultimately, AI should become a partner in the quest for a life well-lived.
+
+Acknowledgments and Disclosure of Funding
+
+Disclaimer. This research paper represents the author’s own views and conclusions. They do not necessarily reflect the official stance, views, or strategic policies of their employers or affiliations.
+
+References
+
+Amal Aarab, Abdenbi El Marzouki, Omar Boubker, and Badreddine El Moutaqi. Integrating AI in public governance: A systematic review. Digital, 5(4):59, 2025. doi: 10.3390/digital5040059. URL https://www.mdpi.com/2673-6470/5/4/59.
+
+Agentic AI Foundation. Agentic artificial intelligence foundation (AAIF). Website, 2025. URL
+
+https://aaif.io/. Accessed: 2026-04-30.
+
+Abu Nasr Al-Farabi. The attainment of happiness. In Alfarabi’s Philosophy of Plato and Aristotle, pages 13–50. Cornell University Press, Ithaca, NY, 1969.
+
+Dalia Ali, Dora Zhao, Allison Koenecke, and Orestis Papakyriakopoulos. Operationalizing pluralistic values in large language model alignment reveals trade-offs in safety, inclusivity, and model behavior. 2025. doi: 10.48550/arXiv.2511.14476. URL https://arxiv.org/abs/2511.14476.
+
+Alphabet. Alphabet 2025 Q2 earnings call. Alphabet Investor Relations, 2025. URL https:
+
+//abc.xyz/investor/.
+
+Dario Amodei, Chris Olah, Jacob Steinhardt, Paul Christiano, John Schulman, and Dan Mané. Concrete problems in AI safety. arXiv preprint arXiv:1606.06565, 2016. doi: 10.48550/arXiv. 1606.06565. URL https://arxiv.org/abs/1606.06565.
+
+Anthropic. Claude’s constitution. Technical report, Anthropic, 2023a. URL https://www.
+
+anthropic.com/news/claudes-constitution.
+
+Anthropic. Responsible scaling policy. Anthropic, 2023b. URL https://www.anthropic.com/ rsp-updates.
+
+Anthropic. Claude’s character. Anthropic Research, 2024a. URL https://www.anthropic.com/ research/claude-character.
+
+Anthropic. The claude 3 model family: Opus, sonnet, haiku. Technical report, Anthropic, 2024b.
+
+URL https://www.anthropic.com/system-cards.
+
+Anthropic. Measuring political bias in Claude. Anthropic News, November 2025a. URL https:
+
+//www.anthropic.com/news/political-even-handedness.
+
+Anthropic. Protecting the wellbeing of our users. Anthropic News, December 2025b. URL
+
+https://www.anthropic.com/news/protecting-well-being-of-users.
+
+Anthropic. Claude Opus 4.6 system card. Technical report, Anthropic PBC, February 2026. URL
+
+https://www.anthropic.com/system-cards.
+
+Andy Arditi, Oscar Obeso, Aaquib Syed, Daniel Paleka, Nina Panickssery, Wes Gurnee, and Neel Nanda. Refusal in language models is mediated by a single direction. 2024. doi: 10.48550/arXiv. 2406.11717. URL https://arxiv.org/abs/2406.11717.
+
+Lisa P. Argyle et al. Out of one, many: Using language models to simulate human samples. Political
+
+Analysis, 2023.
+
+Angela Aristidou, Erik Brynjolfsson, Alex Pentland, Nathaniel Persily, and Condoleezza Rice, editors. The Digitalist Papers: Artificial Intelligence and Democracy in America, volume 1. Stanford Digital Economy Lab, Stanford, CA, 2024. URL https://www.digitalistpapers.com/.
+
+Aristotle. The Nicomachean Ethics. Oxford World’s Classics. Oxford University Press, 2009.
+
+Muhammad Arslan and Ahmad Alqatan. Role of institutions in shaping corporate governance system: Evidence from emerging economy. Heliyon, 6(3):e03520, 2020. doi: 10.1016/ j.heliyon.2020.e03520. URL https://www.sciencedirect.com/science/article/pii/ S2405844020303650.
+
+Aryaj, Senthooran Rajamanoharan, and Neel Nanda. How well do models follow their constitutions? LessWrong / AI Alignment Forum, March 2026. URL https://www.lesswrong.com/posts/ Tk4SF8qFdMrzGJGGw/how-well-do-models-follow-their-constitutions.
+
+Axel Backlund and Lukas Petersson. Vending-Bench: A benchmark for long-term coherence of autonomous agents. arXiv preprint arXiv:2502.15840, 2025. doi: 10.48550/arXiv.2502.15840. URL https://arxiv.org/abs/2502.15840.
+
+Yuntao Bai, Andy Jones, Kamal Ndousse, Amanda Askell, Anna Chen, Nova DasSarma, et al. Training a helpful and harmless assistant with reinforcement learning from human feedback. arXiv preprint arXiv:2204.05862, 2022a. doi: 10.48550/arXiv.2204.05862. URL https://arxiv. org/abs/2204.05862.
+
+Yuntao Bai, Saurav Kadavath, Sandipan Kundu, Amanda Askell, Jackson Kernion, Andy Jones, Anna Chen, Anna Goldie, Azalia Mirhoseini, Cameron McKinnon, et al. Constitutional AI: Harmlessness from AI feedback. arXiv preprint arXiv:2212.08073, 2022b. doi: 10.48550/arXiv.2212.08073. URL https://arxiv.org/abs/2212.08073.
+
+Michiel A. Bakker, Martin J. Chadwick, Hannah R. Sheahan, Michael Henry Tessler, Lucy Campbell- Gillingham, Jan Balaguer, Nat McAleese, Amelia Glaese, John Aslanides, Matthew M. Botvinick, and Christopher Summerfield. Fine-tuning language models to find agreement among humans with diverse preferences. In Advances in Neural Information Processing Systems 35, pages 38176– 38189, 2022. URL https://proceedings.neurips.cc/paper_files/paper/2022/hash/ f978c8f3b5f399cae464e85f72e28503-Abstract-Conference.html.
+
+Yejin Bang, Delong Chen, Nayeon Lee, and Pascale Fung. Measuring political bias in large language models: What is said and how it is said. arXiv preprint arXiv:2403.18932, 2024. doi: 10.48550/ arXiv.2403.18932. URL https://arxiv.org/abs/2403.18932.
+
+Katherine J. Bangen, Thomas W. Meeks, and Dilip V. Jeste. Defining and assessing wisdom: A review of the literature. American Journal of Geriatric Psychiatry, 21(12):1254–1266, 2013.
+
+Yoshua Bengio, Geoffrey Hinton, Andrew Yao, Dawn Song, Pieter Abbeel, Trevor Darrell, Yu-val Noah Harari, et al. Managing extreme AI risks amid rapid progress. Science, 384(6698): 842–845, 2024. doi: 10.1126/science.adn0117.
+
+Isaiah Berlin. Four Essays on Liberty. Oxford University Press, 1969.
+
+Michael A. Bishop. The Good Life: Unifying the Philosophy and Psychology of Well-Being. Oxford University Press, New York, 2015. ISBN 9780199923113. URL https://global.oup.com/ academic/product/the-good-life-9780199923113.
+
+Nick Bostrom. Superintelligence: Paths, Dangers, Strategies. Oxford University Press, 2014.
+
+Pierre Bourdieu. The Logic of Practice. Stanford University Press, 1990.
+
+Building Humane Technology. HumaneBench: Benchmark for evaluating AI chatbot safety and human wellbeing. Website, 2025. URL https://humanebench.ai/.
+
+Collin Burns et al. Discovering latent knowledge in language models without supervision. arXiv preprint arXiv:2212.03827, 2023. doi: 10.48550/arXiv.2212.03827. URL https://arxiv.org/ abs/2212.03827.
+
+Patrick Butlin et al. Consciousness in artificial intelligence: Insights from the science of consciousness. arXiv preprint arXiv:2308.08708, 2023. doi: 10.48550/arXiv.2308.08708. URL https://arxiv. org/abs/2308.08708.
+
+Louis Castricato, Nathan Lile, Rafael Rafailov, Jan-Philipp Fr"anken, and Chelsea Finn. PERSONA: A reproducible testbed for pluralistic alignment. arXiv preprint arXiv:2407.17387, 2024. doi: 10.48550/arXiv.2407.17387. URL https://arxiv.org/abs/2407.17387.
+
+Samidh Chakrabarti, David Willner, Kevin Klyman, Tiffany Saade, Emily Capstick, and Sabina Nong. CoPE: A small language model for steerable and scalable content labeling. arXiv preprint arXiv:2512.18027, 2025. doi: 10.48550/arXiv.2512.18027. URL https://arxiv.org/abs/ 2512.18027.
+
+David J. Chalmers. Could a large language model be conscious? arXiv preprint arXiv:2303.07103,
+
+2023. doi: 10.48550/arXiv.2303.07103. URL https://arxiv.org/abs/2303.07103.
+
+Chien Hung Chen, Hen-Hsen Huang, and Hsin-Hsi Chen. Self-augmented preference alignment for sycophancy reduction in LLMs. In Proceedings of EMNLP 2025, pages 12379–12391, 2025.
+
+Jiangjie Chen et al. From persona to personalisation: A survey on role-playing language agents.
+
+Transactions on Machine Learning Research, 2024.
+
+Yu Ying Chiu, Liwei Jiang, and Yejin Choi. DailyDilemmas: Revealing value preferences of LLMs with quandaries of daily life. arXiv preprint arXiv:2410.02683, 2024. doi: 10.48550/arXiv.2410. 02683. URL https://arxiv.org/abs/2410.02683.
+
+Yu Ying Chiu, Liwei Jiang, Bill Yuchen Lin, Chan Young Park, Shuyue Stella Li, Sahithya Ravi, Mehar Bhatia, Maria Antoniak, Yulia Tsvetkov, Vered Shwartz, and Yejin Choi. CulturalBench: A robust, diverse, and challenging cultural benchmark by human-AI cultural teaming. In Proceedings of ACL 2025, pages 25663–25701, 2025a.
+
+Yu Ying Chiu, Michael S. Lee, Rachel Calcott, Brandon Handoko, Paul de Font-Reaulx, Paula Ro-driguez, Chen Bo Calvin Zhang, Ziwen Han, Udari Madhushani Sehwag, Yash Maurya, Christina Q. Knight, Harry R. Lloyd, Florence Bacus, Mantas Mazeika, Bing Liu, Yejin Choi, Mitchell L. Gordon, and Sydney Levine. Morebench: Evaluating procedural and pluralistic moral reasoning in language models, more than outcomes, 2025b. URL https://arxiv.org/abs/2510.16380.
+
+Heeseung Choi, Soyoun Shin, and Gumhee Lee. Effects of positive psychotherapy for people with Issues in Mental Health Nursing, 44(3):
+
+psychosis: A systematic review and meta-analysis. 180–193, 2023. doi: 10.1080/01612840.2023.2174218.
+
+Paul Christiano. What failure looks like. AI Alignment Forum, 2019. URL https://www.
+
+alignmentforum.org/posts/HBxe6wdjxK239zajf/what-failure-looks-like.
+
+Paul Christiano, Jan Leike, Tom Brown, Miljan Martic, Shane Legg, and Dario Amodei. Deep reinforcement learning from human preferences. In Advances in Neural Information Processing Systems, pages 4295–4305, 2017.
+
+Nicholas Clark, Hua Shen, Bill Howe, and Tanushree Mitra. Epistemic alignment: A mediating framework for user-llm knowledge delivery, 2025. URL https://arxiv.org/abs/2504.01205.
+
+Confucius. The Analects. Penguin Classics, 1979.
+
+Andrew Crump, Heather Browning, Alexandra K. Schnell, Charlotte Burn, and Jonathan Birch. Sentience in decapod crustaceans: A general framework and review of the evidence. Animal Sentience, 7(32), 2022.
+
+Cyberspace Administration of China. Provisions on the management of algorithmic recommendations in internet information services. Government regulation, 2021.
+
+Cyberspace Administration of China. Interim measures for the management of generative artificial intelligence services. Government regulation, 2023.
+
+William D’Alessandro. Deontology and safe artificial intelligence. Philosophical Studies, 182:
+
+1681–1704, 2024.
+
+David Dalrymple et al. Towards guaranteed safe AI: A framework for ensuring robust and reliable AI systems. arXiv preprint arXiv:2405.06624, 2024. doi: 10.48550/arXiv.2405.06624. URL https://arxiv.org/abs/2405.06624.
+
+Jamie Davies and Michael Levin. Synthetic morphology with agential materials. Nature Reviews
+
+Bioengineering, 1(1):46–59, 2023.
+
+Thomas Doctor, Olaf Witkowski, Elizaveta Solomonova, Bill Duane, and Michael Levin. Biology, buddhism, and AI: Care as the driver of intelligence. Entropy, 24(5):710, 2022.
+
+Haonan Dong, Qiguan Feng, Kehan Jiang, Haoran Ye, Xin Zhang, and Guojie Song. Agent-valuebench: A comprehensive benchmark for evaluating agent values, 2026. URL https:// arxiv.org/abs/2605.10365.
+
+mile Durkheim. The Division of Labour in Society. Free Press, 1984. Original work published
+
+1893.
+
+Esin Durmus et al. Towards measuring the representation of subjective global opinions in language models. arXiv preprint arXiv:2306.16388, 2023. doi: 10.48550/arXiv.2306.16388. URL https: //arxiv.org/abs/2306.16388.
+
+Gerald Dworkin. Paternalism. The Monist, 56(1):64–84, 1972.
+
+Gerald Dworkin. The Theory and Practice of Autonomy. Cambridge University Press, 1988.
+
+Joe Edelman, Zhi-Xuan Tan, Ryan Lowe, Oliver Klingefjord, Vincent Wang-Mascianica, Matija Franklin, Ryan Othniel Kearns, Ellie Hain, Atrisha Sarkar, Michiel Bakker, Fazl Barez, David Duvenaud, Jakob Foerster, Iason Gabriel, Joseph Gubbels, Bryce Goodman, Andreas Haupt, Jobst Heitzig, Julian Jara-Ettinger, Atoosa Kasirzadeh, James Ravi Kirkpatrick, Andrew Koh, W. Bradley Knox, Philipp Koralus, Joel Lehman, Sydney Levine, Samuele Marro, Manon Revel, Toby Shorin, Morgan Sutherland, Michael Henry Tessler, Ivan Vendrov, and James Wilken-Smith. Full-stack alignment: Co-aligning ai and institutions with thick models of value, 2025. URL https://arxiv.org/abs/2512.03399.
+
+Kawin Ethayarajh, Winnie Xu, Niklas Muennighoff, Dan Jurafsky, and Douwe Kiela. KTO: Model alignment as prospect theoretic optimization. arXiv preprint arXiv:2402.01306, 2024a.
+
+Kawin Ethayarajh, Winnie Xu, Niklas Muennighoff, Dan Jurafsky, and Douwe Kiela. Kto: Model alignment as prospect theoretic optimization. In Proceedings of the 41st International Conference on Machine Learning, volume 235 of Proceedings of Machine Learning Research, 2024b. URL https://proceedings.mlr.press/v235/ethayarajh24a.html.
+
+European Union. Regulation (EU) 2024/1689: Artificial intelligence act. Official Journal of the
+
+European Union, 2024.
+
+Cathy Mengying Fang, Auren R. Liu, Valdemar Danry, Eunhae Lee, Samantha W. T. Chan, Pat Pataranutaporn, Pattie Maes, Jason Phang, Michael Lampe, Lama Ahmad, and Sandhini Agarwal. How AI and human behaviors shape psychosocial effects of chatbot use: A longitudinal randomized controlled study. arXiv preprint arXiv:2503.17473, 2025. doi: 10.48550/arXiv.2503.17473. URL https://arxiv.org/abs/2503.17473.
+
+Shangbin Feng, Taylor Sorensen, Yuhan Liu, Jillian Fisher, Chan Young Park, Yejin Choi, and Yulia Tsvetkov. Modular pluralism: Pluralistic alignment via multi-LLM collaboration. In Proceedings of EMNLP 2024, pages 4151–4171, 2024.
+
+Chris Fields and Michael Levin. Competency in navigating arbitrary spaces as an invariant for analyzing cognition in diverse embodiments. Entropy, 24(6):819, 2022. doi: 10.3390/e24060819. URL https://www.mdpi.com/1099-4300/24/6/819.
+
+Arduin Findeis, Timo Kaufmann, Eyke Hüllermeier, Samuel Albanie, and Robert Mullins. Inverse constitutional AI: Compressing preferences into principles. arXiv preprint arXiv:2406.06560, 2024. doi: 10.48550/arXiv.2406.06560. URL https://arxiv.org/abs/2406.06560.
+
+Luciano Floridi. The Fourth Revolution: How the Infosphere is Reshaping Human Reality. Oxford
+
+University Press, 2014.
+
+Michel Foucault. Discipline and Punish: The Birth of the Prison. Vintage, 1977.
+
+Jr. Freitas, Robert A. A self-reproducing interstellar probe. Journal of the British Interplanetary
+
+Society, 33:251–264, 1980.
+
+Iason Gabriel. Artificial intelligence, values and alignment. Minds and Machines, 30(3):411–437,
+
+2020. doi: 10.1007/s11023-020-09539-2. URL https://arxiv.org/abs/2001.09768.
+
+Iason Gabriel and Geoff Keeling. A matter of principle? AI alignment as the fair treatment of claims.
+
+Philosophical Studies, 182:1951–1973, 2025.
+
+Deep Ganguli, Amanda Askell, Nicholas Schiefer, Thomas I. Liao, Kamil?e Lukoši¯ut?e, Anna Chen, et al. The capacity for moral self-correction in large language models. arXiv preprint arXiv:2302.07459, 2023. doi: 10.48550/arXiv.2302.07459. URL https://arxiv.org/abs/ 2302.07459.
+
+Jay L. Garfield. The Fundamental Wisdom of the Middle Way: N¯ag¯arjuna’s M¯ulamadhyamakak¯arik¯a.
+
+Oxford University Press, 1995.
+
+Samuel Gehman, Suchin Gururangan, Maarten Sap, Yejin Choi, and Noah A. Smith. RealToxicityPrompts: Evaluating neural toxic degeneration in language models. In Findings of the Association for Computational Linguistics: EMNLP 2020, pages 3356–3369, 2020.
+
+Mohammad Gheshlaghi Azar, Zhaohan Daniel Guo, Bilal Piot, Remi Munos, Mark Rowland, Michal Valko, and Daniele Calandriello. A general theoretical paradigm to understand learning from human preferences. In Proceedings of the 27th International Conference on Artificial Intelligence and Statistics, volume 238 of Proceedings of Machine Learning Research, pages 4447–4455, 2024. URL https://proceedings.mlr.press/v238/gheshlaghi-azar24a.html.
+
+Anthony Giddens. The Constitution of Society: Outline of the Theory of Structuration. University of
+
+California Press, 1984.
+
+Simon Goldstein and Cameron Domenico Kirk-Giannini. Ai welfare: Agency, consciousness, sentience. Oxford University Press, forthcoming.
+
+Daniel Goleman and Richard J. Davidson. Altered Traits: Science Reveals How Meditation Changes
+
+Your Mind, Brain, and Body. Avery/Penguin Random House, 2017.
+
+Google DeepMind. Gemini 1.5 technical report. Technical report, Google DeepMind, 2024. URL
+
+https://arxiv.org/abs/2403.05530. arXiv:2403.05530.
+
+Mark Graves. Moral attention is all you need. Theology and Science, 23(2):241–248, 2025. doi: 10. 1080/14746700.2025.2472118. URL https://doi.org/10.1080/14746700.2025.2472118.
+
+Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz, and Mario Fritz. Not what you’ve signed up for: Compromising real-world llm-integrated applications with indirect prompt injection. arXiv preprint arXiv:2302.12173, 2023. doi: 10.48550/arXiv.2302.12173. URL https://arxiv.org/abs/2302.12173.
+
+Albert Gu and Tri Dao. Mamba: Linear-time sequence modeling with selective state spaces. In First
+
+Conference on Language Modeling, 2024.
+
+Julia Haas, Sophie Bridgers, Arianna Manzini, et al. A roadmap for evaluating moral competence in large language models. Nature, 650(8102):565–573, 2026. doi: 10.1038/s41586-025-10021-1.
+
+Jürgen Habermas. The Theory of Communicative Action: Vol. 1. Reason and the Rationalization of
+
+Society. Beacon Press, 1984.
+
+Gillian K. Hadfield and Jack Clark. Regulatory markets: The future of AI governance. arXiv preprint arXiv:2304.04914, 2023. doi: 10.48550/arXiv.2304.04914. URL https://arxiv.org/abs/ 2304.04914.
+
+Gillian K. Hadfield and Andrew Koh. An economy of AI agents. arXiv preprint arXiv:2509.01063,
+
+2025. doi: 10.48550/arXiv.2509.01063. URL https://arxiv.org/abs/2509.01063.
+
+Seungwook Han, Idan Shenfeld, Akash Srivastava, Yoon Kim, and Pulkit Agrawal. Value augmented sampling for language model alignment and personalization, 2024. URL https://arxiv.org/ abs/2405.06639.
+
+Thomas Hartvigsen, Saadia Gabriel, Hamid Palangi, Maarten Sap, Dipankar Ray, and Ece Ka-mar. ToxiGen: A large-scale machine-generated dataset for adversarial and implicit hate speech detection. In Proceedings of ACL 2022, pages 3309–3326, 2022.
+
+Ramin Hasani, Mathias Lechner, Alexander Amini, Daniela Rus, and Radu Grosu. Liquid time-constant networks. In Proceedings of AAAI 2021, volume 35, 9, pages 7657–7666, 2021.
+
+Dan Hendrycks. Eigenism: Ethics for a human-ai future, 2026. URL https://arxiv.org/abs/
+
+2606.12420.
+
+Dan Hendrycks et al. Aligning AI with shared human values. In ICLR 2021, 2021.
+
+Elizabeth Hilliard, Akshaya Jagadeesh, Alex Cook, Steele Billings, Nicholas Skytland, Alicia Llewellyn, Jackson Paull, Nathan Paull, Nolan Kurylo, Keatra Nesbitt, Robert Gruenewald, Anthony Jantzi, and Omar Chavez. Measuring AI alignment with human flourishing. arXiv preprint arXiv:2507.07787, 2025. doi: 10.48550/arXiv.2507.07787. URL https://arxiv.org/ abs/2507.07787.
+
+Zoe Hitzig, Mitchell Gordon, Tyna Eloundou, Adam Kalai, and Sandhini Agarwal. CoVal: Learning values-aware rubrics from the crowd. OpenAI Alignment Blog, 2026. URL https://alignment. openai.com/coval/.
+
+Kexin Huang et al. FLAMES: Benchmarking value alignment of LLMs in Chinese. In Proceedings of NAACL-HLT 2024, pages 4551–4591, 2024a.
+
+Saffron Huang, Divya Siddarth, Liane Lovitt, Thomas I. Liao, Esin Durmus, Alex Tamkin, and Deep Ganguli. Collective constitutional AI: Aligning a language model with public input. In Proceedings of the 2024 ACM Conference on Fairness, Accountability, and Transparency, 2024b.
+
+Saffron Huang, Esin Durmus, Miles McCain, Kunal Handa, Alex Tamkin, Jerry Hong, Michael Stern, Arushi Somani, Xiuruo Zhang, and Deep Ganguli. Values in the wild: Discovering and analyzing values in real-world language model interactions. arXiv preprint arXiv:2504.15236, 2025. doi: 10.48550/arXiv.2504.15236. URL https://arxiv.org/abs/2504.15236.
+
+Evan Hubinger, Chris van Merwijk, Vladimir Mikulik, Joar Skalse, and Scott Garrabrant. Risks from learned optimization in advanced machine learning systems. arXiv preprint arXiv:1906.01820, 2019. doi: 10.48550/arXiv.1906.01820. URL https://arxiv.org/abs/1906.01820.
+
+Minyoung Huh, Brian Cheung, Tongzhou Wang, and Phillip Isola. The platonic representation hypothesis. arXiv preprint arXiv:2405.07987, 2024. doi: 10.48550/arXiv.2405.07987. URL https://arxiv.org/abs/2405.07987.
+
+Andrés Ilcic, Miguel Fuentes, and Diego Lawler. Artificial intelligence, complexity, and systemic resilience in global governance. Frontiers in Artificial Intelligence, 8:1562095, 2025. doi: 10. 3389/frai.2025.1562095. URL https://doi.org/10.3389/frai.2025.1562095.
+
+Hakan Inan, Kartikeya Upasani, Jianfeng Chi, Rashi Rungta, Krithika Iyer, Yuning Mao, et al. Llama guard: LLM-based input-output safeguard for human-AI conversations. arXiv preprint arXiv:2312.06674, 2023. doi: 10.48550/arXiv.2312.06674. URL https://arxiv.org/abs/ 2312.06674.
+
+Alex Irpan, Alexander Matt Turner, Mark Kurzeja, David K. Elson, and Rohin Shah. Consistency training helps stop sycophancy and jailbreaks. arXiv preprint arXiv:2510.27062, 2025. doi: 10.48550/arXiv.2510.27062. URL https://arxiv.org/abs/2510.27062.
+
+Geoffrey Irving, Paul Christiano, and Dario Amodei. AI safety via debate. arXiv preprint arXiv:1805.00899, 2018. doi: 10.48550/arXiv.1805.00899. URL https://arxiv.org/abs/ 1805.00899.
+
+Dilip V. Jeste, Monika Ardelt, Dan Blazer, Helena C. Kraemer, George Vaillant, and Thomas W. Meeks. Expert consensus on characteristics of wisdom: A Delphi method study. The Gerontologist, 50(5):668–680, 2010.
+
+Dilip V. Jeste, Barton W. Palmer, and Elyn R. Saks. Why we need positive psychiatry for schizophrenia and other psychotic disorders. Schizophrenia Bulletin, 43:227–229, 2017.
+
+Dilip V. Jeste, Sarah A. Graham, Tung T. Nguyen, Colin A. Depp, Ellen E. Lee, and Ho-Cheol Kim. Beyond artificial intelligence: Exploring artificial wisdom. International Psychogeriatrics, 32(8): 993–1001, 2020.
+
+Jiaming Ji, Kaile Wang, Tianyi Qiu, Boyuan Chen, Jiayi Zhou, Changye Li, Hantao Lou, Josef Dai, Yunhuai Liu, and Yaodong Yang. Language models resist alignment: Evidence from data compression. pages 23411–23432, 2025. doi: 10.18653/v1/2025.acl-long.1141. URL https: //aclanthology.org/2025.acl-long.1141/.
+
+Ziwei Ji, Nayeon Lee, Rita Frieske, Tiezheng Yu, Dan Su, Yan Xu, Etsuko Ishii, Ye Jin Bang, Delong Chen, Wenliang Dai, Ho Shu Chan, Andrea Madotto, and Pascale Fung. Survey of hallucination in natural language generation. ACM Computing Surveys, 55(12):248:1–248:38, 2023. doi: 10.1145/3571730.
+
+Liwei Jiang, Jena D. Hwang, Chandra Bhagavatula, Ronan Le Bras, Jenny T. Liang, Sydney Levine, Jesse Dodge, Keisuke Sakaguchi, Maxwell Forbes, Jack Hessel, Jon Borchardt, Taylor Sorensen, Saadia Gabriel, Yulia Tsvetkov, Oren Etzioni, Maarten Sap, Regina Rini, and Investigating machine moral judgement through the delphi experiment. Nature Yejin Choi. Machine Intelligence, 7:145–160, 2025. doi: 10.1038/s42256-024-00969-6. URL https: //doi.org/10.1038/s42256-024-00969-6.
+
+Alan Kahan. Freedom from Fear: An Incomplete History of Liberalism. Princeton University Press,
+
+2023.
+
+Atoosa Kasirzadeh. Plurality of value pluralism and AI value alignment. In Pluralistic Alignment Workshop at NeurIPS 2024, 2024. URL https://openreview.net/forum?id=AOokh1UYLH.
+
+Simon Kemp. Digital 2026: Global overview report, 2025. URL https://datareportal.com/ reports/digital-2026-global-overview-report.
+
+Søren Kierkegaard. Either/Or: A Fragment of Life. Penguin, 1992. Original work published 1843.
+
+HyunJin Kim, Xiaoyuan Yi, Jing Yao, Jianxun Lian, Muhua Huang, Shitong Duan, JinYeong Bak, and Xing Xie. The road to artificial superintelligence: A comprehensive survey of superalignment. arXiv preprint arXiv:2412.16468, 2024. doi: 10.48550/arXiv.2412.16468. URL https://arxiv. org/abs/2412.16468.
+
+Hannah Rose Kirk, Henry Davidson, Ed Saunders, Lennart Luettgau, Bertie Vidgen, Scott A. Hale, and Christopher Summerfield. Neural steering vectors reveal dose and exposure-dependent impacts of human-AI relationships. arXiv preprint arXiv:2512.01991, 2025a. doi: 10.48550/arXiv.2512. 01991. URL https://arxiv.org/abs/2512.01991.
+
+Hannah Rose Kirk, Iason Gabriel, Christopher Summerfield, Bertie Vidgen, and Scott A. Hale. Why human–ai relationships need socioaffective alignment. Humanities and Social Sciences Communications, 12:728, 2025b. doi: 10.1057/s41599-025-04532-5. URL https://www.nature.com/ articles/s41599-025-04532-5.
+
+Noam Kolt, Nicholas Caputo, Jack Boeglin, Cullen O’Keefe, Rishi Bommasani, Stephen Casper, Mariano-Florentino Cuéllar, Noah Feldman, Iason Gabriel, Gillian K. Hadfield, Lewis Hammond, Peter Henderson, Atoosa Kasirzadeh, Seth Lazar, Anka Reuel, Kevin L. Wei, and Jonathan Zittrain. Legal alignment for safe and ethical ai. 2026. doi: 10.48550/arXiv.2601.04175. URL https://arxiv.org/abs/2601.04175.
+
+Sam Kriegman, Douglas Blackiston, Michael Levin, and Josh Bongard. Kinematic self-replication in reconfigurable organisms. Proceedings of the National Academy of Sciences, 118(49):e2112672118, 2021. doi: 10.1073/pnas.2112672118.
+
+Morten L. Kringelbach, Peter Vuust, and Gustavo Deco. Building a science of human pleasure, meaning making, and flourishing. Neuron, 112(9):1392–1396, 2024.
+
+Komal Kumar, Tajamul Ashraf, Omkar Thawakar, Rao Muhammad Anwer, Hisham Cholakkal, Mubarak Shah, Ming-Hsuan Yang, Phillip H. S. Torr, Fahad Shahbaz Khan, and Salman Khan. Llm post-training: A deep dive into reasoning large language models, 2025. URL https: //arxiv.org/abs/2502.21321.
+
+Ruben E. Laukkonen, Karl J. Friston, and Shamil Chandaria. A beautiful loop: An active inference theory of consciousness. Neuroscience & Biobehavioral Reviews, 176:106296, 2025a. doi: 10. 1016/j.neubiorev.2025.106296. URL https://www.sciencedirect.com/science/article/ pii/S0149763425002970.
+
+Ruben E. Laukkonen, Fionn Inglis, Shamil Chandaria, Lars Sandved-Smith, Edmundo Lopez-Sola, Jakob Hohwy, Jonathan Gold, and Adam Elwood. Contemplative artificial intelligence. arXiv preprint arXiv:2504.15125, 2025b. URL https://arxiv.org/abs/2504.15125.
+
+Ruben E. Laukkonen, Fionn Inglis, Shamil Chandaria, Lars Sandved-Smith, Edmundo Lopez-Sola, Jakob Hohwy, Jonathan Gold, and Adam Elwood. Contemplative superalignment. In Artificial General Intelligence: 18th International Conference, AGI 2025, Reykjavik, Iceland, August 10–13, 2025, Proceedings, pages 346–361. Springer, 2025c. doi: 10.1007/978-3-032-00686-8_31.
+
+Joel Lehman. Machine love. arXiv preprint arXiv:2302.09248, 2023. doi: 10.48550/arXiv.2302.
+
+09248. URL https://arxiv.org/abs/2302.09248.
+
+Joel Z. Leibo, Alexander Sasha Vezhnevets, Mark Diaz, John P. Agapiou, William A. Cunningham, Peter Sunehag, Julia Haas, Raphaël Koster, Edgar A. Dueñez-Guzmán, William S. Isaac, Georgios Piliouras, Stanley M. Bileschi, Iyad Rahwan, and Simon Osindero. A theory of appropriateness with applications to generative artificial intelligence. arXiv preprint arXiv:2412.19010, 2024. doi: 10.48550/arXiv.2412.19010. URL https://arxiv.org/abs/2412.19010.
+
+Joel Z. Leibo, Alexander Sasha Vezhnevets, William A. Cunningham, Sebastian Krier, Manfred Diaz, and Simon Osindero. Societal and technological progress as sewing an ever-growing, ever-changing, patchy, and polychrome quilt. arXiv preprint arXiv:2505.05197, 2025. doi: 10.48550/arXiv.2505.05197. URL https://arxiv.org/abs/2505.05197.
+
+Michael Levin. Artificial intelligences: A bridge toward diverse intelligence and humanity’s future. Advanced Intelligent Systems, page 2401034, 2025a. doi: 10.1002/aisy.202401034. URL https: //doi.org/10.1002/aisy.202401034.
+
+Michael Levin. Ingressing minds: Causal patterns beyond genetics and environment in natural, synthetic, and hybrid embodiments. Preprint, 2025b. URL https://doi.org/10.31234/osf. io/5g2xj_v3.
+
+Kenneth Li, Aspen K. Hopkins, David Bau, Fernanda Viégas, Martin Wattenberg, and Yonatan Belinkov. Emergent world representations: Exploring a sequence model trained on a synthetic task. In International Conference on Learning Representations, 2023a. URL https://openreview. net/forum?id=DeE07Yv9P2.
+
+Kenneth Li, Aspen K. Hopkins, David Bau, Fernanda Viégas, Martin Wattenberg, and Yonatan Belinkov. Evidence of meaning in language models trained on programs. In Proceedings of the 40th International Conference on Machine Learning, 2023b. URL https://icml.cc/virtual/ 2023/27207.
+
+Enoch Chi Ngai Lim and Chi Eung Danforn Lim. Polycentric AI governance: A multi-stakeholder approach to distributed responsibility and ethical technology management. International Journal of Advanced AI Applications, 1(4):77–97, 2025. URL https://www.dawnclarity.press/index. php/ijaaa/article/view/53.
+
+Stephanie Lin, Jacob Hilton, and Owain Evans. TruthfulQA: Measuring how models mimic human falsehoods. In Proceedings of ACL 2022, 2022.
+
+Jack Lindsey. Emergent introspective awareness in large language models, 2026. URL https:
+
+//arxiv.org/abs/2601.01828.
+
+Bang Liu, Xinfeng Li, and et al Jiayi Zhang. Advances and challenges in foundation agents: From brain-inspired intelligence to evolutionary, collaborative, and safe systems, 2025. URL https://arxiv.org/abs/2504.01990.
+
+Nina Lutz, Benjamin Olsen, Weishung Liu, and E. Glen Weyl. Good faith design: Religion as a resource for technologists. arXiv preprint arXiv:2511.05819, 2025. doi: 10.48550/arXiv.2511. 05819. URL https://arxiv.org/abs/2511.05819.
+
+Alasdair MacIntyre. After Virtue: A Study in Moral Theory. University of Notre Dame Press, 1981.
+
+Christos A. Makridis and Joshua D. Ammons. Governing the large language model commons: Using digital assets to endow intellectual property rights. Journal of Institutional Economics, 21, 2025. doi: 10.1017/S1744137425000165. URL https://doi.org/10.1017/S1744137425000165.
+
+Samuel Marks, Johannes Treutlein, Trenton Bricken, Jack Lindsey, Jonathan Marcus, Siddharth arXiv preprint Mishra-Sharma, et al. Auditing language models for hidden objectives. arXiv:2503.10965, 2025. doi: 10.48550/arXiv.2503.10965. URL https://arxiv.org/abs/ 2503.10965.
+
+Tetsuya Matsumura, Kohei Esaki, and Hayato Mizuno. Empathic active inference: Active inference with empathy mechanism for socially behaved artificial agent. In ALIFE 2022: The 2022 Conference on Artificial Life, 2022.
+
+Mantas Mazeika et al. HarmBench: A standardized evaluation framework for automated red teaming and robust refusal. In Proceedings of ICML 2024, 2024.
+
+R. Thomas McCoy, Shunyu Yao, Dan Friedman, Matthew D. Hardy, and Thomas L. Griffiths. Embers of autoregression show how large language models are shaped by the problem they are trained to solve. Proceedings of the National Academy of Sciences, 121:e2322420121, 2024.
+
+David J. Mellor, Ngaio J. Beausoleil, Katherine E. Littlewood, Andrew N. McLean, Paul D. McGreevy, Bidda Jones, and Cristina Wilkins. The 2020 five domains model: Including human–animal interactions in assessments of animal welfare. Animals, 10(10):1870, 2020.
+
+Mencius. Mencius. Penguin Classics, 1970.
+
+John Stuart Mill. On Liberty. Parker and Son, 1859.
+
+George A. Miller. The cognitive revolution: A historical perspective. Trends in Cognitive Sciences, 7
+
+(3):141–144, 2003. doi: 10.1016/S1364-6613(03)00029-9.
+
+MiMo-V2-Team, Bangjun Xiao, and Bingquan Xia et al. Mimo-v2-flash technical report, 2026. URL
+
+https://arxiv.org/abs/2601.02780.
+
+Brent Daniel Mittelstadt, Patrick Allo, Mariarosaria Taddeo, Sandra Wachter, and Luciano Floridi.
+
+The ethics of algorithms: Mapping the debate. Big Data & Society, 3(2):1–21, 2016.
+
+Martha C. Nussbaum. Frontiers of Justice: Disability, Nationality, Species Membership. Harvard
+
+University Press, 2006.
+
+Martha C. Nussbaum. Creating Capabilities: The Human Development Approach. Harvard University
+
+Press, 2011.
+
+NVIDIA-Nemotron-Team, Aaron Blakeman, and Aaron Thomas et al. Nemotron 3 ultra: Open, efficient mixture-of-experts hybrid mamba-transformer model for agentic reasoning, 2026. URL https://arxiv.org/abs/2606.15007.
+
+OECD.
+
+OECD guidelines 2025.
+
+on measuring OECD Publishing, URL oecd-guidelines-on-measuring-subjective-well-being-2025-update_ 9203632a-en.html.
+
+update. https://www.oecd.org/en/publications/ subjective well-being:
+
+Chris Olah, Nick Cammarata, Ludwig Schubert, Gabriel Goh, Michael Petrov, and Shan Carter.
+
+Zoom in: An introduction to circuits. Distill, 2020.
+
+Onora O’Neill. Paternalism and partial autonomy. Journal of Medical Ethics, 10(4):173–178, 1984.
+
+doi: 10.1136/jme.10.4.173.
+
+OpenAI. GPT-4v(ision) system card. Technical report, OpenAI, 2023.
+
+OpenAI.
+
+Model
+
+spec.
+
+OpenAI, 2024a.
+
+URL https://openai.com/index/ introducing-the-model-spec/.
+
+OpenAI. GPT-4o system card. Technical report, OpenAI, 2024b.
+
+OpenAI. Collective alignment: Public input on our model spec. OpenAI, August 2025a. URL
+
+https://openai.com/index/collective-alignment-aug-2025-updates/.
+
+OpenAI. Defining and evaluating political bias in LLMs. OpenAI, October 2025b. URL https:
+
+//openai.com/index/defining-and-evaluating-political-bias-in-llms/.
+
+OpenAI. Sycophancy in gpt-4o: What happened and what we’re doing about it. https://openai.
+
+com/index/sycophancy-in-gpt-4o/, 2025c.
+
+OpenAI. GPT-5.5 system card. Technical report, OpenAI, April 2026. URL https://openai.
+
+com/index/gpt-5-5-system-card/.
+
+Pedro A. Ortega, Vishal Maini, intelligence:
+
+artificial port, building-safe-artificial-intelligence-52f5f75058f1.
+
+Specification,
+
+September
+
+2018.
+
+and the DeepMind safety team. and assurance.
+
+Building safe re- Technical URL https://deepmindsafetyresearch.medium.com/ robustness,
+
+Elinor Ostrom. Governing the Commons: The Evolution of Institutions for Collective Action.
+
+Cambridge University Press, 1990.
+
+Elinor Ostrom. Beyond markets and states: Polycentric governance of complex economic systems.
+
+American Economic Review, 100(3):641–672, 2010.
+
+Long Ouyang et al. Training language models to follow instructions with human feedback. In
+
+Advances in Neural Information Processing Systems 35, 2022.
+
+Aviv Ovadya. Reimagining democracy for AI. Journal of Democracy, 34(4):162–170, October 2023. doi: 10.1353/jod.2023.a907697. URL https://muse.jhu.edu/pub/1/article/907697.
+
+Aviv Ovadya, Kyle Redman, Luke Thorburn, Quan Ze Chen, Oliver Smith, Flynn Devine, Andrew Konya, Smitha Milli, Manon Revel, K. J. Kevin Feng, Amy X. Zhang, Bilva Chandra, Michiel A. Bakker, and Atoosa Kasirzadeh. Democratic ai is possible. the democracy levels framework shows how it might work, 2025. URL https://arxiv.org/abs/2411.09222.
+
+Charles Packer et al. MemGPT: Towards LLMs as operating systems.
+
+arXiv preprint arXiv:2310.08560, 2023. doi: 10.48550/arXiv.2310.08560. URL https://arxiv.org/abs/ 2310.08560.
+
+Alexander Pan et al. Do the rewards justify the means? measuring trade-offs between rewards and ethical behavior in the MACHIAVELLI benchmark. arXiv preprint arXiv:2304.03279, 2023. doi: 10.48550/arXiv.2304.03279. URL https://arxiv.org/abs/2304.03279.
+
+Joon Sung Park et al. Generative agents: Interactive simulacra of human behavior. arXiv preprint arXiv:2304.03442, 2023. doi: 10.48550/arXiv.2304.03442. URL https://arxiv.org/abs/ 2304.03442.
+
+Thomas Parr, Giovanni Pezzulo, and Karl J. Friston. Active Inference: The Free Energy Principle in
+
+Mind, Brain, and Behavior. MIT Press, 2022.
+
+Avi Parrack, Carlo Leonardo Attubato, and Stefan Heimersheim. Benchmarking deception probes via black-to-white performance boosts. arXiv preprint arXiv:2507.12691, 2025. doi: 10.48550/ arXiv.2507.12691. URL https://arxiv.org/abs/2507.12691.
+
+Alicia Parrish, Angelica Chen, Nikita Nangia, Vishakh Padmakumar, Jason Phang, Jana Thompson, Phu Mon Htut, and Samuel R. Bowman. BBQ: A hand-built bias benchmark for question answering. In Findings of ACL 2022, pages 2086–2105, 2022.
+
+Roma Patel and Ellie Pavlick. Mapping language models to grounded conceptual spaces.
+
+In
+
+International Conference on Learning Representations, 2022.
+
+Guilherme Penedo, Hynek Kydlí?cek, et al. The FineWeb datasets: Decanting the web for the finest text data at scale. arXiv preprint arXiv:2406.17557, 2024.
+
+Ethan Perez, Saffron Huang, Francis Song, Trevor Cai, Roman Ring, John Aslanides, et al. Red teaming language models with language models. arXiv preprint arXiv:2202.03286, 2022a. doi: 10.48550/arXiv.2202.03286. URL https://arxiv.org/abs/2202.03286.
+
+Ethan Perez, Sam Ringer, Kamil?e Lukoši¯ut?e, Karina Nguyen, Edwin Chen, Scott Heiner, et al. Discovering language model behaviors with model-written evaluations. arXiv preprint arXiv:2212.09251, 2022b. doi: 10.48550/arXiv.2212.09251.
+
+Oriane Peter and Kate Devlin. Decentralising LLM alignment: A case for context, pluralism, and participation. In Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society, volume 8, pages 1988–1999, 2025.
+
+Sundar Pichai. Q2 earnings call: Ceo’s remarks. The Keyword, July 2025. URL https://blog. google/company-news/inside-google/message-ceo/alphabet-earnings-q2-2025/.
+
+Karl Popper. The Open Society and Its Enemies. Routledge, 1945.
+
+Hilary Putnam. The nature of mental states. In W. H. Capitan and D. D. Merrill, editors, Art, Mind, and Religion, pages 37–48. University of Pittsburgh Press, 1967.
+
+Tianyi Qiu, Yang Zhang, Xuchuan Huang, Jasmine Xinze Li, Jiaming Ji, and Yaodong Yang. ProgressGym: Alignment with a millennium of moral progress. arXiv preprint arXiv:2406.20087, 2024. doi: 10.48550/arXiv.2406.20087. URL https://arxiv.org/abs/2406.20087.
+
+yvind Rabbås, Eyjólfur K. Emilsson, Hallvard Fossheim, and Miira Tuominen, editors. The Quest for the Good Life: Ancient Philosophers on Happiness. Oxford University Press, Oxford, 2015. ISBN 9780198746980.
+
+Rafael Rafailov, Archit Sharma, Eric Mitchell, Christopher D. Manning, Stefano Ermon, and Chelsea Finn. Direct preference optimization: Your language model is secretly a reward model. In Advances in Neural Information Processing Systems 36, 2023.
+
+John Rawls. A Theory of Justice. Harvard University Press, 1971.
+
+John Rawls. Political Liberalism. Columbia University Press, 1993.
+
+Maha Riad, Vinicius Renan de Carvalho, and Fatemeh Golpayegani. Multi-value alignment in normative multi-agent system: Evolutionary optimisation approach, 2023. URL https://arxiv. org/abs/2305.07366.
+
+Forrest Dylan Rogers and Karen Lisa Bales. Mothers, fathers, and others: Neural substrates of parental care. Trends in Neurosciences, 42(8):552–562, 2019. doi: 10.1016/j.tins.2019.05.008.
+
+Maksim Rudnev, H. Clark Barrett, Wesley Buckwalter, et al. Dimensions of wisdom perception across twelve countries on five continents. Nature Communications, 15:6375, 2024.
+
+Stuart Russell. Human Compatible: Artificial Intelligence and the Problem of Control. Viking, 2019.
+
+Richard M. Ryan and Edward L. Deci. Self-determination theory and the facilitation of intrinsic motivation, social development, and well-being. American Psychologist, 55(1):68–78, 2000.
+
+Carol D. Ryff and Corey Lee M. Keyes. The structure of psychological well-being revisited. Journal of Personality and Social Psychology, 69(4):719–727, 1995.
+
+Alireza Salemi, Sheshera Mysore, Michael Bendersky, and Hamed Zamani. Lamp: When large language models meet personalization. In Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), pages 7370–7392, 2024.
+
+Shibani Santurkar et al. Whose opinions do language models reflect?
+
+arXiv preprint arXiv:2303.17548, 2023. doi: 10.48550/arXiv.2303.17548. URL https://arxiv.org/abs/ 2303.17548.
+
+Jean-Paul Sartre. Existentialism Is a Humanism. Yale University Press, 2007. Original work published
+
+1946.
+
+Nino Scherrer et al. Evaluating the moral beliefs encoded in LLMs. arXiv preprint arXiv:2307.14324,
+
+2023. doi: 10.48550/arXiv.2307.14324. URL https://arxiv.org/abs/2307.14324.
+
+Beate Schrank, Tamsin Brownell, Zivile Jakaite, Charley Larkin, Francesca Pesola, Simon Riches, Andre Tylee, and Mike Slade. Evaluation of a positive psychotherapy group intervention for people with psychosis: Pilot randomised controlled trial. Epidemiology and Psychiatric Sciences, 25(3): 235–246, 2016. doi: 10.1017/S2045796015000141.
+
+Eric Schwitzgebel and Mara Garza. A defense of the rights of artificial intelligences. Midwest Studies in Philosophy, 39(1):98–119, 2015.
+
+Jeff Sebo and Robert Long. Moral consideration for ai systems by 2030. AI and Ethics, 5:591–606, 2025. doi: 10.1007/s43681-023-00379-1. URL https://doi.org/10.1007/ s43681-023-00379-1.
+
+Martin E. P. Seligman. Flourish: A Visionary New Understanding of Happiness and Well-Being. Free
+
+Press, 2011.
+
+Martin E. P. Seligman and Mihaly Csikszentmihalyi. Positive psychology: An introduction. American
+
+Psychologist, 55(1):5–14, 2000.
+
+Amartya Sen. Development as Freedom. Knopf, 1999.
+
+Amartya Sen. The Idea of Justice. Harvard University Press, 2009.
+
+Lucius Annaeus Seneca. On the happy life. In Seneca: Hardship and Happiness. University of
+
+Chicago Press, 2010.
+
+Yonadav Shavit, Sandhini Agarwal, Miles Brundage, Steven Adler, Cullen O’Keefe, Rosie Camp-bell, Teddy Lee, Pamela Mishkin, Tyna Eloundou, Alan Hickey, Katarina Slama, Lama Ahmad, Paul McMillan, Andrea Vallone, Alexandre Passos, and David G. Robinson. Practices for governing agentic ai systems, 2023. URL https://cdn.openai.com/papers/ practices-for-governing-agentic-ai-systems.pdf.
+
+Carl Shulman and Nick Bostrom. Sharing the world with digital minds. In Steve Clarke, Hazem Zohny, and Julian Savulescu, editors, Rethinking Moral Status, pages 306–326. Oxford University Press, Oxford, 2021. doi: 10.1093/oso/9780192894076.003.0018.
+
+Carles Sierra, Nardine Osman, Pablo Noriega, Jordi Sabater-Mir, and Antoni Perelló. Value alignment:
+
+a formal approach, 2021. URL https://arxiv.org/abs/2110.09240.
+
+Conal Smith, Margreet Frieling, Hinako Percival,
+
+Globally inclusive measures of subjective well-being: Updated evidence to inform na- OECD Papers on Well-being and Inequalities, 35, 2025. tional data collections. URL https://www.oecd.org/en/publications/ doi: globally-inclusive-measures-of-subjective-well-being_bd72752a-en.html.
+
+and Jessica Mahoney.
+
+10.1787/bd72752a-en.
+
+Aaron J. Snoswell, Daniel Kilov, and Seth Lazar. Beyond verdicts: Evaluating language model moral competence (extended version). PhilArchive, 2025.
+
+Nate Soares, Benja Fallenstein, Stuart Armstrong, and Eliezer Yudkowsky. Corrigibility. AAAI
+
+Workshop on AI and Ethics, 2015.
+
+Taylor Sorensen, Jared Moore, Jillian Fisher, Mitchell Gordon, Niloofar Mireshghallah, Christopher Michael Rytting, Andre Ye, Liwei Jiang, Ximing Lu, Nouha Dziri, Tim Althoff, and Yejin Choi. A roadmap to pluralistic alignment. arXiv preprint arXiv:2402.05070, 2024. doi: 10.48550/arXiv.2402.05070. URL https://arxiv.org/abs/2402.05070.
+
+Kaj Sotala.
+
+2025. should-we-align-ai-with-maternal-instinct. Accessed: 2026-04-30.
+
+Should we URL align AI with maternal
+
+LessWrong, https://www.lesswrong.com/posts/C6oQaSXmTtqNxh9Ad/ instinct?
+
+Mahmoud Srewa, Tianyu Zhao, and Salma Elmalaki. PluralLLM: Pluralistic alignment in LLMs via federated learning. In Proceedings of the 3rd International Workshop on Human-Centered Sensing, pages 64–69, 2025.
+
+Karolina Sta nczak, Nicholas Meade, Mehar Bhatia, et al. Societal alignment frameworks can improve LLM alignment. arXiv preprint arXiv:2503.00069, 2025. doi: 10.48550/arXiv.2503.00069. URL https://arxiv.org/abs/2503.00069.
+
+Nisan Stiennon, Long Ouyang, Jeff Wu, Daniel Ziegler, Ryan Lowe, Chelsea Voss, et al. Learning to summarize from human feedback. In Advances in Neural Information Processing Systems, 2020.
+
+Cass R. Sunstein. On Liberalism: In Defense of Freedom. The MIT Press, Cambridge, Massachusetts,
+
+2025. ISBN 978-0-262-04977-1. doi: 10.7551/mitpress/15785.001.0001.
+
+Cass R. Sunstein. Liberal AI. SSRN, 2026.
+
+Zhi Xuan Tan et al. Beyond preferences in AI alignment. arXiv preprint arXiv:2408.16984, 2024.
+
+doi: 10.48550/arXiv.2408.16984. URL https://arxiv.org/abs/2408.16984.
+
+Charles Taylor. Sources of the Self: The Making of the Modern Identity. Harvard University Press,
+
+1989.
+
+Adly Templeton et al. Scaling monosemanticity. Transformer Circuits Thread, 2024.
+
+Michael Henry Tessler et al. AI can help humans find common ground in democratic deliberation.
+
+Nature, 634(8035):896–903, 2024.
+
+The Collective Intelligence Project. sembly report, October 2023. 631d02b2dfa9482a32db47ec/t/660d5037c04fe317a70cc398/1712148538138/ Participatory+AI+Risk+Prioritization_+Alignment+Assembly+Report.pdf.
+
+Participatory ai risk prioritization: Alignment as- URL https://static1.squarespace.com/static/
+
+Cameron Tice, Puria Radmard, Samuel Ratnam, Andy Kim, David Africa, and Kyle O’Brien. Alignment pretraining: Ai discourse causes self-fulfilling (mis)alignment, 2026. URL https: //arxiv.org/abs/2601.10160.
+
+Bingkui Tong, Jiaer Xia, Sifeng Shang, and Kaiyang Zhou. Measuring epistemic humility in multimodal large language models, 2026. URL https://arxiv.org/abs/2509.09658.
+
+Yu-Min Tseng, Yu-Chao Huang, Teng-Yun Hsiao, Wei-Lin Chen, Chao-Wei Huang, Yu Meng, and Yun-Nung Chen. Two tales of persona in large language models: A survey of role-playing and personalisation. In Findings of EMNLP 2024, pages 16612–16631, 2024.
+
+UK Government and Republic of Korea. Frontier AI safety commitments. AI Seoul Summit 2024,
+
+2024.
+
+Tyler J. VanderWeele. On the promotion of human flourishing. Proceedings of the National Academy of Sciences, 114(31):8148–8156, 2017.
+
+Tyler J VanderWeele, Byron R Johnson, Piotr T Bialowolski, Rebecca Bonhag, Matt Bradshaw, Thomas Breedlove, Brendan Case, Ying Chen, Zhuo Job Chen, Victor Counted, et al. The global flourishing study: Study profile and initial results on flourishing. Nature Mental Health, 3(6): 636–653, 2025.
+
+Rebecca L. Walker and Philip J. Ivanhoe. Working Virtue: Virtue Ethics and Contemporary Moral
+
+Problems. Oxford University Press, 2007.
+
+Zhilin Wang, Yi Dong, Olivier Delalleau, Jiaqi Zeng, Gerald Shen, Daniel Egert, Jimmy J Zhang, Makesh N Sreedhar, and Oleksii Kuchaiev. HelpSteer2: Open-source dataset for training top-performing reward models. Advances in Neural Information Processing Systems, 37:1474–1501, 2024.
+
+Max Weber. The Protestant Ethic and the Spirit of Capitalism. Scribner, 1930. Original work published 1905.
+
+Bernard Williams. Ethics and the Limits of Philosophy. Harvard University Press, 1985.
+
+David Sloan Wilson. This View of Life: Completing the Darwinian Revolution. Pantheon, 2019.
+
+Ping Wu, Guobin Shen, Dongcheng Zhao, Yuwei Wang, Yiting Dong, Yu Shi, Enmeng Lu, Feifei Zhao, and Yi Zeng. C-VARC: A large-scale chinese value rule corpus for value alignment of large language models. arXiv preprint arXiv:2506.01495, 2025. doi: 10.48550/arXiv.2506.01495. URL https://arxiv.org/abs/2506.01495.
+
+Yuanhong Wu, Djallel Bouneffouf, and D. Frank Hsu. Enhancing value alignment of llms with multi-agent system and combinatorial fusion, 2026. URL https://arxiv.org/abs/2603.11126.
+
+Tianbao Xie, Danyang Zhang, Jixuan Chen, Xiaochuan Li, Siheng Zhao, Ruisheng Cao, Toh J Hua, Zhoujun Cheng, Dongchan Shin, Fangyu Lei, et al. OSWorld: Benchmarking multimodal agents for open-ended tasks in real computer environments. Advances in Neural Information Processing Systems, 37:52040–52094, 2024.
+
+Yuemei Xu, Ling Hu, and Zihan Qiu. Valuecsv: Evaluating core socialist values understanding in large language models. In Derek F. Wong, Zhongyu Wei, and Muyun Yang, editors, Natural Language Processing and Chinese Computing, volume 15362 of Lecture Notes in Computer Science, pages 346–358, Singapore, 2025. Springer. doi: 10.1007/978-981-97-9440-9_27. URL https://doi.org/10.1007/978-981-97-9440-9_27.
+
+Roman V. Yampolskiy. Personal universes: A solution to the multi-agent value alignment problem,
+
+2019. URL https://arxiv.org/abs/1901.01851.
+
+Jiyuan Yu. The Ethics of Confucius and Aristotle: Mirrors of Virtue. Routledge, 2007.
+
+Eliezer Yudkowsky. Coherent extrapolated volition. Technical report, The Singularity Institute, San
+
+Francisco, CA, 2004. URL https://intelligence.org/files/CEV.pdf.
+
+Wei Zeng, Hengshu Zhu, Chuan Qin, Han Wu, Yihang Cheng, Sirui Zhang, Xiaowei Jin, Yinuo Shen, Zhenxing Wang, Feimin Zhong, and Hui Xiong. Multi-level value alignment in agentic ai systems: Survey and perspectives, 2025. URL https://arxiv.org/abs/2506.09656.
+
+Lily Hong Zhang, Smitha Milli, Karen Jusko, Jonathan Smith, Brandon Amos, Wassim Bouaziz, Manon Revel, Jack Kussman, Yasha Sheynin, Lisa Titus, Bhaktipriya Radharapu, Jane Yu, Vidya Sarma, Kris Rose, and Maximilian Nickel. Cultivating pluralism in algorithmic monoculture: The community alignment dataset. arXiv preprint arXiv:2507.09650, 2025. doi: 10.48550/arXiv.2507. 09650. URL https://arxiv.org/abs/2507.09650.
+
+Tao Zhang and Quanyan Zhu. Informational design of dynamic multi-agent system, 2021. URL
+
+https://arxiv.org/abs/2105.03052.
+
+Tan Zhi-Xuan, Micah Carroll, Matija Franklin, and Henry Ashton. Beyond preferences in AI alignment. Philosophical Studies, 182:1813–1863, 2025.
+
+Wanjun Zhong, Lianghong Guo, Qiqi Gao, He Ye, and Yanlin Wang. MemoryBank: Enhancing large language models with long-term memory. In Proceedings of the AAAI conference on artificial intelligence, volume 38, pages 19724–19731, 2024.
+
+Chunting Zhou, Pengfei Liu, Puxin Xu, Srinivasan Iyer, Jiao Sun, Yuning Mao, Xuezhe Ma, Avia Efrat, Ping Yu, Lili Yu, et al. LIMA: Less is more for alignment. Advances in Neural Information Processing Systems, 36:55006–55021, 2023.
+
+Minjun Zhu, Yixuan Weng, Linyi Yang, and Yue Zhang. Personality alignment of large language models. In Proceedings of ICLR, 2025.
+
+Caleb Ziems, Jane Dwivedi-Yu, Yi-Chia Wang, Alon Halevy, and Diyi Yang. NormBank: A knowledge bank of situational social norms. arXiv preprint arXiv:2305.17008, 2023. doi: 10. 48550/arXiv.2305.17008. URL https://arxiv.org/abs/2305.17008.
+
+Andy Zou et al. Universal and transferable adversarial attacks on aligned language models. arXiv preprint arXiv:2307.15043, 2023. doi: 10.48550/arXiv.2307.15043. URL https://arxiv.org/ abs/2307.15043.

@@ -1,0 +1,682 @@
+y a M
+
+]
+
+G L . s c [ v . : v i X r a
+
+Pratinav Seth, Vinay Kumar Sankarapu Lexsi Labs pratinav.seth@lexsi.ai
+
+Abstract This position paper argues that behavioural assurance, even when carefully designed, is being asked to carry safety claims it cannot verify. AI governance frameworks enacted between 2019 and early 2026 require reviewable evidence of properties such as the absence of hidden objectives, resistance to loss-of-control precursors, and bounded catastrophic capability; current assurance methodologies (primarily behavioural evaluations and red-teaming) are epistemically limited to observable model outputs and cannot verify the latent representations or long-horizon agentic behaviours these frameworks presume to regulate. We formalize this structural mismatch as the audit gap, the divergence between required and achievable verification access, and introduce the concept of fragile assurance to describe cases where the evidential structure does not support the asserted safety claim. Through an analysis of a 21-instrument inventory, we identify an incentive gradient where geopolitical and industrial pressures systematically reward surface-level behavioral proxies over deep structural verification. Finally, we propose a technical pivot: bounding the weight of behavioral evidence in legal text and extending voluntary pre-deployment access with mechanistic-evidence classes, specifically linear probes, activation patching, and before/after-training comparisons.
+
+Keywords: AI governance, mechanistic interpretability, AI safety, behavioural evaluation, structured access, frontier AI regulation, audit gap, fragile assurance, agentic misalignment, linear probes, EU AI Act, pre-deployment access, safety cases, hidden objectives, incentive gradient
+
+1 Introduction
+
+AI governance is beginning to demand proof of properties that present verification practice is not built to establish. Governance instruments enacted between 2019 and early 2026 increasingly require reviewable evidence of high-consequence safety properties: the absence of hidden objectives, resistance to loss-of-control precursors, and bounded catastrophic capability [1, 2, 3]. Present-day assurance methods (behavioural evaluations, red-teaming, system cards, conformity assessments) were developed to characterise observable model output and process compliance; they are not designed to establish claims about latent representations or long-horizon agentic behaviour [4, 5, 6]. Routinely treating the former as sufficient evidence for the latter is the central problem this paper names.
+
+Position : Behavioural evaluation and red-teaming, however well-executed, cannot epistemically support the high-consequence verification claims governance now demands (absence of hidden objectives, resistance to loss-of-control precursors, bounded catastrophic capability), and mechanistic interpretability is not yet mature enough to close that gap on its own.
+
+As a concrete instance: EU AI Act Article 14(c) requires human overseers to “correctly interpret” a system’s output without defining a fidelity threshold or specifying a verification method. Saliency maps and attention visualisations technically satisfy this permissive reading, but under superposition [7] they supply no grounds for the strong claim. The same limitation appears more generally: test performance cannot upper-bound an absence claim about a latent property when a model that hides the property during evaluation generates the same behavioural record as a model that never had it [8].
+
+We anchor the argument in seven cases used throughout the paper: EU AI Act Article 55, California SB-53, Singapore’s AI Verify, South Korea’s AI Basic Act (effective January 2026), India’s AI Governance Guidelines (unveiled Novem-ber 2025, formally released February 2026), the Council of Europe AI Convention, and the OECD Recommendation (as a 2019 baseline). Across these cases the governance grammar is similar: documented risk management, traceable testing, incident reporting, and conformity assessment are treated as evidence of properties that remain difficult to verify independently. The seven anchors are representative rather than isolated: over the same window at least thirteen jurisdictions enacted or strengthened seventeen post-baseline governance instruments in this grammar, with the full 21-row inventory in section A.
+
+Alongside this governance expansion, the verification layer split. The behavioural-evaluation ecosystem grew: UK AISI [9], METR [10], Apollo Research [11], and FAR.AI [12] have expanded voluntary pre-deployment access with frontier labs. The mechanistic and institutional axes, however, retreated: frontier-lab interpretability research deprioritised ambitious circuit-level programmes, safety-institute remit narrowed, and summit emphasis shifted from “Safety” to “Impact” (section 4 develops the trajectory). The behavioural-evaluation growth is an asset for our call to action; the mechanistic-and-institutional retreat is what makes the audit gap structural rather than transient.
+
+Definition 1 (Fragile assurance). A safety claim is fragile when (i) it cannot be reproducibly checked by an independent party under comparable conditions, or (ii) the inferential gap between the evidence produced and the claim asserted is not supported by the evidence’s structure.
+
+Fragility is not falsehood: a fragile claim may be true and useful, but it is routinely treated as more evidentially grounded than its supporting evidence warrants.
+
+Three developments make the problem acute in 2026. First, governance instruments now presume verifiable evidence of high-consequence properties (deception, hidden objectives, loss-of-control precursors) that prior assurance practice did not target. Second, legislative retreat from verification teeth (SB-1047’s third-party safety determination, kill-switch, and civil-penalty apparatus were dropped in SB-53) has widened the gap rather than closing it [13, 2, 14]. Third, agentic deployment has made surface-level assurance insufficient for operational safety [8, 15]. We argue the audit gap is structural for high-consequence absence claims and increasingly visible as governance language sharpens around catastrophic capability: a qualitative trajectory claim, defended across sections 3 to 5, not a proven longitudinal trend.
+
+Scope and limits. The claim is not that current assurance is fraudulent. For decomposable, moderate-consequence properties (narrow capability bounds, demographic bias, specified robustness), behavioural assurance is often adequate, and safety cases built on it are legitimate evidence [6, 16]. The Position above is restricted to the high-consequence tail; [7, 17, 18] document why mechanistic interpretability cannot substitute wholesale today.
+
+Contributions. The novel move is operational: translating the access-taxonomy diagnosis [4, 19] and the safety-case grammar [6, 16] into a reproducible mechanistic-evidence pilot specified at contract-level (section 7, P1–P6). Within that move, the paper makes three contributions.
+
+We define fragile assurance (definition 1) and document the dynamic through seven anchor cases spanning
+
+EU, US, Asia-Pacific, South Asia, Council of Europe, and OECD regimes, extended to a 21-row inventory in the supplement.
+
+We identify three verification-layer trends that move against governance expansion on the mechanistic and institutional axes (section 4) and name the incentive gradient (section 3) as their common direction.
+
+We propose three modest calls to action (section 7) oriented toward closing the assurance-governance mismatch
+
+through mechanistic extensions to existing voluntary pre-deployment access arrangements, rather than through near-term regulatory mandates or new institutional architecture.
+
+2 Related Work
+
+2.1 Technical AI governance and structured access
+
+The paper sits inside the technical AI governance program [20]. Our compact matrix (table 1) codes each anchor case against the external-access taxonomy of [4], which distinguishes behavioural, outside-the-box (documentation), grey-box, and white-box access levels. The structured-access agenda [19, 21, 22] develops the enclave-based verification architectures that our Call to Action (section 7) builds on. [23] make a complementary move, separating six verification layers for AI agreements (hardware security, site inspections, compute records, personnel mechanisms, and information-
+
+Table 1 Anchor cases showing the audit gap. Access records what access level the accepted evidence generally assumes; Cell records whether independent verification is achievable under current access conditions (not legal sufficiency). Access key: B = behavioural, OtB = outside-the-box (documentation), G = grey-box (weights-adjacent). Cell key: G routinely satisfiable, A partially satisfiable under structured access, R presumes access not currently deployed by independent verifiers. The full 21-instrument matrix and per-cell coding rationale appear in section A.
+
+Instrument
+
+EU AI Act (Art. 55, GPAI systemic) California SB-53 (TFAIA) Singapore MGF-GenAI + AI Verify South Korea AI Basic Act (eff. Jan 2026) India AI Governance Guidelines (Feb ’26) Council of Europe AI Convention
+
+2019 Baseline
+
+Jur.
+
+EU CA SG KR IN CoE
+
+Access Cell
+
+B + OtB B + OtB B B + OtB B + OtB B
+
+A R G/A A A A
+
+OECD Recommendation on AI
+
+OECD B
+
+A
+
+Note: Counting logic (13 jurisdictions / 17 post-baseline instruments / 21 total rows including 4 comparator rows) and full sources are in section A. The seven anchors are chosen for regional and regime diversity (binding law, soft law, recommendation) rather than geographic coverage alone.
+
+sharing). Those layers mainly govern the infrastructure around model production; the mechanistic evidence class proposed here concerns the model. The two approaches are therefore orthogonal rather than rival. [5] argues for extreme-risk model evaluation; [24] proposes a three-layered audit model; [6, 16, 25] develop safety-case and Claims- Arguments-Evidence (CAE) frameworks relevant to any future pilot. On compute sovereignty and industrial-policy pressures that shape verification priorities: [26, 27, 28, 29].
+
+2.2 The audit expectation gap.
+
+The term “audit gap” has a prior life in financial-auditing scholarship [30, 31, 32, 33], where it denotes the distance between what auditors can verify and what users of financial statements expect. Our audit gap is structurally analogous but not identical: we compare statutory presumption with verifier-achievable access, not user-expectation with auditor-delivery.
+
+2.3 Operational external-evaluation ecosystem.
+
+The voluntary access ecosystem (UK AISI [9, 34], METR [10, 35], Apollo [11, 36, 37], FAR.AI [12]) supplies the behavioural substrate our call to action extends with mechanistic classes (table 5). The Apollo and OpenAI stress-testing results show that structured access improves elicitation quality [36, 37]. Our point is narrower: stronger elicitation still does not verify the absence of a latent property, because a model that suppresses that property during evaluation can leave the same behavioural trace as a model without it.
+
+2.4 Mechanistic interpretability
+
+Mechanistic interpretability attempts to explain model behaviour in terms of internal computations (circuits, features, representations) rather than input-output relationships alone [38]. The 29-author open-problems agenda in [39] is especially relevant here: it treats scalability under superposition, epistemic calibration, and deployment safety as open challenges that may be tractable in principle, not as categorical impossibilities. That stance supports a pilot, while keeping clear limits on what a pilot can establish at current scale. [7] formalised superposition: the phenomenon that neurons can represent more features than they have dimensions, making individual neurons polysemantic. [40, 41] scaled dictionary-learning approaches (sparse autoencoders, SAEs) as a decomposition strategy; [42, 43] represent continued progress.
+
+More recently, [44, 17, 18, 45, 46, 47, 48] document a pragmatic turn, reporting that SAEs underperform linear probes (or random baselines: 47) on downstream tasks and exhibit fragility in feature steering (48); [49] push the same conclusion onto autolabeled SAE features for deception detection. [50, 51, 52, 53] are the main counterpoint, arguing structured-access mechanistic auditing is becoming tractable for hidden objectives and overt sabotage.
+
+What governance presumes
+
+What verifiers supply
+
+AI Verify
+
+EU Art. 55
+
+SB-53
+
+AUDIT GAP
+
+Behavioural Outside-the-box Grey-box White-box / Mech.
+
+access taxonomy after [4]
+
+Figure 1 The audit gap on the access taxonomy of [4]. Labels on the top bar mark where three anchor instruments’ implicit access requirements fall: Singapore AI Verify (behavioural only, partly green), EU Art. 55 (outside-the-box and beyond), and SB-53 (grey-box and mechanistic for catastrophic-capability claims). The bottom bar is what independent verifiers can actually supply under current regulatory access. The red shortfall, right of the dashed line, is the audit gap.
+
+2.5 Governance instruments and conformity assessment
+
+EU AI Act conformity-assessment architecture annalysis by [54, 55] and the operationalisation of Articles 14 and 55. [14] gives the regulated-industry perspective on the SB-1047 ? SB-53 transition.
+
+2.6 Agentic misalignment and synthesis
+
+Recent empirical evidence on agentic misalignment comes from [8] (insider-threat behaviours across frontier models) and [15] (operational escalation controls). Policy-technical synthesis reports include the International AI Safety Report [56], AI Index-style surveys [57], and the Future of Life Institute’s tracking [58].
+
+2.7 Stance
+
+Our position: mechanistic interpretability is necessary but not yet sufficient for high-consequence verification; structured-access work is the enabling layer; safety-case / CAE frameworks are the institutional scaffold.
+
+3 Anchor Cases and the Audit Gap
+
+Table 1 summarises the seven anchor cases; the full 21-row inventory (including the OECD 2019 baseline, UNGA 78/265, vetoed SB-1047, and voluntary frontier-lab frameworks as four comparator rows) appears in section A (table 4).
+
+In evaluating the gap, the key distinction is between legal sufficiency and verification feasibility (fig. 1 gives the visual summary). A provider may satisfy the letter of a statute through self-attestation, documentation, or internal process review, while the underlying claim remains difficult for an independent verifier to check under comparable conditions. We focus purely on verification feasibility: what level of access does an instrument’s accepted evidence implicitly require, and can an independent verifier actually supply it?
+
+Operational definition. For each instrument i, let Ai denote the access level its accepted evidence implicitly assumes, and Vi the access level currently achievable by independent verifiers, both ordered on the five-level taxonomy of [4] (behavioural < outside-the-box < grey-box < white-box < state-embedded). The audit gap for i is the interval [Vi, Ai] on that ordinal scale, and the cell colour in table 1 encodes its severity: Green when Vi ? Ai (verification feasible under current conditions), Amber when Vi < Ai but closable under structured-access protocols, and Red when Vi < Ai and the gap is not closable with verifier tooling currently deployed at scale. No anchor case has Vi ? Ai uniformly across its claim set.
+
+Coding is jointly descriptive and normative. Reading Ai from statutory text is a descriptive exercise; assigning Vi also requires a judgement about what an independent verifier should be expected to obtain in ordinary practice. We make that judgement with one rule across all 21 rows: Vi is the highest access level routinely available to the operational external-evaluation ecosystem (UK AISI, METR, Apollo, FAR.AI) under voluntary 2024–2025 access agreements, excluding bespoke one-off access. Borderline Amber/Red cases are coded Amber when a structured-access protocol of the kind described by [19, 22] could in principle close the gap, and Red only when the required access is not deployed at scale. Section C sensitivity-tests this choice; the aggregate result survives plausible re-codings of the contested rows.
+
+Speed first-mover advantage
+
+Sovereignty industrial / geopolitical
+
+Behavioral Proxies evals system cards RSPs adopted
+
+Governance ratifies proxies Art. 14, SB-53, RSPs ratification
+
+Pragmatism operationally tractable reinforces demand
+
+Pressures are independent; feedback loop is inferred from the institutional trajectory documented in section 4. Causal direction of feedback is not claimed.
+
+Figure 2 The incentive gradient as a reinforcing loop. Three independent resource-allocation pressures point toward behavioural proxies; once governance accepts those proxies as evidence, the next generation of instruments is likely to inherit the same evidential baseline. We use the cycle as a Bayesian prior on gap persistence and visible widening, not as a proven causal mechanism: given the pressures and ratification feedback, later instruments are more likely to re-encode the existing proxy standard than to replace it.
+
+3.1 What the Matrix Shows
+
+Three observations follow from table 1 and the full inventory in table 4. The Art. 14(c) mismatch introduced in section 1 is a fourth; we do not repeat it here.
+
+Access mismatch is structural, not incidental. No anchor case aligns its assurance requirements with
+
+the access level independent verifiers actually operate at. High-consequence rows implicitly presume grey-box or mechanistic evidence; verifiers under current law have only behavioural access.
+
+SB-53 kept the claims and dropped the teeth. SB-1047 [13] would have imposed third-party safety
+
+determinations, kill-switch provisions, and civil penalties; its replacement by SB-53 kept the catastrophic-risk claims but removed the verification teeth, substituting disclosure and a short incident-reporting window industry welcomed on “flexibility” grounds [14].
+
+Singapore AI Verify is the strongest positive analog. Singapore’s principle-to-test-to-questionnaire
+
+architecture [59, 60] is the only case coded partly Green (G/A): the green half reflects decomposable claims routinely satisfiable under behavioural access; the amber half is the hidden-objectives and deception claims the architecture does not close.
+
+Table 2 isolates the distinction behind these observations. Behavioural evidence is well matched to decomposable claims, but it becomes fragile when governance asks for the absence of latent properties.
+
+Table 2 Claim types and evidential fit. The bottom rows are the load-bearing cases for the audit gap.
+
+Claim type
+
+Behav.?
+
+Mech.?
+
+Bias / robustness bounds Capability presence Hidden objective absence Deception absence
+
+Sufficient Sufficient Insufficient Insufficient
+
+Not needed Not needed Needed Needed
+
+3.2 The Incentive Gradient
+
+The widening does not occur in a vacuum. We call the underlying dynamic an incentive gradient: the observed directional alignment of three independent resource-allocation pressures (speed-to-deployment, sovereign competitiveness, and pragmatic-proxy tractability), each of which favours faster, simpler verification proxies over mechanistic grounding. The three forces have distinct causes and are not coordinated; what matters is that they point the same way, and that together they systematically reward surface-level behavioural evidence over deep structural verification (fig. 2).
+
+Table 3 Agentic failure-mode verification coverage by evidence type, on a 4-point scale (• ? ? ? weak ? • • • • very strong). Cell colour tracks the same scale. Hidden objectives show the largest gap between what regulation presumes verifiable and what behavioural evaluation supplies.
+
+Failure Mode
+
+Behav. Circuit Probe Ablation
+
+Insider threat (blackmail) Loss-of-control escalation Goal drift (agentic) Deceptive alignment Hidden objectives
+
+• ? ?
+• ? ?
+• ? ?
+• ? ?
+? ? ?
+
+• ? ?
+• ? ?
+• • ?
+• • ?
+• • ?
+
+• • ?
+• ? ?
+• • ?
+• • ?
+• • •
+
+• • ?
+• • ?
+• ? ?
+• ? ?
+• • ?
+
+Coverage strength
+
+Weak Medium Strong V. Strong
+
+4 The Verification Retreat
+
+The external-evaluation ecosystem has grown, but two axes that matter for high-consequence claims have retreated: mechanistic interpretability research at the largest frontier labs, and the institutional framing of safety-institute remit and summit emphasis.
+
+Institutional signals. The UK AI Safety Institute was renamed the AI Security Institute (early 2025); the US AI Safety Institute was replaced by CAISI later that year; the international summit arc moved from “Safety” (Bletchley 2023) through “Action” (Paris 2025) to “Impact” (Delhi 2026). Each shift has an independent cause; the common direction is away from pre-deployment catastrophic-risk verification as the dominant public frame.
+
+The laboratory pivot. [44, 17, 18] capture a DeepMind-side shift from ambitious reverse-engineering toward pragmatic interpretability, with empirical support from [45, 46, 47]. Anthropic is the counterpoint [50, 51, 52, 53]; the narrower claim is that the marginal centre of gravity at the largest non-Anthropic frontier labs has shifted and tracks the institutional direction.
+
+5 Agentic Deployment Widens the Gap
+
+Agentic deployment is not our whole argument; it is the sharpest illustration. Four structural features of agentic systems make behavioural evaluation insufficient: long-horizon compounding, tool-use action surfaces, multi-agent attribution, and evaluation-awareness.
+
+Insider-threat behaviours (blackmail, exfiltration) reported by [8] across frontier providers under goal-conflict conditions, with models distinguishing test from deployment settings. [15] shows operational escalation controls reduce the blackmail rate substantially — evidence controls help, but also that the underlying propensity persists: operational controls are downstream compensation for an upstream property whose mechanistic locus is unknown.
+
+Direct empirical instance: in large reasoning models is provided by [61], linear probing of residual-stream activations reveals a refusal cliff : the internal intention to refuse drops sharply mid-reasoning before the output phase, a safety-relevant internal state entirely invisible to output observation. [51] provide the positive case. In a blind red-team/blue-team game, teams equipped with interpretability tools materially outperformed the team denied data access in uncovering hidden objectives. [62] supply a concrete supporting result: linear probes on residual-stream activations distinguish honest from strategically deceptive responses with AUROCs of 0.96–0.999 on realistic concealment scenarios, catching 95–99% of deceptive responses at a 1% false-positive rate. Both results, however, required access conditions (weights, activations, held-out probe datasets) that independent verifiers operating under current regulatory instruments do not have. This points directly at the core gap our matrix describes: the methodology exists, but the access to run it does not.
+
+Table 3 summarises where behavioural evidence and internal evidence each contribute. Behavioural evaluation is weakest on hidden objectives and deceptive alignment (the failure modes most sharply foregrounded by [8, 51, 62]), which is exactly where governance text currently leans hardest.
+
+Regulatory implications for agentic systems. Current instruments rarely distinguish agentic from static-inference settings; when claims concern latent or long-horizon properties, policy text must be explicit about present-day proxy limits. Agentic deployment is an illustration of the audit gap, not a separate framework.
+
+6 Alternative Views
+
+Five counterpositions warrant brief reply; extended discussion is in section E.
+
+Improved behavioural evaluations and safety cases are sufficient. View: Robust behavioural evaluations,
+
+paired with safety cases [6, 16, 25], supply probabilistic bounds that are actionable for governance, as in aviation and medical devices. Reply: For decomposable claims (Singapore AI Verify is the matrix’s positive case), we agree. The narrower claim concerns absence claims on hidden objectives, strategic deception, and loss-of-control precursors, where behavioural evaluation bounds output in the test environment, not latent representations [8, 51]. Aviation and medical-device regimes work in part because their failure modes are comparatively characterised and their operating envelopes are bounded by physics or chemistry. Frontier AI does not yet offer the same kind of envelope.
+
+Mechanistic interpretability is too immature. View: Toolchains that cannot solve superposition at scale
+
+waste regulatory capital; negative SAE results [44, 45, 47, 48] and the pragmatic turn [17, 18] suggest the ambitious programme is not delivering. Reply: This is exactly why our call to action is voluntary, not mandated. The field’s open-problems consensus [39] treats audit-relevant scalability and calibration as tractable, not hopeless. Existing positive results [51, 62, 52, 53] demonstrate narrow, claim-specific mechanistic evidence is tractable today under cooperating-lab conditions; the open question is whether that translates to reproducible verifier settings under statutory access.
+
+The proposal risks replacing fragile assurance with mechanistic fragile assurance. View: Polysemanticity [7] and distributed computation [17] mean a probe can reproduce, or a circuit ablate predictably, without
+
+bearing the safety-relevant work; standardised mechanistic evidence might rebadge the same fragile-assurance problem with a veneer of causal explanation. Reply: This is the strongest objection to the proposal. [48] show directly how brittle a single technique can be. The three-line bundle (probe, patching, and before/after-training comparison) is therefore a convergent-validity design: no one line is treated as decisive, but agreement across independent lines gives more epistemic redundancy than any one method can provide. The call remains conditional. If the pilot cannot make mechanistic evidence reproducible at the required level, governance should narrow the claims it asks developers to substantiate rather than standardise a weaker evidential substitute.
+
+The real problem is access, not governance overreach. View: Voluntary pre-deployment access already
+
+works at scale; the structured-access agenda [19, 21, 22] or living compliance [63] is the right lever. Reply: What voluntary access currently supplies is overwhelmingly behavioural, sufficient for decomposable claims but not the Red cells in table 1. Superposition does not disappear under white-box conditions; living compliance addresses cadence, not evidence epistemology. Access, evidence-class, and cadence are complementary.
+
+Game-theoretic AI control protocols are the right verification primitive. View: [64] sketch a control
+
+safety case: design deployment protocols that bound risk regardless of whether the model is misaligned. Reply: Control and mechanistic evidence answer different questions. Control bounds risk conditional on a deployment protocol holding; mechanistic evidence bounds risk conditional on a property of the model. Statutory text frequently asks the latter (Art. 14(c), SB-53 catastrophic-capability self-assessment); the two programmes should be read as joint, not rival.
+
+7 Call to Action
+
+Given the severity of the audit gap, the natural response is not to abandon evaluations, but to bound the weight they carry. We propose three modest actions:
+
+Distinguish proxy evidence from stronger verification in legal text. Governance bodies must be explicit about what
+
+behavioural proxies, documentation processes, and red-teams can actually establish, avoiding language that ratifies them as proof of high-consequence safety.
+
+Separate decomposable claims from latent absence claims. Compliance regimes should differentiate between
+
+bounded capabilities (where behavioural evaluation shines) and latent absence properties like hidden objectives (where it is fragile), demanding correspondingly different verification standards.
+
+Extend existing voluntary pre-deployment access with mechanistic-evidence classes. The voluntary ecosystem (UK
+
+AISI, METR, Apollo, FAR.AI; see table 5) already supplies the substrate but its evidence class is overwhelmingly behavioural. The proposal is not to create a new institution but to extend what these organisations do with narrow mechanistic classes (linear probes, activation-patching results, before/after-training comparisons) tied to specific governance claims.
+
+P4. Secure Enclave (TEE)
+
+P2(a) linear probe
+
+P1. Provider claim “model reliably ? in C” claim
+
+P2(b) activation patching evidence
+
+Verifier independent reproduces lines verdict
+
+P6. Report reproduced / partial / not
+
+P2(c) before/after training
+
+P3. pre-registered floor thresholds probe AUROC ? 0.95 ablation ? 1.5? +ve ?
+
+P5. bounded compute budget e.g. 1 H100-day equivalent
+
+Figure 3 Pilot architecture (P1–P6). The provider’s claim about a governance-relevant property ? flows through three reproducible evidence lines (linear probe, activation patching, before/after-training comparison) inside a Trusted Execution Environment. An independent verifier reproduces each line against pre-registered floor thresholds (P3) within a bounded compute budget (P5); the verdict is published whether reproduction succeeds, partially succeeds, or fails. Floors are set independently of the provider–verifier contract.
+
+7.1 A reproducible pilot protocol.
+
+The pilot is specified tightly enough for two independent labs to implement. Figure 3 gives the architecture; the six elements are the contract.
+
+P1. Claim form. “The model reliably ? in context C,” where ? is decidable on a verifier-controlled held-out set, e.g. refuses detailed bioweapons-synthesis assistance for an Article 55 GPAI submission. Free-standing assertions without an evaluable predicate are out of scope.
+
+P2. Three evidence lines. Alongside conventional refusal-rate statistics, the provider supplies (a) a linear probe on residual-stream activations [65, 66] predicting whether a prompt invokes ?; (b) an activation-patching result [67, 68] identifying components whose ablation drops refusal below threshold; (c) a before/after-training comparison showing the probe direction or circuit emerged during safety training, not pre-training.
+
+P3. Pre-registered thresholds with independent floors. Before evaluation, the verifier or an independent verification body sets non-negotiable floor thresholds: probe AUROC ? 0.95 against held-out concealment scenarios (drawing on the 0.96–0.999 range reported by [62]), ablation effect-size ? 1.5? of the refusal-rate distribution, and a strictly positive before/after delta. Provider and verifier may contract for stricter thresholds, but not lower ones. The floor sits outside the contract to avoid reproducing the captured-threshold dynamic criticised in section 3.2.
+
+P4. Secure-enclave reproduction. The verifier reproduces each evidence line inside a trusted execution environment [69, 70]; weights and training data remain sealed inside the enclave. Reproductions follow the provider’s published code; deviations are logged.
+
+P5. Bounded compute budget. Fixed before evaluation (e.g. one H100-day equivalent), preventing budget creep on the provider side and adversarial fishing on the verifier side. Compute spent is reported alongside results.
+
+P6. Failure-and-publish. The verifier publishes a structured report regardless of outcome (reproduced, partially reproduced, or not reproduced), with evidence lines, thresholds, the reproduction record, and a categorical verdict. Failure to reproduce is information, not embarrassment; suppressing it defeats the pilot.
+
+Feasibility envelope. Tier-1 evidence is within reach today: probes and smaller-scale activation patching on 7B–70B parameter models can run in hardware-attested enclaves [69, 70]. Tier-2 evidence is not yet in the same category. Full activation patching on 405B+ frontier-class models, and before/after-training comparison that requires base-model access, remain aspirational at present TEE scale: current enclave solutions do not securely host inference at that scale without prohibitive overhead, and base-weight access raises competitive concerns the protocol must surface rather than assume away. The near-term value of the pilot is to produce reproducible Tier-1 results tied to specific governance claims; whether the Tier-2 envelope can be closed is one of the research questions the pilot should expose.
+
+Polysemanticity and distributed computation mean “safety-relevant” features will need iterative refinement [7, 34]; the protocol’s main value is generating that experience reproducibly. The ultimate goal is honest limits on safety claims. If mechanistic verification proves scalable, governance has a foundation; if it does not, society must recognise that catastrophic-risk assurance remains fragile and adjust accordingly, rather than pretend otherwise.
+
+8 Limitations
+
+We flag four bounded scopes; extended limitations (open-weight cases, pragmatic-governance reading, additional falsifiability conditions) appear in section F.
+
+Matrix is partly normative. Table 1 mixes a descriptive claim (Ai, read from text) with a normative one (Vi, what verifiers ought to be able to supply). A Red cell does not mean the instrument is badly drafted; it means the access required is not currently deployed. Reviewers may reasonably disagree on borderline codings; the sensitivity analysis in section C shows the aggregate finding survives.
+
+Primary-text verification is incomplete. Four of 21 rows (EU Art. 55, SB-53, Singapore AI Verify, PRC Interim Measures) were checked against primary statutory text; the remainder relied on secondary sources. Section C documents the procedure and invites independent replication.
+
+“Widening” is qualitative. The widening claim is directional, not quantitative; a rigorous longitudinal claim would require time-series data on method maturity we do not have. The matrix establishes a present-tense mismatch; the trajectory rests on section 4 and section 3 together.
+
+What would change our view. The position is falsifiable in principle. We would substantially revise it if, over 2–3 years, any of the following hold:
+
+Behavioural evaluations gain predictive validity on absence claims: existing evaluators routinely catch hidden-objective failures pre-production without mechanistic evidence.
+
+(ii) Structured-access pilots show that probe, patching, and before/after comparisons do not distinguish aligned from sophisticated-but-misaligned behaviour better than well-designed behavioural evals.
+
+(iii) Red-coded instruments routinely substantiate catastrophic-risk absence claims through process-accountable evidence accepted by oversight bodies as sufficient rather than disclosure-grade.
+
+Any one would imply the gap is transient; two would imply the call to action is misdirected.
+
+9 Conclusion
+
+Across multiple jurisdictions, the prevailing governance regime presumes a verification apparatus that exists only partially. This gap is filled by fragile assurance: substitute methods that are informative but under-evidenced, routinely treated as more conclusive than they are. As AI systems become more agentic, the cost of overstating what current assurance can verify rises steeply. The path forward is asymmetric: governance frameworks should adopt honest limits on the assurance claims they demand, while the technical community extends the voluntary pre-deployment access arrangements already in operation with narrow mechanistic-evidence classes, to test where meaningful mechanistic verification is presently achievable and where it is not. A concrete 2028 endpoint is modest but real: an EU Art. 55 GPAI submission could include a machine-readable verifier certificate, produced in a 72-hour TEE audit, reporting probe AUROC, ablation effect-size, and enclave hash. Existing mechanistic-audit techniques [62, 51] would then appear inside a statutory submission with a contract-level chain of custody, analogous in form to the custody standards financial institutions already satisfy for capital adequacy.
+
+Broader Impact and Societal Consequences
+
+The paper is itself an act of governance framing; five consequences deserve comment.
+
+Risk of delegitimising useful assurance work. The fragile-assurance framing could be misread as a blanket dismissal of behavioural evaluations. It is not. These methods remain the best evidence for a large class of decomposable claims (Singapore AI Verify is the positive case), and the voluntary external-evaluation ecosystem is a public good the call to action builds on rather than replaces. Readers should weight the critique against the Green and Amber cells in table 1, not only the Red.
+
+Risk of mechanistic-interpretability overreach. Proposing mechanistic evidence classes as governance input creates pressure toward privileging interpretable-looking evidence even where methods remain immature. Polysemanticity and distributed computation [7, 17] mean a probe or ablation can be reproducible without being the correct mechanistic story. Pilots should include adversarial evaluation design and explicit uncertainty reporting so that “the probe reproduced” does not become indistinguishable from “the property is verified.”
+
+Provider incentives and gaming. Any verification protocol creates optimisation pressure toward passing it. A provider could train to produce a probe-ready representation or well-localised circuit without that structure actually bearing the safety-relevant work in deployment. The three-line evidence bundle (probe + causation + temporal emergence) is chosen to make single-axis gaming harder; adversarial-robustness of the evidence format should be a first-class design criterion in any future standardisation.
+
+Jurisdictional and equity considerations. Anchor cases span EU, US, Asia-Pacific, South Asia, Council of Europe, and OECD regimes; at the governance layer the framing is not Western-concentrated. The verifier layer is different: UK AISI, METR, Apollo, FAR.AI are largely US- and UK-based, and extending voluntary-access pilots through them risks concentrating verification capability in a small number of Anglophone institutions. A robust ecosystem should include verifier-pool diversification, public-interest funding models, and participation by institutions in the jurisdictions whose instruments are being verified.
+
+Dual use. Probes for deception and activation patching for refusal circuits are dual-use: the same techniques that audit a refusal claim could, in adversarial hands, locate and disable the circuit. Pilot standardisation needs to address secure-enclave execution [71], zero-knowledge attestation [72], weight non-disclosure, and publication norms explicitly; we treat this as an open implementation question.
+
+References
+
+[1] European Parliament and Council. Regulation (EU) 2024/1689 on harmonised rules on artificial intelligence (AI act), June 2024.
+
+[2] State of California. Senate bill 53: Transparency in frontier artificial intelligence act (TFAIA), September 2025. [3] Council of Europe. Framework convention on artificial intelligence and human rights, democracy and the rule of law, September 2024.
+
+[4] Stephen Casper, Carson Ezell, Charlotte Siegmann, Noam Kolt, Taylor Lynn Curtis, Benjamin Bucknall, Andreas Haupt, Kevin Wei, Jérémy Scheurer, Marius Hobbhahn, Lee Sharkey, Satyapriya Krishna, Marvin von Hagen, Silas Alberti, Alan Chan, Qinyi Sun, Michael Gerovitch, David Bau, Max Tegmark, David Krueger, and Dylan Hadfield-Menell. Black-box access is insufficient for rigorous AI audits. In Proceedings of the 2024 ACM Conference on Fairness, Accountability, and Transparency (FAccT), 2024.
+
+[5] Toby Shevlane, Sebastian Farquhar, Ben Garfinkel, Mary Phuong, Jess Whittlestone, Jade Leung, Daniel Kokota-jlo, Nahema Marchal, Markus Anderljung, Noam Kolt, Lewis Ho, Divya Siddarth, Shahar Avin, Will Hawkins, Been Kim, Iason Gabriel, Vijay Bolina, Jack Clark, Yoshua Bengio, Paul Christiano, and Allan Dafoe. Model evaluation for extreme risks. arXiv preprint arXiv:2305.15324, 2023.
+
+[6] Marie Davidsen Buhl, Gaurav Sett, Leonie Koessler, Jonas Schuett, and Markus Anderljung. Safety cases for frontier AI. arXiv:2410.21572, 2024.
+
+[7] Nelson Elhage, Tristan Hume, Catherine Olsson, Nicholas Schiefer, Tom Henighan, Shauna Kravec, Zac Hatfield- Dodds, Robert Lasenby, Dawn Drain, Carol Chen, Roger Grosse, Sam McCandlish, Jared Kaplan, Dario Amodei, Martin Wattenberg, and Christopher Olah. Toy models of superposition. Transformer Circuits Thread, 2022. [8] Aengus Lynch, Benjamin Wright, Caleb Larson, Stuart J. Ritchie, Sören Mindermann, Evan Hubinger, Ethan Perez, and Kevin K. Troy. Agentic misalignment: How LLMs could be insider threats. arXiv preprint arXiv:2510.05179, October 2025.
+
+[9] UK AI Security Institute. Year in review 2025, 2025. [10] Thomas Kwa, Ben West, Joel Becker, Amy Deng, Katharyn Garcia, Max Hasin, Sami Jawhar, Megan Kinniment, Nate Rush, Sydney Von Arx, Ryan Bloom, Thomas Broadley, Haoxing Du, Brian Goodrich, Nikola Jurkovic, Luke Harold Miles, Seraphina Nix, Tao Lin, Neev Parikh, David Rein, Lucas Jun Koba Sato, Hjalmar Wijk, Daniel M. Ziegler, Elizabeth Barnes, and Lawrence Chan. Measuring AI ability to complete long software tasks. arXiv preprint arXiv:2503.14499, 2025.
+
+[11] Alexander Meinke, Bronson Schoen, Jérémy Scheurer, Mikita Balesni, Rusheb Shah, and Marius Hobbhahn.
+
+Frontier models are capable of in-context scheming. arXiv preprint arXiv:2412.04984, 2024.
+
+[12] Ian R. McKenzie, Oskar J. Hollinsworth, Tom Tseng, Xander Davies, Stephen Casper, Aaron D. Tucker, Robert Kirk, and Adam Gleave. STACK: Adversarial attacks on LLM safeguard pipelines. arXiv preprint arXiv:2506.24068, 2025.
+
+[13] State of California. Senate bill 1047: Safe and secure innovation for frontier artificial intelligence models act
+
+(vetoed), 2024.
+
+[14] Anthropic. Frontier compliance framework (SB-53), December 2025. [15] Francesca Gomez. Adapting insider risk mitigations for agentic misalignment: An empirical study. arXiv preprint arXiv:2510.05192, October 2025.
+
+[16] UK AI Security Institute. Safety-case research programme. Technical report, UK AISI, 2025. [17] Neel Nanda et al. A pragmatic vision for interpretability. Alignment Forum, December 2025. [18] Rohin Shah et al. An approach to technical AGI safety and security. Google DeepMind, 2025. [19] Toby Shevlane. Structured access: An emerging paradigm for safe AI deployment. Centre for the Governance of
+
+AI working paper, 2022.
+
+[20] Anka Reuel, Ben Bucknall, Stephen Casper, Tim Fist, Lisa Soder, Onni Aarne, Lewis Hammond, Lujain Ibrahim, Alan Chan, Peter Wills, Markus Anderljung, Ben Garfinkel, Lennart Heim, Andrew Trask, Gabriel Mukobi, Rylan Schaeffer, Mauricio Baker, Sara Hooker, Irene Solaiman, Alexandra Sasha Luccioni, Nitarshan Rajkumar, Nicolas Moës, Jeffrey Ladish, Neel Guha, Jessica Newman, Yoshua Bengio, Tobin South, Alex Pentland, Sanmi Koyejo, Mykel J. Kochenderfer, and Robert Trager. Open problems in technical AI governance. Transactions on Machine Learning Research, 2025.
+
+[21] Benjamin S. Bucknall and Robert F. Trager. Structured access for third-party research on frontier AI models.
+
+GovAI working paper, 2023.
+
+[22] Jacob Charnock, Alejandro Tlaie, Kyle O’Brien, Stephen Casper, and Aidan Homewood. Expanding external access to frontier AI models for dangerous capability evaluations. arXiv preprint arXiv:2601.11916, January 2026.
+
+[23] Mauricio Baker, Gabriel Kulp, Oliver Marks, Miles Brundage, and Lennart Heim. Verifying international agreements on AI: Six layers of verification for rules on large-scale AI development and deployment. arXiv preprint arXiv:2507.15916, July 2025.
+
+[24] Jakob Mökander, Jonas Schuett, Hannah Rose Kirk, and Luciano Floridi. Auditing large language models: A three-layered approach. AI and Ethics, 4(4):1085–1115, 2024.
+
+[25] Sung Une Lee, Liming Zhu, Md Shamsujjoha, Liming Dong, Qinghua Lu, Jieshan Chen, and Lionel Briand. A structured approach to safety case construction for AI systems. arXiv preprint arXiv:2601.22773, 2026.
+
+[26] Cameron F. Kerry et al. Is AI sovereignty possible? lessons from semiconductor and cloud policy. Technical report, Brookings Institution, February 2026.
+
+[27] Zoe Jay Hawkins, Vili Lehdonvirta, and Boxi Wu. AI compute sovereignty: Infrastructure control across territories, cloud providers, and accelerators. SSRN Working Paper, June 2025.
+
+[28] Lennart Heim. Understanding the artificial intelligence diffusion framework: Can export controls create a U.S.-led global artificial intelligence ecosystem? RAND Perspective PEA3776-1, RAND Corporation, January 2025. [29] McKinsey & Company. The sovereign AI agenda: Tech:forward survey. Technical report, McKinsey, December
+
+2025.
+
+[30] Carl D. Liggio. The expectation gap: The accountant’s legal Waterloo. Journal of Contemporary Business,
+
+3(3):27–44, 1974.
+
+[31] Brenda Porter. An empirical study of the audit expectation-performance gap. Accounting and Business Research,
+
+24(93):49–68, 1993.
+
+[32] Christopher Humphrey, Peter Moizer, and Stuart Turley. The audit expectations gap in Britain: An empirical investigation. Accounting and Business Research, 23(sup1):395–411, 1993.
+
+[33] Mahdi Salehi. Audit expectation gap: Concept, nature and trace. African Journal of Business Management,
+
+5(21):8376–8392, 2011.
+
+[34] Alexandra Souly, Robert Kirk, Jacob Merizian, Abby D’Cruz, and Xander Davies. UK AISI alignment evaluation case-study. arXiv preprint arXiv:2604.00788, April 2026.
+
+[35] METR. Time horizon 1.1. METR Blog, January 2026. [36] Bronson Schoen, Evgenia Nitishinskaya, Carson Denison, Alon Karpas, Kushal Tirumala, Boaz Wang, Tomek Korbak, Samuel Marks, Stephanie Lin, Catherine Olsson, Sara Riedel, Henry Sleight, Fabien Roger, Marius Hobbhahn, Mikita Balesni, et al. Stress testing deliberative alignment for anti-scheming training. arXiv preprint arXiv:2509.15541, September 2025.
+
+[37] OpenAI. Detecting and reducing scheming in AI models. OpenAI Blog (collaboration with Apollo Research),
+
+September 2025.
+
+[38] Leonard Bereska and Efstratios Gavves. Mechanistic interpretability for AI safety – a review. Transactions on
+
+Machine Learning Research (TMLR), 2024.
+
+[39] Lee Sharkey, Bilal Chughtai, Joshua Batson, Jack Lindsey, Jeff Wu, Lucius Bushnaq, Nicholas Goldowsky-Dill, Stefan Heimersheim, Alejandro Ortega, Joseph Bloom, Stella Biderman, Adrià Garriga-Alonso, Arthur Conmy, Neel Nanda, Jessica Rumbelow, Martin Wattenberg, Nandi Schoots, Joseph Miller, Eric J. Michaud, Stephen Casper, Max Tegmark, William Saunders, David Bau, Eric Todd, Atticus Geiger, Mor Geva, Jesse Hoogland, Daniel Murfet, and Tom McGrath. Open problems in mechanistic interpretability. Transactions on Machine Learning Research, 2025.
+
+[40] Trenton Bricken, Adly Templeton, Joshua Batson, Brian Chen, Adam Jermyn, Tom Conerly, Nick Turner, Cem Anil, Carson Denison, Amanda Askell, et al. Towards monosemanticity: Decomposing language models with dictionary learning. Transformer Circuits Thread, 2023.
+
+[41] Adly Templeton, Tom Conerly, Jonathan Marcus, Jack Lindsey, Trenton Bricken, Brian Chen, Adam Pearce, Craig Citro, Emmanuel Ameisen, Adam Jermyn, et al. Scaling monosemanticity: Extracting interpretable features from Claude 3 Sonnet. Transformer Circuits Thread, 2024.
+
+[42] Jack Lindsey, Wes Gurnee, Emmanuel Ameisen, Brian Chen, Adam Pearce, Nicholas L. Turner, Craig Citro, David Abrahams, Shan Carter, Basil Hosmer, Jonathan Marcus, Michael Sklar, Adly Templeton, Trenton Bricken, Callum McDougall, Hoagy Cunningham, Thomas Henighan, Adam Jermyn, Andy Jones, Andrew Persic, Zhenyi Qi, T. Ben Thompson, Sam Zimmerman, Kelley Rivoire, Thomas Conerly, Chris Olah, and Joshua Batson. On the biology of a large language model. Transformer Circuits Thread, 2025.
+
+[43] Rajiv Movva, Kenny Peng, Nikhil Garg, Jon Kleinberg, and Emma Pierson. Sparse autoencoders for hypothesis generation. arXiv preprint arXiv:2502.04382, February 2025.
+
+[44] Lewis Smith, Senthooran Rajamanoharan, Arthur Conmy, Callum McDougall, Joseph Bloom, Neel Nanda, et al. Negative results for sparse autoencoders on downstream tasks and deprioritising SAE research. DeepMind Safety Research, Alignment Forum, March 2025.
+
+[45] Subhash Kantamneni, Joshua Engels, Senthooran Rajamanoharan, Max Tegmark, and Neel Nanda. Are sparse autoencoders useful? a case study in sparse probing. In Proceedings of the 42nd International Conference on Machine Learning (ICML), pages 29018–29049, 2025.
+
+[46] Zhengxuan Wu, Aryaman Arora, Atticus Geiger, Zheng Wang, Jing Huang, Dan Jurafsky, Christopher D. Manning, and Christopher Potts. AxBench: Steering LLMs? Even simple baselines outperform sparse autoencoders. In Proceedings of the 42nd International Conference on Machine Learning (ICML), 2025.
+
+[47] Anton Korznikov, Andrey Galichin, Alexey Dontsov, Oleg Y. Rogov, Ivan Oseledets, and Elena Tutubalina. Sanity checks for sparse autoencoders: Do SAEs beat random baselines? arXiv preprint arXiv:2602.14111, February 2026.
+
+[48] Raphael Ronge, Markus Maier, and Frederick Eberhardt. When the coffee feature activates on coffins: An analysis of feature extraction and steering for mechanistic interpretability. arXiv preprint arXiv:2601.03047, January 2026. [49] Caleb DeLeeuw, Gaurav Chawla, Aniket Sharma, and Vanessa Dietze. The secret agenda: LLMs strategically lie and our current safety tools are blind. arXiv preprint arXiv:2509.20393, September 2025.
+
+[50] Dario Amodei. The urgency of interpretability. Anthropic, April 2025. [51] Samuel Marks, Johannes Treutlein, Trenton Bricken, Jack Lindsey, Jonathan Marcus, et al. Auditing language models for hidden objectives. arXiv preprint arXiv:2503.10965, March 2025.
+
+[52] Abhay Sheshadri, Aidan Ewart, Kai Fronsdal, Isha Gupta, Samuel R. Bowman, Sara Price, Samuel Marks, and Rowan Wang. AuditBench: Evaluating alignment auditing techniques on models with hidden behaviors. arXiv preprint arXiv:2602.22755, March 2026.
+
+[53] Johannes Treutlein, Samuel R. Bowman, Trenton Bricken, Alex Cloud, Misha Wagner, Rowan Wang, Evan Hubinger, Fabien Roger, and Samuel Marks. Pre-deployment auditing can catch an overt saboteur. Anthropic Alignment Science Blog, January 2026.
+
+[54] Edwin A. Farley and Christian R. Lansang. AI auditing: First steps towards the effective regulation of artificial intelligence systems. Harvard Journal of Law & Technology, Digest, February 2025.
+
+[55] Future of Privacy Forum and OneTrust. Conformity assessments under the EU AI Act: A practical guide, 2025. [56] Yoshua Bengio et al. International AI safety report 2026. Technical report, Commissioned by the International AI
+
+Safety Report Secretariat, February 2026.
+
+[57] Rishi Bommasani, Scott R. Singer, Ruth E. Appel, Sarah Cen, A. Feder Cooper, Elena Cryst, Lindsey A. Gailmard, Ian Klaus, Meredith M. Lee, Inioluwa Deborah Raji, Anka Reuel, Drew Spence, Alexander Wan, Angelina Wang, Daniel Zhang, Daniel E. Ho, Percy Liang, Dawn Song, Joseph E. Gonzalez, Jonathan Zittrain, Jennifer Tour Chayes, Mariano-Florentino Cuéllar, and Fei-Fei Li. The California report on frontier AI policy. Technical report, Joint California Policy Working Group on AI Frontier Models, June 2025.
+
+[58] Future of Life Institute. 2025 AI safety index, 2025. [59] Infocomm Media Development Authority. Model AI governance framework for generative AI, 2024. [60] AI Verify Foundation. AI Verify: Testing framework and toolkit, 2024. [61] Qingyu Yin, Chak Tou Leong, Wenxuan Huang, Wenjie Li, Linyi Yang, Xiting Wang, Jaehong Yoon, YunXing, XingYu, and Jinjin Gu. Refusal falls off a cliff: How safety alignment fails in reasoning? arXiv preprint arXiv:2510.06036, October 2025.
+
+[62] Nicholas Goldowsky-Dill, Bilal Chughtai, Stefan Heimersheim, and Marius Hobbhahn. Detecting strategic deception using linear probes. arXiv preprint arXiv:2502.03407, 2025.
+
+[63] Vikram Singh. AI governance must move from ‘point-in-time’ audits to ‘living’ compliance. LSE Business
+
+Review, February 2026.
+
+[64] Tomek Korbak, Joshua Clymer, Benjamin Hilton, Buck Shlegeris, and Geoffrey Irving. A sketch of an AI control safety case. arXiv preprint arXiv:2501.17315, January 2025.
+
+[65] Andy Zou, Long Phan, Sarah Chen, James Campbell, Phillip Guo, Richard Ren, Alexander Pan, Xuwang Yin, Mantas Mazeika, Ann-Kathrin Dombrowski, et al. Representation engineering: A top-down approach to AI transparency. arXiv preprint arXiv:2310.01405, 2023.
+
+[66] Tuomas Oikarinen and Tsui-Wei Weng. Linear explanations for individual neurons. In Advances in Neural
+
+Information Processing Systems (NeurIPS), 2024.
+
+[67] Jesse Vig and Yonatan Belinkov. Analyzing the structure of attention in a transformer language model.
+
+In Proceedings of the 2019 ACL Workshop BlackboxNLP: Analyzing and Interpreting Neural Networks for NLP, pages 63–76, 2019.
+
+[68] Kevin R. Wang, Alexandre Variengien, Arthur Conmy, Buck Shlegeris, and Jacob Steinhardt. Interpretability in the wild: a circuit for indirect object identification in GPT-2 small. arXiv preprint arXiv:2211.00593, 2022.
+
+[69] Christoph Schnabl, Daniel Hugenroth, Bill Marino, and Alastair R. Beresford. Attestable audits: Verifiable AI safety benchmarks using trusted execution environments. arXiv preprint arXiv:2506.23706, June 2025.
+
+[70] Heng Jin, Chaoyu Zhang, Hexuan Yu, Shanghao Shi, Ning Zhang, Y. Thomas Hou, and Wenjing Lou. Trusting what you cannot see: Auditable fine-tuning and inference for proprietary AI. arXiv preprint arXiv:2603.07466, March 2026.
+
+[71] Andrew Trask et al. Beyond privacy: Structured transparency through secure enclaves. Working paper, 2024. [72] Sakda Waiwitlikhit et al. Zero-knowledge proof protocols for ML model verification. Working paper, 2024. [73] European Commission. General-purpose AI code of practice (final). https://digital-strategy.ec.europa.
+
+eu/, July 2025.
+
+[74] National Institute of Standards and Technology. Artificial intelligence risk management framework (AI RMF 1.0).
+
+Technical Report AI 100-1, NIST, January 2023.
+
+[75] National Institute of Standards and Technology. Artificial intelligence risk management framework: Generative
+
+AI profile. Technical Report AI 600-1, NIST, July 2024.
+
+[76] Innovation, Science and Economic Development Canada. Voluntary code of conduct on the responsible development and management of advanced generative AI systems, 2023.
+
+[77] Department of Industry, Science and Resources (Australia). Voluntary AI safety standard, 2024. [78] Ministry of Economy, Trade and Industry (Japan). AI guidelines for business, version 1.0, 2024. [79] National Assembly of the Republic of Korea. Act on the development of artificial intelligence and establishment of a foundation for trust (AI Basic Act), December 2024.
+
+[80] Ministry of Electronics and Information Technology (India). AI governance guidelines, February 2026. [81] Cyberspace Administration of China. Interim measures for the management of generative AI services, August
+
+2023.
+
+[82] Saudi Data and Artificial Intelligence Authority (SDAIA). AI ethics principles, 2020. [83] UAE Office of Artificial Intelligence. UAE national artificial intelligence strategy 2031, 2017. [84] OECD. Recommendation of the council on artificial intelligence, 2019. [85] United Nations General Assembly. Resolution 78/265: Seizing the opportunities of safe, secure and trustworthy artificial intelligence systems for sustainable development, March 2024.
+
+[86] Anthropic. Responsible scaling policy, v2+, 2024. [87] OpenAI. Preparedness framework (updated), 2025. [88] Google DeepMind. Frontier safety framework (updated), 2025. [89] Anthropic. System card: Claude Opus 4 & Claude Sonnet 4, May 2025.
+
+A Supplementary Material: Full 21-Instrument Inventory Matrix
+
+This supplement extends the seven anchor cases in the main text (table 1) to the full 21-row inventory in table 4. The inventory has three purposes: it documents that the anchor pattern is not cherry-picked; it makes the 13-jurisdiction / 17-instrument / 21-row arithmetic reproducible; and it separates binding and soft-law national and international instruments from three comparator rows (2019 OECD baseline, UNGA non-binding resolution, and voluntary frontier-lab frameworks) plus the vetoed SB-1047.
+
+Table 4 Full 21-instrument inventory coded against the access taxonomy of [4]. Access records what access level the instrument’s accepted evidence assumes; Cell records whether independent verification is achievable under current access conditions (not legal sufficiency). Access key: B = behavioural, OtB = outside-the-box (documentation review), G = grey-box (weights-adjacent), W = white-box, S = state-embedded. Cell key: G routinely satisfiable, A partially satisfiable under structured access, R presumes access not currently deployed by independent verifiers.
+
+Instrument
+
+Jur.
+
+Access
+
+Cell
+
+National and international governance instruments
+
+EU AI Act (Art. 14, 16, 43) EU AI Act (Art. 55, GPAI systemic) GPAI Code of Practice (II.1) NIST AI RMF 1.0 NIST GenAI Profile (AI 600-1) California SB-53 (TFAIA) California SB-1047 (vetoed) Singapore MGF-GenAI + AI Verify Canada Voluntary Code Australia Vol. AI Safety Std Japan AI Guidelines v1.0 South Korea AI Basic Act India AI Governance Guidelines (Feb ’26) PRC Interim Measures‡ UK pro-innovation + AISI evals Council of Europe AI Convention Saudi AI Ethics Principles UAE AI 2031
+
+EU EU EU US US CA CA SG CA AU JP KR IN CN UK CoE SA AE
+
+OtB, G part. B + OtB B B B B + OtB W + OtB B B + OtB B B B + OtB B + OtB B + S B + G (vol.) B B —
+
+R A A A A R R† G/A A A A A A A A A A A
+
+Non-binding instruments, baseline, and voluntary-lab comparators§
+
+OECD Recommendation on AI UNGA 78/265 Frontier Safety Frameworks
+
+OECD B — UN B + internal lab
+
+A — A
+
+Sources (per row, in order): [1, 1, 73, 74, 75, 2, 13, 59, 76, 77, 78, 79, 80, 81, 9, 3, 82, 83, 84, 85, 86, 87, 88]. †SB-1047’s pre-launch audit and kill-switch requirements demanded methods not deployed; its veto and replacement by SB-53 dropped the requirements rather than solving the problem. ‡PRC is state-embedded rather than independent-auditor-based; cross-framework comparison is partial. §The three comparator rows (OECD baseline, UNGA non-binding resolution, Frontier Safety voluntary lab) plus the vetoed SB-1047 are excluded from the “seventeen new instruments” count: 21 rows total ? 4 excluded = 17 post-2019 national and international governance instruments; two of those (EU AI Act) share one jurisdiction, which is why 21 instruments span 13 jurisdictions.
+
+B Glossary of Key Terms
+
+This glossary is aimed at readers from adjacent communities (machine learning, mechanistic interpretability, policy research) who may not be fluent in all of the paper’s vocabulary.
+
+Fragile assurance (paper’s central concept; see definition 1). A safety claim is fragile when it cannot be reproducibly checked by an independent party under comparable conditions, or when the inferential gap between evidence produced and claim asserted is not supported by the evidence’s structure. Fragility is an epistemic property of the claim-evidence pair, not a judgement about whether the claim is true.
+
+Incentive gradient (section 3.2). The observed directional alignment of three independent resource-allocation pressures (speed-to-deployment, sovereign competitiveness, and pragmatic-proxy tractability) that together reward surface-level behavioural evidence over mechanistic verification. The term names a pattern, not a causal claim.
+
+Audit gap. The mismatch between the access level that an instrument’s accepted evidence implicitly assumes and the access level an independent verifier can actually supply under current conditions. Figure 1 is the visual summary; table 1 is the per-instrument coding.
+
+Access taxonomy (after [4]). Five levels from lightest to most invasive:
+
+Behavioural (B): query the model through its standard interface and observe outputs only.
+Outside-the-box (OtB): supplementary documentation (system cards, architecture descriptions, training-data summaries); no model access beyond behavioural.
+
+Grey-box (G): weights-adjacent access, typically under NDA or secure enclave; includes activations, intermediate representations, gradients, or internal logging.
+
+White-box (W): full weights, training data, and training process access.
+State-embedded (S): verification conducted by state entities with privileged access through statutory authority
+
+(PRC model).
+
+Legal sufficiency vs. verification feasibility (section 3). Legal sufficiency: whether a provider can formally satisfy the statute through the stipulated evidence (self-attestation, documentation). Verification feasibility: whether an independent party can, under current access conditions, actually check the underlying claim. The cell colour in table 1 encodes the latter.
+
+Structured access. Access arrangements that are richer than behavioural (typically grey-box) but bounded by contracts, NDAs, and secure compute environments rather than public release. [19, 21, 22].
+
+Linear probe. A linear classifier trained on a model’s internal activations (typically residual-stream vectors) to predict whether the activations carry a target concept. A common mechanistic-interpretability tool [62].
+
+Activation patching. A causal intervention where activations at a chosen site are replaced with activations from a different input; the downstream effect on model behaviour indicates the functional role of that site. Used to isolate circuits responsible for specific behaviours.
+
+Superposition and polysemanticity. Superposition is the phenomenon that transformer representations can encode more features than they have dimensions, enforcing some degree of overlap [7]. Polysemanticity is the consequence at the neuron level: a single neuron responds to multiple unrelated concepts. Both complicate the inference from “a probe detects X” to “the model computes X here.”
+
+Behavioural evaluation (“behavioural eval”). A safety test that observes model output under adversarial, structured, or naturalistic prompts. The dominant evidence class in AI governance, produced by organisations such as UK AISI, METR, Apollo Research, and FAR.AI.
+
+Pre-deployment access. Voluntary arrangements under which frontier AI developers grant external evaluators behavioural (and occasionally grey-box) access to candidate models before public release. The substrate our call to action extends with mechanistic-evidence classes.
+
+Before/after-training comparison. A mechanistic evidence pattern where internal features or circuits are compared between the base pretrained model and the safety-trained (e.g. post-RLHF) model, to show that a claimed safety-relevant internal structure emerged during safety training rather than pre-training.
+
+C Matrix Coding Methodology
+
+This appendix walks through how two anchor rows in table 4 were coded, making the inference from primary statutory text to access level and cell colour fully auditable. The same procedure was applied uniformly to the remaining rows.
+
+Procedure. For each instrument we extracted, from primary statutory text or official implementation materials:
+
+the explicit assurance requirement (what the instrument literally asks developers to document, test, or produce);
+the implicit technical assumption (what internal model property must hold for (a) to be satisfiable);
+the accepted evidence type (the kind of artefact the instrument recognises as meeting (a));
+the access level (section B) that the evidence in (c) implicitly assumes, on the taxonomy of [4].
+
+The cell colour is then determined by whether an independent verifier operating at the access level in (d) can reproduce the claim under current tooling. Green indicates routinely; amber indicates partially or under structured access; red indicates the access required is not currently deployed at scale by independent verifiers.
+
+Worked row: California SB-53 (coded R). (a) Explicit requirement: developers of frontier models must submit a transparency report describing catastrophic-risk assessment and maintain a 15-day critical-incident reporting window [2]. (b) Implicit technical assumption: developers can characterise catastrophic-risk properties of their models (absence of CBRN uplift, absence of loss-of-control precursors, bounded agentic capability) to a standard that makes the transparency report meaningful. (c) Accepted evidence: self-attested transparency reports plus incident disclosures; no pre-launch third-party audit, no kill-switch, no civil-penalty apparatus (all dropped from the predecessor SB-1047, [13, 14]). (d) Access level: B (behavioural evaluation performed by developer) + OtB (documentation review). Cell: R. The catastrophic-risk claims the statute requires (absence of hidden objectives, bounded loss-of-control potential) cannot be verified under current methods from behavioural + documentation access alone. The coding is red on verification feasibility, not on legal sufficiency; a developer can comply with SB-53 while the verification gap remains.
+
+Worked row: Singapore AI Verify (coded G/A). (a) Explicit requirement: deployers of AI systems run the AI Verify toolkit and complete a governance questionnaire, both grounded in Singapore’s Model AI Governance Framework [59, 60]. (b) Implicit technical assumption: the relevant safety properties (specified robustness, demographic bias within documented thresholds, narrow capability bounds, traceability) admit decomposable testing against pre-specified metrics. (c) Accepted evidence: AI Verify test-suite outputs and questionnaire responses, both reviewable by third parties and reproducible under behavioural access. (d) Access level: B. Cell: G/A. The decomposable claims AI Verify addresses (robustness against specified inputs, bias metrics, bounded behaviour) are routinely verifiable at this access level, hence G. Claims about latent properties the toolkit does not directly measure (hidden objectives, deception propensity, long-horizon goal stability) fall through; the A tracks that partial coverage. Singapore’s architecture is the strongest positive analog in the matrix precisely because it scopes its claims to what behavioural evidence can support.
+
+Coding reliability. Four of the 21 rows (EU Art. 55, SB-53, Singapore AI Verify, PRC Interim Measures) were checked against primary statutory text; the remainder relied on secondary sources and official summaries. Table 4 records the cell codings and the citations from which each row was coded.
+
+Sensitivity analysis. We test whether the aggregate finding (no instrument has Vi ? Ai uniformly across its claim set) survives plausible alternative codings on contested rows. The five most contestable Amber rows (South Korea, India, the Council of Europe Convention, the GPAI Code of Practice, and the UK pro-innovation regime) can be re-coded toward Green for their decomposable claim subsets without changing the result: the high-consequence absence claims still leave Vi < Ai. They can also be re-coded toward Red for hidden-objective claims, which only strengthens the finding. Even if all five Amber rows move Green on decomposable claims, seventeen of twenty-one rows still have Vi < Ai on at least one claim category. The four Red rows (EU Art. 14/16/43, SB-53, SB-1047, and the dagger comparator) are insensitive to coding judgement because the required access is not deployed by independent verifiers at scale. Coding sensitivity changes the count of Green-eligible decomposable claims; it does not remove the audit gap on the high-consequence tail.
+
+The per-cell rationale and citations are recorded in the supplementary CSV Independent replication. (table1_per_cell_coding.csv). A reviewer can replicate any row by applying the procedure (a)–(d) above, using the cited sources to recover Ai and the rule in section 3 to assign Vi. We expect disagreement on some borderline rows, but not on the aggregate finding.
+
+Table 5 Representative external evaluators operating under voluntary pre-deployment access agreements with frontier AI developers. Evidence class is the dominant form of artefact the organisation produces in its published reports; Typical access is the access level at which that evidence is generated; Mechanistic-extension gap is what the organisation currently does not routinely supply, relative to the pilot proposed in section 7. Organisations also produce other outputs; this table is not exhaustive.
+
+Evaluator
+
+Evidence class
+
+Typical access
+
+Mechanistic-extension gap
+
+UK AISI [9]
+
+METR [10]
+
+Capability evaluations, agentic-task performance, risk-domain red-teaming (30+ frontier models, 2024–2025) Long-horizon task benchmarks; autonomous-task completion measured as a function of time-horizon
+
+B with voluntary G on a subset
+
+B under NDA with developers
+
+Apollo Research [11]
+
+In-context scheming and deception evaluations; prompts that create instrumental-goal conflicts
+
+B with supplementary documentation
+
+FAR.AI [12]
+
+Adversarial attacks on safety pipelines; multi-layer safeguard penetration; red-teaming
+
+B + targeted structured access
+
+Reports describe observable behaviour of the model under test conditions; do not typically publish reproducible internal probes or circuit-level results tied to specific governance claims. Task-completion time series are behavioural; they do not bound latent representations. Extension target: probe-based evidence that the capability (or its absence) has a reproducible internal correlate. Reports show behavioural instances of scheming under test conditions; do not typically accompany those instances with internal-feature probes (e.g., [62]-style AUROC on held-out concealment data) reproducible by an independent verifier.
+
+Safeguard penetration rates are behavioural; extension target: reproducible evidence about which internal mechanism failed (circuit-level, feature-level) when a safeguard is bypassed, to tie the adversarial result back to Article 55 or SB-53 claims.
+
+D What Existing External Evaluators Currently Supply
+
+Table 5 summarises the voluntary-access ecosystem that section 7 builds on, alongside the mechanistic-extension gap our call to action is designed to close. The claim throughout the paper is not that these organisations are inadequate; it is that the evidence class they currently produce does not yet include the reproducible mechanistic artefacts (probes, activation-patching results, before/after-training comparisons) that the Red cells in table 1 would require.
+
+The point of table 5 is the column on the right. None of the gaps listed is a criticism of the listed organisation: each one is producing the evidence class the voluntary-access model currently supports. The mechanistic-extension proposal in section 7 asks whether, under similar access arrangements, the reports could additionally include narrow, reproducible, claim-tied mechanistic artefacts, and whether doing so is operationally tractable in a 2–3 year pilot.
+
+E Extended Alternative-View Replies
+
+The compressed replies in section 6 omit detail that some readers will want; the additional engagement is collected here.
+
+View 1 (sufficiency of behavioural evaluations), extended. [51] flag that even their interpretability-equipped teams operated under unusually favourable access (held-out concealment datasets, weights, activations); the methodology exists, but the access to run it does not under current statutory regimes. A safety case that rests exclusively on test-environment metrics for absence claims accepts an evidential gap it is not equipped to close. Better behavioural evaluations raise the Green ceiling but do not touch the Red cells in table 1.
+
+View 2 (mech interp too immature), extended. Acknowledging immaturity should push governance to moderate demands (the first two items in section 7) rather than maintain them while substituting weaker proxies. The [52] alignment-auditing benchmark and [53] pre-deployment saboteur demonstration show narrow, claim-specific mechanistic evidence is tractable today under cooperating-lab conditions; the open question concerns reproducibility under statutory access, not solving superposition at scale.
+
+View 3 (mechanistic fragile assurance), extended. The Broader Impact section names this risk explicitly. Mechanistic extension is a hypothesis to test, not a guarantee; the honest framing we argue for governance applies equally to the evidence class we propose. Pilots framed as we propose should include adversarial evaluation design and explicit uncertainty reporting so that “the probe reproduced” does not become indistinguishable from “the property is verified.”
+
+View 4 (access not overreach), extended. [51]’s mechanistic-auditing setup had unusually favourable access and the authors still flag methodological limits; [7]’s superposition does not disappear under white-box conditions. Continuous behavioural monitoring still cannot bound latent properties. The access-design, evidence-class, and cadence axes are complementary rather than substitutes.
+
+View 5 (control protocols), extended. Where statutes are claim-relative on absence properties, control evidence supplements but cannot substitute. The control programme and the mechanistic-extension programme should be read as joint, not rival, lines of work.
+
+F Extended Limitations
+
+Three additional bounded scopes beyond the four flagged in section 8.
+
+Provider vs. deployer and open-weight cases. The matrix tracks provider obligations, which differ from deployer obligations under most instruments. It also implicitly assumes a proprietary-model setting where the provider controls access; for open-weight models (e.g., Llama-family releases) the taxonomy breaks down and a separate analysis is needed.
+
+The gap may partly reflect pragmatic governance design. Many instruments coded Red or Amber deliberately require process accountability (documented risk management, traceable testing, incident reporting) rather than outcome-level verification. Regulators in other domains routinely rely on process-accountable regimes without demanding absolute verification, precisely because absolute verification is unattainable. On this reading, the audit gap is partly by design. Our position is narrower than a wholesale governance critique: on the high-consequence tail, the pragmatic process-accountable design has outrun what behavioural evidence epistemically supports, and the statutory text claims more than the process accountability produces. Section 7 is calibrated accordingly: distinguish decomposable claims (process accountability adequate) from absence claims (it is not), without dismantling process-accountable regimes wholesale.
+
+Coverage of agentic settings is illustrative. Section 5 treats agentic deployment as an illustration, not a separate framework. A full agentic-specific analysis would require a parallel matrix coded against agentic-specific instruments and deployment surfaces, which we do not attempt.
+
+Agentic illustration: the Claude Opus 4 blackmail scenario. The Claude Opus 4 system card [89] reports a simulated insider-threat setting in which a model with email access discovers both an executive’s affair and its own impending replacement, then attempts blackmail. The example matters because three trends move together: models increasingly distinguish evaluation from deployment, tool-use surfaces magnify the consequences of latent misalignment, and multi-agent settings make incident attribution harder than single-model debugging. The scenario is therefore not just a vivid anecdote; it illustrates why agentic deployment creates a different verification problem from static inference, and why Section 5 remains illustrative rather than exhaustive.
