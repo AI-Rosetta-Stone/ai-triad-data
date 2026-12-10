@@ -1,0 +1,353 @@
+Access to everything. Now up to 60% off. Upgrade now
+
+The Frontier: Reasoning Models, Scaling Laws & What’s Actually Coming Next
+
+11 min read Mar 31, 2026
+
+Siddant Vardey
+
+Follow
+
+Listen
+
+Share
+
+More
+
+How to Learn AI in 2026 — Blog 11 of 12
+
+I want to start with something that genuinely surprised me when I dug into the research.
+
+For most of the last decade, the answer to “how do we make AI smarter?” was the same every time: make the model bigger, train it on more data, throw more compute at it. The relationship was consistent — more scale, better performance, predictably. Researchers called this relationship the scaling laws, and for years, it held.
+
+Then something started to change.
+
+Not overnight, and not in a dramatic way. But through
+
+2024 and into 2025, you started hearing a different conversation at conferences and in papers. The returns from naive scaling — bigger model, same recipe — were diminishing. The field was hitting what people started calling, somewhat melodramatically, the scaling wall.
+
+The response from the research community wasn’t panic. It was something more interesting: a shift in what we were scaling.
+
+Instead of asking “what if we train for longer?”
+
+researchers started asking “what if we let the model think for longer when generating an answer?”
+
+That question spawned the most important architectural shift since the transformer. And it’s the thing I want to walk you through in this blog — along with the honest picture of where AI is actually going, based on what the papers say rather than what the press releases promise.
+
+Scaling laws: the rules that governed a decade of AI progress
+
+To understand where we are, you need to understand the rules we used to follow.
+
+In 2020, OpenAI published a landmark paper establishing neural scaling laws: predictable, power-law relationships between a model’s performance and three variables — the number of parameters, the amount of training data, and the amount of compute used.
+
+The finding: if you double the compute budget, you can predict roughly how much better the model gets.
+
+Performance scales smoothly, predictably, across many orders of magnitude. There were no surprise phase transitions. Just a clean, consistent curve.
+
+This was enormously consequential. It meant you could plan AI development the way you’d plan any engineering project: want a better model? Calculate how much compute you need, train accordingly.
+
+Open in app
+
+But there was a subtler finding that the original paper missed.
+
+Chinchilla: the correction that changed everything
+
+In 2022, a team at DeepMind led by Jordan Hoffmann published a follow-up that upended how the field thought about training.
+
+The original scaling laws had focused on model size.
+
+Bigger models are better — that was the assumption.
+
+But the DeepMind team asked a different question:
+
+given a fixed compute budget, what’s the optimal balance between model size and training data?
+
+Their answer shocked the community: previous large models had been massively undertrained.
+
+GPT-3 had 175 billion parameters. According to the
+
+Chinchilla research, a compute-optimal model of that size should have been trained on approximately 3.5
+
+trillion tokens. GPT-3 was trained on roughly 300 billion
+
+— less than a tenth of what the compute budget could have supported.
+
+The implication: instead of training a 175B model on
+
+300B tokens, you’d get better performance training a
+
+20B model on 3.5T tokens — at the same compute cost.
+
+The paper introduced what researchers now call the “20 token-to-parameter ratio”: for every parameter in your model, you should ideally train on 20 tokens of data. A
+
+Chinchilla-optimal model of 70 billion parameters needs 1.4 trillion training tokens.
+
+This became the new bible for model training. Meta’s
+
+LLaMA models were explicitly designed following
+
+Chinchilla principles. So were many others. The insight:
+
+it’s not just scale — it’s the right scale of each ingredient.
+
+“Chinchilla-optimal” is now a term used constantly in
+
+AI research and engineering, referenced the way engineers reference design patterns.
+
+The wall: when scaling stopped being enough
+
+By 2024, researchers were noticing something uncomfortable.
+
+The Chinchilla-optimal approach had been adopted.
+
+Models were being trained on more data per parameter.
+
+Quality was improving. But the improvement curve was flattening in ways that mattered.
+
+High-quality training data was getting harder to find and synthesize. The internet had been scraped. Books had been ingested. Code had been processed. Getting meaningfully more high-quality tokens was genuinely difficult.
+
+More significantly, throwing more compute at pre-training was producing diminishing returns. You could double the compute, get a performance improvement — but not the same improvement you’d gotten from the last doubling. The curve was curving.
+
+At NeurIPS 2025, researchers discussed this explicitly.
+
+“AGI is a pipe dream until we solve one big problem,” ran one headline capturing the conference mood. The problem: naive scaling wasn’t getting us there.
+
+The field needed a new dimension to scale along.
+
+It found one.
+
+Test-time compute: the new dimension of scale
+
+The breakthrough insight: performance improvement doesn’t only come from training. It also comes from inference.
+
+Let the model think longer when generating an answer.
+
+Give it more tokens, more reasoning steps, more time to check its own work before committing to an output.
+
+The performance gains are real, significant, and follow their own power law.
+
+This is called test-time compute scaling (or inference-time scaling), and it is — not an exaggeration — the most important architectural shift in AI since the transformer.
+
+The intuition comes from how humans work. When someone asks you a simple question, you answer immediately. When someone asks you a hard question, you pause, work through it step by step, check your reasoning, maybe reconsider. You don’t allocate the same thinking time to every problem.
+
+Previous LLMs didn’t do this. They generated answers at a fixed speed, allocating the same compute to “what’s
+
+2+2” and “prove this theorem.”
+
+Reasoning models change that. They generate extended internal reasoning traces — sometimes thousands of tokens of working-through-the-problem before committing to a final answer. The model thinks out loud before it speaks.
+
+The results are striking. On AIME 2025 (a brutal math competition benchmark):
+
+Claude 3.5 Sonnet (no test-time scaling): 12.9% accuracy o3-mini (reasoning model): 96.1% accuracy
+
+The model architecture isn’t radically different. What changed: the reasoning model was allowed to use orders of magnitude more tokens working through the problem before answering.
+
+A smaller model allowed to think for 10 seconds can effectively outperform a model 14x its size that answers immediately. That’s not a marginal improvement — it’s a paradigm shift.
+
+OpenAI’s o-series and DeepSeek-R1: the models that proved it
+
+Two releases made test-time compute concrete for the research community.
+
+OpenAI o1 (September 2024) and o3 (December 2024)
+
+OpenAI’s o-series models were the first widely deployed demonstration that test-time compute scaling works at the frontier. o1 showed that a model could dramatically outperform its non-reasoning counterparts on math, science, and coding by generating extensive chain-of-thought reasoning before answering.
+
+o3 went further. On ARC-AGI-2 — the benchmark specifically designed to test genuine generalization that cannot be gamed by memorization — o3 at high compute settings scored 75.7%. The previous state of the art was under 20%. By spending more compute at inference time (in the high setting, o3 averages 57 million tokens per question — about 14 minutes of runtime), it achieved results that looked impossible to the research community just months earlier.
+
+DeepSeek-R1 (January 2025)
+
+Then came the plot twist.
+
+DeepSeek, a Chinese research lab backed by a quantitative trading firm, released R1 — an open-weights reasoning model that matched o1’s performance on most benchmarks. It was trained using reinforcement learning without supervised chain-of-thought data. The model learned to reason through trial and error, developing reasoning capabilities that previous training approaches hadn’t produced.
+
+And it was MIT-licensed. Free. Downloadable.
+
+DeepSeek-R1 proved two things simultaneously: that test-time compute scaling works with open-source models, and that the capability wasn’t proprietary to
+
+OpenAI. The research approach was reproducible. The performance was real. The model ran at 70% lower cost than o1.
+
+DeepSeek-R1 improved AIME benchmark accuracy from 15.6% to 71% through extended chain-of-thought reasoning — a model teaching itself to reason through reinforcement learning, with no human-provided reasoning examples.
+
+What this means in practice: System 1 vs System 2 AI
+
+Psychologist Daniel Kahneman’s book Thinking, Fast and
+
+Slow describes two modes of human cognition:
+
+System 1: fast, automatic, intuitive. You don’t think about how to read these words — it just happens.
+
+System 2: slow, deliberate, effortful. Solving a math problem, planning a complex project, catching an error in your own reasoning.
+
+Traditional LLMs were pure System 1. Fast, fluent, but not careful.
+
+Reasoning models introduce System 2 to AI. They’re slower, they use more compute, they cost more per query — but they think before they speak, and the difference in output quality for hard problems is dramatic.
+
+In 2026, the practical question isn’t “reasoning model or not?” It’s knowing when to use which:
+
+System 1 (standard API): Creative writing, summarization, simple questions, tasks where speed matters more than depth. Use GPT-5, Claude Sonnet 4.6,
+
+Gemini Flash. Fast, cheap, good enough.
+
+System 2 (reasoning model): Complex math, multi-step logic, debugging intricate code, analyzing legal documents, planning complex projects. Use o3,
+
+DeepSeek-R1, Gemini Deep Think. Slower, more expensive, dramatically more accurate on hard problems.
+
+The architecture discussions of 2026 are increasingly about inference budget — how much compute do we allocate per query, and how do we route different queries to the right model tier?
+
+Analysts project that by 2030, inference compute will represent 75% of total AI compute — a complete inversion from the training-dominated paradigm of the early 2020s.
+
+The sparse architecture revolution: DeepSeek V3 and efficiency
+
+Alongside test-time compute, a second architectural innovation is reshaping what’s possible: sparse models.
+
+Traditional LLMs use dense architectures — every part of the model activates for every input. You ask about cooking, and the parameters that learned about astrophysics still activate, still consume compute, still generate heat.
+
+Mixture-of-Experts (MoE) architectures use sparse activation — only the subset of model parameters
+
+(“experts”) most relevant to the current input actually runs. The model routes each token to the right experts and skips the rest.
+
+DeepSeek V3.2 is 671 billion parameters total, but activates only a fraction per token during inference. It achieves frontier performance at dramatically lower compute cost than a dense model of equivalent capability.
+
+The results speak for themselves: DeepSeek V3.2
+
+matches GPT-5 on several key benchmarks, runs at roughly 70% lower cost, and is MIT-licensed. A 671B parameter model that’s cheaper to run than models a tenth its size, because it’s sparse.
+
+This is the efficiency insight that’s reshaping how frontier models are built. Qwen3, Mixtral, and increasingly every serious open-source lab is building
+
+MoE architectures.
+
+What I’m watching in 2026 and 2027
+
+I want to be honest: predicting AI development is genuinely hard. Things happen faster than expected and slower than hype suggests, simultaneously, in different dimensions.
+
+That said, here’s what I’m paying attention to based on where the research is heading:
+
+Test-time compute will get longer. We’re currently letting models think for seconds to minutes on hard problems. Noam Brown at OpenAI said in late 2024 that he expects models to run for hours, days, or weeks on genuinely hard problems in the near future. Scientific research, drug discovery, complex mathematical proofs
+
+— problems where correctness matters more than speed. This is not a product feature. It’s a scientific tool.
+
+The inference vs training ratio will keep inverting.
+
+OpenAI’s 2024 inference spend reached $2.3 billion —
+
+15 times the training cost for GPT-4. As reasoning models become standard, inference costs will dwarf training costs across the industry. The economic and infrastructure implications are enormous.
+
+Open-source capability will continue closing the gap.
+
+The distance between the best proprietary model and the best open-source model has shrunk dramatically in three years. By March 2026, models like InternVL3.5–
+
+78B are within 5–10 percentage points of proprietary models on multimodal benchmarks. The trend is consistent. I expect the gap to continue narrowing, with enormous implications for who can build what.
+
+Agentic AI will get genuinely reliable. Current AI agents are impressive but brittle — they fail at edge cases, lose context over long tasks, make irreversible mistakes without appropriate caution. The research on agent reliability, error recovery, and appropriate uncertainty is accelerating. In two years, I expect the agents we build to be meaningfully more trustworthy for longer-horizon autonomous tasks.
+
+The data quality problem will get worse before it gets better. We’re running out of high-quality human-generated text. Synthetic data generation — using AI to generate training data for AI — is already widespread, but maintaining quality and diversity is genuinely hard.
+
+This is an active research area and one I consider underrated.
+
+What I don’t know: when or whether current architectures can reach general artificial intelligence.
+
+The debate is real and unresolved. Smart researchers hold very different views. I don’t think anyone — including the people building the most capable systems
+
+— can tell you with confidence how far the current paradigm goes before it requires something fundamentally new.
+
+How to actually follow along: reading research papers without a PhD
+
+This blog series has cited papers throughout. Now let me tell you how to actually engage with them.
+
+The 3-pass method:
+
+Pass 1 (5 minutes): Read the title, abstract, introduction, and conclusion. Understand what the paper claims to do and whether it worked. Don’t read the methods section yet.
+
+Pass 2 (20–30 minutes): Read the results section, skim the figures and tables. Understand the evidence for the claims. What was compared to what? By how much?
+
+Under what conditions?
+
+Pass 3 (1–2 hours): Read the methods section.
+
+Understand how they actually did it. This is where you either replicate their reasoning or find the caveats they buried.
+
+You don’t need Pass 3 for most papers. Pass 1 gives you enough to have an informed opinion. Pass 2 lets you interrogate the evidence. Pass 3 is for when you actually need to build something based on the work.
+
+Where to find papers:
+
+arXiv cs.AI, cs.LG, cs.CL — where virtually all AI research appears, usually as a preprint before peer review. The field moves faster than journals; most significant work appears here first.
+
+Papers With Code — paperswithcode.com — papers paired with their code implementations and benchmark rankings. Invaluable for understanding what works in practice.
+
+Semantic Scholar, Connected Papers — for finding papers related to a topic you’re investigating.
+
+What to read regularly:
+
+Sebastian Raschka’s newsletter
+
+(magazine.sebastianraschka.com) — clear, technical, honest about what actually matters. One of the best signals in the field.
+
+The Batch (deeplearning.ai/the-batch) — Andrew Ng’s weekly AI newsletter, excellent synthesis of what’s happening.
+
+Import AI (Jack Clark) — one of the deepest thinkers in
+
+AI safety and capability research, weekly newsletter.
+
+Ahead of AI (also Raschka) — deep dives on specific technical topics.
+
+The one thing to remember from this blog
+
+The age of “just scale it bigger” is over. The new paradigm is dual: train smarter (sparse MoE architectures, Chinchilla-optimal data efficiency), then reason smarter (test-time compute, reasoning models that think before they speak). DeepSeek-R1 proved this works open-source. o3 proved it works at the frontier.
+
+The research direction is clear. The implications — for what AI can do, what it costs to run, and who can access frontier capability — are still unfolding. Stay with the papers. The answers are in there.
+
+Final blog: Blog 12 — Your AI Journey from Here: Research
+
+Papers, Communities & How to Never Stop Learning. The field doesn’t have a finish line. But it does have a community. Here’s how to plug in.
+
+References
+
+Kaplan, J. et al. (2020). Scaling Laws for Neural
+
+Language Models. arXiv:2001.08361
+
+Hoffmann, J. et al. (2022). Training Compute-
+
+Optimal Large Language Models (Chinchilla).
+
+arXiv:2203.15556
+
+DeepSeek-AI (2025). DeepSeek-R1: Incentivizing
+
+Reasoning Capability in LLMs via Reinforcement
+
+Learning. arXiv:2501.12948
+
+OpenAI (2024). OpenAI o1 System Card. openai.com
+
+Snell, C. et al. (2024). Scaling LLM Test-Time
+
+Compute Optimally Can be More Effective than
+
+Scaling Model Parameters. arXiv:2408.03314
+
+Raschka, S. (2025). The State of LLMs 2025.
+
+magazine.sebastianraschka.com
+
+Epoch AI. Scaling Laws Database. epochai.org
+
+Found this useful? Follow for Blog 12 — the final one. And tell me: what’s the AI development from the last year that surprised you most?
+
+Artificial Intelligence
+
+Machine Learning
+
+Data Science
+
+Technology
+
+Future Of Work
+
+Follow
+
+Written by Siddant Vardey
+
+4 followers 2 following
+
+Self-taught. Perpetually curious. Easily obsessed with hard problems. I write about what I'm learning — clearly, honestly, and without the jargon.

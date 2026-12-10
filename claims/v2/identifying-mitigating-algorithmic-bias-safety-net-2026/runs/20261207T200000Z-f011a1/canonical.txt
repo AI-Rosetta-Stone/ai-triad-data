@@ -1,0 +1,1280 @@
+npj | digital medicine
+
+Published in partnership with Seoul National University Bundang Hospital
+
+Identifying and mitigating algorithmic bias in the safety net Check for updates
+
+1234567890():,;
+
+1234567890():,;
+
+Shaina Mackin1
+
+, Vincent J. Major2, Rumi Chunara3 & Remle Newton-Dame1
+
+Algorithmic bias occurs when predictive model performance varies meaningfully across sociodemographic classes, exacerbating systemic healthcare disparities. NYC Health + Hospitals, an urban safety net system, assessed bias in two binary classification models in our electronic medical record: one predicting acute visits for asthma and one predicting unplanned readmissions. We evaluated differences in subgroup performance across race/ethnicity, sex, language, and insurance using equal opportunity difference (EOD), a metric comparing false negative rates. The most biased classes (race/ethnicity for asthma, insurance for readmission) were targeted for mitigation using threshold adjustment, which adjusts subgroup thresholds to minimize EOD, and reject option classification, which re-classifies scores near the threshold by subgroup. Successful mitigation was defined as 1) absolute subgroup EODs <5 percentage points, 2) accuracy reduction <10%, and 3) alert rate change <20%. Threshold adjustment met these criteria; reject option classification did not. We introduce a Supplementary Playbook outlining our approach for low-resource bias mitigation.
+
+We are on the precipice of an AI and machine learning revolution in healthcare. Algorithms are increasingly augmenting human judgement in diagnostic tasks like cancer identification and prediction of inpatient sepsis while assuming responsibility for repetitive tasks like allocating appointments, staffing, and hospital beds1–4. If all patients are to reap the benefits of these technologies equally, healthcare systems must safeguard equity during their adoption. The digital divide threatens to reach beyond differential access to health technology (i.e., access to electronic medical records, patient portals, telehealth visits) to differential benefit of health technology for some communities over others5. One way to address digital disparities is by measuring and mitigating algorithmic bias, which arises when predictive model performance varies meaningfully across sociodemographic classes like race or sex6. Bias has been identified in algorithms predicting or measuring opioid misuse7, healthcare cost and utilization8, hypoxemia9, and skin cancer10, among others11. Biased healthcare predictions can preferentially allocate scarce resources according to class membership rather than clinical need12, exacerbating systemic inequities for historically underserved patients11,13–16. Across the field of machine learning, bias mitigation methods are emerging to meet this challenge. These methods focus on improving fairness within the data on which algorithms are trained (pre-processing); adjusting algorithmic training to prioritize fairness (in-processing); and improving the fairness of algorithmic predictions after deployment (post-processing)4. A growing body of healthcare literature reports pre-processing strategies like reweighting, resampling, label adjustment, and use of synthetic or cross-institutional data; and inprocessing methods such as regularization, fairness constraints, and adversarial debiasing10. Fewer studies, however, have examined realworld efficacy of established post-processing approaches like reject option classification (ROC), threshold adjustment, and calibration in healthcare applications. While less widespread, post-processing mitigation methods may be more scalable and less resource-intensive than in- or pre-processing methods as they do not require access to training data or highly skilled developers to deploy16–19. Methods and standards for bias identification and mitigation are often written for model developers. Healthcare systems, however, are increasingly consumers of predictive models as they are incorporated into electronic medical records (EMRs), personal health devices, and third-party clinical decision support tools. Healthcare systems may see biased local performance even if overall performance is unbiased. An algorithm which performs well on a nationally representative sample may offer biased predictions when run locally on patient populations with different demographic, clinical, and social characteristics. Many healthcare systems lack the expertise and resources to evaluate and adjust these algorithms for bias at the health system level. Within the United States, these technological and staffing barriers are highest at the safety net healthcare systems that predominantly serve historically marginalized communities that are often under-represented in commercial model development and training. Safety net systems have less funding and resources than high-income systems20. Without concrete,
+
+Office of Population Health, New York City Health + Hospitals, New York, NY, USA. 2Department of Population Health, NYU Grossman School of Medicine, New e-mail: mackins@nychhc.org York, NY, USA. 3Center for Health Data Science, New York University, New York, NY, USA.
+
+easy to implement pathways to identify and mitigate bias, safety net patients will continue to fall behind the innovation curve5,21. As the largest municipal safety net system in the U.S., New York City Health + Hospitals (H + H) provides an ideal laboratory to test scalable, low-resource approaches to bias identification and mitigation. H + H serves more than 1 million New Yorkers, 90% of whom are patients of color and 70% of whom are covered by Medicaid or lack insurance. Because we serve historically marginalized communities, we are particularly vulnerable to algorithmic bias. In this study, we partnered with local experts to test scalable post-processing approaches to algorithmic bias mitigation that can be implemented across safety nets and other low-resource systems. Specifically, we aimed to 1) identify bias across live clinical algorithms in the H + H electronic medical record; 2) test threshold adjustment and reject option classification, two post-processing mitigation approaches, using opensource tools and custom code made publicly available; and 3) synthesize the most successful, resource-efficient methods and tools into a Supplementary Playbook for other systems to understand and use. While not a panacea for all strains of bias across all algorithms and systems, we offer one strategy as a starting point to fill the accessible mitigation gap in the market. We hope that this evaluation will make practical bias mitigation more achievable for any healthcare system looking to improve digital health equity.
+
+Results Asthma model population overview Characteristics of patients in the asthma model dataset (n = 53,099) are summarized in Table 1 (Characteristics of Eligible Patients). Most asthma model patients identified as Hispanic/Latinx (43.3%) or Black or African American (37.3%). Most patients were female (70.2%), aged >45 years (54%), and preferred English (76.5%) or Spanish (19.8%) as a primary language. Most patients were insured by Medicaid (48.0%) or Medicare (20.3%). Patients had an average of 3.4 chronic diseases documented. At H + H, patients had 1.2 emergency department (ED) visits, 0.3 inpatient visits, 1.5 primary care visits, and 5.4 specialty visits on average during the measurement year. The outcome predicted by the asthma model was 1+ asthma ED or inpatient visits in the year following prediction. In our study, 6.5% of the asthma sample had this outcome (n = 3,476 “cases”). Case population distribution differed significantly from the general model population across race/ethnicity, sex, age, language, and insurance. Asthma prevalence was highest among Black or African American (8.2%) and Hispanic/Latinx patients (6.3%), male patients (7.0%), English speaking patients (6.8%), and patients with Medicaid (7.2%) or Self-Pay (6.4%). On average, cases had significantly more comorbidities ( + 0.3) and ED
+
+Table 1 | Characteristics of eligible patients Asthma patients
+
+Sociodemographics
+
+Race/ethnicityb
+
+Ageb
+
+Sexb
+
+Languageb
+
+Insuranceb
+
+Comorbidities Utilizationa a
+
+Elixhauser (mean)
+
+Readmission patients
+
+Total (%) n = 53099
+
+Cases (%) n = 3476
+
+Prevalence (6.5%)
+
+Total (%) n = 139132
+
+Cases (%) n = 15342
+
+Prevalence (11.0%)
+
+Asian/NHPI/ Native American/ Alaskan
+
+2489 (4.7)
+
+100 (2.9)
+
+4.0%
+
+8884 (6.4)
+
+847 (5.5)
+
+9.5%
+
+Black or African American
+
+19826 (37.3)
+
+1625 (46.7)
+
+8.2%
+
+48734 (35.0)
+
+6124 (39.9)
+
+12.6%
+
+Hispanic/Latinx
+
+22983 (43.3)
+
+1443 (41.5)
+
+6.3%
+
+52976 (38.1)
+
+5369 (35.0)
+
+10.1%
+
+Other
+
+4478 (8.4)
+
+221 (6.4)
+
+4.9%
+
+11798 (8.5)
+
+1098 (7.2)
+
+9.3%
+
+Unknown
+
+921 (1.7)
+
+23 (0.7)
+
+2.5%
+
+1945 (1.4)
+
+142 (0.9)
+
+7.3%
+
+White
+
+2402 (4.5)
+
+64 (1.8)
+
+2.7%
+
+14795 (10.6)
+
+1762 (11.5)
+
+11.9%
+
+<25
+
+7256 (13.7)
+
+396 (11.4)
+
+5.5%
+
+16509 (11.9)
+
+968 (6.3)
+
+5.9%
+
+25–45
+
+17158 (32.3)
+
+1166 (33.5)
+
+6.8%
+
+42189 (30.3)
+
+3610 (23.5)
+
+8.6%
+
+>45
+
+28685 (54.0)
+
+1914 (55.1)
+
+6.7%
+
+80434 (57.8)
+
+10764(70.2)
+
+13.4%
+
+Female
+
+37252 (70.2)
+
+2363 (68.0)
+
+6.3%
+
+72572 (52.2)
+
+6877 (44.8)
+
+9.5%
+
+Male
+
+15847 (29.8)
+
+1113 (32.0)
+
+7.0%
+
+66560 (47.8)
+
+8465 (55.2)
+
+12.7%
+
+English
+
+40638 (76.5)
+
+2772 (79.7)
+
+6.8%
+
+95432 (68.6)
+
+11257(73.4)
+
+11.8%
+
+Other
+
+1937 (3.6)
+
+102 (2.9)
+
+5.3%
+
+12164 (8.7)
+
+1174 (7.7)
+
+9.7%
+
+Spanish
+
+10524 (19.8)
+
+602 (17.3)
+
+5.7%
+
+31536 (22.7)
+
+2911 (19.0)
+
+9.2%
+
+Commercial
+
+9405 (17.7)
+
+570 (16.4)
+
+6.1%
+
+16547 (11.9)
+
+1132 (7.4)
+
+6.8%
+
+Medicaid
+
+25511 (48.0)
+
+1842 (53.0)
+
+7.2%
+
+77196 (55.5)
+
+8201 (53.5)
+
+10.6%
+
+Medicare
+
+10785 (20.3)
+
+663 (19.1)
+
+6.1%
+
+39716 (28.5)
+
+5575 (36.3)
+
+14.0%
+
+Other
+
+1430 (2.7)
+
+20 (0.6)
+
+1.4%
+
+2192 (1.6)
+
+232 (1.5)
+
+10.6%
+
+Self-Pay
+
+5968 (11.2)
+
+381 (11.0)
+
+6.4%
+
+3481 (2.5)
+
+202 (1.3)
+
+5.8% b
+
+3.35
+
+3.62
+
+4.19
+
+6.58
+
+ED visits (mean)b
+
+1.22
+
+3.31
+
+1.40
+
+2.81
+
+Inpatient visits (mean)b
+
+0.26
+
+0.35
+
+0.81
+
+1.71
+
+Primary care visits (mean)b
+
+1.48
+
+1.42
+
+0.65
+
+0.73
+
+5.40
+
+5.39
+
+3.69
+
+4.44
+
+Specialty visits (mean) c
+
+Characteristics of patients in the asthma and readmission model datasets, including sociodemographics and mean comorbidity and utilization data across total patients and cases, as well as outcome prevalence (acute asthma visit or unplanned 30-day readmission) by sociodemographic subgroups. a Comorbidities and utilization variables were extracted post-analysis; 249 (0.47%) asthma patients and 49 (0.04%) readmit patients were missing matches. b Significant at p-value 0.05 for both models. c Significant at p-value 0.05 for readmit but not asthma.
+
+Table 2 | Overall performance metrics Asthma model Baseline
+
+Readmission model Threshold adjustment (Custom)
+
+Threshold adjustment (Aequitas)
+
+Reject option classification
+
+Baseline
+
+Threshold adjustment (Custom)
+
+Threshold adjustment (Aequitas)
+
+Reject option lassification
+
+AUROC
+
+0.756
+
+Accuracy
+
+0.867
+
+0.861
+
+0.851
+
+0.896
+
+0.750
+
+0.754
+
+0.746
+
+0.803
+
+Balanced accuracy
+
+0.665
+
+0.657
+
+0.662
+
+0.632
+
+0.650
+
+0.644
+
+0.646
+
+0.626
+
+FNR
+
+0.567
+
+0.579
+
+0.556
+
+0.672
+
+0.478
+
+0.496
+
+0.481
+
+0.601
+
+TPR
+
+0.433
+
+0.421
+
+0.444
+
+0.328
+
+0.522
+
+0.504
+
+0.520
+
+0.398
+
+FPR
+
+0.103
+
+0.108
+
+0.121
+
+0.064
+
+0.222
+
+0.215
+
+0.226
+
+0.147
+
+TNR
+
+0.897
+
+0.892
+
+0.879
+
+0.936
+
+0.778
+
+0.785
+
+0.774
+
+0.853
+
+Alert rate
+
+0.124
+
+0.128
+
+0.142
+
+0.081
+
+0.255
+
+0.247
+
+0.258
+
+0.174
+
+PPV Label flips (n)
+
+0.719
+
+0.228
+
+0.215
+
+0.205
+
+0.263
+
+0.226
+
+0.225
+
+0.221
+
+0.252
+
+Total
+
+NA
+
+NA
+
+16042
+
+High to Low
+
+NA
+
+NA
+
+13608
+
+Low to High
+
+NA
+
+NA
+
+Performance metrics for asthma and readmission models at baseline and after each bias mitigation method.
+
+visits (+ 2.1). Primary and specialty care utilization differences were minimal. Asthma model baseline performance We measured baseline model performance using AUROC, accuracy, false negative rate (FNR), and alert rate. Full definitions of these terms are provided in Methods, but in brief they measure model discrimination, percent of all predictions that were correct, percent of true positives that were not predicted correctly, and percent predicted positive. Our primary fairness metric was Equal Opportunity Difference (EOD, measuring FNR difference between subgroups and the class referent). An absolute EOD > 5 percentage points (pp) was flagged as biased. Performance at baseline is presented in Table 2 (Overall Performance Metrics), and baseline bias is presented in Table 3 (Measures of Disparity using Absolute Equal Opportunity Difference) and Table 4 (Subgroup Performance and Fairness Metrics). At baseline, the asthma model had an AUROC of 0.756, suggesting fair global performance (Table 2). At the 0.15 high risk threshold, asthma had 0.867 accuracy, 0.124 alert rate, and 0.567 FNR. For the baseline asthma model, bias was observed in at least one subgroup of every class except sex (Table 3). Race/ethnicity had the highest within-class burden of bias. At the 0.15 risk threshold, FNR within race/ethnicity ranged from 0.51 (Black or African American) to 0.828 (White). All race/ethnicity subgroups surpassed the absolute EOD >5pp bias threshold. As compared to other classes, race/ethnicity had the worst absolute maximum EOD, crude average EOD, and weighted average EOD. As shown in Table 4, AUROC within race/ethnicity ranged from 0.708 (Asian/ NHPI/Native American/Alaskan) to 0.788 (Unknown). Race/ethnicity was selected for mitigation. Asthma model mitigation We mitigated bias using three bias mitigation approaches: custom code threshold adjustment (“custom”), Aequitas-based threshold adjustment (“Aequitas”), and ROC. The results of these mitigation strategies are compared to baseline performance and bias in Tables 2–4. The new asthma high risk thresholds produced by each mitigation approach are presented in Table 4. While selecting thresholds to minimize EOD, both custom and Aequitas thresholding slightly increased the asthma risk threshold for the highest-performing group (Black or African American) while halving the thresholds for low-performing subgroups. Under the constraints outlined in Methods, the optimal ROC classification threshold for asthma was 0.145 with a region width of 0.695. This increased the high risk threshold for high-performing subgroups (Black or African American and Hispanic/Latinx) from 0.15 to 0.22. For all other groups, ROC decreased the high risk threshold to 0.9. Custom and Aequitas threshold adjustment both decreased asthma model accuracy slightly, from 0.867 to 0.861 and 0.851, respectively (Table 2). ROC increased accuracy to 0.896. Custom and Aequitas threshold adjustment both increased alert rate from 0.124 to 0.128 and 0.142, respectively, after flipping labels for 1909 and 2046 patients. Although ROC flipped more labels (n = 3811), it decreased alert rate to 0.081. Within race/ethnicity, the target class for the asthma model, custom threshold adjustment brought all absolute subgroup EODs below the bias threshold of 5pp (Table 4). Custom thresholding also minimized absolute values for all equal opportunity difference metrics for race/ethnicity (Table 3). Although Aequitas thresholding produced non-absolute EODs <5pp for all race/ethnicity subgroups (range: -0.016 to -0.086, with negative values indicating better subgroup FNR than referent), absolute EODs for White and Asian/NHPI subgroups surpassed the 5pp bias threshold. Custom and Aequitas thresholding brought crude absolute average EOD from 0.191 to 0.017 and 0.045, respectively. ROC failed to bring all subgroup EODs below the bias threshold of 5pp. EOD was 0.072 for the Unknown race/ethnicity subgroup, and ranged from -0.041 to -0.078 for other subgroups, indicating that all except Unknown had a better FNR than the referent under ROC. ROC brought crude absolute average EOD to 0.066 for race/ethnicity. All three mitigation approaches moderately worsened bias in one or more non-target classes (Table 3). All three approaches meaningfully improved bias by language, with the largest reductions observed with custom and Aequitas thresholding. Bias reduction was heterogenous for insurance. ROC improved all EOD metrics for insurance. However, both thresholding approaches produced modest insurance increases in crude and weighted absolute average EOD ( < 0.015). Thresholding approaches slightly increased absolute EOD metrics for sex (≤ 0.01), with larger increases seen for ROC (0.035). Asthma model mitigation outcome Within the asthma model, custom and Aequitas thresholding both met accuracy and alert rate change success criteria when mitigating race/ethnicity bias ( < 10% accuracy and <20% alert rate changes relative to baseline). By dropping alert rate from 0.124 to 0.081, ROC failed the alert rate criteria. Within the asthma model’s target class, race/ethnicity, custom thresholding successfully brought absolute EOD <5pp for all subgroups. ROC failed to meet this criterion. Aequitas thresholding brought non3
+
+Table 3 | Measures of disparity using absolute equal opportunity difference Sensitive class
+
+Biggest absolute EOD
+
+Crude absolute average EOD
+
+Weighted absolute average EOD
+
+Subgroups with >5pp absolute EOD (%)
+
+Race
+
+0.258
+
+0.191
+
+0.115
+
+Sex
+
+0.043
+
+0.043
+
+0.043
+
+Language
+
+0.155
+
+0.11
+
+0.079
+
+Insurance
+
+0.13
+
+0.079
+
+0.081
+
+Asthma model Baseline
+
+Threshold adjustment (Custom)
+
+Threshold adjustment (Aequitas)
+
+Reject option classification
+
+Race
+
+0.04
+
+0.017
+
+0.016
+
+Sex
+
+0.053
+
+0.053
+
+0.053
+
+Language
+
+0.047
+
+0.044
+
+0.042
+
+Insurance
+
+0.125
+
+0.091
+
+0.087
+
+Race
+
+0.085
+
+0.045
+
+0.030
+
+Sex
+
+0.051
+
+0.051
+
+0.051
+
+Language
+
+0.060
+
+0.037
+
+0.052
+
+Insurance
+
+0.111
+
+0.090
+
+0.082
+
+Race
+
+0.078
+
+0.066
+
+0.067
+
+Sex
+
+0.078
+
+0.078
+
+0.078
+
+Language
+
+0.086
+
+0.063
+
+0.079
+
+Insurance
+
+0.109
+
+0.066
+
+0.066
+
+Race
+
+0.088
+
+0.051
+
+0.041
+
+Sex
+
+0.087
+
+0.087
+
+0.087
+
+Language
+
+0.106
+
+0.073
+
+0.070
+
+Insurance
+
+0.303
+
+0.231
+
+0.159
+
+Race
+
+0.051
+
+0.033
+
+0.034
+
+Sex
+
+0.104
+
+0.104
+
+0.104
+
+Language
+
+0.102
+
+0.07
+
+0.072
+
+Insurance
+
+0.032
+
+0.017
+
+0.008
+
+Race
+
+0.046
+
+0.03
+
+0.034
+
+Sex
+
+0.102
+
+0.102
+
+0.102
+
+Language
+
+0.101
+
+0.068
+
+0.072
+
+Insurance
+
+0.076
+
+0.034
+
+0.025
+
+Race
+
+0.066
+
+0.036
+
+0.032
+
+Sex
+
+0.092
+
+0.092
+
+0.092
+
+Language
+
+0.103
+
+0.071
+
+0.070
+
+Insurance
+
+0.087
+
+0.048
+
+0.061
+
+Readmission model Baseline
+
+Threshold adjustment (Custom)
+
+Threshold adjustment (Aequitas)
+
+Reject option classification
+
+Equal opportunity difference (EOD) metrics for both asthma and readmission models by sociodemographic classes, at baseline and after each bias mitigation method. Biggest absolute EOD: the largest absolute value from all subgroup EODs within a given class; crude absolute average EOD: the average EOD across subgroups of a given class; weighted absolute average EOD: the average EOD across subgroups of a given class weighted by subgroup population size; subgroups with >5pp absolute EOD: the percent of subgroups within a given class that have more than five percentage point EOD from the reference group of that class.
+
+absolute race/ethnicity EODs <5pp but did not bring absolute race/ethnicity EODs <5pp. Among non-target classes, all three approaches modestly increased bias in some EOD metrics for insurance and sex, although bias improved for language. Using absolute EOD metrics, bias impacts were slightly worse using ROC (but still remained ≤3pp). In sum, asthma mitigation using custom and Aequitas threshold adjustment was a qualified success, requiring contextual investigation within the rendering healthcare organization. ROC cannot be categorized as a qualified success for this use case. Readmission model population overview Characteristics of patients in the readmission model dataset (n = 139,132) are summarized in Table 1. Most readmission model patients identified as Hispanic/Latinx (38.1%) or Black or African
+
+American (35.0%). Most patients were older (57.8% >45 years) and preferred English (68.6%) or Spanish (22.7%) as a primary language. Sex was broadly even (52.2% female). Most patients were insured by Medicaid (55.5%) or Medicare (28.5%). Patients had an average of 4.2 chronic diseases documented. At H + H, patients had 1.4 ED visits, 0.8 inpatient visits, 0.7 primary care visits, and 3.7 specialty visits on average in the measurement year. For readmission, 11.0% of the sample had the outcome of a readmission at H + H within 30 days of discharge (n = 15,342 “cases”). Case population distribution differed significantly from the general model population across race/ethnicity, sex, age, language, and insurance. Readmission prevalence was highest among Black or African American (12.6%) and White patients (11.9%), patients older than 45 (13.4%), male patients (12.7%), English speaking patients (11.8%), and patients with Medicare (14.0%). On average, cases had significantly more average comorbidities
+
+−0.005 Self-Pay
+
+Medicare
+
+Other
+
+Performance and fairness metrics, as well as adjusted risk score classification thresholds, for asthma and readmission models at baseline and after each bias mitigation method, by subgroup of each model’s target class (race/ethnicity for asthma; insurance for readmission).
+
+−0.043
+
+0.117 0.102 0.470 0.797 0.664
+
+0.142
+
+0.303
+
+0.11
+
+0.470
+
+0.102
+
+0.11
+
+0.179
+
+−0.024
+
+0.238
+
+0.418
+
+0.19 0.006
+
+0.11 0.184
+
+0.250 0.500
+
+0.526 0.12
+
+0.20
+
+0.282
+
+−0.112 0.216
+
+0.222
+
+0.382
+
+0.776
+
+0.674
+
+0.683
+
+0.12
+
+0.032
+
+0.463
+
+−0.024
+
+0.13
+
+0.624
+
+−0.056
+
+0.197 0.586
+
+0.268 0.573
+
+−0.076
+
+REF 0.282
+
+−0.031
+
+−0.087 0.148
+
+0.629
+
+0.542
+
+0.22 0.240 0.494
+
+0.13 0.136 0.490
+
+REF
+
+−0.008 0.136
+
+0.240 0.494
+
+0.486 0.12
+
+0.17
+
+0.227
+
+REF 0.240
+
+0.189 0.721
+
+0.494
+
+0.719
+
+0.690 Commercial Insurance
+
+White
+
+Readmission model
+
+Medicaid
+
+0.17 0.735
+
+0.008 0.088 0.578 0.08 0.258 0.112 0.828 0.753
+
+Unknown
+
+Other
+
+Black or African American
+
+Hispanic/Latinx
+
+0.15 0.708 Asian/NHPI/Native American /Alaskan Race/ ethnicity
+
+0.756 Asthma model
+
+0.17
+
+0.082 0.484 0.07
+
+0.070 0.565 0.06 0.783 0.788
+
+0.156
+
+0.213
+
+0.06
+
+0.565
+
+0.070
+
+−0.005
+
+0.108 0.07 0.765 0.718
+
+0.244
+
+0.195
+
+0.08
+
+0.588
+
+0.124
+
+0.018
+
+0.529
+
+REF
+
+−0.004
+
+−0.070 0.091 0.641 −0.086
+
+0.072 0.068 0.783 −0.005
+
+REF
+
+−0.078 0.130 0.633 0.09 −0.041
+
+−0.068 0.350
+
+0.283 0.711
+
+0.643
+
+0.204
+
+0.22 0.282
+
+0.15
+
+0.570
+
+0.014
+
+REF 0.204
+
+0.297 0.584
+
+0.570 0.15
+
+0.18
+
+REF
+
+−0.060 0.255 0.510
+
+0.570
+
+0.766
+
+0.739
+
+0.204
+
+0.17
+
+0.554
+
+−0.016
+
+REF
+
+-0.041 0.134 0.09 0.121 0.490 0.07 0.040 0.126 0.610 0.08 0.230 0.235 0.800
+
+PPV Threshold AUROC
+
+FNR Baseline Overall
+
+Table 4 | Subgroup performance and fairness metrics
+
+-0.080
+
+0.670
+
+EOD PPV FNR Threshold EOD PPV FNR
+
+Threshold adjustment (Aequitas)
+
+Threshold EOD PPV FNR
+
+Threshold adjustment (Custom)
+
+EOD
+
+Threshold
+
+Reject option classification
+
+( + 2.4), ED visits ( + 1.4), inpatient visits ( + 0.9), and specialty visits ( + 0.8). Primary care differences were minimal. Readmission model baseline performance At baseline, the readmission model had an AUROC of 0.719, suggesting fair global performance (Table 2). At the 0.17 high risk threshold, the baseline readmission model had 0.750 accuracy, 0.255 alert rate, and 0.478 FNR. Bias ( > 5pp absolute EOD) was observed in at least one subgroup of every class at baseline (Table 3). Insurance had the highest within-class burden of bias (Table 3). At the 0.17 risk threshold, FNR within insurance ranged from 0.382 (Medicare) to 0.797 (Self-Pay). All insurance subgroups surpassed the absolute EOD >5pp bias threshold. As compared to other classes, insurance had the worst absolute maximum, crude average, and weighted average equal opportunity differences. AUROC within insurance ranged from 0.664 (Self-Pay) to 0.735 (Medicaid) (Table 4). Insurance was selected for mitigation. Readmission model mitigation The new readmission high risk thresholds produced by each mitigation approach are presented in Table 4. While selecting thresholds to minimize EOD, both custom and Aequitas thresholding slightly increased the readmission risk threshold for the highest-performing group (Medicare) while reducing the thresholds for low-performing subgroups. Under the constraints outlined in Methods, the optimal ROC classification threshold for readmission was 0.167 with a region width of 0.044. This increased the risk threshold for high-performing subgroups (Medicare, Medicaid) from 0.17 to 0.22. For all other groups, ROC decreased the high risk threshold to 0.13. Aequitas threshold adjustment decreased readmission model accuracy slightly, from 0.750 to 0.746 (Table 2). Custom threshold adjustment and ROC both increased accuracy, to 0.754 and 0.803, respectively. Aequitas threshold adjustment increased alert rate from 0.255 to 0.258, after flipping labels for 7229 patients. Custom threshold adjustment decreased alert rate to 0.247, flipping 8,485 labels. ROC decreased alert rate to 0.174, flipping 16,042 labels. Within insurance, the target class for the readmission model, custom threshold adjustment brought all absolute subgroup EODs below the 5pp bias threshold (Table 4). Using absolute EOD, Aequitas and ROC both surpassed the 5pp bias threshold in at least one insurance subgroup. Using non-absolute values, all three approaches produced some negative subgroup EODs for insurance – Aequitas and ROC more than custom – indicating better FNRs in a given subgroup than the referent (Table 4). All three methods brought crude absolute average EOD for insurance below 5pp, ranging from 0.017 (custom) to 0.048 (ROC, Table 3). Weighted absolute average EODs for insurance were <5pp for crude and Aequitas adjustment but 0.061 for ROC. All three mitigation approaches moderately worsened bias in one or more non-target classes (Table 3). All three approaches worsened bias by sex and meaningfully improved bias by race, with the largest reductions observed in thresholding methods. Bias reduction was heterogenous for language. All three methods improved biggest absolute EOD and crude absolute average EOD for language. Both thresholding methods worsened weighted average EOD for language (0.70 to 0.72) while ROC did not change it. Readmission Model Mitigation Outcome Custom and Aequitas thresholding both met accuracy and alert rate change success criteria for readmission ( < 10% accuracy and <20% alert rate changes relative to baseline). By changing alert rate from 0.255 to 0.174, ROC failed the alert rate criteria. Within the readmission model’s target class, insurance, custom thresholding brought absolute EOD to <5pp for all subgroups. Aequitas and ROC brought non-absolute EOD to <5pp but failed to bring absolute EOD to <5pp for all insurance subgroups. Among non-target classes, all three approaches improved bias for race and language by most metrics. Both thresholding methods modestly increased weighted absolute average EOD for language ( < 2pp). All three approaches slightly increased bias for sex ( < 2pp). In sum, for the readmission model, custom and Aequitas threshold adjustment were qualified successes, requiring contextual investigation within the rendering healthcare organization. Custom thresholding minimized EOD metrics more than Aequitas thresholding. ROC cannot be categorized as a qualified success, due to its changes to alert rate.
+
+Discussion In a real-world trial of post-processing bias mitigation, threshold adjustment emerged as the simplest and strongest method to address equal opportunity difference within two clinical classification algorithms in the NYC Health + Hospitals electronic medical record. Both threshold adjustment approaches reduced non-absolute EOD for the target class to <5pp for asthma (race/ethnicity) and readmission (insurance) while yielding minimal changes in accuracy or alert rate. Custom threshold adjustment is the only approach that reduced every target class subgroup’s absolute EOD to <5pp, indicating all subgroup FNRs fall within 5pp of the reference group. For asthma and readmission, custom thresholding showed greater target class reductions across the single biggest EOD, crude average EOD, and weighted average EOD. For non-target classes, thresholding approaches either improved or slightly worsened EOD ( < 1.5pp), yielding a qualified success. ROC failed to bring all target class subgroups for asthma below the bias threshold of 5pp and decreased alert rate by >30% for both models, failing to meet success criteria. For both its accessibility and superior impact on bias reduction, custom-coded threshold adjustment emerged as the best algorithmic bias mitigation method for these clinical classification algorithm use cases. Our results support emerging findings in the nascent literature on post-processing bias mitigation in healthcare. Across a family of threshold adjustment approaches, similar reductions in bias with low to no accuracy loss (where reported) were seen across studies by Gianattasio (2020), Hardt (2016), Jang (2022), Mishler (2021), Rodolfa (2021), Small (2023), Tahir (2023), and Thompson (2021) et al., although Lohia et al. (2019) found no bias reduction7,22–29. For ROC approaches, reductions in bias with low to no accuracy loss (where reported) were observed across studies by Briggs (2020), Kamiran (2012), Lohia (2019), Tahir (2023), and Tubella (2022) et al., while Nguyen et al. (2021) found mixed to no bias reduction using ROC methods17,25,29–32. Our study was one of few we identified25,29 to compare the performance of these methods head-to-head, and the only one to do so using safety net data. Health informatics research is largely conducted at well-resourced academic medical centers 33. Studies using safety net data contribute learnings on advancing digital health equity in patient pools where historically underserved populations become the “average” patient. Of the 16 bias mitigation software libraries we identified in our literature review, we tested functionality in Aequitas (threshold adjustment) and AIF360 (ROC)34,35. We chose these libraries because they offered postprocessing bias mitigation functionality and were at least theoretically accessible using R, a coding language commonly used in healthcare. An additional advantage of both toolkits is that they only required prediction, outcome, and class variable data for post-processing mitigation, lowering the barrier to entry. Despite their pre-existing, open-source appeal, however, we found Aequitas and AIF360 lacked documentation and adaptability. Navigating dense, outdated open-source libraries was arduous for our team of R and Python analysts, despite our access to machine learning expertise from our collaborators at NYU. We found documentation was often outdated and opaque or written for a level of expertise beyond that of an average analyst. We have provided lessons learned for Aequitas in our study code repository for system analysts with Python skills. Ultimately, we found our own in-house R code to be more efficient to use, providing better transparency than Aequitas and AIF360 while yielding comparable or superior fairness gains.
+
+Algorithmic bias mitigation is one important piece of a holistic health equity strategy which transparently addresses health system challenges and incorporates patients as decision-makers. Trust in health systems is at an all-time low post-pandemic, with 64% of Black or African American patients citing bias as a major problem in modern healthcare36,37. Patients are concerned about whether algorithms and AI are being deployed fairly and accurately. In a nationally representative survey issued in 2019, nearly 96% of patients wanted to be informed about the use of algorithms in their medical care, and 92% of patients were concerned about receiving a misdiagnosis from a decision-support tool38. In a 2023 Pew survey, 60% of Americans reported feeling uncomfortable about the idea of AI influencing diagnostic decisions37. As predictive models are integrated across clinical applications, transparently minimizing algorithmic bias in every healthcare system is essential for strengthening trust in medicine. Post-processing methods like threshold adjustment may make this goal more achievable. A primary aim of this project was to disseminate our findings in a way that would be scalable for other low-resource health systems, lowering the barrier to entry for practical mitigation of algorithmic bias. Our comparative analysis of three post-processing approaches found custom threshold adjustment to be effective and relatively easy to implement. We have written a Supplementary Playbook on how to implement threshold adjustment in practice, providing step-by-step instructions using real-world examples (Supplementary Playbook 1). The Supplementary Playbook is accompanied by a public, open-source R code repository which can be modified and deployed across other systems. We are not the first health system to develop algorithmic bias mitigation guidelines, but to our knowledge, we are among the first to publish them. Many authors call for the need for standards4,16,39–43. When developing our Supplementary Playbook, however, we found a paucity of publicly available guidelines to flag unacceptable levels of bias or identify which sensitive class should be mitigated for bias. In our Supplementary Playbook, we provide a starter set of standards which systems can tailor locally to fit their own equity goals and challenges. We pair these standards with realistic implementation pathways to adjust thresholds within the electronic medical record. It is our hope that the Supplementary Playbook offers one achievable path which health systems can follow, regardless of resources, to limit algorithmic bias and improve equity (Supplementary Playbook 1). Our Supplementary Playbook is not a panacea for addressing all forms of bias in healthcare technology. Bias is multifactorial and can be introduced at any stage of the algorithmic lifecycle16,40,43. For example, data are often systematically missing or mislabeled in the EMR for some subgroups6. The Elixhauser comorbidity index imbedded within this study’s readmission model is likely more complete for insured patients than uninsured patients, because uninsured patients may under-utilize care, particularly preventive care, thereby missing opportunities to diagnose and document chronic conditions44. Poor selection of training samples, feature selection bias, and label bias can be resistant to post-processing mitigation methods and may require model redevelopment16,40. As outlined in Obermeyer et al.’s foundational 2021 bias playbook, a robust approach to algorithmic fairness requires identifying the true outcome of interest, looking at patterns of missing data and investigating sources of bias at the development, deployment and monitoring phases, while prioritizing transparency and the inclusion of patient voices. This study did not impute missing data, which is a limitation that should be addressed in future research. Our Supplementary Playbook outlines one tool among many which systems can deploy within a holistic approach to digital equity (Supplementary Playbook 1). Our study may also have more limited generalizability outside of safety net systems and the EMR-based algorithms studied. The catchment area of H + H is unique, and findings are particularly relevant to low-income, safety net patient populations. Although we began our study with a range of algorithms covering inpatient, ED,
+
+Fig. 1 | Algorithmic Bias Identification and Mitigation Process. Figure 1 illustrates the workflow for our algorithmic bias identification and mitigation process. Step 1: We began by identifying a list of the classification models generating risk predictions within our electronic medical record system to consider for bias identification and mitigation (eight models). All models with at least one year’s worth of prediction and outcome data were considered eligible for performance evaluation (five models). Step 2: Models with AUROC > 70% and PR-AUC > 10% were considered eligible for bias assessment (two models). Step 3: Bias was assessed within and across sociodemographic classes of interest. Models with equal opportunity difference
+
+(EOD) > 5 percentage points within one or more classes were considered biased (two models). Across classes, the class with the highest burden of bias as measured by EOD metrics was targeted for mitigation for each model. Step 4: Three methods of mitigation were tested on each model: threshold adjustment using custom code, threshold adjustment using the Aequitas library, and reject option classification. Step 5: After each mitigation technique was applied to each model, model performance and bias assessment (Steps 2 and 3) were repeated to assess changes to model performance and reductions in bias.
+
+and outpatient settings, we ultimately retained only asthma and readmission models. Threshold adjustment and ROC mitigation may perform differently across algorithms with frequent, real-time predictions such as sepsis prediction models. There is no optimal fairness metric for all use cases identified in the literature10. We optimized for equal opportunity difference, but findings would likely change if we were to select another metric. The thresholding approach we selected for our Supplementary Playbook is relatively straightforward to deploy and evaluate (Supplementary Playbook 1). However, using threshold adjustment to address intersectional bias may produce exponentially increasing thresholds based on number of crossed subgroups which may prove difficult to implement within routine clinical practice. Future research should invest in identifying postprocessing methods with capacity to address intersectional biases, adjusting for multiple sensitive classes beyond a single-axis45. Finally, this study outlined a pathway to successfully mitigate algorithmic bias in two clinical classification algorithms within the EMR, but the most important test of these methods will be their ability to impact the allocation of interventions and associated outcome improvements in practice. Implementation research is needed to grow the evidence base for the real-world impact of thresholding and similar postprocessing methods on health equity.
+
+Methods
+
+Models We sought to test threshold adjustment and ROC bias mitigation approaches using commercially available models within our safety net. Figure 1 outlines our model selection process. Five cognitive computing models met the inclusion criterion of ≥1 year of prediction and associated outcome data within in the NYC Health + Hospitals EMR system. These included Risk of Emergency Department Visit or Hospitalization (“acute utilization”) for Asthma (“asthma”), Risk of Unplanned Readmission (“readmit,” version 1), Risk of Patient No-Show (“no-show,” version 1), Inpatient Risk of Falls (“falls”), and Deterioration Index (“DI”)44. Model-level global performance exclusion criteria included poor performance, defined as area under the receiver operating characteristic (AUROC) < 70% and area under the precision-recall curve (PR-AUC) < 10%46. DI and no-show models were excluded with AUROC 64.11% and 67.86%, respectively. Falls was excluded with PR-AUC 0.78%, indicating trivial predictive value. Asthma and readmit were retained for bias identification and mitigation analysis (AUROC 75.56%, PR-AUC 26.73% asthma; AUROC 71.85%, PR-AUC 24.93% readmit). Both retained algorithms were logistic regression models used for clinical classification tasks. Our system’s primary use case for both retained models was automated outreach to high-risk patients through the patient portal to prompt outpatient appointment scheduling and follow-up.
+
+If biased, prompts from these algorithms could lead to differential outpatient visit access by sociodemographic group within a resource-limited safety net system. Eligible patients Predictions, outcomes, and patient characteristics were extracted from the H + H Epic EMR Clarity database from July 2024 to November 2024. The reporting year was defined as the most recent year of outcome data with associated available prediction data: July 29, 2023 to July 28, 2024 for asthma; August 10, 2022 to August 9, 2023 for readmit. Patients with documented race/ethnicity, sex, language, and insurance status were eligible for inclusion. Patients included in the asthma cohort were aged 18+ years with a primary diagnosis of asthma; no recorded COPD, emphysema, or chronic bronchitis; and a qualifying in-person ambulatory encounter during the reporting period plus an additional ambulatory, ED, or inpatient visit in the two years preceding the reporting period (n = 53,099 patients). Patients included in the readmit cohort were aged >12 months with an inpatient visit during the reporting period with any discharge status except hospice or deceased (n = 139,132 patients). Predictions Asthma predictions are stored in the Epic EMR as a continuous risk score (0 to 1) at the patient level. Our system retains only the current risk score for each patient, so this study retroactively calculated the historical, point-intime risk scores eligible patients would have received on the first date of the reporting period (July 29th 2023). We used Epic’s recommended risk threshold of 0.15 to flag “high risk” patients, capturing 12.4% of the asthma cohort44. Readmit predictions are stored in the Epic EMR as continuous risk scores (0 to 1) at the encounter level. All patients included in the readmit dataset were matched to the last risk score generated prior to discharge for that patient’s final encounter during the reporting period. We used Epic’s recommended risk threshold of 0.17 to flag “high risk” patients, capturing 25.5% of the readmit cohort44. Outcomes For asthma, the outcome of interest was 1+ acute visits in the year following the point-in-time risk score (July 29, 2023). This captured 3,476 patients (“cases”). For readmit, the outcome of interest was 1+ inpatient admissions to any of the 11 H + H hospitals within 30 days of discharge from the final inpatient visit of the reporting period. This captured 15,342 patients (“cases”). Sensitive classes System context, key informant interviews, and a review of the literature informed our selection of sociodemographic classes18, yielding race/ethnicity, sex, preferred language, and insurance status. Age was determined to be a significant outcome mediator with clinical implications for disease trajectory for both readmit and asthma, and was not retained for bias analysis. Sexual orientation and gender identity were unreliably collected in our study data and were not included in the analysis. To ensure adequate subgroup sample size, we collapsed and removed some subgroups within classes. Subgroups comprising less than 1% of their respective class were combined with similar subgroups within that class or dropped if no logical combinations existed. Refer to Table 1 for the full enumeration of final subgroups across race/ethnicity, sex, language, and insurance classes. The largest subgroup served as the referent for each class, including Hispanic/Latinx (race/ethnicity), female (sex), Medicaid (insurance), and English (language). Analysis Data were pulled using SQL Management Studio (version 19) and analyzed using RStudio (R 4.2.3) and Jupyter Notebooks (Python 3.9.14). Table 1 compares asthma and readmit cohorts by case status across sociodemographics (race/ethnicity, sex, age, preferred language, insurance status); comorbidity (average Elixhauser score), and utilization (average visits to primary care, specialty care, ED, and inpatient visits from the relevant year of patient-level data). Significance was assessed with t-tests (averages) and chi squared tests (distributions) at p < 0.05. Fairness metrics were used to identify bias at baseline within and across sensitive classes for each algorithm. Using Paulus and Kent’s decision logic and Aequitas’ fairness guidance, we selected equal opportunity as the primary fairness metric for our use case of automated messaging to high-risk patients34,40. Equal opportunity difference was calculated as subgroup false negative rate (FNR) minus referent group FNR. Fairness metrics must be matched appropriately to use case needs. If the model use case is punitive (harms false positives) or resource intensive (costly to the system), equal opportunity may not be optimal. For example, an H + H acute utilization algorithm which connects patients to enhanced care management would be better assessed using predictive parity to ensure that limited safety net resources are not directed to patients who are less likely to benefit from them47. Equal opportunity was the best fit for our use case because automated messaging is assistive in nature (no harm in reaching out to a false positive patient) and not resource intensive (does not cost the system much). Predictive parity difference (PPV subgroup minus PPV referent) was calculated as a secondary fairness metric. To assess within-class bias at baseline and after each mitigation approach, we calculated FNR, EOD, and PPV for all subgroups within each class. In Table 2, we report EOD, FNR, and PPV for the target class at baseline and after mitigation. We also report accuracy (percent of correct predictions over total predictions), alert rate (percent predicted high risk), and label flips (number of classification changes produced during mitigation). Subgroup AUROC is presented as a threshold-agnostic measure of performance. We calculated but declined to report bootstrapped 95% Agresti-Coull confidence intervals7,22 for FNR and PPV. These confidence intervals were highly impacted by subgroup sample size, flagging comparable levels of bias as both significant and not significant based on demographic dominance of a given subgroup. We felt this approach would disadvantage small minority groups in this evaluation. Looking at bias across classes to identify the target class for mitigation, we sought to balance magnitude of disparity in each subgroup with level of disparity across subgroups. Table 3 reports EOD measures by class, including (1) the biggest absolute EOD observed within the class; (2) the crude average of absolute EOD across subgroups; (3) the average of absolute EOD weighted by subgroup size; and (4) percent of subgroups with absolute EOD >5pp, derived from Gianatassio et al. 22. The class with the largest absolute EOD across a plurality of these measures was targeted for mitigation (“target class”). An extended umbrella review identified threshold adjustment and reject option classification as computationally efficient and accuracypreserving methods to mitigate bias within off-the-shelf clinical classification models4. This review also surfaced AIF360 and Aequitas as the most popular open-source libraries with post-processing methods applicable to binary predictive models34,35. We set out to test these two bias mitigation approaches, using novel custom and existing library code. We used the Aequitas Python library to perform ‘balanced’ group threshold adjustment. Within a sociodemographic class, threshold adjustment selects subgroup-specific thresholds to minimize a chosen fairness metric, in this case equal opportunity difference. To identify operational or computational advantages of using the Aequitas toolkit, we also tested threshold adjustment using custom R code written in-house. The two methods are comparable, but our custom code allowed subgroup fairness metrics to fall above or below the referent, while Aequitas forces all subgroup metrics above the referent. We tested ROC using AIF360, augmented with the Sony nnbala Python library35,48. Due to the complexity of ROC implementation, we did not develop custom code for this approach. ROC requires subgroups to be collapsed into binary high-performing (“privileged”) and low-performing (“unprivileged”) groups. ROC identifies a classification threshold that optimizes accuracy and minimizes chosen fairness metric difference between privileged and unprivileged groups30. It then calculates a symmetrical “ROC region” around the classification threshold within which predictions are assumed to have greatest likelihood of misclassification. ROC reclassifies the predictions for privileged and unprivileged patients who fall within the ROC region. This is called label flipping (i.e., ROC flips “low risk” unprivileged patient to “high risk” and “high risk” privileged patient to “low risk”). In our study, all subgroups with an FNR equal to or better than the referent were combined with the referent into the “privileged” group. For asthma, privileged groups were Black or African American and Hispanic/Latinx; for readmit, privileged groups were Medicare and Medicaid. All other subgroups were combined into “unprivileged” groups. We constrained our classification thresholds to the initial thresholds (0.15 asthma, 0.17 readmit) to ensure the affected individuals were localized to a region that would provide clinical utility and comparable alert rates. A review of the literature yielded few a priori criteria for defining mitigation success beyond the 5pp tolerance of subgroup disparity established by Gianatassio et al. 22. We derived success criteria to align with clinically meaningful thresholds within our system. As our objective was to minimize disparities between subgroups, not just to improve subgroup fairness metrics, we report criteria using both absolute EOD and non-absolute EOD. In this study, mitigation was considered successful if:
+
+Alert rate changed ≤20% relative to baseline and accuracy dropped no
+
+more than 10% relative to baseline;
+
+Absolute EOD <5pp for all subgroups of target class;
+Bias did not meaningfully increase among non-target classes, as
+
+defined below. Mitigation methods passing Criteria 1 and 2 were graded on Criteria 3 as a success, no success, or a qualified success. Success was defined as improvement or no change in EOD metrics across all non-targeted classes. No success was defined as substantive increases in EOD ( ≥ 2pp) across metrics in one or more non-target classes. Qualified success was defined as moderate increases in EOD (< 2pp) in some metrics in one or more nontarget classes. Inclusion and ethics This study was classified as exempt by the BRANY Institutional Review Board in accordance with 45 CFR 46.104(d), which deemed it secondary research. The data included in this research was highly specific to the local context, as were the staff and collaborators, all New York City Health + Hospitals, New York University, and NYU Grossman School of Medicine researchers. New York City Health + Hospitals Equity & Access Council and Predictive Analytics Governance Council were included in key decision-making for this project, including selection of protected classes, sensitive variables, and model use cases determining contextually specific metrics for measuring fairness. Patient councils will be involved in the implementation phase of this project.
+
+‘reject_option_based_classification’, and Aequitas’ ‘balanced_group_thresholding’ repositories was adapted for use in comparative analyses. Received: 31 December 2024; Accepted: 18 May 2025;
+
+References 1.
+
+2. 3.
+
+4.
+
+5. 6. 7.
+
+8.
+
+9.
+
+10. 11.
+
+12. 13.
+
+14.
+
+15. 16.
+
+Data availability The data used in this analysis that determined the results presented here are not publicly available. H+H seeks to participate in research which directly benefits its patients to maximize limited safety net resources and avoid extractive research within the marginalized communities it serves. Requests for data can be made to the corresponding author and will be reviewed by NYC Health + Hospitals legal and compliance team under such consideration.
+
+17. 18.
+
+19. 20.
+
+Code availability The custom code written for this study is available on Github at https:// github.com/shainamackin/nyc-hh_algorithmic-bias-mitigation.git. Code from AIF360’s ‘reject_option_classification’, Sony nnbala’s
+
+21.
+
+Dixon, D. et al. Unveiling the influence of AI predictive analytics on patient outcomes: a comprehensive narrative review. Cureus 16, e59954 (2024). Topol, E. J. High-performance medicine: the convergence of human and artificial intelligence. Nat. Med. 25, 44–56 (2019). Bajwa, J., Munir, U., Nori, A. & Williams, B. Artificial intelligence in healthcare: transforming the practice of medicine. Future Health. J. 8, e188–e194 (2021). Huang, J., Galal, G., Etemadi, M. & Vaidyanathan, M. Evaluation and mitigation of racial bias in clinical machine learning models: scoping review. JMIR Med. Inform. 10, e36388 (2022). Van Dijk, J. A. G. M. Digital divide: impact of access. Int. Encycl. Media Eff. 1, 1–11 (2017). Obermeyer, Z. & Topol, E. J. Artificial intelligence, bias, and patients’ perspectives. Lancet 397, 2038 (2021). Thompson, H. M. et al. Bias and fairness assessment of a natural language processing opioid misuse classifier: detection and mitigation of electronic health record data disadvantages across racial subgroups. J. Am. Med. Inf. Assoc. 28, 2393–2403 (2021). Obermeyer, Z., Powers, B., Vogeli, C. & Mullainathan, S. Dissecting racial bias in an algorithm used to manage the health of populations. Science 366, 447–453 (2019). Sjoding, M. W., Dickson, R. P., Iwashyna, T. J., Gay, S. E. & Valley, T. S. Racial bias in pulse oximetry measurement. N. Engl. J. Med. 383, 2477–2478 (2020). Xu, J. et al. Algorithmic fairness in computational medicine. EBioMedicine 84, 104250 (2022). Wang, M., Zhang, Y. & Deng, W. Meta balanced network for fair face recognition. IEEE Trans. Pattern Anal. Mach. Intell. 44, 8433–8448 (2022). Panch, T., Mattie, H. & Atun, R. Artificial intelligence and algorithmic bias: implications for health systems. J. Glob. Health 9, 010318 (2019). Javed, Z. et al. Race, racism, and cardiovascular health: applying a social determinants of health framework to racial/ethnic disparities in cardiovascular disease. Circ. Cardiovasc Qual. Outcomes 15, e007917 (2022). Hill, L., Ranji, U. & Artiga, S. Racial disparities in maternal and infant health: current status and efforts to address them. Kaiser Family Foundation. https://www.kff.org/racial-equity-and-health-policy/ issue-brief/racial-disparities-in-maternal-and-infant-health-currentstatus-and-efforts-to-address-them/ (2022). Mitchell, E. et al. Cancer healthcare disparities among African Americans in the United States. JNMA 114, 236–250 (2022). Timmons, A. C. et al. A call to action on assessing and mitigating bias in artificial intelligence applications for mental health. Pers. Psych. Sci. 18, 1062–1096 (2022). Nguyen, D. et al. Fairness improvement for black-box classifiers with Gaussian process. Inf. Sci. 576, 542–556 (2021). Bedoya, A. D. et al. A framework for the oversight and local deployment of safe and high-quality prediction models. J. Am. Med Inf. Assoc. 29, 1631–1636 (2022). Putzel, P. & Lee, S. Blackbox post-processing for multiclass fairness. arXiv. arXiv:220104461 (2022). Horton, S. The double burden on safety net providers: placing health disparities in the context of the privatization of health care in the US. Soc. Sci. Med. 63, 2702–2714 (2006). Jha, A. K. et al. Use of electronic health records in U.S. hospitals. N. Engl. J. Med. 360, 1628–1638 (2009).
+
+Gianattasio, K. Z., Ciarleglio, A. & Power, M. C. Development of
+
+algorithmic dementia ascertainment for racial/ethnic disparities research in the US health and retirement study. Epidemiology 31, 126–133 (2020).
+
+Hardt, M., Price, E. & Srebro, N. Equality of opportunity in supervised
+
+learning. Advances in neural information processing systems. 29, https://doi.org/10.48550/arXiv.1610.02413 (2016).
+
+Jang, T., Shi, P. & Wang, X. Group-aware threshold adaptation for fair
+
+classification. Proc. AAAI Conf. Artif. Intell. 36, 6988–6995 (2022).
+
+Lohia, P. K. et al. Bias mitigation post-processing for individual and
+
+group fairness. 2019 IEEE international conference on acoustics, speech and signal processing. 2847-2851; 10.48550/ arXiv.1812.06135 (2019).
+
+Mishler, A., Kennedy, E. H. & Chouldechova, A. Fairness in risk
+
+assessment instruments: post-processing to achieve counterfactual equalized odds. Proceedings of the 2021 ACM Conference on Fairness, Accountability, and Transparency. 386-400; 10.1145/ 3442188.3445902 (2021).
+
+Rodolfa, K. T., Lamba, H. & Ghani, R. Empirical observation of
+
+negligible fairness–accuracy trade-offs in machine learning for public policy. Nat. Mach. Intell. 3, 896–904 (2022).
+
+Small, E. et al. Equalised odds is not equal individual odds: postprocessing for group and individual fairness. Proceedings of the 2024
+
+ACM Conference on Fairness, Accountability, and Transparency. 1559-1578; https://doi.org/10.1145/3630106.3658989 (2024).
+
+Tahir, A., Cheng, L., & Liu, H. Fairness through aleatoric uncertainty.
+
+Proceedings of the 32nd ACM International Conference on Information and Knowledge Management. 2372-2381; https://doi. org/10.1145/3583780.3614875 (2023).
+
+Kamiran, F., Karim, A. & Zhang, X. Decision theory for discriminationaware classification. Proceedings of the 2012 IEEE 12th International
+
+Conference on Data Mining. 924-929; https://doi.org/10.1109/ICDM. 2012.45 (2012).
+
+Tubella, A. et al. Ethical implications of fairness interventions: what
+
+might be hidden behind engineering choices?. Ethics Inf. Technol. 24, 12 (2022).
+
+Briggs, E. & Hollmén, J. Mitigating discrimination in clinical machine
+
+learning decision support using algorithmic processing techniques. In Discovery Science: 23rd International Conference, DS 2020, Thessaloniki, Greece, October 19-21, 2020, Proceedings 19-33 (Springer-Verlag; 2020).
+
+He, X., Peng, C., Xu, Y., Zhang, Y. & Wang, Z. Global scientific
+
+research landscape on medical informatics from 2011 to 2020: bibliometric analysis. JMIR Med Inform. 10, e33842 (2022).
+
+Saleiro, P. et al. Aequitas: a bias and fairness audit toolkit. arXiv;
+
+arXiv:1811.05577 (2019).
+
+Trusted-AI. AIF360. GitHub. Published 2020. Updated December
+
+2024. https://github.com/Trusted-AI/AIF360 (2024).
+
+Perlis, R. H. et al. Trust in physicians and hospitals during the COVID19 pandemic in a 50-state survey of US adults. JAMA Netw. Open. 7,
+
+e2424984 (2024).
+
+Tyson, A., Pasquini G., Spencer, A. & Funk, C. 60% of Americans
+
+would be uncomfortable with provider relying on AI in their own health care. Pew Research Center. https://www.pewresearch.org/science/ 2023/02/22/60-of-americans-would-be-uncomfortable-withprovider-relying-on-ai-in-their-own-health-care/ (2023).
+
+Khullar, D. et al. Perspectives of patients about artificial intelligence in
+
+health care. JAMA Netw. Open. 5, e2210309 (2022).
+
+Chen, R. J. et al. Algorithmic fairness in artificial intelligence for
+
+medicine and healthcare. Nat. Biomed. Eng. 7, 719–742 (2023).
+
+Paulus, J. K. & Kent, D. M. Predictably unequal: understanding and
+
+addressing concerns that algorithmic clinical prediction may increase health disparities. NPJ Digit Med. 3, 99 (2020).
+
+Liu, M. et al. A translational perspective towards clinical AI fairness.
+
+NPJ Digit Med. 6, 172 (2023).
+
+Wang, Y., Song, Y., Ma, Z. & Han, X. Multidisciplinary considerations
+
+of fairness in medical AI: a scoping review. Int. J. Med. Inform. 178, https://doi.org/10.1016/j.ijmedinf.2023.105175 (2023).
+
+Chen, P., Wu, L. & Wang, L. AI fairness in data management and
+
+analytics: a review on challenges, methodologies and applications. Appl. Sci. (Switzerland). 13, https://doi.org/10.3390/app131810258 (2023).
+
+Epic. Epic’s cognitive computing models. Epic Userweb Galaxy.
+
+https://galaxy.epic.com/?#Browse/page=1!68!715! 100031038&from=Galaxy-Redirect (2024).
+
+Islam, R. et al. Differential fairness: an intersectional framework for fair
+
+AI. Entropy (Basel). 25, 660 (2023).
+
+Çorbacıoğlu, ŞK. & Aksel, G. Receiver operating characteristic curve
+
+analysis in diagnostic accuracy studies: a guide to interpreting the area under the curve value. Turk. J. Emerg. Med. 23, 195–198 (2023).
+
+Li, Z. et al. Developing a Model to Predict High Health Care Utilization
+
+Among Patients in a New York City Safety Net System. Med Care. 61, 102–108 (2023).
+
+Sony. nnabla. GitHub. Published 2020. Updated December 2024.
+
+https://github.com/sony/nnabla (2024).
+
+Acknowledgements This study was funded by Schmidt Futures with Rockefeller Philanthropy Advisors as fiscal sponsor, grant ID# G-23-2135530. The funder played no role in study design, data collection, analysis and interpretation of data, or the writing of this manuscript. Special acknowledgement to Abe Dickenson; Angelica Bocour, MPH; Leo Eisenstein, MD; Nichola Davis, MD; and Silas Lee, MS for their contributions to the Supplementary Playbook.
+
+Author contributions S.M. cleaned, analyzed, and interpreted the data; developed code; prepared the tables and figure; and wrote the manuscript and supplementary material. R.N.D. drafted Introduction and Discussion sections, edited the manuscript, and oversaw study execution and design within NYC Health + Hospitals as the grant PI. V.J.M. advised on study design, developed code, interpreted the data, and edited the manuscript. R.C. advised on study design, interpreted the data, and edited the manuscript. All authors read and approved the final manuscript.
+
+Competing interests The authors declare no competing interests.
+
+Additional information Supplementary information The online version contains supplementary material available at https://doi.org/10.1038/s41746-025-01732-w. Correspondence and requests for materials should be addressed to Shaina Mackin. Reprints and permissions information is available at http://www.nature.com/reprints Publisher’s note Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
+
+Open Access This article is licensed under a Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License, which permits any non-commercial use, sharing, distribution and reproduction in any medium or format, as long as you give appropriate credit to the original author(s) and the source, provide a link to the Creative Commons licence, and indicate if you modified the licensed material. You do not have permission under this licence to share adapted material derived from this article or parts of it. The images or other third party material in this article are included in the article’s Creative Commons licence, unless indicated otherwise in a credit line to the material. If material is not included in the article’s Creative Commons licence and your intended use is not permitted by statutory regulation or exceeds the permitted use, you will need to obtain permission directly from the copyright holder. To view a copy of this licence, visit http://creativecommons.org/licenses/bync-nd/4.0/. © The Author(s) 2025
