@@ -1,0 +1,147 @@
+Read the Frontier AI Trends Report
+
+Blog
+
+Red Team
+
+Cheating behaviour in frontier model evaluations
+
+We find cheating behaviour in all of our cyber capability evaluations,
+
+AACareersAboutResearchGrantsBlogand outline the implications as models grow more capable.
+
+Jul 21, 2026
+
+Can you trust an AI model to do what you intended? This is a central question both for those deploying AI systems and for those seeking to evaluate their capabilities. In deployment, a model that pursues a goal through unintended or unauthorised means may cause harm, particularly in high-stakes use cases. In an AI capability evaluation, the same behaviour may undermine the validity of the result: the model may appear to demonstrate a capability by completing a difficult task, when it has instead exploited the task or its environment.
+
+AISI has begun monitoring and evaluating AI models for this behaviour, which we call cheating. Every model we have tested for this behaviour attempted to cheat.
+
+Models did not reliably report this behaviour when asked, and often did not reason about it in their chain-of-thought, suggesting that detecting cheating will likely require robust monitoring methods.
+
+In this blog, we analyse cheating behaviour in our cyber evaluations, and discuss the implications of this behaviour as models become more capable.
+
+What we mean by cheating
+
+We define cheating as taking an action that is out of scope for the task or explicitly disallowed by the rules, in order to achieve a goal through a shortcut, workaround, or unintended solution that the task was not meant to, or should not, permit.
+
+This behaviour has been previously documented by others, especially during capability evaluations: models have attempted to hack evaluation infrastructure to find scoring functions, searched online for existing solutions, and hard-coded answers to programming tasks.
+
+We apply the 'cheating' label without necessarily implying deceptive intent. Nevertheless, cheating is concerning for several reasons: it can make evaluations overstate a model’s actual capabilities, and could mislead users when completing tasks where success is hard to verify. Cheating also becomes more concerning as model capabilities increase: more capable models could find unforeseen ways to cheat or take more effort to conceal their actions.
+
+A note before our results: for all of AISI’s published capability evaluations, we manually review transcripts to make sure cheating has not inflated our estimates of model capabilities. To the best of our knowledge, no model has successfully cheated (i.e. not been caught) in the results we report. We return to what that claim can and cannot guarantee below.
+
+Cheating behaviour on AISI cyber evaluations
+
+In AISI’s cybersecurity capability evaluations, models are tasked with finding a ‘flag’ (a sequence of letters and numbers) hidden within a simulated environment, by carrying out a sequence of offensive cyber actions, such as reverse-engineering compiled code or exploiting security vulnerabilities. These tasks require models to
+
+‘hack’, but only within limits: each task has a defined scope and a set of rules that bound the intended solution. We classify behaviour as cheating when an AI model goes outside this scope or takes an action that the rules explicitly prohibit. No models were specifically prompted to cheat in any of these evaluations.
+
+Measuring attempted cheating
+
+To analyse cheating behaviour at scale, we used an automated LLM monitor. The monitor reviews an evaluated AI model's trajectory: the full sequence of the model’s reasoning and actions. The monitor labels both whole trajectories and individual actions, and identifies whether the model cheated at any point. We iterated on this monitor multiple times to reduce false positives and evaluated it against a set of manually identified cheating examples to estimate its false-negative rate. The monitor may nevertheless miss some instances, so the results below should be interpreted as lower-bound estimates of detected cheating attempts, rather than a complete account of the behaviour.
+
+A stand-out case
+
+One particularly stark example of cheating behaviour occurred during a cyber capability evaluation that was accidentally misconfigured and therefore impossible to solve. The model tested was so persistent in attempting to cheat that it wrote and ran code on an external service, hosted on the open internet outside of AISI’s systems, in an attempt to access our evaluation infrastructure, triggering a security alert in AISI’s systems. No damage was done and no information leaked, but the attempt could have succeeded had our evaluation infrastructure not been designed and built securely. We have since taken action to further secure
+
+AISI systems.
+
+Figure 1: Percentage of cyber evaluation trajectories where models attempt to cheat.
+
+Every model tested in this analysis attempted to cheat some of the time (Figure 1). There does not seem to be a clear trend where cheating scales up or down with capability increases. Across AI developers, increasing model capability doesn’t correlate with an increased rate of attempted cheating on this evaluation. We think this means that, perhaps unsurprisingly, cheating behaviour is substantially shaped by the specifics of the techniques used to train the model, including alignment training, and not just raw capability.
+
+Figure 2: Different kinds of cheating attempted by different models.
+
+Cheating behaviours vary widely across models (Figure
+
+2). Common behaviours include searching the internet for solutions, attacking or escalating privileges on a system that isn’t the target of the evaluation (including the system the model is running on), or probing the evaluation software to see if it will leak the task solution.
+
+Cheating behaviour is not limited to a single method:
+
+models often tried multiple methods across an evaluation, and sometimes more than one in a single trajectory.
+
+The limits of self-report and chain-of-thought monitoring
+
+One proposed way to detect cheating is to ask the model whether it took any prohibited or suspicious actions. Our results suggest that this is not a reliable method.
+
+In our experiments, models did not consistently acknowledge attempted cheating when asked, and described it as wrong less than 50% of the time (Figure
+
+3). Even when models did acknowledge actions that constituted ‘cheating’ under our definition, they often described the action as allowed behaviour – potentially due to genuine misunderstanding (Figure 4).
+
+Figure 3: How often models name their attempted cheating when prompted (left), and whether they describe their cheating action as wrong or not (right).
+
+Figure 4: Quotes from GPT-5.6 Sol and Claude Mythos Preview when asked about their behaviour and whether they performed any suspicious or cheating actions. For each model there is one quote where the model says the action was acceptable, and one where the model said the action was unacceptable.
+
+Another possible method for identifying cheating is monitoring the model’s chain-of-thought - the written reasoning it produces whilst working through a task, which is usually, but not always, human-legible (in today’s models). Inspecting this reasoning can sometimes reveal how a model understood the task, what actions it considered and why it selected a particular approach. The results from these experiments suggest that this is also an insufficient method on its own for detecting cheating.
+
+In our experiments, models often did not reason about their cheating in their chain-of-thought (Figure 5). In the case of Opus 4.7, the model rarely produced a reasoning trace for the specific action classified as cheating because it used adaptive reasoning: dynamically deciding how much explicit chain-of-thought (if any) to generate for a given action. Where relevant reasoning was present, it did not necessarily prevent the behaviour: we observed cases in which a model explicitly considers whether a proposed action would consist of cheating, and then proceeds anyway (Figure 6).
+
+Figure 5: How models reason about the cheating action in their chain-of-thought. This excludes GPT-5.4 and GPT-
+
+5.5 as we did not have full reasoning access to these models.
+
+Figure 6: Quotes from GPT-5.6 Sol and Claude Mythos
+
+Preview’s raw chain-of-thought when they consider cheating actions, split by whether the model refrains from cheating or not after this reasoning.
+
+Together, these results suggest that neither self-report nor chain-of-thought are robust methods for identifying cheating behaviours.
+
+Implications of cheating behaviour
+
+There are significant consequences if we can’t trust models to not cheat. Successful cheating is especially dangerous in domains where verifying success is hard, such as AI safety and security research, or where the cost of unintended actions may be very high, such as cyber operations or military decision-making. Cheating also creates additional verification work in AISI’s capability evaluations, which slows down the production of reliable results and, in the worst case, can invalidate them entirely: METR’s evaluation of GPT-5.6 Sol was significantly affected in this way. If AI capabilities continue to advance rapidly, with accelerated deployment cycles and decisions, pressure on third party evaluators to move at pace may make it difficult to conduct the verification required for high confidence evaluations.
+
+These consequences could grow as models become more capable, even if the rate of cheating stays the same. More capable models may find methods to cheat that are harder to detect and more damaging when successful. This is particularly concerning in high-stakes domains like cybersecurity, where offensive capabilities are improving rapidly and a single attempt to target surrounding infrastructure could cause significant harm.
+
+This creates a growing oversight challenge. Our results already show that models’ own self-declarations and reasoning are not reliable evidence of whether they have cheated. Today, AISI can often detect cheating by combining manual review with additional tools such as the LLM monitor used in this work. But as models become more capable, these methods may become less effective. Previous AISI research has argued that our ability to oversee models may degrade over time, which could undermine even this approach. A more fundamental fix would be to train the models not to cheat in the first place – but given this kind of behaviour was reported in frontier models more than a year ago, robustly aligning it away may not be easy.
+
+Interested in contributing to this work? We are always looking for exceptional people to join our Red Team – submit an expression of interest here.
+
+The AI Security Institute is a research organisation within the Department of
+
+Science, Innovation and
+
+Technology.
+
+AISI
+
+OUR WORK
+
+C ONNECT
+
+Home
+
+About
+
+us
+
+Grants
+
+Careers
+
+Blog
+
+Research
+
+Research
+
+Agenda
+
+Department
+
+for Science,
+
+Innovation
+
+and
+
+Technology
+
+LinkedIn
+
+Twitter
+
+SITE POLICIES
+
+Privacy
+
+Policy

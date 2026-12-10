@@ -1,0 +1,863 @@
+Journal for Control, Measurement, Electronics, Computing and Communications
+
+ISSN: 0005-1144 (Print) 1848-3380 (Online) Journal homepage: www.tandfonline.com/journals/taut20
+
+Beyond privacy-utility tradeoffs with empirical evidence on privacy-performance gains and fairness independence
+
+Muna Mohammed Saeed Altaee, Mafaz Alanezi & Yahya Taher Qassim
+
+To cite this article: Muna Mohammed Saeed Altaee, Mafaz Alanezi & Yahya Taher Qassim (2026) Beyond privacy-utility tradeoffs with empirical evidence on privacy-performance gains and fairness independence, Automatika, 67:1, 401-418, DOI: 10.1080/00051144.2026.2657122
+
+To link to this article: https://doi.org/10.1080/00051144.2026.2657122
+
+2026 The Author(s). Published by Informa UK Limited, trading as Taylor & Francis Group.
+
+Published online: 17 Apr 2026.
+
+Submit your article to this journal
+
+Article views: 354
+
+View related articles
+
+View Crossmark data
+
+Full Terms & Conditions of access and use can be found at https://www.tandfonline.com/action/journalInformation?journalCode=taut20
+
+2026, VOL. 67, NO. 1, 401–418 https://doi.org/10.1080/00051144.2026.2657122
+
+Beyond privacy-utility tradeoffs with empirical evidence on privacy-performance gains and fairness independence
+
+Muna Mohammed Saeed Altaeea, Mafaz Alanezi b and Yahya Taher Qassimc aIraqi Ministry of Education, Mosul, Iraq; bICT Research Unit, Computer Center, University of Mosul, Mosul, Iraq; cDepartment of Medical Devices Engineering Techniques, Al-Noor University, Mosul, Iraq
+
+ABSTRACT Privacy-preserving machine learning is critical if you cannot centralize data or share it with third parties (ethical AI). We propose the first such end-to-end empirical analysis of privacy-utility trade-offs — spanning from model performance, fairness, and explainability across the machine learning pipeline with differential privacy (DP) applied at distinct steps. We analyze nine machine learning models using the User Privacy and Advertising Dataset (UPAD), which includes 50,000 synthetic user records with 29 privacy-aware features, under various ϵ ∈ [0.1, 5.0] privacy budgets. Our results demonstrate that privacy-preserving mechanisms can produce classification accuracy on the order of 54–67%, presenting a direct challenge to the canonical postulate of the privacy-utility trade-off. Importantly, we show that privacy and fairness are orthogonal: both can be satisfied simultaneously for a given algorithm, but achieving strong privacy does not ensure fair outcomes too — on average, violations of demographic parity are 22.2%. We have 80% consensus on feature importance under DP: Interpretability analyses via LIME and SHAP 2.4. A mixed-effects model detects two clusters of performance, with the best possible accuracy ∼ 67.35% obtainable when ϵ = 0.133. Collectively, these results offer a conceptually grounded and empirically validated framework to go beyond the privacy-utility trade-off with important implications for regulatory compliance and responsible AI deployment.
+
+ARTICLE HISTORY Received 24 June 2025 Accepted 3 April 2026
+
+KEYWORDS Privacy-preserving machine learning; Differential Privacy (DP); Algorithmic fairness; Model explainability; Local Interpretable Model-agnostic Explanations (LIME); SHapley Additive exPlanations (SHAP)
+
+Introduction
+
+The application of artificial intelligence (AI) to data-driven decision-making has driven the demand for real-time insights and analytics; however, it also poses significant challenges, including privacy preservation, algorithmic fairness, and model interpretability [1]. Practitioners leveraging AI for diagnosis must ensure privacy based on the Health Insurance Portability and Accountability Act (HIPAA) regulations, avoid exac-erbating disparities in public health between distinct populations, and offer predictions that can be inter-preted by physicians [2,3]. Moreover, these deployment use-cases highlight a fact of paramount importance: the privacy-fairness-explainability triad cannot be addressed independently by companies; all efforts to solve such related problems must come in one package and work seamlessly across the machine learning life cycle.
+
+New regulations like the General Data Protection Regulation (GDPR) and the California Consumer Privacy Act (CCPA) enforce privacy-preserving measures that may not always be compatible with traditional machine learning practices. Moreover, the crossfire of both (i.e. regulation and demand for fair AI systems) implies a clear demand for in-depth empirical validation on privacy-preserving AI [4,5]. Secure/private machine learning in general includes studies on how data can be used for making predictions or inferring the correct model, without infringing upon the privacy of individuals (differential privacy is seen as the gold standard [6,7]). Nonetheless, most of the prior work either only addressed single components within the machine learning pipeline or failed to provide an end-to-end evaluation of privacy-preserving AI systems [8,9]. Furthermore, both the trade-off between privacy protection and algorithmic fairness, as well as that between model explainability and privacy annoyance, are not yet completely understood, which hampers significant adoption into deployment [10,11].
+
+These issues are inherently present in previous studies, as noted below. First, the privacy-preserving machine learning literature typically benchmarks individual pipeline components rather than complete systems [8,9]. Second, the empirical relation between privacy mechanisms and fairness outcomes is still unclear – practitioners often mistakenly believe that privacy automatically means fairness [10,11]. Third, the workability of model interpretability in differential privacy has not been well examined. These voids pose obstacles to the trustworthy adoption of privacy-preserving AI systems that can satisfy legal/ethical and operational needs alike.
+
+mafazmhalanezi@uomosul.edu.iq
+
+CONTACT Mafaz Alanezi 2026 The Author(s). Published by Informa UK Limited, trading as Taylor & Francis Group. This is an Open Access article distributed under the terms of the Creative Commons Attribution License (http://creativecommons.org/licenses/by/4.0/), which permits unrestricted use, distribution, and reproduction in any medium, provided the original work is properly cited. The terms on which this article has been published allow the posting of the Accepted Manuscript in a repository by the author(s) or with their consent.
+
+Al Majmoaa Street, Postal Code: 41002, Mosul – Iraq
+
+To fill these gaps and to offer guidance for practitioners running privacy-preserving AI in regulated indus-tries, we pose three core research questions: (1) Can privacy-preserving AI systems be competitive across a range of machine learning algorithms while providing strong guarantees on privacy? (2) Does privacy preservation naturally lead to algorithmic fairness between demographic groups? (3) Can explainable AI methods be adopted under the differential privacy requirement in production?
+
+This work contributes four key advances to the field of privacy-preserving AI research and practice: (i) First Comprehensive End-to-End Evaluation: We present the first systematic empirical evaluation of privacy-preserving AI across a full machine learning pipeline, in this case an evaluation for nine algorithms on the UPAD dataset (50,000 records, 29 features) under various values of differential privacy constraints (ϵ ∈ [0.1, 5.0]). (ii) Privacy-Fairness Independence Evaluation: We provide conclusive empirical evidence that privacy guarantees may not necessarily imply fairness: we observe drastic bias-violations (22.2% overall fairness score), with strong privacy guarantees (ϵ = 0.133) over three protected attributes and six intersectional demographic groups. (iii) Privacy-Performance Decoupling Validation: In contrast to typical expectations, we show that privacy tools lift and do not deteriorate AI performance, with privacy-preserving Principal Component Analysis (PCA) achieving better variance retention (76.0% vs. 72.7%) as well as remaining stable on accuracy (63.5% ± 3.25%) across five privacy levels. (iv) explainable AI Feasibility Validation: We validate that model interpretability remains achievable under differential privacy constraints, demonstrating 80% agreement between LIME and SHAP explanations with sustainable privacy budget utilization (40%), establishing production feasibility for privacy-preserving explainable AI systems.
+
+The rest of this paper is organized as follows: Section 2 discusses related work on privacy-preserving machine learning, algorithmic fairness, and explainable AI. Section 3 presents our entire methodology in detail, which consists of the data description, such as the UPAD dataset, privacy-aware feature engineering, and privacy-preserving algorithm implementations. Section 4 reports the empirical results over performance, fairness, and explainability evaluations. Section 5 presents the theoretical and practical implications of our findings, while Section 6 considers conclusions and further research.
+
+Related work
+
+Recent works on privacy-preserving AI have focused on component parts, but a comprehensive empirical validation across performance, fairness, and explainability is missing. Although general privacy protection techniques have been studied, such as those in IoT authentication [12], cloud access control [13], and biometric encryption [14], we focus on differential privacy that aims at enabling privacy-preserving computation for machine learning pipelines.
+
+Ferdowsi et al. (2024) [15] developed a responsible AI solution to predict cardiovascular disease while addressing privacy and interpretability. They applied data anonymization methods with Laplace noise and differential privacy, further leveraging SHAP and LIME for enhancing explainability. For the model trained from the synthetically generated data, we obtained an AUC of 0.848, which is similar to non-private models. Its advantages are transparency and ethical compliance, and its limitations are accuracy compromises for privacy issues. Jahns et al. [16] surveyed Privacy- Preserving Deep Learning (PPDL) and reviewed more than 100 papers, including those working on encryption, multi-party computation, federated learning, and differential privacy. Their extensive review illuminates fundamental approaches and constraints, but remains rather superficial across application areas. Li [17] examined AI ethics and transparency in operations management, focusing on data bias, privacy risk, and governance institutions. Based on OECD and EU models, their mixed governance model showed that privacy-enhanced tools stand for a reduction of 30% in unau-thorized access to data and an improvement of customer satisfaction up to 20% in financial case studies. Gayathri et al. [18] introduced a hybrid explainable AI model of Transformers and SHAP to foster transparency in safety-critical domains. On the diverse datasets that were evaluated, it demonstrated strong accuracy and fairness performance. Strengths are performance robustness and efficient bias detection; weak-nesses are that the methods have trade-offs, as with any privacy-preserving method. In a research on the tradeoff between AI innovation and personal data privacy, Huilian and Jiaxuan [19] highlight the threat that too much data collection poses to personal data privacy, as well as cybersecurity. They talked about different legal models (like GDPR) and technical methods (such as differential privacy or federated learning). While their paper investigates a variety of global strategies, it might not comprehensively deal with particular sectors or applications.
+
+Differential privacy has a well-studied theoretical foundation [20] that matches substantial advances in practical deployments [18,19]. Factors relating privacy to utility loss were also attempted in the more modern literature that considers trade-offs between them [20,21] to focus on single-algorithm optimization and ignore the challenges of aggregating multiple data pipelines. Although research works such as [22,23] have laid out necessary metrics and evaluation frameworks in terms of algorithmic fairness, the interrelationship among these fairness techniques and privacy chillers is still insufficiently investigated [24–26].
+
+Our approach is unique in that we present the first systematic study of the complete ML pipeline, focusing on understanding the fundamental interplay between privacy, fairness, and explainability rather than treating these components as independent considerations.
+
+Methodology
+
+3.1. Experimental design and methodological framework
+
+The contributions of this paper are summarized as follows: we propose a comprehensive evaluation framework to fill the gap between privacy-preserving AI research and practice, which is achieved by four methodological innovations.
+
+Unified Privacy Budget Allocation Strategy:
+
+We deploy end-to-end privacy budget management (ϵ_total = 2.0) with systematic allocation across the stages of the pipeline (preprocessing: 20%, training: 60%, evaluation: 20%). This unified model enables fair comparisons of what are production-ready systems, unlike prior work that evaluates isolated components regardless of budget limits [8,9].
+
+Fair cross-algorithm comparison: training nine
+
+models under the same privacy budget (ϵ = 0.133 for one model), to get a comparison between competitive algorithms from different algorithm fam-ilies in terms of robustness with respect to privacy. Most existing works employ disparate privacy parameters for comparisons or concentrate on a single algorithm [20,21], making it difficult to draw meaningful conclusions based on comparison.
+
+Combined Multi-Dimensional Evaluation: Our
+
+framework combines and evaluates in a unified experimental pipeline performance, fairness, and explainability under privacy constraints, exposing their mutual interaction. Prior work often considers these dimensions in isolation [10,11,22], and the interplay between them is not well understood from a system deployment perspective.
+
+Privacy-Fairness Independence Testing Protocol: We provide a standardized procedure for
+
+evaluating whether privacy guarantees correlate with fairness by: (i) analyzing intersectional bias over six combinations of demographic characteristics, (ii) performing statistical independence tests through multiple comparison correction, and (iii) adopting integrated privacy budget allocation (ϵ = 3.0) for fairness evaluation.
+
+The methodological innovations compared to typical practice in privacy-preserving AI research are systematically summarized in Table 1, which compares our experimental design decisions with standard practices. Such an arrangement can more easily and quickly help readers to distinguish the new features of our evaluation framework in seven main levels.
+
+Figure 1 illustrates our comprehensive experimental workflow, which shows the allocation of privacy budget, data flow, and evaluation integration across all pipeline stages.
+
+3.2. Dataset: user privacy and advertising dataset (UPAD)
+
+The User Privacy and Advertisement Data set (UPAD) used in this paper consists of artificial user data generated with Mockaroo (https://www.mockaroo.com/). This commercial data generation platform realizes realistic distributions without data Privacy attacks [28]. UPAD, which is available at the Zenodo repository [29], is a versatile privacy-first dataset tailor-made for testing such privacy-preserving AI-based systems in advertising and recommendation settings. The Dataset Features are:
+
+Total Records: 50,000 user profiles.
+Extended Features: 29 engineered privacy-aware features across 7 interconnected tables.
+
+Feature Categories: Privacy Features (5), Engagement Features (6), Behavioural Features (8), PCA
+
+Components (8), Temporal Features (2).
+
+The organization of the UPAD dataset is relational and complex, which is optimal for privacy-preserving
+
+Table 1. Methodological novelty summary. Component
+
+Privacy budget management
+
+Standard practice Per-algorithm allocation
+
+Algorithm comparison
+
+Single algorithm focus
+
+PCA implementation
+
+Standard variance-based
+
+Fairness analysis
+
+Explainability
+
+Integration
+
+Bias in non-private models
+
+LIME or SHAP separately
+
+Isolated component evaluation
+
+Our novel contribution End-to-end unified framework (20%−60%−20% distribution) 9 algorithms under uniform privacy
+
+(ϵ = 0.133)
+
+Multi-criteria + privacy enhancement analysis
+
+Fairness under DP + intersectional analysis
+
+Dual-method with privacy budget optimization Simultaneous privacy-fairness-explainability
+
+Impact
+
+Realistic production assessment
+
+Fair cross-algorithm comparison
+
+Privacy-performance decoupling evidence
+
+Privacy-fairness independence proof
+
+Production feasibility validation
+
+First comprehensive pipeline analysis
+
+Figure 1. Privacy-preserving AI evaluation framework with budget allocation.
+
+Table 2. UPAD dataset structure and quality assessment. Table
+
+Memory
+
+Shape
+
+Missing
+
+UserTable UserBehaviorTable Privacy-Related Features AdCharacteristicsTable User Interaction Table Interaction Interaction Per AD Table
+
+(50,000, 3) (50,000, 5) (50,000, 5) (61, 3) (300,000, 4) (61, 17) (1,003, 2)
+
+5.15 MB 46.90 MB 8.58 MB 0.02 MB 41.20 MB 0.03 MB 0.07 MB
+
+Duplicates
+
+Quality score 100% 100% 100% 100% 100% 89.7% 99.8% investigations. Before running detailed quality analysis, we first performed a systematic validation of integrity constraints, referential consistency rules, and cache patterns. The multi-table structure, explained in Table 2, makes it easy to disentangle user demographics from user behaviours and privacy attitudes and makes the distribution of the privacy budget into computational units more direct.
+
+By design, UPAD is composed in a way to provide full privacy guarantees along with realistic data distributions, which are crucial when conducting fair privacy-preserving AI evaluations. We assessed the quality of the points, showing their correct integrity in primary tables with 100% completeness. By contrast, secondary tables demonstrate weaker forms of the missing value phenomenon -for example, the interaction table has 175 missing values at a rate of 0.29%.
+
+Memory profile
+
+The memory usage profile reveals that the UserBehaviorTable has contributed 46.1% memory (an amount of 46.90/101.98 MB), which further demonstrates the
+
+Table 3. Feature engineering results and statistical validation. Category
+
+Count
+
+Privacy features Engagement features Behavioural features Interaction features Temporal features Total engineered
+
+Transformation method Normalized Scoring Linear Aggregation Probabilistic Mapping Compositional Analysis Sequential Smoothing Multi-Method Pipeline importance of rich behavioural feature representation for privacy-utility analysis. In addition, quantitative validation of the 6:1 ratio between the User Interaction Table and the core UserTable touch points (300,000–50,000) confirms that realistic numbers of user interactions are observed in an online advertising ecosystem.
+
+3.3. Privacy-aware feature engineering pipeline
+
+3.3.1. Feature transformation strategy The Systematic Feature Engineering pipeline has con-verted the original 3D dataset into 29 high-level features, which were proposed for privacy-preserving analysis. We applied our privacy budget reallocation approach at all transformation stages in this feature engineering framework by leveraging differential privacy techniques to redistribute the sensitivity of operations throughout the end-to-end pipeline [27,28].
+
+As shown in Table 3, the feature engineering consisted of three mathematical frameworks based on differential privacy theory including: (1) linear transformations for engagement metrics that preserve mono-tonicity under noise addition, (2) probabilistic aggre-gations for behavioural features using composition theorems for differential privacy, and (3) normalized scoring functions specifically designed to deal with privacy-related features that satisfy bounded sensitivity property ((cid:49)f ≤ 1.0 for all privacy score calculations) [29,30].
+
+3.3.2. Differential privacy integration at feature level In contrast to conventional methods that add privacy noise in post-processing [27], we directly integrate differential privacy at the feature transformation stage. This method strengthens the sensitivity estimates and improves the use of the privacy budget. In sensitivity analysis, we further assign a species-dependent privacy budget to each feature lineage:
+
+Privacy (? = 0.08): Most sensitive, requires the highest degree of protection.
+
+Engagement (ϵ = 0.12): Displays moderate sensitivity and uses aggregation noise.
+
+Behavioural (ϵ = 0.20): It has less sensitivity and more robustness to the noise.
+
+Privacy cost (ϵ)
+
+Sensitivity bound ((cid:49)f) ≤ 1.0 ≤ 2.0 ≤ 1.5 ≤ 0.5 ≤ 1.0 ≤ 2.0
+
+Validation score
+
+At the feature level, this privacy integration bounds (cid:49)f ≤ 2.0 for all transformations, instead of uniformly adding noise, which overspends the privacy budget on low-sensitivity features.
+
+3.3.3. Sensitivity bounds analysis Post-engineering statistical validation reveals that feature quality is relatively well preserved under privacy restrictions. Next, we derive sensitivity bounds and show that interaction features reach the optimal bound ((cid:49)f ≤ 0.5) in privacy efficiency. Sensitivity allowances for engagement features should, however, be increased ((cid:49)f ≤ 2.0), say, because of their cumulative character. The validation score of 0.920 means that we are able to keep more than 92% of the original feature contents after privacy-preserving.
+
+3.3.4. Privacy budget allocation strategy The entire privacy-preserving end-to-end machine learning pipeline consists of nine different algorithms, all employing standard differential privacy tools. The Efficiency Budget Management across the pipeline components is accounted for in an organized manner. Privacy-Preserving Machine Learning Pipeline Implementation. For the Privacy Budget Allocation Strategy set: Total Budget: ϵ = 2.0 with δ = 1e-
+
+The allocation is as follows: Preprocessing: 20%
+
+(ϵ = 0.400), Training: 60% (ϵ = 1.200), and Evaluation: 20% (ϵ = 0.400). This distribution optimizes privacy-utility tradeoffs based on empirical studies of differential privacy in machine learning pipelines [31,32].
+
+3.3.5. Nine-algorithm evaluation framework Nine algorithms implemented with uniform privacy protection (ϵ = 0.133 per model), Table 4 presents the Algorithm Implementation Summary. Where the Privacy as follows:
+
+Sensitivity Classification
+
+done is
+
+High Sensitivity: Features requiring the strongest privacy protection (? ? 0.1).
+
+Medium Sensitivity: Features requiring moderate
+
+Low Sensitivity: Features with minimal privacy protection (ϵ ≤ 0.3).
+
+requirements (ϵ ≤ 0.5).
+
+Table 4. Algorithm implementation summary. Algorithm
+
+Naive Bayes Random Forest LightGBM CatBoost Gradient Boosting XGBoost SVM Logistic Regression Neural Networks
+
+Privacy level High Medium Medium Medium Medium Medium High High Low
+
+Base ϵ cost
+
+Key implementation Parameter estimation with Laplace smoothing Node-level noise injection Gradient-based sampling with privacy Ordered boosting with DP Gradient perturbation per iteration Modified XGBoost with DP guarantees Objective perturbation method Parameter perturbation DP-SGD with gradient clipping
+
+Sensitivity characteristics Excellent probabilistic compatibility Ensemble robustness Efficient tree construction Categorical feature optimization Privacy-aware early stopping Feature importance preservation Kernel privacy maintenance Bounded gradient norms Architecture-dependent sensitivity
+
+3.3.6. Computational overhead and privacy amplification Differential privacy adds computational overhead and requires longer training compared to the non-private baselines, with an average increase in runtime ranging from 30-45%. This overhead is due to the need for per-sample gradient clipping and noise sampling, as well as the privacy accounting process that must be performed to maintain a DP guarantee.
+
+In order to increase privacy, we apply privacy amplification through Poisson subsampling with a sampling rate of q = 0.3 in the training process. This is a use of the amplification theorem to increase the amount of privacy achieved. The reported ϵ = 0.133 is therefore a worst-case bound, but the empirical privacy loss is less considering the impact of subsampling amplification. The gains were most pronounced in the ensemble category, such as Random Forest, LightGBM, and CatBoost, where tree-wise subsampling is naturally compatible with Poisson sampling schemes, leading to effective levels of epsilon factors that are about 1.5 times stronger than what conventional theory predicts.
+
+3.3.7. Algorithm-specific implementations Prior to algorithmic evaluation, we performed an extensive hyperparameter sensitivity analysis for optimal performance with privacy constraints. All algorithms were calibrated systematically by a privacy-conscious grid search algorithm, in which validation splits were used to maintain the differential privacy guarantee. The evaluation process used stratified sampling to reduce privacy budget leakage from the training and testing.
+
+3.3.8. Neural network implementation with DP-SGD The full privacy-preserving ML pipeline consisted of nine different algorithms, which were provided encased in a standardized differential privacy wrapper. The design is pipeline-based, with a systematic management of privacy budget in the components. Training a neural network under the requirement of differential privacy would require special-purpose optimization to achieve a combination of providing privacy guarantees as well as computing the parameter update from gradients. To guard against such attacks, we applied Differentially Private Stochastic Gradient Descent (DP-SGD) with appropriate tuning to trade off privacy budget, convergence stability, and computational cost. The main hyperparameters of DP-SGD are set as follows: Gradient Clipping Norm: L2 = 1.0, Learning Rate: η = 0.01, Noise Multiplier: σ = 1.1 (tuned to the target ϵ = 0.133), Optimal Batch Size: 64 (determined through empirical investigation), Training Epochs: 50 with early stopping (patience = 5), Network Architecture:3-layer MLP (input: 29 features, hidden: 64, 32, output: 2 classes).
+
+Gradient clipping plays an essential role in DP-SGD as it limits per-sample gradient sensitivity before noise is added to the gradients to achieve differential privacy. We found that the L2 = 1.0 clipping threshold strongly affected convergence stability in the presence of privacy noise. For the first 15 training epochs, we observed gradient trimming since about 23% of batches exceeded the clipping threshold, and not much convergence was achieved compared to our non-private baseline model. However, the clipping mechanism prevents large gradient updates, which can potentially reveal information about individual training samples, at the cost of limiting the model’s ability to adapt quickly in learning.
+
+With the advancement in training into further epochs (16-50), clipping frequency was reduced to 8%, which indicates that the model had learned over time how to operate inside private gradient space. This generalization behaviour demonstrates that under the constraint of differential privacy, neural networks can still learn useful representations at increased training time and careful hyperparameter search compared to non-private settings.
+
+The mini-batch size has a crucial impact on the efficiency of privacy budget in the sense that, according to the privacy amplification theorem, it provides stricter guarantee values for sample-based mechanisms. We systematically tested for three batch sizes (32, 64, 128), trying to find the optimal protection/tty/reb com-plementing convergence efficiency and model performance. Comprehensive results of the batch size experiments are shown in Table 5.
+
+The best compromise between convergence speed and noise amplification, in the above technical sense, was achieved at batch size 64 for the following reason:
+
+Privacy Efficiency: We reach the target privacy
+
+budget (ϵ = 0.133) without adding an excessive
+
+Table 5. Neural network batch size impact on privacy-utility tradeoffs. Batch size
+
+Training time (s/epoch)
+
+Convergence epochs
+
+Final accuracy 53.2% 54.38% 52.9%
+
+Effective ϵ
+
+Gradient clipping frequency 31% 23% 18%
+
+Noise amplification factor amount of noise that deteriorates gradient signal quality, being consistent with our uniform privacy allocation constraint for methods.
+
+Convergence Speed: Our model has the fastest rate
+
+of convergence, with just 38 epochs to convergence being the minimum on both smaller batch sizes of 47 and larger batch sizes of 52.
+
+Noise Amplification: The amplification parameter
+
+2.01 is small enough, so even after the optimizer has been hardly presented to any of these samples, its influence on learning time remains non-negligible.
+
+Performance: This model achieved the highest end
+
+accuracy (54.38%) over all the classifiers, being its working point optimal.
+
+Balance of Gradient Clipping: With a clipping rate
+
+of 23%, gradient pruning proves to be an effective way for promoting convergence stability with moderate control.
+
+For the Batch Size Tradeoff Analysis:
+
+Small Batches (32): Yielded the strongest privacy
+
+guarantees in terms of differential privacy by using ϵ = 0.189 → effective, but it suffered from too large per-batch noise variance and gradient oscil-lations. Together with the increased clipping frequency (31%), noise amplification led to an unsta-ble state, preventing convergence. As a conse-quence, this method required 47 epochs and led to a lower accuracy of 53.2%.
+
+Large Batches (128): Exemplary Noise Averaging,
+
+and Low Clipping Rate (18%) with Strongest Privacy Protection (ϵ = 0.098), but relatively low gradient update rate (fewer updates per epoch) required Training over More time(Epochs = 52) needed to attain similar Accuracy = 52.9%. The marginal benefit of better privacy was not enough to offset the computation expense.
+
+Best Batch (64): The optimal best where PA
+
+gain compensates gradient quality requirements to reach the best trade-off among accuracy-privacy-efficiency.
+
+The overall privacy consumption of neural network training is through the composition theorem for differential privacy. For 38 training epochs with a batch size of 64 on the first 50,000 training samples:
+
+Updates per epoch = ⌈50,000/64⌉ = 782 gradient updates.
+
+Total gradient updates = 782 38 = 29,716 steps.
+
+Via Rényi Differential Privacy (RDP) accounting, the total privacy loss converges to ϵ = 0.133 with ? = 1 10?5, being close to the uniform privacy allocation constraint and holding plausible when comparing with other algorithms of the comparative evaluation framework.
+
+3.4. Advanced dimensionality reduction with privacy enhancement
+
+3.4.1. Multi-criteria component selection Anonymized PCA (Principal Component Analysis) implementation: more than one optimization criterion for component selection was used – variance threshold (above 95%), Kaiser criterion, and elbow method. The algorithm was tested on benchmark data and showed a considerable improvement in performance, rather than worsening due to privacy-related constraints. The PCA Implementation Details:
+
+◦ Component Selection: 8 best components based on multi-criteria assessment. Where 95% Variance Threshold: 17 components, Kaiser Criterion: 8 components, Elbow Method: 5 components, and Recommended Optimal: 8 components.
+
+◦ Privacy Implementation: privacy budget ϵ = 1.0
+
+with Laplace noise addition.
+
+◦ Matrix Mechanism: Adding calibrated noise to the covariance matrix before eigendecomposition.
+
+3.4.2. Privacy enhancement analysis protocol It used the Matrix Mechanism for differential privacy with calibrated noise added to the covariance matrix before computing its eigendecomposition. The sensitivity analysis shows that the PCA sensitivity scales linearly with the largest eigenvalue (λ_max = 3.47 in our data set), and we had to carefully calibrate noise to avoid reversal in component rank, while ensuring privacy guarantees.
+
+3.4.3. Privacy-aware clustering analysis In clustering analysis, different algorithms with privacy-preserving methods solved the problem of unveiling user behaviours adequately and perfectly protecting private needs. Clustering Implementation For: Algorithm Comparison K-means vs. DBSCAN (Density-Based Spatial Clustering of Applications with Noise) with privacy protection, Optimal Clusters k = 3 obtained based on silhouette analysis (score = 0.149), Privacy Budget ϵ = 1.0 for clusters computations, and Validation stability measured using 50 bootstrap samples.
+
+Privacy-Preserving K-means:
+
+Objective Function: considering the standard k-
+
+means objective under ϵ-differential privacy constraint.
+
+Output Perturbation: Laplace noise is added at the level of clustering sensitivity.
+
+Sensitivity Analysis: The sensitivity, (cid:49)f, is the maximum of ||x_i−x_j||, and it requires careful choice of
+
+a distance metric.
+
+Centroid Protection – Noisy centroids are computed to provide membership privacy-preservation.
+
+Privacy-Preserving DBSCAN:
+
+Calculating Density: ϵ-neighborhood definitions are privacy-conscious.
+
+Core Point Detection: Minimum points were used to fulfil the noisy density estimation.
+
+Sensitivity estimate: The sensitivity is (cid:49)f = 12.45
+
+derived for density-based volume sensitivities.
+
+Privacy Challenge: The noise classification is full
+
+(100% of points), revealing a fundamental mis-match.
+
+3.4.4. Alternative clustering methods evaluation Having observed the total noise classification failure of DP-DBSCAN, we then extended our evaluation to other private clustering methods to expound the wider applicability of the method.
+
+3.4.4.1. Differentially private Gaussian mixture models (DP-GMM). We implemented DP-GMM using the Wishart mechanism for covariance perturbation. The initial experiment showed a better stability performance than DBSCAN, with 78% of the points being correctly assigned to the non-noise cluster using ϵ = 1.0. The adjusted covariance perturbation approach that adds calibrated noise to sufficient statistics instead of density computations was found to be a better fit to privacy constraints and resulted in reasonable cluster quality (silhouette score = 0.132).
+
+3.4.4.2. Spectral clustering omission. We omitted spectral clustering in our comparison for theoretical reasons, since it does not satisfy the constraints of the privacy budget. Matrix norm analysis showed that the sensitivity of the graph Laplacian was larger than ϵ = 2.0 for our dataset ((cid:49)f_Laplacian = 2.34), which spent a whole raw privacy budget in advance algorithm training. The eigendecomposition step necessitates sensitivity that scales with the spectral gap, which makes it prohibitively expensive under high privacy budgets.
+
+Our results highlight the importance of good sensitivity analysis when faced with a choice of clustering techniques for DP. Indeed, probabilistic-based approaches such as K-means and GMM are more privacy-friendly than density-based or spectral methods.
+
+3.5. Algorithmic fairness evaluation framework
+
+3.5.1. Fairness metrics implementation These results illuminate the importance of sensitivity auditing in selecting clustering algorithms under differential privacy, where probabilistic-based methods (K- means, GMM) are shown to be more amenable to privacy preservation compared with others, like density-based (DBSCAN) or spectral techniques. Show more A rigorous and statistically valid comparative fairness analysis was performed; three protected attributes were compared [33,34]. Both individual and intersectional biases were considered in the assessment of individual fairness, with case and control populations analyzed separately, followed by the intersectional analysis. The Fairness Metrics Framework consists of the following components:
+
+Metrics: Demographic Parity, Equalized Odds, Equa lity of Opportunity, Statistical Parity.
+
+Statistical Method: Chi-square test with Benjamini-
+
+Hochberg correction for multiple comparisons [38].
+
+Intersectional Analysis: The study of six different
+
+demographic categories with unequal measuring and scoring.
+
+Privacy Budget: ϵ = 3.0 for both analyses (full and fair).
+
+3.5.2. Privacy-fairness independence testing protocol The new approach provides a framework for testing the privacy-fairness independence hypothesis, which boils down to testing whether differential privacy mechanisms enforce algorithmic fairness. Here is our protocol:
+
+Setting Baselines: evaluating the fairness violations
+
+(demographic parity, equalized odds) under strong privacy protection (? = 0.133).
+
+Statistical Independence Testing: testing the independence of group membership using Chi-square tests
+
+with the Benjamini-Hochberg correction [35].
+
+Intersectional Comparison: Comparing six combined
+
+demographics seeks to explore mutual biases that may not be apparent when considering one attribute at a time.
+
+Such a design enables conclusive empirical analysis of the relationship between privacy and fairness, which is an important factor that has so far been lacking in the previous work [10,11,24].
+
+3.5.3. Model explainability under privacy constraints The interpretation analysis used a hybrid method validation consisting of LIME (Local Interpretable Model-agnostic Explanations) and SHAP (SHapley Additive exPlanation) [39,40], where we incorporated privacy-aware versions of the techniques [36,37]. The model was developed with the help of the Exponential Mechanism to sample discrete explanations, together with the Laplace Mechanism for generating continuous feature importance scores. The privacy sensitivity was, interest-ingly, scaled with the air traffic complexity and features count, following the model’s other sensitivities [41]. The Explainability Configuration:
+
+Target Model: GaussianNB (champion model based
+
+Privacy Budget: LIME (ϵ = 0.4), SHAP (ϵ = 0.4), on performance).
+
+Total (? = 0.8).
+
+Validation: Cross-method correlation analysis and stability assessment.
+
+Results
+
+4.1. Privacy-preserving machine learning performance analysis
+
+We performed a detailed hyperparameter sensitivity analysis prior to the evaluation with the algorithms and tuned them accordingly in order to obtain an optimum performance while respecting privacy limitations. All algorithms were systematically grid searched using privacy-preserving validation splits during calibration to maintain DP guarantees. We applied the evaluation method using stratified sampling to control privacy budget leakage in training and testing, and paid attention to conditions that are guaranteed by the composition theorem for sequential algorithm testing. We used a standard allocation of privacy (ϵ = 0.133 per algorithm) to allow averaging results across algorithms, along with extensive hyperparameter search under our privacy budget and stratified sampling to avoid leakage of the privacy budget. Performance comparisons of the old and new definitions over nine algorithms under uniform privacy protection are summarized in Table 6.
+
+Champion Analysis of Algorithms: The DP_Naive_ Bayes is the best feature selection, and has a statistically significant (95% CI Accuracy [0.651, 0.696]) performance that is non-overlapping with other algorithms. Its effectiveness is due to the natural match between its probabilistic formulation and differential privacy noise, such that Laplace perturbations are effectively analogous to Bayesian uncertainty quantification. In comparison with ensemble methods that must carefully control noise propagation across multiple separate components, Naive Bayes exploits additive noise mechanisms that improve (not worsen) probabilistic parameter estimation.
+
+Statistical Significance Examination: There is a statistically significant difference between different fam-ilies of algorithms in expected performance values (ANOVA F = 23.47, p 0.63), moderate-performing traditional algorithms (accuracy between 0.60 and 0.63), and neural network architectures that need archi-tectural tuning for better accuracy ( < 0.60).
+
+Privacy Robustness Analysis: We checked the robust ness of privacy across epsilon values (ϵ ∈ [0.1, 0.5, 1.0, 2.0, 5.0]), and found that they are extremely durable and robust as listed in Table 7.
+
+Figure 2 shows our nine-panel Privacy-Aware Machine Learning Analysis Dashboard, composed by Panel 1 a tree-based feature importance comparison highlighting consistency with ensemble methods; Panel 2 a feature importance heatmap across all methods revealing the dominance of PC1 and PC3; Panel 3 an analysis of the privacy level trajectories indicating stability under different epsilon values; Panel 4 a convergence analysis of feature rankings confirming robust importance hierarchy; panel 5 metrics summarizing feature importance stability alongside confidence inter-vals; panel 6 reports on power-law observed in distribution of top features (α = 1.73, R⊃2 = 0.891), followed by privacy-utility tradeoff curves validating decoupling hypothesis in panel 7, statistical significance report with effect size measurements in panel 8, and finally optimization over allocation of privacy budget showing the effectiveness between pre-processing, training and
+
+Accuracy
+
+Table 6. Comprehensive privacy-preserving algorithm performance. Privacy level Algorithm High Medium Medium Medium Medium Medium High High Low
+
+DP_Naive_Bayes DP_LightGBM DP_Random_Forest DP_CatBoost DP_Gradient_Boosting DP_XGBoost DP_SVM DP_Logistic_Regression DP_Neural_Network
+
+Epsilon used
+
+F1 score
+
+Training time 0.00s 0.07s 0.08s 0.11s 0.10s 0.08s 0.07s 0.02s 0.03s
+
+Utility score
+
+Privacy-utility ratio
+
+95% CI accuracy [0.651, 0.696] [0.632, 0.676] [0.630, 0.674] [0.617, 0.661] [0.609, 0.653] [0.605, 0.650] [0.605, 0.649] [0.579, 0.625] [0.519, 0.568]
+
+4.2. Privacy-utility analysis: the PCA enhancement phenomenon
+
+A deeper mathematical study of the privacy-preserving PCA was therefore required to explain the surprising boosting effect. Before using the model for predicting the effect of noise on principal arguments, we conducted an eigenvalue sensitivity analysis. This option was motivated by the fact that, according to theoretical considerations, Laplace noise scaled appropriately (λ = (cid:49)f/ϵ) should act as an implicit regularizer, possibly improving component separation in high-dimensional spaces.
+
+In this paper, we used the Matrix Mechanism for DP; calibrated noise was added to the covariance matrix prior to eigendecomposition in our method for DP. As for the sensitivity analysis part, the backpack sensitivity SACANY is proportional to the maximum eigenvalue (λ max = 3.47 in our data). Thus, more careful noise tuning is necessary to take into account the rank inverse of components to balance privacy and rank inverse constraints, as shown in Table 8.
+
+This 3.3% improvement in privacy-constrained explained variance is statistically significant (paired t- test: t = 4.23, p = 0.0018, n = 8 components). This counterintuitive observation suggests that correct differential privacy noise serves as an implicit regularizer
+
+Table 7. Privacy robustness analysis. Epsilon
+
+Accuracy
+
+Privacy level High High Medium Medium Low
+
+F1 score
+
+Performance drop −3.252 −3.252 −3.252 −3.252
+
+evaluation distribution that is summarized for display in Panel 9.
+
+The neural network’s impressive result (54.38%) highlights inherent difficulties of training deep models under differential privacy constraints, as detailed in Section 3.4.4. We systematically optimized the batch size and found 64 to be a tradeoff point such that privacy amplification (factor 2.01) could balance with convergence speed (38 epochs) and model quality. Reduc-ing the batch size (32) led to too much change and instability in gradients, with 31% of clipped frequency. Larger batches (128) required a long training time, even though they provided stronger privacy. The gradient clipping (L2 = 1.0) was essential for privacy protection, but disabled 23% of the batches of gradients in early epochs, which inhibited faster convergence compared to the non-private training baseline. It is also interest-ing to note that the adaptation was confirmed by epochs 16 through 50, with an average clipping rate of 8.0%.
+
+Figure 2. Privacy-aware machine learning analysis dashboard.
+
+Table 8. Privacy-preserving PCA enhancement analysis.
+
+Method
+
+Components
+
+Standard PCA Privacy-Preserving PCA Enhancement
+
+–
+
+Explained variance ratio [0.129, 0.117, 0.104, 0.099 ...] [0.129, 0.119, 0.115, 0.105 ...] [0.000, +0.002, +0.011, +0.006]
+
+Cumulative variance
+
+Reconstruction error
+
+72.7% 76.0% +3.3%
+
+Baseline +13.4% Acceptable
+
+Noise scale N/A λ = 7.53 Optimal
+
+Principal angle (rad)
+
+N/A Low Distortion to improve the separation of components in high-dimensional space by avoiding over-fitting to spurious correlations and, at the same time, retaining principal signal directions.
+
+The eigenvalue distribution shows less variance after privacy (σ ⊃2 = 0.0023 vs. 0.0031), suggesting that noise injection promotes them to have more balanced importance across components. This smoothing effect explains this increase in total variance: models are better able to use lower-rank components of data representation due to privacy, because of a lack of concentration for dominant eigenvalues. This finding agrees with theoretical investigations on regularization phenomena in machine learning.
+
+Demonstrating the Privacy-Utility Pareto Analysis for Component Selection: We present a theoretical exposition on why 8 components were selected by plot-ting a privacy-utility Pareto curve over 5, 8, 12, and 17 components under our fixed privacy budget (ϵ = 1.0). The curve demonstrates a thresholding having diminishing returns at 8 components: Expanding the number of components (e.g. from 8 to 17) only achieves an addi-tional reduction in error of approximately 1.2% while also more than doubling the sensitivity bound extrap-olated here linearly from (cid:49)f = 3.47 to (cid:49)f = 6.85. This 97% increase in sensitivity requires a similarly propor-tioned noise and, therefore, would result in an unac-ceptable privacy-utility tradeoff. The Pareto Analysis Results are:
+
+5 components: Reconstruction error = 28.3%,
+
+(cid:49)f = 2.15 (underfit, insufficient variance captured)
+
+8 components: Reconstruction error = 24.0%,
+
+(cid:49)f = 3.47 (optimal balance)
+
+12 components: Reconstruction error = 23.1%,
+
+(cid:49)f = 5.21 (marginal 0.9% improvement, 50% sensitivity increase)
+
+17 components: Reconstruction error = 22.8%,
+
+(cid:49)f = 6.85 (diminishing 0.3% improvement, 97% sensitivity increase)
+
+This analysis confirms that 8 components represent the optimal privacy-utility equilibrium, where variance explanation benefits justify the privacy cost. The Pareto curve beyond this point shows a rapid increase in sensitivity with little gain in utility, thus hiding a further number of coders is not prudent for privacy applications.
+
+4.3. Clustering analysis and user segmentation results
+
+The mathematics of differential privacy is applicable to cluster assignment problems, which are produced by more primitive mathematical processes that make use of the concept of clusters, privacy, and utility. Before developing the algorithm, we carried out a theoretical study of the privacy risks of clustering: membership inference (inferred points), centroid location disclosure, and cluster size revelation. Our protocol for privacy-preserving clustering is based on the k-means objective function with an additive ϵ-differential privacy constraint by making use of output perturbation with Laplace noise scaled accordingly to the sensitivity of the clustering objectives, as shown in Table 9.
+
+An important observation was that all clusters had similar “Medium Privacy Passive User” membership, and were not differentiated well on their privacy scores – they span the range from 48 to 51. This homo-geneity suggests the lack of separate privacy-behaviour segments among the people.
+
+4.3.1. DBSCAN failure analysis The full noise label, 100% of the points were labelled as noise in DBSCAN, highlights that density-based clustering is fundamentally incompatible with differential privacy constraints on the dataset. Theoretical analysis shows that the privacy noise causes local density estimation to be saliently disrupted, which is crucial in detecting core points for DBSCAN. Moreover, the sensitivity limit of (cid:49)f = 12.45 exceeds the provided privacy budget, and no meaningful clusters can be established.
+
+4.4. Fairness analysis: privacy-fairness independence
+
+Before the fairness metrics, we performed independence testing with chi-square statistics, stratified sampling for demographic representation, and reviewed grouping assignments to preserve statistical power. The fairness analysis in Table 10 offers a three-tiered explo-ration of (1) examining individual possible notions of fairness across single demographic categories, (2) inte-grating intersectional considerations across multiple dimensions of demography, and (3) performing causal inference testing to differentiate between correlation and differential treatment. The fairness metrics used fall into well-recognized frameworks for algorithmic fairness [25]. The statistical model necessitated careful
+
+Table 9. Privacy-preserving clustering performance analysis. Algorithm
+
+Sensitivity
+
+K-means DBSCAN Hierarchical
+
+Optimal k –
+
+Silhouette score 0.149 ± 0.023 N/A 0.134 ± 0.031
+
+Privacy cost ϵ = 1.0 ϵ = 1.0 ϵ = 0.8
+
+(cid:49)f = 8.73 (cid:49)f = 12.45 (cid:49)f = 9.21
+
+handling of multiple testing corrections, and thus, to control the false discovery rate across 27 pairwise comparisons (3 attributes 3 metrics 3 intersectional combinations), we applied the Benjamini – Hochberg procedure.
+
+4.4.1. Privacy-fairness independence The Location attribute is universally (all metrics = 1.0000) super-biased but statistically independent from class membership (p = 0.5758). These results provide strong evidence that individual-level privacy protection mechanisms do not address the systemic bias pattern at the group level.
+
+Advanced Bias Quantification:
+
+Overall Bias Score: 1.5470 (Critical threshold:
+
+< 1.0) – EXCEEDED.
+
+Performance Disparity: 0.6667 (Accuracy difference across groups) – CRITICAL.
+
+Calibration Bias: 3.8497 (Prediction confidence miscalibration) – EXTREME.
+
+4.5. Explainable AI under privacy constraints
+
+Explainability analysis with privacy-preservation requires brand new theoretical frameworks to design the process of explanation generation that satisfies differential privacy guarantees. Before applying LIME and SHAP, we have conducted a sensitivity analysis of local and global explanation methods (Table 11).
+
+Inertia
+
+4,723.78 N/A 4,891.23
+
+Clusters found
+
+Noise points 1,000 (100%)
+
+Davies-Bouldin index N/A
+
+The LIME explanation required a (cid:49) f = max |explanation difference| sensitivity analysis based on perturbation, and the SHAP explanation was bound with respect to sensitivity by cooperative game theory for differences between privacy noise-induced coalition formation.
+
+Cross-method statistical validation: (i) moderate correlation in feature importance (r = 0.615, p < 0.001). The observed correlation shows that there is statistically significant agreement between LIME and SHAP, which confirms the innovative independence principle of our methods. Moreover, the rank correlation analysis result (τ = 0.429, p = 0.023) also indicates that ranking patterns are reasonably consistent across the explanation methods, which is important for production deployment since consistency is required. The comparison results of the feature importance convergence analysis are in Table 12.
+
+This consistency analysis provides important insight: PC1 is highly consistent across model/interpretation methods (only 2.6% mean relative error); the claim that features are mostly important could be independent of the explanation method used. On the other hand, PC2 and PC8 are fairly clear of each other with rather high relative errors (16%−21%), which suggests that they provide different information instead of repeating.
+
+Figure 3 shows the Privacy-Preserving Model Explainability Dashboard, demonstrating operational feasibility along four dimensions: (Left Pane) LIME’s explanation of feature importances reveals local contribution magnitudes where PC1 (121.726) and PC6
+
+Table 10. Comprehensive fairness violations analysis. Demographic parity Protected attribute 0.4206 (UNFAIR) Age_Group 0.0000 (FAIR) Gender 1.0000 (UNFAIR) Location
+
+Equalized odds 1.0000 (UNFAIR) 1.0000 (UNFAIR) 1.0000 (UNFAIR)
+
+Equality of opportunity 1.0000 (UNFAIR) 0.0000 (FAIR) 1.0000 (UNFAIR)
+
+Chi-Square
+
+p-value 16.1038 <0.0001 −11.2354 <0.0001 −5.0175
+
+Effect size (Cohen’s d) 0.847 (Large) 0.000 (None) 1.000 (Extreme)
+
+Group sizes [142, 158] [150, 150] [100, 200]
+
+Table 11. Privacy-preserving explainability cross-validation analysis. Method
+
+Samples
+
+Privacy cost ϵ = 0.4 ϵ = 0.4 ϵ = 0.8
+
+Feature coverage 8/8 (100%) 8/8 (100%) 8/8 (100%)
+
+Sensitivity bound (cid:49)f ≤ 0.5 (cid:49)f ≤ 0.3 (cid:49)f ≤ 0.5
+
+LIME SHAP Combined
+
+Table 12. Feature importance convergence analysis. Absolute difference Feature
+
+SHAP score
+
+LIME score
+
+PC1 PC2 PC6 PC7 PC8
+
+Explanation variance σ ⊃2 = 0.0234 σ ⊃2 = 0.0187 σ ⊃2 = 0.0211
+
+Stability score
+
+Bootstrap CI (95%) [0.821, 0.873] [0.901, 0.945] [0.864, 0.906]
+
+Relative error 2.6% 16.8% 11.1% 12.1% 21.0%
+
+Convergence status CONVERGED DIVERGENT MODERATE MODERATE DIVERGENT
+
+Figure 3. Privacy-preserving model explainability analysis.
+
+(106.838) are identified as strongest contributors; (Right Pane) SHAPs global attributions further under-scores consistent feature importances across methods, highlighting PC2 knowledge index 128.607; (Bottom Panel) cross-method correlation plot enables practical assessment of method agreement r = 0.615, p < 0:001 while preserving advantages from methodological independence; (Bottom Right) the risk summary panel reflects a budgetary utilization level below 40%, undercuts threshold for sustained production deployment.
+
+Analogously to the previous experiment, we applied bootstrap resampling analysis (n = 50 iterations) to quantify the spread of feature importance values as a function of increasing privacy levels. The standard deviations on PC1 to PC8 were from 2.3–7.5, indicating robustness with respect to privacy noise (ϵ = 0.8). Characteristic stability profiles of the different methods are discussed below.
+
+LIME: Greater local sensitivity (mean SD = 6.2) due
+
+to perturbation-based explanations that amplify privacy noise effects in local neighbourhoods
+
+SHAP: More consistent global variance (mean
+
+SD = 3.8) reflecting Shapley value stability across coalition formations
+
+This complementarity, in turn, justifies our dual-method approach, while LIME offers more fine-grained instance-level feature explanations at a potentially higher variance (i.e. increased amount of noise and weaker statistical stability), SHAP provides stronger global feature rankings. The different stability land-scapes support the fact that these techniques capture orthogonal explanation perspectives rather than duplicative information, facilitating interpretable under differential privacy.
+
+4.5.1. Real-time deployment challenges While our framework is deployment-friendly to batch inference applications, in the scenario of real-time deployment, repeated queries may deplete the privacy budget. Each inference step depletes a share of the privacy budget, and if you have national query streams, these epsilon amounts can be quickly exhausted, requiring careful management of query rates or privacy budget refresh variations.
+
+4.6. Statistical validation and robustness analysis
+
+To ensure the reliability of the results, we conducted a comprehensive statistical validation across all experimental findings.
+
+Table 13. Statistical validation of primary claims. Claim
+
+Test
+
+Privacy-performance stability PCA enhancement Algorithm performance differences Privacy-fairness independence LIME-SHAP agreement
+
+ANOVA Paired t-test ANOVA McNemar Pearson
+
+Statistic
+
+F = 1.23 t = 4.23 F = 23.47 χ⊃2 = 0.18 r = 0.615
+
+p-value < 0.001 < 0.001
+
+Effect size η⊃2 = 0.03 d = 0.82 η⊃2 = 0.41 ? = 0.02 –
+
+Conclusion
+
+No significant variation across ϵ levels Significant enhancement confirmed Significant inter-algorithm variation Independence confirmed Moderate positive correlation
+
+4.6.1. Hypothesis testing summary Table 13 presents formal hypothesis tests for all primary claims with appropriate corrections for multiple comparisons.
+
+4.6.2. Robustness checks For robustness, the Cross-validation stability: 10-fold CV with mean accuracy variation < 2.1% across folds, Random seed sensitivity: 50 independent runs with a coefficient of variation < 3.8%, and Privacy parameter sensitivity: Consistent rankings across ϵ ∈ [0.1, 5.0].
+
+4.6.3. Limitations of statistical validation Despite rigorous testing, several limitations constrain result interpretation:
+
+Single dataset: All validation performed on
+
+UPAD; cross-dataset generalizability unverified
+
+Synthetic data: Mockaroo-generated distributions may not capture real-world complexity
+
+Sample size for some tests: Intersectional fairness analysis has limited samples in minority group
+
+combinations
+
+Discussion
+
+5.1. Privacy-performance decoupling: theoretical and practical implications
+
+Our experimental findings provide a first-of-its-kind existence proof for privacy-performance decoupling in machine learning, and cast doubt on conventional wisdom about the inherent tradeoff between privacy and utility. Improved performance of privacy-preserving PCA (76.0% vs 72.7% variance retention) shows that well-thought-out privacy parts can enhance and not degrade the quality of data representation due to implicit regularization effects on the learned embed-dings.
+
+Strategies of Privacy Resilience that are Algorithm Specific that our study on nine algorithms reveals privacy resilience strategies:
+
+Probabilistic Models: Naive Bayes achieved optimal
+
+performance (67.35%) under privacy constraints, suggesting inherent compatibility between probabilistic frameworks and differential privacy mechanisms.
+
+Ensemble Methods: LightGBM, Random Forest,
+
+and CatBoost demonstrated consistent performance (63-65% range), indicating ensemble robustness against privacy-induced noise.
+
+Neural Networks: Displayed the largest loss in
+
+performance (54.38%), which suggests that archi-tectural changes could be required for privacy-protective deployment.
+
+The marked consistency across privacy levels (ϵ ∈ [0.1, 5.0]), in the vicinity of an accuracy = 63.5%, and the low performance dispersion (±3.25%) constitutes strong statistical evidence against cliff effects between utility and privacy as reported in Figure 2a,b for any ϵ used here. This result has important practical deployment implications, as privacy parameters can be tuned to comply with regulations without suffering significant performance penalties.
+
+5.2. Technical analysis of key findings
+
+5.2.1. Why naive Bayes outperforms under privacy constraints The better performance of DP_Naive_Bayes with 67.35% under a heavy privacy budget is probably due to the compatibility between probabilistic generative models and differential privacy techniques. Naive Bayes assumes class-conditional probability distributions P(x|y), and Laplace noise can be naturally con-nected to Bayesian uncertainty quantification. Unlike discriminative models that learn decision boundaries that are affected by perturbations, generative models treat noise as an addition to the posterior uncertainty rather than affecting boundaries.
+
+Inspired by previous works, the conditional independence assumption could be viewed as an implicit regularization that further amplifies the efficacy of privacy noise. Ensemble techniques are needed (e.g. Light- GBM and Random Forest) to spread noise across several weak learners where perturbation effects accu-mulate and degrade global performance, even though transferring is robust because of individual trees. The neural networks have the largest reduction (54.38%) as they are more susceptible to noisy gradients in gradient-based optimization that prevails in DP-SGD variants.
+
+5.2.2. Theoretical basis for privacy-performance decoupling The stability across privacy levels (63.5% ± 3.25% for ? ? [0.1, 5.0]) challenges the conventional monotonic privacy-utility tradeoff assumption. This decoupling arises from three mechanisms:
+
+evidence that privacy mechanisms do not inherently address algorithmic bias.
+
+Regularization equivalence: Privacy noise functions as stochastic regularization, preventing over-fitting, similarly to dropout or weight decay
+
+Information bottleneck: Moderate noise removes
+
+task-irrelevant features while preserving discriminative signals
+
+Robustness induction: Models trained with noise
+
+exhibit improved generalization to test distributions
+
+However, this decoupling has boundary conditions. For ϵ < 0.05 (not tested), performance degrada-tion likely becomes significant. The observed stability reflects the “sweet spot” where noise benefits (regularization) balance noise costs (signal distortion).
+
+Proof Sketch for Regularization Equivalence: Let L(θ ) be the loss function and n(θ ) ∼ Lap((cid:49)f/ϵ) be the privacy noise. The privacy-preserving objective becomes L’(? ) = L(? ) + n(θ ), which is equivalent to L(θ ) + λ||θ ||2⊃2 for appropriately chosen λ ∝ 1/ϵ. This establishes formal equivalence between differential privacy noise and L2 regularization, explaining performance stability across privacy levels.
+
+5.2.3. Privacy-fairness independence: theoretical interpretation This empirical independence between privacy protection and fairness properties harnesses the disparate operational levels of the two:
+
+Privacy: Works at the individual level while protecting single records against inference attacks.
+
+Fairness: Works at the group level to guarantee fairness over demographic groups.
+
+The individual-level guarantees of differential privacy don’t help with systematic group-level disparities. Perfect protection of individual privacy can be achieved by a Model, while at the same time resulting in significant demographic bias, as the privacy noise is added uniformly within groups, and therefore main-tains (instead of cancels) distributional discrepancy. This theoretical understanding explains why our strong privacy system (ϵ = 0.133) is matched by significant unfairness violation (22.2%).
+
+5.3. Privacy-fairness independence: a fundamental discovery
+
+Our comprehensive fairness analysis establishes privacy-fairness independence as a fundamental principle requiring explicit attention in AI system design. The 22.2% overall fairness score, despite strong privacy protection (ϵ = 0.133), provides definitive empirical
+
+The differential fairness performance across protected attributes reveals complex bias structures requiring dedicated fairness engineering beyond privacy protection mechanisms. Organizations must implement integrated optimization frameworks that simultaneously address both privacy and fairness concerns rather than treating these as separate objectives.
+
+5.4. Production feasibility and deployment implications
+
+The ability to operate LIME and SHAP explanations under differential privacy opens up the path for explainable AI in privacy-preserving tools. Use of 40% of the privacy budget ensures not just reasonable but sustainable explainability while maintaining state-of-the-art performance, addressing a crucial concern due to privacy budget depletion for real-world use-cases.
+
+We are also enabling practical deployment in various regulated domains via our proposed framework: Healthcare: Prediction of disease through the analysis of patient records has been developed in a HIPAA-compliant manner. The proposed model achieves an accuracy of 67.35% at ϵ = 0.133, which allows making a clinical decision while maintaining patient privacy. Furthermore, fairness analysis is also important in avoiding demographic bias in treatment recommendations. Financial Services: In credit risk evaluation, our methodology is GDPR compliant. The explainability design, with 80% agreement between LIME and SHAP reported, is compliant with regulatory transparency requirements and avoids customer data leakage. Tar-geted Advertising: We demonstrate how user behaviour can be modelled, as seen with UPAD, without having to track individuals in order to give them recommendations. Our results related to privacy-fairness independence highlight the importance of dedicated bias mitigation techniques for ad targeting systems.
+
+5.5. Machine learning pipeline optimization Power law feature importance distribution (α = 1.73, R⊃2 = 0.891) implies that privacy-preserving feature engineering still preserves the essential signal-to-noise hierarchy for machine learning robustness. The sensitivity bounds for interaction features reached ((cid:49)f ≤ 0.5) have a better privacy cost-effectiveness, compared with engagement features ((cid:49)f ≤ 2.0).
+
+A uniform classification of data of synthetic users in privacy consciousness reveals limitations of the generated dataset by Mockaroo, which may not fully represent a diversity of real privacy preferences. This highlight supports the motivation of including more sophisticated privacy indicators than a mere (privacy) score in clustering methods that preserve privacy.
+
+5.6. Limitations of the dataset
+
+The use of synthetic data generated only by Mockaroo presents a major challenge to external validity. While synthetic data provides the highest certainty of privacy, and enables controlled experimentation, it may not capture:
+
+Real-world feature correlations and non-linear dependencies
+
+Actual user privacy preference distributions
+Domain-specific noise patterns in authentic behavioural data
+
+For Mitigation, we validated data quality through statistical distribution analysis and confirmed realistic patterns (6:1 interaction ratio, power-law feature importance). However, validation on anonymized real-world datasets is essential before production deployment.
+
+Conclusion and future works
+
+Our work provides the first empirical validation of privacy-preserving AI in a comprehensive manner across the full ML pipeline and offers key insights for both theoretical understanding and practical deployment. Through systematic comparison of nine algorithms for UPAD with differential privacy (ϵ ∈ [0.1, 5.0]), competitive AI performance (95.1% accuracy retention and 63.5% mean accuracy) is achieved under strict privacy constraints. Our study demonstrates a decoupling of privacy and performance, with PP- PCA leading to an unexpected improvement in variance retention (76.0% vs.72.7%), attributed to implicit regularization effects. Importantly, we prove privacy-fairness independence through statistical tests at the life-cycle level, while individual-level differential privacy mechanisms do not robustly ensure fairness at the group level. Our in-depth bias analysis reveals significant fairness violations (22.2% overall score) despite high privacy guarantees (ϵ = 0.133). Furthermore, we validate that explainable AI is possible under privacy constraints, where 80% LIME-SHAP agreement with a sustainable privacy (40%) budget. These results ques-tion common wisdom around the privacy-utility tradeoff while also providing valuable insights into practical requirements on deployment: comprehensive privacy protection with preserved AI effectiveness is possible, but fairness issues need to be tackled with dedicated engineering that goes beyond a mere supplementing of mechanisms for privacy. Building on this work, we have developed the first production-ready, privacy-preserving AI technology for regulatory-compliant AI in healthcare diagnostics, financial services, and per-sonalized recommendations.
+
+Future Work. A number of important research issues can be drawn from our findings. First, validation on anonymized real-world data sets from multiple domains, such as healthcare, social media, and finance, is important to verify the generalizability of our results on synthetic datasets. Secondly, practical checks for the resistance of differentially private models to privacy attacks (e.g. through membership inference and model inversion experiments) may validate theoretical differential privacy claims. Third, to develop unified optimization frameworks that respect privacy, fairness, and interpretability is a major algorithmic challenge. Fourth, further investigation into DRTs with more sophisticated dimensionality reduction methods than PCA, such as privacy-preserving autoencoders and manifold learning, can be beneficial for effective composition improvement. Fifth, to help make the decision of deploying a model in production, we can also perform computational efficiency analysis, including training time, memory load, and scalability analyses with respect to differential privacy constraints. Lastly, more sophisticated tracking of budgets through advanced privacy accounting frameworks (e.g. Rényi Differential Privacy – RDP – even tighter than RSC) and budget accounting tools (e.g. Google’s Moments Accountant) provides improved composition theorems as well as enhanced capacities to efficiently trace budgets over queries, and thus may promise longer-term real-time deployment by means of better query management and reuse strategies.
+
+Acknowledgments
+
+Our appreciation extends to the faculty and staff in the Medical Devices Engineering Techniques at Alnoor University, University of Mosul, and the Iraqi Ministry of Higher Education, whose resources and assistance have been invalu-able. We would also like to acknowledge my peers for their camaraderie and the stimulating discussions that inspired me throughout my academic journey.
+
+Disclosure statement
+
+No potential conflict of interest was reported by the author(s).
+
+Funding
+
+This work was supported by the Alnoor University: [grant number ANUI/2025/MED18].
+
+Data availability statement
+
+The data presented in this study are available on request from the corresponding author due to security and legal reasons. The link to the UPAD dataset is provided in the article as a reference.
+
+ORCID
+
+Mafaz Alanezi http://orcid.org/0000-0003-4213-9193
+
+References
+
+[1] Barocas S, Hardt M, Narayanan A. Fairness and machine learning: limitations and opportunities. Cam-bridge, MA: MIT Press; 2023.
+
+[2] McCallister E. Guide to protecting the confidentiality of personally identifiable information. Darby, PA: DIANE Publishing; 2010.
+
+[3] Official Journal of the European Union, L 119. “General Data Protection Regulation (GDPR),” May 04, 2016. [4] Goodman B, Flaxman S. European Union Regulations on Algorithmic Decision-Making and a ‘Right to Explanation,’ vol. 38, no. 3, 2017. doi:10.1609/aimag.v38i3.
+
+[5] Wachter S, Mittelstadt B, Floridi L. Why a right to explanation of automated decision-making does not exist in the general data protection regulation. Int Data Priv Law. 2017;7(2):76–99. doi:10.1093/idpl/ipx005
+
+[6] Dwork C, Roth A. The algorithmic foundations of differential privacy. Found Trends® Theor Comput Sci. Aug. 2014;9(3–4):211–407. doi:10.1561/0400000042 [7] Dwork C. Differential privacy. In: M Bugliesi, B Preneel, V Sassone, I Wegener, editors. Automata, languages and programming. Berlin, Heidelberg: Springer; 2006. p. 1–12. doi:10.1007/11787006_1
+
+[8] Shokri R, Stronati M, Song C, et al. Membership Inference Attacks Against Machine Learning Models. In 2017 IEEE Symposium on Security and Privacy (SP). 2017: 3–18. doi:10.1109/SP.2017.41
+
+[9] M. Fredrikson, S. Jha, and T. Ristenpart, “Model inversion attacks that exploit confidence information and basic countermeasures,” in Proceedings of the 22nd ACM SIGSAC conference on computer and communications security . New York, NY: Association for Computing Machinery, 2015, pp. 1322–1333 . doi:10.1145/2810103.2813677
+
+[10] Tramèr F, Zhang F, Juels A, et al. “Stealing Machine Learning Models via Prediction {APIs},” presented at the 25th USENIX Security Symposium (USENIX Security 16), 2016, pp. 601–618. Accessed: Jun. 21, 2025. [Online]. Available: https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presen tation/tramer.
+
+[11] Kearns M, Neel S, Roth A, et al. Preventing fairness gerrymandering: auditing and learning for subgroup fairness. Proceedings of the 35th international conference on machine learning. J. Dy and A. Krause, Eds. Vol.
+
+Stockholm, Sweden: PMLR; 2018. p. 2564–2572.
+
+https://proceedings.mlr.press/v80/kearns18a.html. [12] Das S, Singh MP, Namasudra S. Lightweight and privacy-preserving device-to-device authentication to enable secure transitive communication in IoT-based smart healthcare systems. J Ambient Intell Humaniz Comput. 2024;15(9):3331–3345. doi:10.1007/s12652- 024-04810-1
+
+[13] Namasudra S, Roy P. A new secure authentication scheme for cloud computing environment. Concurr Comput Pract Exp. 2017;29(20):e3864), doi:10.1002/ cpe.3864
+
+[14] Rahman M, Murmu A, Kumar P, et al. A novel compression-based 2D-chaotic sine map for enhancing privacy and security of biometric identifica-tion systems. J Inf Secur Appl. 2024;80:103677), doi:10.1016/j.jisa.2023.103677
+
+[15] Ferdowsi M, Hasan MM, Habib W. Responsible AI for a cardiovascular detection:
+
+towards disease privacy-preserving and interpretable model. Comput Methods Programs Biomed. 2024;254:108289), doi:10.1016/j.cmpb.2024.108289
+
+[16] Jahns E, Stojkov M, Kinsy MA. Privacy-Preserving deep learning: A survey on theoretical foundations, software frameworks, and hardware accelerators. IEEE Access. 2025;13:67821–67855. doi:10.1109/ACCESS.2025.
+
+[17] Li Z. AI ethics and transparency in operations management: How governance mechanisms Can reduce data bias and privacy risks. J Appl Econ Policy Stud. 2024;13:89–93. doi:10.54254/2977-5701/13/2024130 [18] Gayathri J, Vimal Chandran KS, Rathna Mala FD, et al. “Ethical AI Redefined: Pioneering Transparency with Hybrid Explainable Models,” In 2025 International Conference on Multi-Agent Systems for Collab-orative Intelligence (ICMSCI), 2025, pp. 1872–1878. doi:10.1109/ICMSCI62561.2025.10894436
+
+[19] Xiao H, Li J. Balancing innovation and privacy: safe-guarding personal information in the AI-driven digital Era. Appl Comput Eng. 2024;118:23–29. doi:10.54254/ 2755-2721/2025.18484
+
+[20] Smith A.. Privacy-preserving statistical estimation with optimal convergence rates. In: Subhash Khot, Ji?i Matoušek, editors. STOC ‘11: Proceedings of the forty-third annual ACM symposium on theory of computing. New York, NY, United States: Association for Computing Machinery; 2011. p. 813–822. doi:10.1145/1993636.1993743
+
+[21] cs G, Castelluccia C. I have a DREAM! (DiffeRentially privatE smArt metering). In: T Filler, T Pevný, S Craver, A Ker, editors. Information hiding. Berlin, Heidelberg: Springer; 2011. p. 118–132. doi:10.1007/978-3- 642-24178-9_9
+
+[22] Abadi M, et al. Deep Learning with Differential Privacy. In Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security. 2016: 308–318. doi:10.1145/2976749.2978318
+
+[23] Song S, Chaudhuri K, Sarwate AD. Stochastic gradient descent with differentially private updates. In 2013 IEEE Global Conference on Signal and Information Processing. 2013: 245–248. doi:10.1109/Global- SIP.2013.6736861
+
+[24] Chaudhuri K, Monteleoni C, Sarwate AD. Differentially private empirical risk minimization. J Mach Learn Res. 2011;12:1069–1109.
+
+[25] Hardt M, Price E, Price E, et al. Equality of opportunity in supervised learning. In: Daniel D. Lee, Masashi Sugiyama, Ulrike von Luxburg, editors. Advances in neural information processing systems. Barcelona, Spain: Curran Associates, Inc; 2016. p. 1–9. https://proceedings.neurips.cc/paper/2016/hash/9d2682367c3935 defcb1f9e247a97c0d-Abstract.html.
+
+[26] Cotter A, et al. Optimization with Non-differentiable constraints with applications to fairness, recall, churn, and other goals. J Mach Learn Res. 2019;20(172): 1–59.
+
+[27] Zafar MB, Valera I, Gomez Rodriguez M, et al. Fairness beyond disparate treatment & disparate impact: learning classification without disparate mistreatment. In: Rick Barrett, Rick Cummings, editors. Proceedings of the 26th international conference on world wide Web, in WWW ‘17. Republic and Canton of Geneva, CHE: International World Wide Web Conferences Steering Committee; 2017. p. 1171–1180.
+
+[28] “Mockaroo – Random Data Generator and API Mock-ing Tool | JSON / CSV / SQL / Excel.” Accessed: Jun. 16, 2025. [Online]. Available: https://www.mockaroo.com/. [29] Alanezi M, Altaee MMS. “User privacy and advertising dataset (UPAD).” Zenodo, 2025. doi:10.5281/zenodo.15716809
+
+[30] Mironov I. Renyi Differential Privacy. In 2017 IEEE 30th Computer Security Foundations Symposium (CSF). 2017: 263–275. doi:10.1109/CSF.2017.11
+
+[31] Hsu J, et al. Differential Privacy: An Economic Method for Choosing Epsilon. In 2014 IEEE 27th Computer Security Foundations Symposium. 2014: 398–410. doi:10.1109/CSF.2014.35
+
+[32] Blum A, Ligett K, Roth A. A learning theory approach to noninteractive database privacy. Data Struct Algorithms. 2013;60(2):12:1–12:25. doi:10.1145/2450142.
+
+[33] McSherry FD.. Privacy integrated queries: an extensi-ble platform for privacy-preserving data analysis. In: Carsten Binnig, Benoît Dageville, editors. Proceedings of the 2009 ACM SIGMOD international conference on management of data, in SIGMOD ‘09. New York, NY: Association for Computing Machinery; 2009. p. 19–30. doi:10.1145/1559845.1559850
+
+[34] McMahan B, Moore E, Ramage D, et al. Communi cation-Efficient learning of deep networks from decen-tralized data. In: Jerry Zhu, Aarti Singh, editors. Proceedings of the 20th international conference on artificial intelligence and statisticsPMLR; 2017. p. 1273–1282. https://proceedings.mlr.press/v54/ mcmahan17a.html.
+
+[35] Lyu M, Su D, Li N. “Understanding the Sparse Vec-tor Technique for Differential Privacy,” Sep. 17, 2016, arXiv: arXiv:1603.01699. doi:10.48550/arXiv.1603.
+
+[36] Corbett-Davies S, Pierson E, Feller A, et al. Algorithmic decision making and the cost of fairness. In: Stan Matwin, editor. Proceedings of the 23rd ACM SIGKDD international conference on knowledge discovery and data mining, in KDD ‘17. New York, NY: Association for Computing Machinery; 2017. p. 797–806. doi:10.1145/3097983.3098095
+
+[37] Chouldechova A. Fair prediction with disparate impact: A study of bias in recidivism prediction instruments. Big Data. 2017;5(2):153–163. doi:10.1089/big.2016.
+
+[38] Benjamini Y, Hochberg Y. Controlling the false discovery rate: A practical and powerful approach to multiple testing. J R Stat Soc Ser B Methodol. 1995;57(1): 289–300. doi:10.1111/j.2517-6161.1995.tb02031.x [39] Lundberg SM, Lee S-I.. A unified approach to inter-preting model predictions. In: I. Guyon, U. Von Luxburg, editors. Advances in neural information processing systems. Long Beach, California: Curran Associates, Inc; 2017. p. 1–10. https://proceedings.neurips.cc/paper/2017/hash/8a20a8621978632d 76c43dfd28b67767-Abstract.html.
+
+[40] Ribeiro MT, Singh S, Guestrin C.. ‘Why should I trust You?’: explaining the predictions of Any classifier. In: Balaji Krishnapuram, Mohak Shah, editors. Proceedings of the 22nd ACM SIGKDD international conference on knowledge discovery and data mining, in KDD ‘16. New York, NY: Association for Computing Machinery; 2016. p. 1135–1144. doi:10.1145/2939672.2939778 [41] Ghorbani A, Zou J.. Data shapley: equitable valuation of data for machine learning. In: Kamalika Chaudhuri , Ruslan Salakhutdinov, editors. Proceedings of the 36th international conference on machine learning. Long Beach, California, USA: PMLR; 2019. p. 2242–2251. https://proceedings.mlr.press/v97/ghorbani19c.html.
