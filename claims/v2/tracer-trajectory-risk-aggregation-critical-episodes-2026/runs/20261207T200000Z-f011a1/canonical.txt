@@ -1,0 +1,881 @@
+TRACER: Trajectory Risk Aggregation for Critical Episodes in Agentic Reasoning
+
+Sina Tayebati1, Divake Kumar1, Nastaran Darabi1, Davide Ettori1, Ranganath Krishnan2, Amit Ranjan Trivedi1 1University of Illinois at Chicago 2AI Labs at Capital One
+
+Abstract—Estimating uncertainty for AI agents in real-world multi-turn tool-using interaction with humans is difficult because failures are often triggered by sparse critical episodes (e.g., looping, incoherent tool use, or user-agent miscoordination) even when local generation appears confident. Existing uncertainty proxies focus on single-shot text generation and therefore miss these trajectory-level breakdown signals. We introduce TRACER, a trajectory-level uncertainty metric for dual-control Tool-Agent- User interaction. TRACER combines content-aware surprisal with situational-awareness signals, semantic and lexical repetition, and tool-grounded coherence gaps, and aggregates them using a tail-focused risk functional with a MAX-composite step risk to surface decisive anomalies. We evaluate TRACER on ? 2- bench [1] by predicting task failure and selective task execution. To this end, TRACER improves AUROC by up to 37.1% and AUARC by up to 55% over baselines, enabling earlier and more accurate detection of uncertainty in complex conversational tool-use settings. Our code and benchmark are available at https://github.com/sinatayebati/agent-tracer.
+
+Index Terms—Agent Tracing, Agent Observability, Uncertainty
+
+Quantification
+
+I. INTRODUCTION
+
+Large language model (LLM) agents are increasingly de-ployed in interactive, open-ended settings that require sus-tained multi-turn dialogue, external tool use, and coordination with a user. In such agentic environments, failures are rarely caused by isolated token-level errors. Instead, breakdowns arise from trajectory-level phenomena: task drift, repetitive behavior, misinterpretation of tool outputs, or misalignment with the user’s evolving intent. Crucially, these failures often occur despite fluent and locally confident generation, exposing a gap between standard uncertainty proxies and the realities of multi-turn, tool-using decisions.
+
+Estimating agent uncertainty must therefore account for trajectories. Most existing the dynamics of conversational uncertainty measures operate at the token or sequence level, e.g., predictive entropy, self-consistency, or likelihood-based surrogates, and are typically evaluated in static, single-shot settings [2]–[5]. In task-oriented interaction, however, success depends on maintaining situation awareness across turns: tracking constraints, updating beliefs from observations, and adapting to user feedback and tool outputs. Failures are frequently driven by sparse critical episodes, such as looping, incoherent action–outcome alignment, or user-agent coordination collapse, rather than uniformly elevated uncertainty throughout the trajectory [6]–[9]. As a result, global averages of token uncertainty systematically underweight the segments that determine success or failure.
+
+We introduce TRACER (Trajectory Risk Aggregation for Critical Episodes in agentic Reasoning), a trajectory-level uncertainty metric for dual-control agentic environments in which both the agent and the user are stochastic and the agent reasons, communicates, and uses tools, as shown at Figure 1. TRACER extends prior uncertainty propagation approaches by (i) using content-aware normalized surprisal to emphasize epistemically meaningful tokens, (ii) incorporat-ing situational-awareness indicators that capture looping and coherence gaps, and (iii) aggregating step risks with a tail-focused risk functional that emphasizes worst-case dialogue segments rather than average behavior. This design directly targets the dominant failure regime such as sparse but decisive uncertainty episodes that derail coherence.
+
+Beyond introducing the metric, we provide formal justification for TRACER as a principled trajectory-level risk measure. We show that the core token uncertainty term admits an information-theoretic decomposition into intrinsic content uncertainty and epistemic mismatch, and that the aggregation defines a coherent tail-risk functional with stability guarantees. Under a sparse-hazard breakdown model, we establish conditions under which TRACER upper-bounds trajectory-level failure probability, grounding it as a theoretically motivated proxy for uncertainty-driven breakdown in multi-turn conver-sations.
+
+II. RELATED WORK
+
+A. Uncertainty estimation in language models.
+
+Uncertainty quantification for LLMs has gained atten-tion through predictive entropy, calibration, and Bayesian or ensemble-inspired methods [2], [10]. Common proxies include token-level entropy and surprisal, sequence log-likelihood, temperature-scaled confidence, and sampling-based techniques such as self-consistency or generation variance [3], [4]. While effective in static tasks, these measures are often insufficient in agentic settings where failure depends on long-horizon state tracking, tool interaction, and user feedback. Token-level confidence can remain high even as an agent enters repetitive loops or misuses tools, motivating uncertainty metrics that incorporate behavioral signals beyond likelihood [6], [11].
+
+Fig. 1: Overview of TRACER for trajectory-level uncertainty estimation in agentic reasoning. Left: A multi-turn Agent– User interaction with tool calls and delayed failure resolution. Right: At each agent step t, content-aware surprisal Ut, agent repetition Da(t), action–observation mismatch DA o (t) are computed and combined via a MAX-composite step risk, rt = max(Ut, ?Da(t), ?DA o (t)). Trajectory risk is obtained through tail-focused aggregation (top-K mean and ?? norm).
+
+o (t), and user–agent coordination gap DU o (t), ?DU
+
+B. Calibration, selective prediction, and risk measures.
+
+D. Tool-using agents and multi-turn benchmarks.
+
+Related work studies calibration and selective prediction, including confidence-based abstention, conformal prediction [12], [13], and risk control under distribution shift [14]. These approaches provide guarantees for deferral by mapping a scalar uncertainty score to a selective decision rule [15], [16]. However, extending them to multi-turn agentic interaction is nontrivial, since the object of interest is a trajectory rather than a single prediction, and errors can be sparse yet catastrophic. TRACER connects to this literature by constructing a trajectory-level score that behaves as a coherent tail-risk measure, emphasizing worst-case dialogue segments rather than average uncertainty.
+
+C. Situation awareness and failure modes in agentic systems.
+
+Agentic evaluation emphasizes long-horizon planning, tool invocation, and state maintenance across dialogue [17]. Empirical studies identify recurring failure modes such as infinite loops, instruction drift, hallucinated tool outputs, and brittle user coordination [7], [8]. These failures are often structural rather than semantic, manifesting as repeated actions, mis-matched observations, and incoherent turn-to-turn transitions. TRACER operationalizes these phenomena through explicit situational-awareness indicators for repetition and coherence gaps, complementing token-level uncertainty with trajectory-diagnostics.
+
+A growing set of benchmarks evaluates tool use, web navigation, and multi-step reasoning in interactive environments [17], [18]. These settings highlight that observation feedback is external and may be delayed or noisy, and that success depends on aligning actions with tool outputs over multiple turns. Uncertainty estimation must therefore integrate action–outcome coherence and user–agent alignment while remaining sensitive to rare but decisive breakdown episodes [19]. TRACER is designed for these settings by modeling dialogue as a dual-control trajectory and scoring risk at the step level before tail-focused aggregation.
+
+E. Contributions and novelty.
+
+TRACER introduces a trajectory-level uncertainty metric for real-world agentic interaction. We propose step-wise signals that go beyond token-level likelihood to capture uncertainty mechanisms specific to multi-turn, tool-using dialogue: (i) a normalized surprisal term emphasizing epistemically meaningful content; (ii) lexical and semantic repetition signals that detect degenerate looping and stagnation missed by standard proxies; and (iii) situation-awareness gap indicators, Do and Da, measuring inconsistencies between observed tool or environment feedback and subsequent agent statements (Do), and between agent actions and implied task constraints or outcomes (Da). Both indicators are trajectory-consistent, defined over multi-turn context windows, and reflect the agent’s ability to maintain coherent belief updates and action–outcome alignment under external feedback. These signals are ag-gregated using a tail-focused coherent risk functional that emphasizes critical episodes rather than average behavior. We further provide theoretical support showing that TRACER is a principled trajectory-risk measure with stability guarantees and conditions under which it upper-bounds uncertainty-driven breakdown probability.
+
+III. METHODOLOGY
+
+We develop a mathematically grounded framework for quantifying trajectory-level uncertainty risk of conversational agents in the dual-control setting of ? 2-Bench, where both the agent and the user follow stochastic policies. Our method builds on prior uncertainty propagation and situation-awareness based approaches to yield a tail-risk formulation suitable for dual-control interaction. Unlike prior uncertainty metrics that average token-level uncertainty over an interaction, we model failures in multi-turn, tool-using dialogue as arising from critical episodes, such as looping, incoherent tool use, or user-agent coordination collapse, which can occur even when token uncertainty is low. TRACER therefore integrates
+
+content-aware token surprisal, (ii) situational-awareness
+
+indicators for repetition and coherence gaps, and (iii) a tail-focused aggregation that emphasizes the most failure-relevant segments of a trajectory. Formal statements and proofs are provided in Appendix A.
+
+A. Dual-Control Trajectory Model
+
+Let A ? {Agent, User} denote the set of actors. A dialogue trajectory of length N is denote the predictive probability of token wt,j. Averaging token-level surprisal over all tokens can be dominated by structural and function-word tokens, diluting the uncertainty signal. We thus only aggregate on content-bearing tokens.
+
+Content-bearing token predicate. Fix (i) a stop-word set Sstop ? V, (ii) a predicate Num : V ? {0, 1} indicating whether a token is purely numeric (up to punctuation), and (iii) a probability threshold ?0 ? (0, 1) to suppress highly predictable structural tokens. Define
+
+?(wt,j) ? 1{pt(wt,j) ? ?0} 1{wt,j /? Sstop}
+
+1{Num(wt,j) = 0} .
+
+Let
+
+It ? {j ? {1, . . . , Lt} : ?(wt,j) = 1}.
+
+Filtered normalized surprisal. We define the step-wise uncertainty signal
+
+Ut ?
+
+? ??
+
+j?It
+
+??
+
+?,
+
+(cid:2)? log pt(wt,j)(cid:3), if |It| > 0, if |It| = 0, for a small ? > 0. In ? 2-Bench, both agent and user turns may be language models; whenever token probabilities are available, (7) applies symmetrically to either actor.
+
+C. Stage II: Situational Awareness Indicators
+
+Token-level uncertainty alone cannot detect key agentic failure modes, particularly the false-confidence regime, where Ut is small despite looping or incoherent tool use. We introduce explicit indicators for repetition and coherence.
+
+Hybrid Local Repetition Functional
+
+Let ? : ?? ? Rd denote an embedding map. Define cosine
+
+T ? (cid:8)(at, xt, ot)(cid:9)N t=1, similarity where at ? A identifies the actor at step t, xt ? X is the emitted event (utterance or structured action), and ot ? O is the resulting observation returned by the environment, including tool outputs, simulator responses, or counterparty messages. Each event is associated with a textual realization z(xt) ? ?? and, when applicable, each observation with z(ot) ? ??. TRACER maps trajectories to scores:
+
+(A X O)N ? R?0,
+
+TRACER :
+
+N ?1
+
+larger values where uncertainty-driven breakdown.
+
+indicate a higher propensity for
+
+B. Stage I: Content-Aware Normalized Surprisal
+
+Consider a generative step t where the actor at produces a token sequence yt ? (wt,1, wt,2, . . . , wt,Lt) ? V Lt, conditioned on a context Ct (dialogue state, tool traces, and prior messages). Let pt(wt,j) ? P(wt,j | wt,<j, Ct) simsem(u, v) ? ??(u), ?(v)? ??(u)?2 ??(v)?2
+
+, with value 0 if either vector is zero. Let ContTok(u) ? V denote the set of content-bearing tokens extracted from u using the same stop-word and numeric filters as in (5). Define the Jaccard overlap simlex(u, v) ? |ContTok(u) ? ContTok(v)|
+
+, with simlex(u, v) = 0 if the denominator is zero.
+
+Fix a local window size m ? N. For an agent turn at time t (i.e., at = Agent), define
+
+HA(t) ? { t? < t : at? = Agent }, W(t) ? { t? ? HA(t) : t ? m ? t? < t }.
+
+Let ut ? z(xt). The hybrid repetition score is
+
+Drep(t) ? max t??W(t) simsem(ut, ut?)
+
+simlex(ut, ut?)
+
+, with Drep(t) = 0 if W(t) = ?. The product implements a soft conjunction: true loops exhibit both high semantic similarity and high lexical overlap, while valid enumeration typically preserves semantic similarity but reduces lexical overlap due to entity changes.
+
+Notation. To align with the action-side drift or repetition signal used in our implementation, we also write
+
+Da(t) ? Drep(t), and use Da(t) and Drep(t) interchangeably.
+
+Inference-Gap (Coherence) Functionals
+
+We quantify semantic incoherence between actions and outcomes, as well as between agent messages and user responses. Define semantic distance
+
+?(u, v) ? 1 ? simsem(u, v). Agent coherence gap. Let Ttool ? {1, . . . , N } denote indices at which the agent emits an action whose semantics should align with the resulting observation, such as tool usage. For t ? Ttool, define o (t) ? ?(cid:0)z(xt), z(ot)(cid:1). User coherence (coordination) gap. For a user turn at time
+
+DA
+
+t with at?1 = Agent and at = User, define o (t) ? ?(cid:0)z(xt?1), z(xt)(cid:1). D. Stage III: MAX-Composite Step Risk and Tail Aggregation
+
+DU
+
+MAX-composite step risk
+
+Let Ut ? R?0 denote the content-aware normalized surprisal at step t, and let Drep(t) ? [0, 1], DA o (t) ? [0, 2], and DU o (t) ? [0, 2] denote the repetition, agent-coherence, and user-coherence indicators defined in Sec. III-C1–III-C2. We form the following nonnegative component risks:
+
+rU t rrep t rA t rUo t
+
+? Ut, ? ? Drep(t), ? ? DA ? ? DU o (t) 1{at = Agent}, o (t) 1{at = User}, where ?, ?, ? ? 0 are scalar weights and 1{ } denotes the indicator function. The MAX-composite step risk is the pointwise maximum of these components: rt ? max(cid:8)rU t letting ct ? (rU
+
+Equivalently, ?0, we have rt = ?ct??. This aggregation emphasizes the dominant failure signal at each step and avoids diluting sharp breakdown evidence by summing weaker components.
+
+(cid:9). t , rUo t t ) ? R4 t , rUo , rA
+
+, rA t , rrep t , rrep t
+
+Tail mean and worst-case risk
+
+Let r(T ) ? (r1, . . . , rN ) ? RN
+
+?0 and r(1) ? r(2) ? ? r(N ) denote the descending order statistics of r. Fix a tail fraction k ? (0, 1] and define
+
+K ? max{1, ?kN ?}.
+
+Define the empirical top-k tail mean K
+
+TMk(r) ? 1 K r(i).
+
+i=1
+
+TRACER trajectory score
+
+TRACER convexly combines tail mean and worst-case risk: TRACER?(T ) ? (1 ? w) TMk ? ? (?, ?, ?, k, w),
+
+(cid:0)r(T )(cid:1) + w ?r(T )??, w ? [0, 1].
+
+The weight w interpolates between chronic uncertainty pat-terns (captured by TMk) and acute catastrophic breakdowns (captured by the maximum).
+
+E. Risk Decomposition and Failure Control
+
+We establish that TRACER is a mathematically principled trajectory-level uncertainty metric for multi-turn, task-oriented, dual-control dialogue. Our results characterize (i) the information-theoretic meaning of the content-aware surprisal signal, (ii) coherence and stability of the tail-risk aggregation, and (iii) conditions under which TRACER upper-bounds trajectory-level breakdown probability when failures arise from sparse critical episodes.
+
+Probabilistic setup. Let (?, F, P) support the dialogue trajectory T = {(at, xt, ot)}N t=1 induced by the environment and stochastic agent and user policies. Let {Ft}N t=0 be the filtration generated by the partial history up to step t. We model uncertainty via a possibly latent stepwise random variable Ct ? [0, 1], measurable w.r.t. Ft, representing the presence of a failure-inducing condition (e.g., looping, incoherent tool use, or user-agent miscoordination). The breakdown event is
+
+B ?
+
+max t?{1,...,N }
+
+Ct > 0
+
+, formalizing that a single critical episode can derail an otherwise coherent interaction.
+
+Information-theoretic interpretation of content-aware surprisal. For a generative step t, let Qt,j( ) = P(Wt,j = | Wt,<j, Ct) denote the true conditional token distribution and let Pt,j( ) denote the model distribution. The content-filtered cross-entropy
+
+H cont t
+
+(Q, P ) =
+
+j?It
+
+EW ?Qt,j [? log Pt,j(W )] admits the decomposition
+
+H cont t
+
+(Q, P ) =
+
+j?It
+
+H(Qt,j) +
+
+j?It
+
+KL(Qt,j?Pt,j), separating intrinsic (aleatoric) content uncertainty from epistemic mismatch. The empirical statistic Ut used by TRACER is an unbiased estimator of H cont (Q, P ) conditional on the t step context. This justifies Ut as a content-focused uncertainty proxy that tokens. When token probabilities are unavailable (e.g., black-box user simulators), TRACER omits Ut and operates on situational-awareness signals only; all subsequent guarantees continue to hold with rU is not diluted by predictable structural t = 0.
+
+Coherent and stable tail-risk aggregation. Let r = (r1, . . . , rN ) denote the MAX-composite step risks. TRACER aggregates risk via
+
+Also define ?r?? ? r(1).
+
+?k,w(r) ? (1 ? w) TMk(r) + w ?r??, where TMk is the empirical top-k tail mean (CVaR). Since TMk is a spectral risk measure and ? ?? is a norm, ?k,w is a coherent risk functional: it is monotone, translation invariant, positively homogeneous, and subadditive. Moreover, ?k,w is 1- Lipschitz under ??, ensuring robustness to local perturbations in step-level uncertainty signals. TRACER is monotone in each component signal: increasing any Ut, Da(t), or Do(t) cannot decrease the trajectory risk score.
+
+Failure-risk control under sparse hazards. Define the conditional hazard ?t = P(Ct > 0 | Ft?1). By a union bound,
+
+(cid:34) N
+
+P(B) ? E
+
+?t
+
+.
+
+t=1
+
+We assume (i) risk-dominates-hazard: there exists c > 0 such that ?t ? min{1, c rt} for all t, and (ii) tail sparsity: for K = max{1, ?kN ?}, there exists ? ? 0 such that,
+
+N
+
+i=K+1 r(i) ? ?.
+
+Under these conditions,
+
+P(B) ? c K E[TMk(r)] + c ?.
+
+Since TRACER(T ) ? (1 ? w)TMk(r) for w < 1, we further obtain
+
+P(B) ?
+
+cK 1 ? w
+
+E[TRACER(T )] + c ?.
+
+The bound is conservative by construction, relying on a union bound and worst-case dominance, but is sufficient to justify tail-focused aggregation under sparse episodes.
+
+Dual-control attribution. Because exactly one actor acts the MAX construction yields a clean actor-wise per step, decomposition of step risks. By subadditivity of ?k,w,
+
+TRACER(T ) ? TRACERAgent(T ) + TRACERUser(T ), enabling attribution of breakdown risk to agent-driven versus user-driven uncertainty without double counting. Unlike additive aggregation, the MAX step risk preserves sensitivity to single decisive failures without requiring calibration across heterogeneous uncertainty signals.
+
+Computational Complexity. Let Lt denote the token length at step t, and let c?(z) denote the cost of computing the embedding ?(z). Computing the content-aware surprisal (7) over a trajectory requires evaluating token log-probabilities and costs O , assuming token probabilities are available from the generating model.
+
+t=1 Lt
+
+(cid:16)(cid:80)N
+
+Situational-awareness indicators require embedding-based comparisons. With embedding caching and a local window of size m, the dominant embedding cost is
+
+(cid:32) N
+
+O
+
+t=1 c?(z(xt)) + c?(z(ot))
+
+,
+
+N
+
+t=1 while all similarity computations within the window incur only O(mN ) arithmetic operations and are negligible relative to embedding cost.
+
+TABLE I: Key statistics for the ? 2-bench domains.
+
+Retail
+
+Airline
+
+Telecom
+
+Agent DB Agent Tools User Tools Tasks
+
+500U, 50P, 1kO 500U, 300F, 2kRes
+
+7W, 6Rd –
+
+6W, 6Rd –
+
+5P, 9L, 4C 6W, 7Rd 15W, 15Rd
+
+Notation: U=users, Res=reservations,
+
+P=products or plans,
+
+L=lines,
+
+C=customers;
+
+F=flights, O=orders, Rd=read. W=write,
+
+The MAX-composite step risk (20) is computed in constant time per step, contributing O(N ) total cost. Tail aggregation requires sorting the step risks {rt}N t=1, incurring O(N log N ) time, or O(N ) expected time using selection-based top-K algorithms. Overall, the complexity is
+
+(cid:32) N
+
+O
+
+t=1
+
+Lt +
+
+N
+
+t=1 c?(z(xt)) +
+
+N
+
+t=1 c?(z(ot)) + N log N
+
+, with memory complexity linear in N . For parameter identification over a finite grid of ? values, step-level quantities (Ut, Da, DA o ) are precomputed once and reused. As a result, evaluation across candidate parameters is dominated by repeated tail aggregation and lightweight arithmetic, making the marginal cost per configuration O(N log N ).
+
+o , DU
+
+IV. RESULTS AND DISCUSSIONS
+
+A. Evaluation Protocol
+
+We evaluate TRACER on the ? 2-bench dual-control environment [1], a testbed for multi-turn Tool–Agent–User (TAU) interactions in which both the conversational agent and a simulated user act on a shared, partially observed world via natural language and tool calls. Interactions are modeled as a two-player Dec-POMDP [20], capturing realistic scenarios, such as troubleshooting, that require goal-directed tool use.
+
+by
+
+The
+
+interaction formalism.
+
+Dec-POMDP
+
+(S, {Ai}, {Oi}, T , R, U, M) with is defined players i ? {agent, user}. At each turn, exactly one player acts by emitting a message in M or issuing a tool call, after which the environment transitions and returns player-specific observations. This to TRACER, as structure is central uncertainty in TAU settings is interactional, arising from partial observability, tool-mediated state changes, and user-agent miscoordination rather than uncertainty about a final answer.
+
+Domains and datasets. As summarized in Table I, we evaluate on all verified ? 2-bench domains, including airline, retail, and telecom [1]. In each domain, the agent accesses database-style tools (e.g., retrieval and verification), while the user accesses device-level toggling phone settings), inducing decentralized control and requiring explicit coordination [21]. Tasks are programmatically generated and automatically verifiable; in telecom, success is determined via assertion checks on the final world state. We follow the benchmark’s task definitions and success criteria.
+
+tools (e.g.,
+
+TABLE II: AUROC / AUARC ? for task failure prediction and selective task completion. Best results per row are bold.
+
+Model
+
+Domain
+
+Norm. Ent.
+
+SemEnt AUROC / AUARC AUROC / AUARC AUROC / AUARC AUROC / AUARC AUROC / AUARC
+
+TRACER (ours)
+
+SelfConf
+
+SAUP
+
+gemini-2.5-pro gemini-2.5-flash gpt-4.1-mini
+
+Airline Retail Telecom
+
+Airline Retail Telecom
+
+Airline Retail Telecom
+
+0.600 / 0.514 0.553 / 0.661 0.649 / 0.392
+
+0.568 / 0.612 0.468 / 0.497 0.559 / 0.358
+
+0.538 / 0.402 0.617 / 0.571 0.548 / 0.270
+
+0.462 / 0.451 0.440 / 0.590 0.507 / 0.283
+
+0.663 / 0.645 0.530 / 0.544 0.423 / 0.257
+
+0.290 / 0.236 0.577 / 0.555 0.683 / 0.389
+
+0.603 / 0.516 0.556 / 0.673 0.651 / 0.395
+
+0.666 / 0.648 0.533 / 0.547 0.621 / 0.392
+
+0.541 / 0.427 0.620 / 0.579 0.686 / 0.394
+
+0.595 / 0.517 0.525 / 0.684 0.639 / 0.379
+
+0.540 / 0.599 0.428 / 0.467 0.673 / 0.446
+
+0.531 / 0.403 0.609 / 0.584 0.534 / 0.347
+
+0.735 / 0.629 0.673 / 0.725 0.691 / 0.517
+
+0.725 / 0.697 0.707 / 0.670 0.809 / 0.520
+
+0.742 / 0.615 0.689 / 0.632 0.765 / 0.613
+
+Fig. 2: Early-warning detection curves showing the proportion of failed tasks detected by each metric as a function of trajectory progress. TRACER consistently signals failures earlier, especially within the first 20% (highlighted) of execution.
+
+Agent
+
+standard setting. We implementation gemini-2.5-pro, gemini-2.5-flash, follow the protocol
+
+? 2-bench [1]. All LLM calls agent and to gpt-4.1-mini are executed via the LiteLLM framework. Both the agent and the user simulator are implemented as function-calling agents using the OpenAI tools format [22]. The agent prompt includes generic guidelines and includes domain-specific policies, while the user prompt generic constraints and task-specific instructions [23]. All tasks are run with temperature 0 and log probabilities enabled, ensuring stable and comparable estimates.
+
+Problem formulation with TRACER. We formulate uncertainty estimation as a failure prediction problem over TAU trajectories. For each episode e, let ye ? {0, 1} denote the outcome, with ye = 1 indicating failure (task not solved under ? 2 assertions). TRACER outputs a scalar uncertainty score at each agent decision step, ue,t, computed from interaction-derived signals tailored to dual-control settings: (i) an observation-side signal Do capturing mismatches between expected and realized tool or world feedback, (ii) an action-side signal Da capturing deviations in action feasibility or task progress under decentralized control, and (iii) semantic and lexical similarity signals quantifying agent–user and tool-grounded misalignment.
+
+Evaluation metrics, baselines, and ablations. We evaluate task failure prediction using AUROC and uncertainty-guided selective task completion using AUARC [24]. AUROC is computed at both the episode level (se, ye) and prefix level (se,t, ye), measuring how well uncertainty scores rank failures above successes; higher is better, with 0.5 indicating random ranking [25]. We adopt AUROC due to its threshold-free evaluation and robustness under class imbalance across domains. We compare TRACER against standard uncertainty proxies, including normalized entropy, self-reported confidence, semantic entropy [26], and [27]. In addition, we report on ablation studies.
+
+TABLE III: Ablation study: AUROC (?) for predicting task failure using agent-only (A) vs. user-only (U) signals. Per row, we bold the single best method within A and within U.
+
+Model
+
+Domain
+
+Norm. Ent.
+
+SelfConf
+
+SemEnt
+
+SAUP
+
+TRACER
+
+gemini-2.5-pro gemini-2.5-flash gpt-4.1-mini
+
+Airline Retail Telecom
+
+Airline Retail Telecom
+
+Airline Retail Telecom
+
+A
+
+0.610 0.504 0.644
+
+0.530 0.478 0.543
+
+0.582 0.575 0.554
+
+U
+
+0.535 0.573 0.555
+
+0.558 0.453 0.546
+
+0.500 0.633 0.553
+
+A
+
+0.430 0.474 0.421
+
+0.718 0.534 0.377
+
+0.421 0.568 0.645
+
+U
+
+0.547 0.428 0.555
+
+0.589 0.506 0.556
+
+0.366 0.544 0.668
+
+A
+
+0.618 0.521 0.648
+
+0.721 0.538 0.566
+
+0.585 0.578 0.648
+
+U
+
+0.551 0.576 0.571
+
+0.572 0.510 0.563
+
+0.521 0.635 0.669
+
+A
+
+0.626 0.555 0.671
+
+0.531 0.468 0.626
+
+0.590 0.560 0.655
+
+U
+
+0.496 0.524 0.593
+
+0.574 0.465 0.596
+
+0.536 0.632 0.506
+
+A
+
+0.678 0.637 0.647
+
+0.650 0.692 0.672
+
+0.602 0.579 0.674
+
+U
+
+0.582 0.489 0.622
+
+0.591 0.4682 0.602
+
+0.725 0.636 0.672
+
+B. Failure Prediction Performance
+
+Task failure prediction and selective execution. We evaluate uncertainty metrics by their ability to (i) distinguish failed tasks from successful ones and (ii) support selective task execution under uncertainty in the ? 2-bench environment. Following the evaluation protocol in Sec. III, each episode is assigned a trajectory-level uncertainty score by aggregating step-wise interaction signals (Sec. III) over the full dialogue and labeled as success or failure using benchmark-defined assertions. We report AUROC for both episode-level (se, ye) and prefix-level (se,t, ye) failure prediction, where higher values indicate better ranking of failures above successes and 0.5 corresponds to random ordering. We additionally report AUARC, which evaluates decision quality under deferral by measuring accuracy as increasingly uncertain episodes are rejected.
+
+Table II summarizes both metrics across all models and domains using combined agent and user signals. TRACER achieves the highest AUROC and AUARC in every evaluated setting, outperforming all baseline uncertainty proxies. Relative to the strongest baseline, TRACER improves AUROC by 4.7%–37.1% and AUARC by 6%–55%, depending on the model and domain. Improvements are most pronounced for gpt-4.1-mini, where likelihood- and confidence-based proxies fail to reliably separate easy from hard episodes. Overall, these results show that TRACER’s trajectory-level uncertainty scores are both strongly discriminative and effective for selective execution, enabling reliable abstention in multi-turn, tool-using agentic settings.
+
+Early-warning analysis. We evaluate whether uncertainty metrics provide actionable early-warning signals for impend-ing failure. For each metric, we fix an operating threshold based on AUROC and record the first decision step at which the threshold is crossed in each failed trajectory. Detection time is normalized by total trajectory length to enable com-parison across episodes of varying duration. We summarize performance using cumulative detection rates and mean and median normalized detection times.
+
+Figure 2 reports cumulative failure detection as a function of trajectory progress. Across all models and domains, TRACER consistently signals failures earlier than all baselines, with the
+
+TABLE IV: TRACER aggregation variants (AUROC ?). Best results per row are shown in bold.
+
+Model
+
+Domain Additive Multiplicative Separate MAX
+
+gemini-2.5-pro gemini-2.5-flash gpt-4.1-mini
+
+Airline 0.726 0.660 Retail Telecom 0.678
+
+0.620 Airline Retail 0.677 Telecom 0.795
+
+0.731 Airline Retail 0.668 Telecom 0.761
+
+0.661 0.582 0.681
+
+0.632 0.500 0.785
+
+0.643 0.627 0.689
+
+0.711 0.623 0.672
+
+0.675 0.638 0.764
+
+0.648 0.679 0.753
+
+0.735 0.673 0.691
+
+0.725 0.707 0.809
+
+0.742 0.689 0.765
+
+largest advantages in the first 20% of execution, highlighted in the figure, where corrective intervention remains feasible. For gemini-2.5-pro, TRACER detects failures within the first 20% of the trajectory in 68.0% (airline), 97.3% (retail), and 97.4% (telecom) of failed tasks, compared to 56.0%, 66.2%, and 82.1% for the strongest baseline (Semantic Entropy), yielding absolute gains of +12.0, +31.1, and +15.3 percentage points. Similar trends hold across other models; for example, on gpt-4.1-mini (retail), TRACER detects 72.0% of failures before 20% progress, versus 54.0% for Semantic Entropy and 22.0% for SAUP.
+
+Median detection times show this pattern. TRACER typically crosses its failure threshold within 3.3%–12.5% of execution for gemini-2.5-pro and gemini-2.5-flash, whereas baseline metrics often trigger only after 25%–60% of the trajectory. These results show that TRACER is more discriminative and effective as an early-warning signal in the sparse-hazard regime that characterizes agentic breakdowns.
+
+C. Ablation Study
+
+Component analysis: Agent-side vs. user-side signals. We evaluate the contribution of agent-side and user-side uncertainty signals by selectively removing each component from TRACER. Agent-only retains agent normalized surprisal and coherence gaps while removing all user-derived signals, and User-only applies the converse. Table III reports AUROC for both. Removing either component leads to a substantial performance drop, confirming that TRACER benefits from jointly modeling both sides of the interaction. Agent-side signals carry the dominant predictive signal: removing them reduces TRACER’s average gain over the strongest baseline by approximately 85%, while removing user-side signals reduces the gain by approximately 70%. User signals thus provide complementary information, capturing coordination failures and delayed misalignment not reflected in agent likelihood alone. Neither component alone recovers full performance, supporting the dual-control design.
+
+Aggregation variant analysis. We compare four strategies for aggregating step-wise uncertainty signals: additive, multiplicative, separate weighted channels, and a max-composite formulation. All variants are tuned on held-out validation episodes and evaluated using AUROC on test trajectories. As shown in Table IV, the MAX variant achieves the highest AUROC across all model–domain pairs. This result reflects the failure structure of agentic interaction, where breakdowns are driven by sparse, decisive uncertainty spikes rather than sus-tained moderate uncertainty. Max-based aggregation preserves these dominant signals, whereas additive or multiplicative coupling dilutes them, empirically supporting TRACER’s tail-focused design.
+
+V. CONCLUSION
+
+We introduced TRACER, a trajectory-level uncertainty metric for multi-turn, tool-using agentic interaction. TRACER models failure as arising from sparse critical episodes rather than uniformly elevated token uncertainty, combining content-aware surprisal with situational-awareness signals and tail-focused aggregation. Across ? 2-bench domains and models, TRACER consistently improves failure separability, selective execution, and early-warning detection relative to likelihood-and confidence-based proxies. Ablations confirm the necessity of dual-control (agent and user) signals and the effectiveness of MAX-based aggregation for capturing decisive breakdowns. Together, these results position TRACER as a principled and practical uncertainty measure for real-world agentic systems, enabling earlier intervention and more reliable abstention in complex interactive settings.
+
+REFERENCES
+
+[1] V. Barres, H. Dong, S. Ray, X. Si, and K. Narasimhan, “? 2-bench: Evaluating conversational agents in a dual-control environment,” 2025. [Online]. Available: https://arxiv.org/abs/2506.07982
+
+[2] A. Malinin and M. Gales, “Uncertainty estimation in autoregressive structured prediction,” in International Conference on Learning Representations (ICLR), 2021. [Online]. Available: https://arxiv.org/abs/ 2002.07650
+
+[3] L. Kuhn, Y. Gal, and S. Farquhar, “Semantic uncertainty: Linguistic invariances for uncertainty estimation in natural language generation,” in International Conference on Learning Representations (ICLR), 2023. [Online]. Available: https://arxiv.org/abs/2302.09664
+
+[4] X. Wang, J. Wei, D. Schuurmans, Q. Walder, A. Zola, K. Knight, D. Kalenichenko, P. Xu, and D. Zhou, “Self-consistency improves chain of thought reasoning in language models,” in International Conference on Learning Representations (ICLR), 2023. [Online]. Available: https://arxiv.org/abs/2203.11171
+
+[5] Z. Jiang, F. F. Xu, J. Araki, and G. Neubig, “How can we know the Association for what Computational Linguistics (TACL), vol. 8, pp. 423–438, 2020. [Online]. Available: https://arxiv.org/abs/1911.12543 language models know?” Transactions of
+
+[6] N. Shinn, F. Cassano, A. Gopinath, K. Narasimhan, and S. Yao, “Reflexion: Language agents with verbal reinforcement learning,” in Advances in Neural Information Processing Systems (NeurIPS), 2023. [Online]. Available: https://arxiv.org/abs/2303.11366
+
+[7] X. Liu, H. Yu, H. Zhang, Y. Xu, X. Lei, H. Lai, Y. Gu, H. Ding, K. Men, K. Yang et al., “Agentbench: Evaluating llms as agents,” in International Conference on Learning Representations (ICLR), 2024. [Online]. Available: https://arxiv.org/abs/2308.03688
+
+[8] X. Wang, Z. Wang, J. Liu, Y. Chen, L. Yuan, H. Peng, and H. Ji, “Mint: Evaluating large language model agents with multi-feedback,” in International Conference turn interaction and user on Learning Representations [Online]. Available: https://arxiv.org/abs/2309.10691
+
+(ICLR), 2024.
+
+[9] W. Tan, Z. Ding, W. Zhang, B. Li, B. Zhou, J. Yue, H. Xia, J. Jiang, L. Zheng, X. Xu et al., “Cradle: Empowering foundation agents towards general computer control,” in International Conference on Learning Representations [Online]. Available: https://arxiv.org/abs/2403.03186
+
+(ICLR), 2024.
+
+[10] Z. Zhao, E. Wallace, S. Feng, D. Klein, and S. Singh, “Calibrate before use: Improving few-shot performance of language models,” in International Conference on Machine Learning (ICML), 2021.
+
+[11] X. V. Lin, X. Chen, J. Chen et al., “Teaching large language models to self-debug,” in International Conference on Learning Representations (ICLR), 2023.
+
+[12] S. Tayebati, D. Kumar, N. Darabi, D. Jayasuriya, T. Tulabandhula, R. Krishnan, and A. R. Trivedi, “Cap: Conformalized abstention policies for context-adaptive risk management for llms and vlms,” in The 17th Asian Conference on Machine Learning (Conference Track), 2025. [13] D. Kumar, P. Poggi, S. Tayebati, D. Naik, N. Ahuja, and A. R. Trivedi, “Calibrated decomposition of aleatoric and epistemic uncertainty in deep features for inference-time adaptation,” arXiv preprint arXiv:2511.12389, 2025.
+
+[14] A. N. Angelopoulos and S. Bates, “A gentle introduction to conformal prediction and distribution-free uncertainty quantification,” arXiv preprint arXiv:2107.07511, 2021.
+
+[15] R. Geirhos, J.-H. Jacobsen, C. Michaelis et al., “Shortcut learning in deep neural networks,” in Nature Machine Intelligence, 2020.
+
+[16] S. Tayebati, D. Kumar, N. Darabi, D. Jayasuriya, R. Krishnan, and A. R. Trivedi, “Learning conformal abstention policies for adaptive risk management in large language and vision-language models,” arXiv preprint arXiv:2502.06884, 2025.
+
+[17] C. E. Jimenez, J. Yang, A. Wettig, S. Wu, R. Pan, M. Ma et al., “Swe-bench: Can language models resolve real-world github issues?” in International Conference on Learning Representations (ICLR), 2024. [18] S. Zhou, F. F. Xu, H. Zhu et al., “Webarena: A realistic web environment for building autonomous agents,” in International Conference on Learning Representations (ICLR), 2023.
+
+[19] J. Duan, J. Diffenderfer, S. Madireddy, T. Chen, B. Kailkhura, and K. Xu, “Uprop: Investigating the uncertainty propagation of llms in multi-step agentic decision-making,” arXiv preprint arXiv:2506.17419, 2025.
+
+[20] F. A. Oliehoek and C. Amato, A Concise Introduction to Decentralized
+
+POMDPs. Springer, 2016.
+
+[21] Y. Qin, S. Liang, Y. Ye et al., “Toolllm: Facilitating large language models to master 16000+ real-world apis,” in International Conference on Learning Representations (ICLR), 2024.
+
+[22] OpenAI, “GPT-4 technical report,” 2023. [23] S. Yao, J. Zhao, D. Yu, N. Du, I. Shafran, K. Narasimhan, and Y. Cao, “React: Synergizing reasoning and acting in language models,” in International Conference on Learning Representations (ICLR), 2023.
+
+[24] Y. Geifman and R. El-Yaniv, “Selective classification for deep neural networks,” in Advances in Neural Information Processing Systems (NeurIPS), 2017.
+
+[25] D. Hendrycks and K. Gimpel, “A baseline for detecting misclassified and out-of-distribution examples in neural networks,” in International Conference on Learning Representations (ICLR), 2017.
+
+[26] S. Farquhar, J. Kossen, L. Kuhn, and Y. Gal, “Detecting hallucinations in large language models using semantic entropy,” Nature, vol. 630, no. 8017, pp. 625–630, 2024.
+
+[27] Q. Zhao, D. Li, Y. Liu, W. Cheng, Y. Sun, M. Oishi, T. Osaki, K. Matsuda, H. Yao, C. Zhao et al., “Uncertainty propagation on llm agent,” in Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), 2025, pp. 6064– 6073.
+
+APPENDIX A FORMAL THEOREMS: CALIBRATION, COHERENCE, AND FAILURE-RISK CONTROL
+
+This
+
+theoretical appendix provides justification that TRACER is a mathematically principled metric for estimating uncertainty in multi-turn, task-oriented, dual-control dialogue. We establish (i) an information-theoretic interpretation of the content-aware surprisal Ut, (ii) coherence of the tail-aggregation functional, (iii) stability and robustness guarantees, and (iv) conditions under which TRACER upper-bounds trajectory-level breakdown risk.
+
+A. Probabilistic Setup
+
+Let (?, F, P) be a probability space supporting the trajectory random variable T induced by the environment and the two stochastic policies (?A, ?U). Let {Ft}N t=0 denote the filtration generated by the partial history up to step t:
+
+Proof. For each j ? It,
+
+EW ?Qt,j [? log Pt,j(W )] = EW ?Qt,j [? log Qt,j(W )] Qt,j(W ) Pt,j(W )
+
+EW ?Qt,j log
+
+= H(Qt,j) + KL(Qt,j ? Pt,j) .
+
+Averaging over j ? It yields (28). Unbiasedness of Ut follows from its definition as the empirical mean of ? log Pt,j(Wt,j) over j ? It.
+
+Implication.
+
+Theorem A.1 formally justifies Ut as a content-focused uncertainty proxy: it increases either when the underlying next-token distribution is intrinsically high-entropy or when the model distribution mismatches the true distribution, and it is not diluted by predictable structural tokens.
+
+C. Coherence of the TRACER Tail Functional
+
+Ft ? ?(cid:0){(as, xs, os)}t s=1
+
+(cid:1) ,
+
+F0 ? {?, ?}.
+
+Define ?k,w : RN ? R by
+
+We model uncertainty as a possibly latent stepwise random variable Ct ? [0, 1] measurable with respect to Ft, where larger values indicate greater uncertainty, such as looping, incoherent tool invocation, or user-agent miscoordination at step t. The overall breakdown event is
+
+B ?
+
+max t?{1,...,N }
+
+Ct > 0
+
+.
+
+This formalizes that a single critical episode can derail an otherwise successful task-oriented conversation.
+
+B. Information-Theoretic Interpretation of Content-Aware
+
+?k,w(r) ? (1 ? w) TMk(r) + w ?r??.
+
+Theorem A.2 (Coherence of ?k,w). For any k ? (0, 1] and w ? [0, 1], ?k,w is a coherent risk functional on RN : it satisfies translation invariance, positive homogeneity, monotonicity, and subadditivity.
+
+Proof. Both TMk (empirical CVaR / tail mean) and ? ?? are monotone, translation invariant, and positively homogeneous; ? ?? is a norm hence subadditive, and TMk is a coherent tail-risk functional (subadditive). A convex combination preserving these properties yields the claim.
+
+Surprisal
+
+D. Stability to Local Perturbations
+
+For a generative step t,
+
+| Wt,<j, Ct) denote the true conditional token distribution, and let Pt,j( ) denote the model distribution used to compute pt( ). Define the content-filtered cross-entropy let Qt,j( ) ? P(Wt,j =
+
+H cont t
+
+(Q, P ) ? 1
+
+j?It
+
+EW ?Qt,j
+
+(cid:2)? log Pt,j(W )(cid:3), with a benign convention when |It| = 0.
+
+Theorem A.1 (Decomposition to uncertainty and mismatch). Assume |It| > 0 and Qt,j ? Pt,j for all j ? It:
+
+H cont t
+
+(Q, P ) = j?It
+
+H(Qt,j)
+
+(cid:123)(cid:122) intrinsic (aleatoric) content uncertainty
+
++
+
+KL(Qt,j ? Pt,j)
+
+(cid:123)(cid:122) epistemic mismatch on content tokens j?It
+
+.
+
+Because Ut is computed from finite-length generations and Da, Do are embedding-based distances, the per-step components are noisy. The MAX composition is itself stable.
+
+Lemma A.3 (u1, . . . , um) and (v1, . . . , vm) be vectors in Rm. Then
+
+(Max-aggregation nonexpansive). Let is max i?m ui ? max i?m vi
+
+? max i?m
+
+|ui ? vi|.
+
+In particular, if each component is perturbed by at most ?, then |rt ? r? Proof. Let i? ? arg maxi ui. Then t| ? ?.
+
+max i ui ? max i vi = ui? ? max i vi ? ui? ? vi? ? max i
+
+|ui ? vi|.
+
+Swap u and v to bound the absolute value. Theorem A.4 (??-Lipschitz stability). Let r, s ? RN . Then for any k ? (0, 1] and w ? [0, 1], (cid:12)?k,w(r) ? ?k,w(s)(cid:12)
+
+(cid:12) ? ?r ? s??.
+
+Here H( ) denotes Shannon entropy and KL( ? ) denotes Kullback-Leibler divergence. Moreover, the sample statistic Ut is an unbiased estimator of H cont (Q, P ) conditional on (Wt,<j, Ct).
+
+t
+
+Proof. Since order statistics are 1-Lipschitz in ? ??, we have |r(i) ? s(i)| ? ?r ? s?? for all i. Therefore,
+
+|TMk(r) ? TMk(s)| ? ?r ? s??.
+
+Moreover,
+
+(cid:12)?r?? ? ?s??
+
+(cid:12) ? ?r ? s??.
+
+Combining both terms yields (30).
+
+E. TRACER Upper-Bounds Breakdown Risk under Sparse
+
+Hazards
+
+Define the conditional hazard
+
+?t ? P(Ct > 0 | Ft?1) ? [0, 1]. Lemma A.5 (Union bound for breakdown probability). With B defined in (26),
+
+(cid:34) N
+
+P(B) ? E
+
+?t
+
+.
+
+t=1
+
+Theorem A.8 (Breakdown risk control by tail mean). Under Assumptions A.6–A.7,
+
+P(B) ? c (K E[TMk(r(T ))] + ?) .
+
+Moreover, since TRACER?(T ) ? (1 ? w)TMk(r(T )), we also have
+
+P(B) ?
+
+cK 1 ? w
+
+E[TRACER?(T )] + c?, w < 1.
+
+Proof. By Lemma A.5 and Assumption A.6,
+
+P(B) ? c E
+
+(cid:34) N r(i)
+
+= c E
+
+(cid:34) K r(i) +
+
+N
+
+r(i)
+
+.
+
+i=1 i=1 term equals cK E[TMk(r)] and the second is i=K+1
+
+The first bounded by c?.
+
+F. Dual-Control Decomposition and Actor-Wise Attribution
+
+Define actor-wise step risks rA t rU t
+
+? 1{at = Agent} max(cid:8)Ut, ?Da(t), ?DA ? 1{at = User} max(cid:8)Ut, ?DU o (t)(cid:9) .
+
+o (t)(cid:9) ,
+
+Then rt = rA t + rU t .
+
+Theorem A.9 (Subadditive actor-wise attribution).
+
+TRACER?(T ) ? TRACER?(T A) + TRACER?(T U). Proof. Since r = rA + rU componentwise, subadditivity of ?k,w yields the result.
+
+Proof. 1B ? (cid:80)N applying the tower property yields the claim.
+
+t=1 1{Ct > 0}. Taking expectations and
+
+Assumption A.6 (Risk-dominates hazard (MAX form)). There exists c > 0 such that for all t,
+
+?t ? min{1, c rt}.
+
+Assumption A.7 (Tail-sparsity of critical episodes). For K defined in (21), there exists ? ? 0 such that
+
+N
+
+i=K+1 r(i) ? ?.
+
+G. Parameter Identification via Separation Objectives
+
+TRACER depends on ? ? (?, ?, ?, k, w). Given la- ? = i=1, we define s(i) beled trajectories D = {(T (i), y(i))}M TRACER?(T (i)) and minimize the pairwise logistic loss ? )(cid:1)(cid:17)
+
+1 + exp(cid:0)? 1
+
+? ? s(j)
+
+L(?) = log
+
+? (s(i)
+
+.
+
+i?F j?S
+
+We adopt a discrete coarse-to-fine grid search over (?, ?, ?, k) followed by calibration of w. Empirically, MAX aggregation often emphasizes DA o in failed trajectories; tuned configurations therefore assign larger ? while suppressing weaker predictors to reduce noise.
+
+H. Computational Complexity
+
+Let Lt denote the token length at step t. Computing content-t Lt). Situational metrics require aware surprisal costs O((cid:80) embedding computation with cost
+
+(cid:16) N
+
+O
+
+t=1 c?(z(xt)) + c?(z(ot))
+
+.
+
+N
+
+t=1
+
+MAX step composition costs O(N ), and tail aggregation requires O(N log N ) time. Overall complexity is
+
+(cid:16) N
+
+O
+
+t=1
+
+Lt +
+
+N
+
+t=1 c?(z(xt)) +
+
+N
+
+t=1 c?(z(ot)) + N log N
+
+.

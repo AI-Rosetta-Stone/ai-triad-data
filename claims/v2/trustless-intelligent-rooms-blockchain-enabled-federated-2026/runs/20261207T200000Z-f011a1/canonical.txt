@@ -1,0 +1,819 @@
+OPEN ACCESS
+
+EDITED BY Brijesh Kumar Chaurasia, Pranveer Singh Institute of Technology PSIT, India
+
+REVIEWED BY Alexander Vladimirovich Bogdanov, Saint Petersburg State University, Russia Surendiran Muthukumar D., Kalasalingam University, India
+
+*CORRESPONDENCE Radhakrishnan Delhibabu, rdelhibabu@vit.ac.in
+
+RECEIVED 10 February 2026 REVISED 02 March 2026 ACCEPTED 05 March 2026 PUBLISHED 10 April 2026
+
+CITATION Veerapaneni RK and Delhibabu R (2026) Trustless intelligent rooms: a blockchain-enabled federated learning framework with lightweight neural networks for privacy-preserving healthcare. Front. Blockchain 9:1784449. doi: 10.3389/fbloc.2026.1784449
+
+COPYRIGHT 2026 Veerapaneni and Delhibabu. This is an open-access article distributed under the terms of the Creative Commons Attribution License (CC BY). The use, distribution or reproduction in other forums is permitted, provided the original author(s) and the copyright owner(s) are credited and that the original publication in this journal is cited, in accordance with accepted academic practice. No use, distribution or reproduction is permitted which does not comply with these terms.
+
+TYPE Original Research PUBLISHED 10 April 2026 DOI 10.3389/fbloc.2026.1784449
+
+Trustless intelligent rooms: a blockchain-enabled federated learning framework with lightweight neural networks for privacy-preserving healthcare
+
+Ramesh Kumar Veerapaneni and Radhakrishnan Delhibabu*
+
+School of Computing Science and Engineering (SCOPE), Vellore Institute of Technology, Vellore, India
+
+The rapid aging of the global population necessitates automated healthcare environments, yet current Intelligent Room architectures relying on centralized cloud servers face critical challenges regarding data opacity and single points of failure. This paper proposes a novel architecture that synergizes Distributed Ledger Technology (DLT) with Federated Learning (FL) to create a trustless, immutable audit trail for patient monitoring. Unlike traditional FL approaches, we introduce a blockchain-based aggregation mechanism that eliminates the central authority. Furthermore, to address the resource constraints of edge devices such as smartphones, we implement a specific Lightweight Neural Network (L-CNN) utilizing depthwise separable convolutions. The proposed system ensures that patient data remains local while model updates are cryptographically verified on-chain, offering a scalable, low-cost solution for resource-constrained healthcare environments.
+
+KEYWORDS
+
+blockchain, distributed ledger technology, edge computing, federated learning, intelligent rooms, lightweight neural networks
+
+1 Introduction
+
+The success of modern medicine has paradoxically led to a global strain on healthcare resources, driven by an aging population with multimorbid conditions (Ye et al., 2019). As the ratio of skilled medical personnel to patients declines, particularly in rural Asia (Ye et al., 2019), the need for automated “Intelligent Rooms” has become critical (Care.ai, 2026; Ferre et al., 2021; Halpern, 2014; Mao et al., 2023; Ramos et al., 2010; Vargas and Pereira, 2017). While recent advancements in the Internet of Things (IoT) and ambient intelligence have enabled basic monitoring (Kartakis et al., 2012; Ma et al., 2017; Manickam et al., 2022; Nahar and Kachnowski, 2023; Santos et al., 2023), current architectures predominantly rely on centralized server-client models.
+
+These centralized architectures present two significant vulnerabilities: (1) they act as single points of failure susceptible to adversarial attacks, and (2) they lack transparency in how patient data contributes to global model updates. Furthermore, existing smart room solutions (Yeung et al., 2019; Skhal and Koffel, 2007) often require expensive, specialized hardware, making them inaccessible for underdeveloped economies. To address these limitations, we propose a novel decentralized framework that synergizes “Federated Learning (FL)” with “Data-Centric AI” principles. While Federated Learning addresses privacy concerns by keeping sensitive patient data on local devices, it often faces challenges regarding data heterogeneity and quality at the edge. Therefore, we adopt a Data-Centric AI approach, shifting the focus from merely tuning model parameters to improving the quality of the data used for training (Caruccio et al., 2021; Mäkinen et al., 2021; Roh et al., 2019; Whang et al., 2023; Zhang and Van Der Schaar, 2023). By incorporating human-in-the-loop validation (e.g., nurse verification of fall events), our system ensures that the local models are trained on high-quality, verified labels, thereby improving the robustness of the global model without compromising privacy.
+
+To secure this distributed ecosystem, we leverage a consortium blockchain to replace the traditional central aggregation server. This shifts the trust mechanism to a consensus-based smart contract, ensuring that all model gradients are immutable and traceable. Additionally, considering the computational constraints of standard smartphones, we implement a “Lightweight Convolutional Neural Network (L-CNN)” designed for efficient edge inference.
+
+The remainder of this paper is organized as follows: “Section 2” reviews related work in intelligent monitoring and identifies the gaps in current trust mechanisms. “Section 3” details the proposed methodology, including the mathematical formulation of the L-CNN and the blockchain-based consensus algorithm. “Section 4” describes the system architecture and the implementation of the fog-cloud continuum. “Section 5” presents a case study of the “Smart Nurse” application deployed on Huawei devices, demonstrating the practical application of the Data-Centric loop and providing numerical results. Finally, “Section 6” concludes the paper and outlines future research directions.
+
+1.1 Novelty and contributions
+
+While existing works have explored BC-FL, our framework introduces three fundamental architectural differentiators.
+
+Algorithmic Differentiation from Standard BC-FL: Unlike
+
+Majeed and Hong (2019) which relies on standard equal-weight averaging, we introduce a dynamically weighted aggregation algorithm tied strictly to a human-in-the-loop verification protocol, mitigating the effects of local sensor degradation.
+
+Edge-Native Healthcare Focus: Compared to Nguyen et al.
+
+(2021), which assumes high-compute nodes, our framework natively integrates depthwise separable convolutions (L-CNN) directly tied to the consensus layer, ensuring viability on commodity smartphone NPUs.
+
+Immutable Clinical Audit Trail: We extend the blockchain’s
+
+utility beyond mere aggregation (as seen in Sheller et al. (2020)) to generate cryptographically signed “Proofs of Quality,” providing a liability-ready audit trail for clinical misdiagnoses.
+
+2 Related work and critical analysis
+
+Current research in Intelligent Rooms and automated healthcare spans three critical domains: Deep Learning for diagnosis, Federated Learning for privacy, and Blockchain for data integrity.
+
+2.1 Intelligent monitoring and diagnostic systems
+
+The first generation of smart healthcare focused on centralized processing. Systems such as VisualDx (Skhal and Koffel, 2007) and CDSS architectures (Sutton et al., 2020) rely on aggregating patient data into central repositories. While effective for differential diagnosis, this centralization creates significant data sovereignty the domain of physical monitoring, commercial risks. In solutions like the Kepler Night Nurse (Kepler Vision, 2018) and research by Yeung et al. (2019) and others utilize optical sensors for fall detection and daily activity monitoring (Luo et al., 2018). employ heavy-weight However, Convolutional Neural Networks (CNNs) like ResNet or VGG (Simonyan and Zisserman, 2014), which require expensive GPUs. This reliance on high-end hardware limits deployment in resource-constrained environments, such as rural hospitals in developing nations (Ye et al., 2019).
+
+typically systems these
+
+2.2 Privacy-preserving federated learning
+
+To address the privacy risks of centralized pooling, Federated Learning (FL) has gained traction (Bonawitz et al., 2019; Chen et al., 2020). Sheller et al. (2020) and Xu et al. (2021) among others , demonstrated FL ’s utility in healthcare, allowing models to train across institutions without sharing patient data (Li et al., 2022; Rahman et al., 2023; Rieke et al., 2020; Shyu et al., 2021; Singh et al., 2023). However, standard FL introduces new vulnerabilities.
+
+Lack of Auditability: The central aggregator in FL is opaque. It
+
+is difficult to verify if a contributed gradient improved or poisoned the model (Kairouz et al., 2021).
+
+Data Heterogeneity: Standard FL often struggles with “Non-
+
+IID” data. A Data-Centric approach (Jarrahi et al., 2023), which emphasizes label quality over hyperparameter tuning, is often missing in current FL implementations.
+
+2.3 Blockchain for trust and integrity
+
+Recent works have proposed integrating Blockchain with FL (BC -FL) to remove the central aggregator and ensure decentralized privacy (Aich et al., 2022; Qu et al., 2020). Nguyen et al. (2021) and Majeed and Hong (2019) proposed architectures where model updates are stored as transactions. While promising, many of these existing BC-FL frameworks are computationally heavy, requiring edge devices to perform complex Proof-of-Work (PoW) mining, which drains the battery of mobile health devices (Pokhrel and Choi, 2020).
+
+2.4 Critical analysis and research gap
+
+The existing literature highlights a gap: there is no unified framework that combines lightweight inference for edge devices with a trustless audit trail for medical liability.
+
+Table 1 compares our proposed framework with prominent existing studies, highlighting the unique combination of features.
+
+TABLE 1 Comparison of Existing Intelligent Room Solutions vs. Proposed Framework.
+
+References
+
+Architecture
+
+Privacy
+
+Auditability
+
+Edge cost
+
+VisualDx (Skhal and Koffel, 2007)
+
+Centralized cloud
+
+Yeung et al. (2019)
+
+Kepler Vision (2018))
+
+Sheller et al. (2020)
+
+Nguyen et al. (2021)
+
+Proposed
+
+Local GPU server
+
+Proprietary box
+
+Standard FL
+
+Blockchain FL
+
+Decentralized edge
+
+Low
+
+Medium
+
+Medium
+
+High
+
+High
+
+High
+
+Low
+
+None
+
+None
+
+Low
+
+High
+
+High
+
+N/A (Web)
+
+High
+
+High
+
+Medium
+
+Very high
+
+Low
+
+TABLE 2 Feature Analysis: Standard FL vs. Proposed Data-Centric Blockchain FL.
+
+Feature
+
+Data storage
+
+Model aggregator
+
+Single point of failure
+
+Poisoning resistance
+
+Patient feedback
+
+Inference engine
+
+Centralized AI
+
+Standard FL
+
+Cloud
+
+Server
+
+Yes
+
+Low
+
+None
+
+Local
+
+Server
+
+Yes
+
+Low
+
+Implicit
+
+Proposed
+
+Local
+
+Smart contract
+
+No
+
+High (reputation)
+
+On-chain loop
+
+Heavy CNN
+
+Standard CNN
+
+L-CNN (depthwise) illustrated in Figure 1, the system separates neural processing from trusted aggregation.
+
+This separation is crucial because it allows us to optimize each layer independently: minimizing computational load at the edge while maximizing security at the aggregation level.
+
+3.1 Layer 1: lightweight neural network (L-CNN) for edge efficiency
+
+Given that the system relies on commodity patient smartphones for real-time image inferencing (e.g., fall detection), utilizing standard Convolutional Neural Networks (CNNs) like VGG-16 or ResNet-50 is computationally prohibitive due to their massive parameter counts and floating-point operations (FLOPs).
+
+To solve this, we employ Depthwise Separable Convolutions. As visualized in Figure 2, this technique decouples spatial filtering from feature generation, significantly reducing matrix multiplications.
+
+The proposed dual-layer architecture. Raw patient data never leaves the edge device (Layer 1). Only cryptographically signed model updates are sent to the Blockchain Consensus Layer (Layer 2) for auditing and aggregation.
+
+delineates
+
+Furthermore, Table 2
+
+the architectural advantages of our approach. By shifting to a Data-Centric AI model, we not only preserve privacy but also ensure the quality of immutable the verification logs.
+
+learning process through
+
+Let the input tensor be X ? RH W C. A standard convolution kernel K has to computational H W C K2 Nout. We decompose this into two stages. First, a depthwise convolution applies a single spatial filter per input channel (Equation 1):
+
+proportional cost a
+
+Depthwise W, X(
+
+) i,j( ) ? ?
+
+K k,l,m(
+
+) F i+k,j+l,m ) (
+
+(1) k,l
+
+3 Proposed methodology
+
+Our solution diverges from standard Federated Learning by introducing a synergistic, dual-layer architecture designed specifically for the constraints of intelligent hospital rooms. As
+
+This is followed by a pointwise convolution (1 1 kernel) to in linearly. The theoretical reduction combine the outputs computational complexity ? is given by Equation 2:
+
+? ?
+
+H W C K2 + N ? (cid:0) H W C K2 N
+
+?
+
+N
+
++
+
+K2
+
+(2)
+
+Visual comparison of computational complexity. Standard convolution (left) performs dense multiplication. The proposed approach (right) splits the process into Depthwise and Pointwise steps, drastically reducing computational cost.
+
+TABLE 3 Computational Comparison: Standard CNN vs. Proposed L-CNN (Depthwise Separable) on a representative layer block (Input 112 112 64, Output 128 channels).
+
+Metric
+
+Kernel Size
+
+Parameters
+
+MFLOPs
+
+Edge Battery Impact
+
+Standard conv (VGG-style)
+
+Proposed L-CNN
+
+Reduction factor
+
+3 3 64 128
+
+3 3 64 (DW) + 1 1 64 128 (PW)
+
+-
+
+73,728
+
+High
+
+8,768
+
+Low
+
+? 8.4x Lower
+
+? 8.4x Faster
+
+-
+
+Bold values indicate the optimal performance metrics achieved by the proposed L-CNN framework compared to baseline models.
+
+The justification for adopting this approach over standard architectures used in related work (Yeung et al., 2019; Simonyan and Zisserman, 2014) is presented in Table 3. Our L-CNN approach reduces FLOPs by approximately 85% compared to standard VGG-like blocks, making real-time inference feasible on mid-range smartphone NPUs without rapid battery drainage.
+
+3.2 Layer 2: blockchain-based model aggregation for trust
+
+While Layer one solves efficiency, it does not solve trust. In traditional FL, a central server aggregates weights w. This server is a “black box” that can be manipulated or attacked, poisoning the global model without detection.
+
+In our approach, we replace the central server with a Smart Contract on a consortium blockchain. Each participant Pi computes the local gradient ?Fk(wt) and generates a transaction Txi as defined in Equation 3:
+
+Txi ? IDi, Hash wt( ), Signi wt( ), Timestamp, Proof quality
+
+?
+
+?
+
+(3)
+
+To address the critical trade-off between data security and avoids framework explicitly latency, transmission our computationally prohibitive encryption methods such as Fully Homomorphic Encryption (FHE). Because raw patient data remains strictly localized on the edge device, only the model gradients ?Fk(wt) these gradients against tampering without introducing significant delay, we employ the Elliptic Curve Digital Signature Algorithm (ECDSA) for generating Signi(w) and SHA-256 for Hash(w). ECDSA provides robust security with significantly smaller key sizes than RSA, ensuring minimal latency overhead.
+
+transmission. To require secure
+
+Furthermore, regarding the reliability of data delivery, the system operates on a permissioned consortium network rather than a public blockchain. We utilize a Raft consensus mechanism, which relies on Crash Fault Tolerance (CFT) rather than computationally expensive Proof-of-Work (PoW). By delegating the Raft consensus to dedicated hospital Fog Nodes, the architecture achieves sub-second block finality and reliable data delivery while keeping the resource-constrained edge devices entirely free from consensus-related processing bottlenecks.
+
+Crucially, we include a Proofquality derived from the Data- Centric human-in-the-loop verification (detailed in Section 4.2). The reputation score R(t) for node i at communication round t is i explicitly defined to incorporate historical reliability and time decay. It is updated via the smart contract as follows (Equation 4):
+
+TABLE 4 Comparison of aggregation and trust mechanisms in healthcare AI.
+
+Feature
+
+Centralized learning
+
+Standard federated learning
+
+Proposed blockchain FL
+
+Aggregator trust assumption
+
+Total trust required (high risk)
+
+Total trust required (medium risk)
+
+Trustless (code is law)
+
+Audit trail for malpractice
+
+Internal logs only (mutable)
+
+None (opaque server)
+
+Immutable public ledger
+
+Robustness to poisoning
+
+System latency
+
+Low
+
+Low
+
+Low
+
+Medium
+
+High (reputation weighted)
+
+High (trade-off for security)
+
+Physical Deployment Architecture: Edge nodes (Smartphones) run inference and submit hashed updates via secure channels to local Fog Nodes (Blockchain Peers), which handle consensus and ledger synchronization.
+
+i ? max 0, ?R t?1( R t( ) ?
+
+i
+
+)
+
+v t( )
+
+i
+
+?
+
+(4)
+
+Require: Hashed gradients ?Fk, active nodes K,
+
+Where ? ? (0, 1) is the temporal decay factor (set to 0.95 in our deployment to penalize stale nodes), and v(t) i ? {?1, +1} is the feedback for confirmed events, ?1 for false alarms).
+
+the human-in-the-loop verification (+1 from
+
+To prevent outsized influence by a single node, the weights are normalized across the active consortium using a softmax function before aggregation (Equation 5):
+
+ˆR t( ) i ?
+
+exp R t( ) i ?? ? j?1 exp R t( ) ?
+
+?K j ??
+
+?
+
+?
+
+(5) verification scores v
+
+1: Trigger: End of epoch t
+
+2: for each node i ? K do
+
+3:
+
+4:
+
+Verify Signi(w) via ECDSA public key i ? max(0, ?R(t?1) Update reputation: R(t) i
+
+v(t)
+
+i )
+
+5: end for 6: Calculate normalized weights ˆR 7: Compute global model: wt+1 ? wt ? ??K 8: Commit wt+1 and {R(t) i } 9: return Verified wt+1 to Edge Nodes
+
+K i?1 to Immutable Ledger
+
+(t) i via Softmax (t) ˆR i ?Fi(wt) i?1
+
+Where ? is a temperature parameter. Manipulation and collusion are prevented architecturally: edge nodes cannot self-report v(t) ; it can i only be cryptographically signed and appended to the ledger by authenticated nursing staff via the Fog Node interface. The complete step-by-step procedure for this reputation-weighted model update is outlined in Algorithm 1.
+
+The necessity of this blockchain layer, despite its added overhead compared to standard FL, is justified in Table 4.
+
+By accepting higher system latency, we gain an immutable audit trail, which is a critical legal requirement in healthcare environments that standard FL cannot provide.
+
+Algorithm 1. Smart Contract: Reputation-Weighted Aggregation.
+
+Smart Contract Sequence Diagram: Interaction flow demonstrating the cryptographic handshakes, human-in-the-loop verification, and reputation-weighted aggregation across the Edge, Fog, and Distributed Ledger layers.
+
+TABLE 5 Technical implementation specifications of the prototype system.
+
+Component
+
+Edge device
+
+Fog node
+
+Role
+
+Patient monitor
+
+Specification
+
+Huawei P30 Pro (Kirin 980 NPU), Android 10
+
+Local blockchain peer
+
+NVIDIA Jetson Nano (4 GB), Ubuntu 18.04
+
+ML framework
+
+On-device training
+
+TensorFlow Lite with localized training support
+
+Consortium ledger
+
+Blockchain
+
+Hyperledger Fabric v2.2 (Raft Consensus)
+
+Cryptography
+
+Smart contract
+
+Communication
+
+Integrity and authentication
+
+SHA-256 (Hashing), ECDSA (Signatures)
+
+Model aggregation
+
+Edge-to-fog
+
+Go (Chaincode) implementing weighted averaging gRPC over WPA2 Enterprise Wi-Fi
+
+4 System architecture and implementation
+
+4.1 General structure and fog-cloud continuum
+
+The architecture utilizes a hierarchical Fog-Cloud continuum to balance processing speed with ledger security. As shown in Figure 3, the smartphone acts as the extreme edge node, performing the real-time L-CNN inference on its dedicated Neural Processing Unit (NPU). To avoid overwhelming the mobile device with blockchain synchronization constraints, we introduce local hospital servers acting as “Fog Nodes”. These nodes act as peers in the consortium blockchain. They receive signed, hashed gradients from local smartphones, validate the signatures, and batch them into blocks for consensus before committing them to the immutable cloud storage. The precise cryptographic handshakes and event sequence across the Edge, Fog, and Smart Contract layers are illustrated in Figure 4.
+
+4.2 Implementation specifications
+
+The specifics of the hardware and software stack utilized for the case study are detailed in Table 5.
+
+4.3 The data-centric feedback loop
+
+A critical innovation in our framework is the Data-Centric feedback mechanism. Unlike standard FL which blindly aggregates weights, our system filters contributions based on data quality.
+
+As illustrated in Figure 5, when the L-CNN detects a critical event (e.g., a fall), it triggers an alert on the nurse’s station. The nurse’s subsequent verification (confirming or denying the fall) is cryptographically signed and submitted to the blockchain as a “Proof of Quality” transaction. This transaction updates the reputation score (Ri) of the originating edge node via the smart contract. Nodes with higher reputation scores have a greater influence on future global model updates, effectively filtering out noise from faulty sensors or poor lighting conditions over time.
+
+The Data-Centric Feedback Loop. Human verification of edge-detected events creates immutable “Proof of Quality” records on the blockchain, dynamically adjusting the reputation weight of contributing nodes.
+
+4.4 Regulatory compliance and threat model
+
+Adversarial Model: We assume a Byzantine threat model where up to f < N/3 of the edge nodes may be compromised (submitting poisoned gradients ?Fk) or crash. The DLT layer does not prevent the generation of a poisoned gradient; rather, the combination of Raft consensus and the reputation multiplier ˆR ensures the attack is systematically down-weighted and rendered traceable for post hoc auditing.
+
+(t) i
+
+Regulatory Alignment (GDPR and HIPAA): A common critique of blockchain in healthcare is its conflict with the “Right to Erasure” (GDPR Article 17). Our framework resolves this inherently through Data Minimization. The immutable ledger stores only neural network weights, cryptographic hashes, and verification flags, not Protected Health Information (PHI) or raw images. Because model updates are highly abstracted and non-reversible to the original patient images, the on-chain data falls outside the scope of Personally Identifiable Information (PII) under GDPR Recital 26. Therefore, the ledger satisfies legal requirements for medical liability tracking without violating patient data erasure mandates.
+
+5 Case study: the “smart nurse” application
+
+To validate the proposed L-CNN and DLT framework, we developed a prototype Android application deployed on Huawei smartphones within a simulated hospital ward environment.
+
+5.1 Medical staff interface
+
+Medical Staff Application: Real-time skeletal tracking using the L-CNN model. The alert status is inferred locally on the edge device.
+
+on the patient’s device. Raw video is only transmitted temporarily during an active alert for verification purposes, significantly preserving hospital bandwidth.
+
+5.2 Patient interface
+
+The nurse’s interface (Figure 6) provides a real-time view of the inferred state. Unlike standard video feeds which violate patient privacy, this stream is augmented with skeletal tracking output from the L-CNN. The label “Situation: Fall” is generated entirely locally
+
+The patient application (not shown, similar to previous descriptions) is designed for minimal cognitive load, featuring large interaction buttons for reporting false alarms. Crucially, when a patient or nurse clicks “False Alarm”, this negative feedback is cryptographically signed and sent to the smart
+
+System Management Dashboard: Visual explorer for the blockchain ledger, displaying immutable logs of events and model updates for audit purposes.
+
+contract to adjust the global model weights, preventing future false positives across the network.
+
+5.4.1 Edge inference performance
+
+5.3 System management and ledger view
+
+The advanced settings dashboard (Figure 7) functions as log. It allows administrators to the system’s transparency view the “Latest events in the system.” In our architecture, the “Blockchain this table Ledger”, showing immutable record of timestamped, every detected event, verification action, and model update transaction. This ensures undeniable auditability for medical liability scenarios.
+
+is a direct visualization of the
+
+5.4 Experimental results and numerical analysis
+
+To evaluate the performance of our system, we conducted experiments focusing on two key areas: the efficiency of the L-CNN on edge hardware, and the system-level performance of the blockchain aggregation.
+
+We compared our proposed L-CNN (utilizing depthwise separable convolutions) against
+
+weight
+
+architectures (VGG 16) and established mobile architectures like MobileNetV 2 (Howard et al., 2017). All models were trained on a custom dataset of 5,000 skeletal images of fall/non-fall scenarios and deployed on the Huawei P30 Pro NPU using TensorFlow Lite.
+
+standard heavy
+
+As shown in Table 6, our proposed L-CNN achieves comparable accuracy to MobileNetV2 but with a smaller model size and lower it highly suitable for continuous inference background monitoring without draining the device battery. While VGG16 achieves marginally higher accuracy, its latency is prohibitive for real-time edge applications.
+
+latency, making
+
+Quantitative Edge Efficiency: To substantiate the “lightweight” claims, power consumption was profiled over a continuous 12-h monitoring window on the Huawei P30 Pro. The standard VGG16 architecture resulted in an average battery drain of 14.2% per hour. Conversely, our proposed L-CNN (utilizing depthwise separable convolutions) reduced the drain to just 3.1% per hour, validating its feasibility for continuous background monitoring.
+
+TABLE 6 Performance comparison of fall detection models on edge hardware (Huawei P30 Pro NPU).
+
+Model architecture
+
+Accuracy (%)
+
+F1-score
+
+Inference time (ms)
+
+Model size (MB)
+
+Standard VGG16 (Simonyan and Zisserman, 2014)
+
+MobileNetV2 (Howard et al., 2017)
+
+Proposed L-CNN
+
+98.2%
+
+97.5%
+
+97.1%
+
+0.98
+
+0.97
+
+0.97
+
+245 ms
+
+45 ms
+
+32 ms
+
+528 MB
+
+14 MB
+
+9 MB
+
+Bold values indicate the optimal performance metrics achieved by the proposed L-CNN framework compared to baseline models.
+
+TABLE 7 System ablation study (UR fall detection dataset).
+
+Architecture setup
+
+Accuracy
+
+False positives
+
+Poisoning res
+
+Full proposed system w/o reputation weighting w/o human-in-the-loop
+
+Standard FL (no blockchain)
+
+96.8%
+
+91.4%
+
+88.2%
+
+95.5%
+
+1.2%
+
+6.5%
+
+14.1%
+
+2.0%
+
+High
+
+Low
+
+Medium
+
+None
+
+TABLE 8 System Comparison: Standard FL vs. Proposed Blockchain-Enabled FL (20 Nodes).
+
+Metric
+
+Avg. aggregation latency
+
+Trust mechanism
+
+Audit trail capability
+
+Accuracy under attack
+
+(20% malicious nodes)
+
+Standard centralized FL
+
+Proposed blockchain FL
+
+2.1 s
+
+8.5 s (consensus)
+
+Central server (opaque)
+
+Smart contract (transparent)
+
+No
+
+Dropped to 76%
+
+“Yes (immutable ledger)”
+
+“Maintained 95%”
+
+(via reputation weighting)
+
+Bold values indicate the optimal performance metrics achieved by the proposed L-CNN framework compared to baseline models.
+
+To isolate the impact of our system’s individual components (such as reputation weighting and the human-in-the-loop mechanism), we conducted an ablation study, with the results summarized in Table 7.
+
+5.4.2 System-level federated aggregation
+
+We further evaluated the impact of introducing the blockchain layer on the federated learning process. We simulated a network of 20 fog nodes acting as validators. We compared a standard centralized FL aggregator against our Hyperledger Fabric-based consensus mechanism.
+
+Table 8 highlights the trade-off inherent in our approach. While the blockchain consensus introduces significant latency into the aggregation round compared to a simple central server (2.1s vs. 8.5s), it provides crucial security features. In a simulated poisoning attack where 20% of nodes submitted random gradients, the centralized server’s accuracy dropped significantly. The proposed system, utilizing reputation scores derived from the Data-Centric loop, successfully identified and down-weighted the malicious nodes, maintaining high global accuracy. Furthermore, systematic scalability testing of the Raft-based Fog network reveals a linear increase in consensus latency: 4.2s (10 nodes), 8.5s (20 nodes), 14.1s (30 nodes), and 26.3s (50 nodes). Because model aggregation happens asynchronously at the end of an epoch (rather than real-time per inference), a latency of ? 30 seconds for a 50-ward hospital block remains well within acceptable operational thresholds.
+
+a
+
+trustless privacy and resource constraints. By replacing standard Federated Learning aggregation with a “Blockchain-based Consensus”, we eliminated the single point of failure and created for medical data. environment Simultaneously, the introduction of the “Lightweight CNN (L-CNN)” with depthwise separable convolutions allows complex fall detection to run on commodity smartphones. This hybrid approach significantly reduces deployment costs, making advanced monitoring accessible to healthcare facilities in developing economies while maintaining the highest standards of data integrity and auditability.
+
+Data availability statement
+
+The datasets presented in this study can be found in online repositories. The names of the repository/repositories and accession number(s) article/ be supplementary material.
+
+found can the in
+
+Author contributions
+
+RV: Conceptualization, Methodology, Formal
+
+analysis, Software, Writing – original draft. RD: Supervision, Validation, Visualization, Writing – review and editing.
+
+6 Conclusion
+
+Funding
+
+This paper presented a secure, scalable architecture for Intelligent Rooms that addresses the twin challenges of
+
+The author(s) declared that financial support was not received for this work and/or its publication.
+
+Acknowledgments
+
+I would like to express my gratitude to Google for providing the resources and support that made this research possible.
+
+Conflict of interest
+
+The author(s) declared that this work was conducted in the absence of any commercial or financial relationships that could be construed as a potential conflict of interest.
+
+Generative AI statement
+
+The author(s) declared that generative AI was not used in the creation of this manuscript.
+
+References
+
+Any alternative text (alt text) provided alongside figures in this article has been generated by Frontiers with the support of artificial intelligence and reasonable efforts have including review by the been made to ensure accuracy, issues, authors wherever possible. please contact us.
+
+identify any
+
+If you
+
+Publisher’s note
+
+All claims expressed in this article are solely those of the authors and do not necessarily represent those of those of the publisher, their affiliated organizations, or the editors and the reviewers. Any product that may be evaluated that may be made by is not guaranteed or endorsed by the publisher.
+
+in its manufacturer, this article, or claim
+
+Aich, S., Sinai, N. K., Kumar, S., Ali, M., Choi, Y. R., Church, G. M., et al. (2022). “Protecting personal healthcare record using blockchain and federated learning technologies,” in 2022 24th International Conference on Advanced Communication Technology (ICACT), 109–112. doi:10.1038/s41587-020-00793-4
+
+Bonawitz, K., Eichner, H., Grieskamp, W., Huba, D., Ingerman, A., Ivanov, V., et al. (2019). Towards federated learning at scale: system design. SysML 1, 374–388. doi:10. 48550/arXiv.1902.01046
+
+Care.ai (2026). Smart patient rooms. Available online at: https://www.care.ai/smart-patient-rooms.html (Accessed March 10, 2026).
+
+Caruccio, L., Cirillo, S., Polese, G., Solimando, G., Sundaramurthy, S., and Tortora, G. (2021). Efficient discovery of functional dependencies from incremental databases. Expert Syst. Appl. 235, 121186. doi:10.1016/j.eswa.2023.121186
+
+Chen, M., Yang, Z., Saad, W., Yin, C., Poor, H. V., Cui, S., et al. (2020). A joint learning and communications framework for federated learning. IEEE Trans. Wirel. Comm. 20 (1), 269–283. doi:10.1109/TWC.2021.3051410
+
+Ferre, M., Batista, E., Solanas, A., and Martinez-Balleste, A. (2021). Smart health-enhanced early mobilisation in intensive care units. Sensors 21 (16), 5408. doi:10.3390/ s21165408
+
+Halpern, N. A. (2014). Innovative designs for the smart ICU. Chest 145 (3), 646–658. doi:10.1378/chest.13-0004
+
+Manickam, P., Mariappan, S. A., Murugesan, S. M., Hansda, S., Kaushik, A., Shinde, R., et al. (2022). Artificial intelligence (AI) and internet of medical things (IoMT) assisted biomedical systems. Biosensors 12 (8), 562. doi:10.3390/bios12080562
+
+Mao, Z., Liu, C., Li, Q., Cui, Y., and Zhou, F. (2023). Intelligent intensive care unit: current and future trends. Intensive Care Res. 3 (2), 182–188. doi:10.1007/s44231-023-00036-5
+
+Nahar, J. K., and Kachnowski, S. (2023). Current and potential applications of ambient artificial intelligence. Mayo Clin. Proc. Digit. Health 1 (3), 241–246. doi:10.1016/j. mcpdig.2023.05.003
+
+Nguyen, D. C., Ding, M., Pathirana, P. N., Seneviratne, A., Li, J., Niyato, D., et al. (2021). Federated learning for internet of health things: a comprehensive survey. IEEE Commun. Surv. and Tutorials 23 (4), 1622–1658. doi:10.1109/COMST.2021.3061432
+
+Pokhrel, S. R., and Choi, J. (2020). Federated learning with blockchain for autonomous vehicles: analysis and design challenges. IEEE Trans. Commun. 68 (8), 4734–4746. doi:10.1109/tcomm.2020.2990686
+
+Qu, Y., Gao, L., Luan, T. H., Xiang, Y., Yu, S., Li, B., et al. (2020). Decentralized privacy using blockchain-enabled federated learning in fog computing. IEEE Internet Things J. 7 (6), 5171–5183. doi:10.1109/jiot.2020.2977383
+
+Rahman, A., Hossain, M. S., Muhammad, G., Kundu, D., Debnath, T., Rahman, M., et al. (2023). Federated learning-based AI approaches in smart healthcare: concepts, taxonomies, challenges. Clust. Computing 26 (4), 2271–2311. doi:10.1007/s10586-022-03658-4
+
+Howard, A. G., Zhu, M., Chen, B., Kalenichenko, D., Wang, W., Weyand, T., et al. (2017). Mobilenets: efficient convolutional neural networks for Mobile vision applications.arXiv Preprint arXiv:1704.04861. doi:10.48550/arXiv.1704.04861
+
+Jarrahi, M. H., Memariani, A., and Guha, S. (2023). The principles of data-centric AI. Commun. ACM 66 (8), 84–92. doi:10.1145/3571724
+
+Ramos, C., Marreiros, G., Santos, R., and Freitas, C. F. (2010). Smart offices and intelligent decision rooms. Handb. Ambient Intell., 851–880.
+
+Rieke, N., Hancox, J., Li, W., Milletarí, F., Roth, H. R., Albarqouni, S., et al. (2020). The future of digital health with federated learning. NPJ Digit. Med. 3 (1), 119. doi:10.1038/ s41746-020-00323-1
+
+Kairouz, P., McMahan, H. B., Avent, B., Bellet, A., Bennis, M., Bhagoji, A. N., et al. (2021). Advances and open problems in federated learning. Found. Trends ? Mach. Learn. 14 (1–2), 1–210. doi:10.1561/2200000083
+
+Roh, Y., Heo, G., and Whang, S. E. (2019). A survey on data collection for machine learning. IEEE Trans. Knowl. Data Eng. 33 (4), 1328–1347. doi:10.1109/TKDE.2019.
+
+Kartakis, S., Sakkalis, V., Tourlakis, P., Zacharioudakis, G., and Stephanidis, C. (2012). Enhancing health care delivery through ambient intelligence applications. Sensors 12 (9), 11435–11450. doi:10.3390/s120911435
+
+Santos, B. J., Leão, T. F., Palma, R., Martins, D., and Bock, E. G. (2023). A supervisory control system for flexible hospital rehabilitation beds based on computer vision. Int. Conf. Robotics, 48–53.
+
+Kepler Vision (2018). Kepler night nurse solution. Available online at: https:// keplervision.eu/en/night-nurse/ (Accessed March 10, 2026).
+
+Li, L., Xie, N., and Yuan, S. (2022). A federated learning framework for breast cancer histopathological image classification. Electronics 11 (22), 3767. doi:10.3390/electronics11223767
+
+Luo, Z., Hsieh, J. T., Balachandar, N., Yeung, S., Pusiol, G., Luxenberg, J., et al. (2018). Computer vision-based descriptive analytics of seniors’ daily activities for long-term health monitoring. Proc. Mach. Learn. Res. 85, 1–18.
+
+Ma, A. J., Rawat, N., Reiter, A., Shrock, C., Zhan, A., Stone, A., et al. (2017). Measuring patient mobility in the ICU using a novel noninvasive sensor. Crit. Care Medicine 45 (4), 630–636. doi:10.1097/CCM.0000000000002265
+
+Majeed, U., and Hong, C. S. (2019). “FLchain: federated learning via MEC-enabled blockchain network,” in 2019 20th asia-pacific network operations and management symposium (APNOMS), 1–4.
+
+Sheller, M. J., Edwards, B., Reina, G. A., Martin, J., Pati, S., Kotrotsou, A., et al. (2020). Federated learning in medicine: facilitating multi-institutional collaborations. Sci. Reports 10 (1), 12598. doi:10.1038/s41598-020-69250-1
+
+Shyu, C. R., Shyu, C. R., Putra, K. T., Chen, H. C., Tsai, Y. Y., Hossain, K. S. M. T., et al. (2021). A systematic review of federated learning in the healthcare area. Appl. Sci. 11 (23), 11191. doi:10.3390/app112311191
+
+Simonyan, K., and Zisserman, A. (2014). Very deep convolutional networks for large-scale image recognition. arXiv Preprint arXiv:1409.1556. doi:10.48550/arXiv.1409.1556
+
+Singh, G., Violi, V., and Fisichella, M. (2023). Federated learning to safeguard patients data: a medical image retrieval case. Big Data Cognitive Comput. 7 (1), 18. doi:10.3390/ bdcc7010018
+
+Skhal, K. J., and Koffel, J. (2007). VisualDX. J. Med. Libr. Assoc. 95 (4), 470–471. doi:10. 3163/1536-5050.95.4.470
+
+Mäkinen, S., Skogström, H., Laaksonen, E., Mikkonen, T., et al. (2021). Who needs MLOps: what data scientists seek to accomplish and how can MLOps help? Softw. Eng. J. doi:10.48550/arXiv.2103.08942
+
+Sutton, R. T., Pincock, D., Baumgart, D. C., Sadowski, D. C., Fedorak, R. N., and Kroeker, K. I. (2020). An overview of clinical decision support systems: benefits, risks, and strategies for success. NPJ Digit. Med. 3 (1), 17. doi:10.1038/s41746-020-0221-y
+
+Vargas, M., and Pereira, C. E. (2017). Ontological user modeling for ambient assisted living service personalization.
+
+Whang, S. E., Roh, Y., Song, H., and Lee, J. G. (2023). Data collection and quality challenges in deep learning: a data-centric ai perspective. VLDB J. 32 (4), 791–813. doi:10.1007/s00778-022-00775-9
+
+Xu, J., Glicksberg, B. S., Su, C., Walker, P., Bian, J., and Wang, F. (2021). Federated learning for healthcare informatics. J. Healthcare Informatics Research 5 (1), 1–19. doi:10.1007/s41666-020-00082-4
+
+Ye, Q., Deng, Z., Chen, Y., Liao, J., Li, G., and Lu, Y. (2019). How resource scarcity and accessibility affect patients’ usage of Mobile health in China. JMIR mHealth uHealth 7 (8), e13491. doi:10.2196/13491
+
+Yeung, S., Rinaldo, F., Jopling, J., Liu, B., Mehra, R., Downing, N. L., et al. (2019). A computer vision system for deep learning-based detection of patient mobilization activities in the ICU. NPJ Digital Medicine 2 (1), 11. doi:10.1038/s41746-019-0087-z
+
+Zhang, Y., and Van Der Schaar, M. (2023). Differentiable data selection for data-centric AI. Adv. Neural Inf. Process. Syst. 36.
