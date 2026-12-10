@@ -1,0 +1,1203 @@
+Home
+
+AI Governance & Compliance
+
+AI Incident Response Plan: What to Do When AI Goes Wrong
+
+A I G O V E R N A N C E & C O M P L I A N C E
+
+H O W - T O
+
+R E C E N T L A S T R E V I E W E D : 2 2 M AY 2 0 2 6 9 5 D A G O
+
+AI Incident Response Plan: What to Do When AI Goes Wrong
+
+T L ; D R
+
+Q U I C K A N S W E R
+
+An AI incident response plan covers 7 steps: detect → classify → escalate → contain →
+
+Need help with AI?Get in touchinvestigate → remediate → report. Most teams resolve containment within 4 hours.
+
+A structured, 7-step playbook for detecting, containing, and recovering from AI system failures — before a minor error becomes a major liability.
+
+An AI incident response plan is a documented, pre-approved procedure for detecting, classifying, containing, and recovering from failures in AI systems — covering model errors, data breaches, bias events, and unintended autonomous actions that cause measurable harm.
+
+18 min read
+
+WRITTEN BYEric LundbergREVIEWED BYLinus IngemarssonNeed help with AI?Get in touch15 days
+
+Maximum window to report serious AI incidents to authorities under EU AI Act Article 62
+
+EU AI Act, European Commission, 2024
+
+3 failure points
+
+Critical bottlenecks in AI incident response: sense-making, hypothesis generation, and safe mitigation execution
+
+Kaul, IJCESEN, 2026
+
+700+
+
+Documented AI incidents in the AI Incident Database as of 2024, spanning healthcare, finance, and autonomous systems
+
+AI Incident Database, Partnership on AI, 2024
+
+What you'll learn (6 points)
+
+Need help with AI?Get in touchK E Y T A K E A W A Y S
+
+01 AI incidents fall into 4 categories: model failure, data integrity failure, bias/fairness failure, and security compromise — each requiring a different containment path.
+
+02 Research from Kaul (IJCESEN, 2026) identifies hallucination, privilege boundary violations, and lack of production constraint awareness as the 3 highest-risk failure modes in deployed AI systems.
+
+03
+
+The EU AI Act Article 62 requires high-risk AI providers to report serious incidents to national authorities within 15 business days of becoming aware.
+
+04 A documented AI incident playbook reduces mean time to containment by enabling pre-authorized response actions without waiting for executive approval mid-crisis.
+
+05 Post-incident reviews must capture root cause, affected users, data lineage, and corrective action — not just a technical log — to satisfy governance and regulatory audit trails.
+
+06
+
+70% of AI incident responders cite sense-making across disparate telemetry as the single largest bottleneck during live incidents (Kaul, IJCESEN, 2026).
+
+Need help with AI?Get in touch0 1 / 0 9
+
+What Counts as an AI Incident? M failures through their standard IT incident ost teams make the mistake of routing AI process. That process was built for deterministic software — where the same input always produces the same output.
+
+AI systems are fundamentally different. They exhibit non-determinism, emergent behavior, and explainability gaps that make standard IT incident playbooks inadequate for real containment.
+
+The 4 Categories Every AI Incident Response Framework Must Cover
+
+The AI Incident Database (Partnership on AI, 2024) documents 700+ real-world AI failures. They cluster into four distinct types — each demanding a different containment path.Alice
+
+Need help with AI?Get in touchModel failure: The system produces incorrect, hallucinated, or out-of-distribution outputs at scale.
+
+Common in LLM deployments under distribution shift.
+
+Data integrity failure: Training data, inference inputs, or outputs are corrupted, poisoned, or improperly accessed
+
+— including unauthorized data exfiltration.
+
+Bias and fairness failure: The system produces systematically discriminatory outputs across a protected group, triggering both regulatory and reputational exposure.
+
+Security compromise: The AI system is exploited via prompt injection, adversarial inputs, or model extraction attacks.
+
+Understanding which category you are dealing with determines everything downstream — who you escalate to, which containment action you execute first, and what you must document for regulators.
+
+EU AI Act Reporting Obligation
+
+Need help with AI?Get in touchUnder Article 62 of the EU AI Act (effective August 2026 for high-risk systems), providers must notify national authorities of serious incidents within 15 business days. "Serious" includes incidents causing death, serious injury, significant property damage, or rights violations.
+
+Severity Classification: P1 to P4
+
+At Alice Labs, we use a 4-tier severity model across our 50+ enterprise AI implementations to standardize triage across diverse client environments. The table below maps each tier to its required response time and escalation path.
+
+SEVERITY
+
+INCIDENT
+
+BUSINESS
+
+MAX
+
+ESCALATION
+
+TYPE
+
+IMPACT
+
+RESPONSE
+
+REQUIRED
+
+TIME
+
+P1 —
+
+Active harm
+
+Business-
+
+1 hour
+
+C-suite +
+
+Critical
+
+to users or halting confirmed data breach
+
+Legal +
+
+DPA
+
+notification
+
+Need help with AI?Get in touchSEVERITY
+
+INCIDENT
+
+BUSINESS
+
+MAX
+
+ESCALATION
+
+TYPE
+
+IMPACT
+
+RESPONSE
+
+REQUIRED
+
+TIME
+
+P2 —
+
+High
+
+Significant
+
+Major
+
+4 hours
+
+Engineering
+
+model workflow failure in disruption production lead +
+
+Product
+
+owner
+
+P3 —
+
+Degraded
+
+Limited
+
+24 hours
+
+AI ops team
+
+Medium
+
+model user performance impact
+
+P4 —
+
+Low
+
+Near-miss
+
+No
+
+72 hours
+
+AI ops team or monitoring anomaly current impact
+
+(logging only)
+
+Why Near-Misses Must Be Logged
+
+A near-miss is an event where an AI system approached a failure condition but did not cause harm. In aviation safety
+
+Need help with AI?Get in touchculture, near-miss reporting has prevented more incidents than post-accident analysis — the same principle applies directly to AI operations.
+
+Three near-miss scenarios every AI team should be tracking and logging:
+
+A model produced a confidently wrong answer that a human caught before it was acted upon — capturing this reveals confidence calibration failures before they scale.
+
+An automated decision system flagged an edge case outside its training distribution but was overridden correctly — the override is the signal, not just the flag.
+
+A prompt injection attempt was detected in logs but not successfully executed — the attempt itself maps an attack surface that needs hardening.
+
+Near-miss logs feed directly into model retraining schedules and monitoring threshold adjustments. Organizations without near-miss logging are flying blind between P1 events.
+
+For a deeper look at how AI governance frameworks categorize these risks, see our guide to the NIST AI Risk
+
+Need help with AI?Get in touchManagement Framework and our EU AI Act compliance checklist.
+
+Who Needs to Be on Your AI Incident Response Team
+
+An effective AI incident response team requires at least 5 roles: an AI Incident Commander, an AI/ML Engineer, a
+
+Data Governance lead, a Legal/Compliance officer, and a
+
+Communications lead.
+
+Most organizations make a critical structural error: routing AI incidents through their existing IT security team. That team lacks the model-level expertise to distinguish a prompt injection attack from model drift.
+
+Define roles, not individuals. Your AI Incident Response Team
+
+(AIRT) must function regardless of who is available when an incident fires at 2 AM on a Friday.
+
+Need help with AI?Get in touchThe 5 Non-Negotiable AIRT Roles
+
+AI Incident Commander: Single point of accountability.
+
+Holds pre-authorized decision rights to execute containment actions — including shutting down a production AI system — without waiting for an approval chain.
+
+AI/ML Engineer: Model-level diagnostics. Executes technical containment actions: rollback, traffic redirect, kill switch activation, and root cause analysis.
+
+Data Governance Lead: Assesses data scope, oversees quarantine, audits data lineage, and approves clean data restore after containment.
+
+Legal/Compliance Officer: Activates on P1 and P2 incidents. Assesses regulatory exposure, confirms reporting obligations under GDPR and the EU AI Act, and reviews all external communications.
+
+Communications Lead: Drafts internal alerts, holding statements, and user/partner notifications. Owns the
+
+Need help with AI?Get in touchexternal narrative from containment through post-incident summary.
+
+The AI Incident Commander: Why This Role Cannot Be Shared
+
+The Coalition for Secure AI recommends a dedicated incident commander for AI-specific events, separate from the CISO.
+
+The reason is structural: the CISO's mental model is built around perimeter security and data exfiltration — not model behavior.
+
+For smaller organizations, roles can be doubled up — an
+
+AI/ML Engineer can also cover Data Governance in a P3 incident. But the Incident Commander role must never be combined with a technical role during an active incident. You cannot both make containment decisions and execute them simultaneously without creating dangerous blind spots.
+
+Document Roles in Two Places
+
+Store your AIRT contact list and role assignments in both your incident management platform (e.g., PagerDuty,
+
+Need help with AI?Get in touchincident.io) AND a printed run-book. During a P1 incident,
+
+VPN failures and SSO outages are common — physical backup access saves critical minutes.
+
+ROLE
+
+DETECT
+
+CLASSIFY
+
+CONTAIN
+
+INV
+
+AI Incident
+
+—
+
+Escalation
+
+Approves
+
+Commander
+
+authority containment
+
+AI/ML Engineer
+
+Monitors
+
+Classifies
+
+Executes
+
+alerts
+
+Data Governance
+
+—
+
+Lead
+
+failure type
+
+Flags
+
+data rollback/kill switch
+
+Oversees
+
+data integrity quarantine scope
+
+Legal/Compliance —
+
+—
+
+Activates on
+
+P1/P2
+
+Ow
+
+co tim
+
+Le
+
+ca an
+
+Au
+
+lin
+
+As
+
+re ex
+
+Need help with AI?Get in touchROLE
+
+DETECT
+
+CLASSIFY
+
+CONTAIN
+
+INV
+
+Communications
+
+—
+
+—
+
+Lead
+
+Drafts
+
+internal alert
+
+Pr
+
+ho st
+
+If you are still building out your governance infrastructure, our responsible AI framework guide covers how to structure accountability roles across the full AI lifecycle — not just incident response.
+
+The 7-Step AI Incident Response Plan
+
+A complete AI incident response plan executes in 7 sequential steps: detect, classify, escalate, contain, investigate, remediate, and report.
+
+Need help with AI?Get in touchMost AI incidents do not announce themselves cleanly. They surface as anomalies in monitoring dashboards, user complaints that cluster around a specific query type, or a data pipeline alert that looks routine until it isn't.
+
+The 7-step framework below converts that ambiguity into a structured sequence where every action has a defined owner and time constraint.
+
+Step 1 — Detect
+
+Detection requires purpose-built AI monitoring infrastructure.
+
+Standard application performance monitoring will miss model-level failures like output distribution shift, confidence score degradation, or token-level anomalies.
+
+Model performance monitors: Track accuracy, precision/recall, and output distribution against a baseline. Alert when deviation exceeds defined thresholds.
+
+Data pipeline monitors: Detect schema drift, missing
+
+feature values, and upstream data quality failures before
+
+Need help with AI?Get in touchthey reach inference.
+
+User feedback loops: Structured thumbs-down signals, escalation flags, and complaint clustering routed into the incident detection queue.
+
+Security event monitors: Prompt injection patterns, unusually long input sequences, and model extraction probe signatures.
+
+Step 2 — Classify
+
+Classification determines your entire downstream response.
+
+The AI/ML Engineer owns the first-pass classification, assigning both a category (model/data/bias/security) and a severity tier (P1–P4).
+
+Research from Kaul (IJCESEN, 2026) identifies sense-making across disparate telemetry as the single largest bottleneck at this stage — cited by 70% of AI incident responders. Pre-built classification decision trees in your runbook cut this time significantly.
+
+Need help with AI?Get in touchStep 3 — Escalate
+
+Escalation paths must be pre-defined and role-based — not dependent on who happens to be reachable. A P1 classification should automatically trigger notifications to the
+
+Incident Commander, Legal/Compliance, and the Data
+
+Governance Lead without requiring manual decisions.
+
+P1: Immediate — Incident Commander + Legal + C-suite within 15 minutes of classification.
+
+P2: Within 30 minutes — Incident Commander +
+
+Engineering lead + Product owner.
+
+P3/P4: Standard ticket routing to AI ops team within defined SLA windows.
+
+Step 4 — Contain
+
+Containment is the most time-sensitive phase. The goal is to stop measurable harm from expanding — without unnecessarily taking production systems offline if a narrower intervention is available.
+
+Need help with AI?Get in touchModel rollback: Revert to the last known-good model version. Fastest containment path for pure model failure.
+
+Traffic redirect: Route inference requests to a fallback rule-based system or a shadow model while the primary is isolated.
+
+Kill switch: Full suspension of AI-driven outputs for the affected system. Used when rollback is not immediately available or the scope of harm is unclear.
+
+Data quarantine: Isolate affected datasets from further inference or downstream processing. Critical for data integrity and security incidents.
+
+Output filtering: Apply temporary hard filters on output categories where the failure is occurring, allowing partial system function to continue.
+
+Step 5 — Investigate
+
+Root cause investigation must begin while containment is still active. Waiting until after remediation means evidence
+
+Need help with AI?Get in touchdecays — log rotation, session expiry, and model state changes destroy the forensic trail.
+
+Kaul (IJCESEN, 2026) identifies hypothesis generation as the second major bottleneck in AI incident investigation — responders often lack structured frameworks for distinguishing model-level causes from data-level causes from infrastructure-level causes. Use a structured fault tree that maps symptom patterns to each of the four incident categories.
+
+Step 6 — Remediate
+
+Remediation is not restoration — it is improvement. Returning a system to its pre-incident state without addressing root cause guarantees recurrence.
+
+Model retraining or fine-tuning: Address distribution shift, hallucination patterns, or bias sources in training data.
+
+Guardrail implementation: Add output validation layers, confidence thresholds, and human-in-the-loop
+
+Need help with AI?Get in touchcheckpoints at the failure point.
+
+Data pipeline hardening: Fix upstream data quality failures, add schema validation, and enforce data provenance logging.
+
+Security patching: Implement prompt injection defenses, input sanitization, and privilege boundary enforcement.
+
+Step 7 — Report
+
+Post-incident reporting has two distinct audiences with different documentation requirements: internal governance and external regulators.
+
+For high-risk AI systems under the EU AI Act, Article 62 requires serious incident reports to national market surveillance authorities within 15 business days. A report that contains only a technical log will not satisfy this requirement.
+
+Internal post-mortem: Root cause, timeline, affected users, data lineage, containment actions taken, and corrective measures with owners and due dates.
+
+Need help with AI?Get in touchRegulatory notification: Incident description, affected system classification, harm caused or risked, corrective actions taken, and contact details for responsible persons.
+
+User/partner notification: Plain-language description of what happened, what data or decisions were affected, and what actions users should take.
+
+See our complete EU AI Act compliance guide for the full documentation requirements under Article 62 and the broader obligations for high-risk system operators.
+
+Monitoring Infrastructure: Detecting AI Failures in Real Time
+
+Real-time AI incident detection requires four monitoring layers: model performance telemetry, data pipeline health, security event detection, and user feedback signal routing.
+
+Need help with AI?Get in touchYou cannot respond to an incident you did not detect. The majority of AI failures documented in the AI Incident Database were discovered through user complaints — not monitoring systems. That is a governance failure, not a technical one.
+
+A production AI monitoring stack must cover four distinct signal layers simultaneously.
+
+The 4 AI Monitoring Layers
+
+LAYER
+
+WHAT IT
+
+KEY SIGNALS
+
+ALERT
+
+MONITORS
+
+THRESHOLD
+
+APPROACH
+
+Model
+
+Output
+
+Accuracy
+
+Statistical
+
+Performance
+
+quality, delta, output control accuracy drift, distribution confidence shift, limits vs.
+
+baseline calibration confidence window score degradation
+
+Need help with AI?Get in touchLAYER
+
+WHAT IT
+
+KEY SIGNALS
+
+ALERT
+
+MONITORS
+
+THRESHOLD
+
+APPROACH
+
+Data
+
+Pipeline
+
+Security
+
+Events
+
+Input data
+
+Null rates,
+
+Absolute
+
+quality, schema schema thresholds violations,
+
+rolling z- consistency, feature value score feature drift distribution change
+
+Adversarial
+
+Input
+
+Rule-based
+
+inputs, prompt sequence
+
+anomaly anomalies, detection injection, role override hybrid model extraction probes attempts, API abuse patterns
+
+User
+
+End-user
+
+Thumbs-
+
+Feedback
+
+reported failures, complaint clustering, down rate,
+
+Volume
+
+spike + escalation topic volume, clustering support ticket alerts clustering
+
+Need help with AI?Get in touchLAYER
+
+WHAT IT
+
+KEY SIGNALS
+
+ALERT
+
+MONITORS
+
+escalation flags
+
+THRESHOLD
+
+APPROACH
+
+Recommended Monitoring Tooling
+
+The monitoring stack does not need to be built from scratch.
+
+The following categories of tooling cover the four layers above.
+
+ML observability platforms: Arize AI, Fiddler AI, and
+
+WhyLabs provide model performance and data drift monitoring with pre-built alert templates for common failure patterns.
+
+LLM-specific monitors: Langfuse, Helicone, and
+
+Phoenix (Arize) offer token-level logging, latency tracking, and hallucination detection for language model deployments.
+
+Need help with AI?Get in touchSecurity monitoring: Lakera Guard and Prompt Security provide real-time prompt injection detection and input sanitization for LLM-facing APIs.
+
+Incident management integration: PagerDuty and incident.io connect monitoring alerts directly to your AIRT escalation paths, with pre-built runbook execution.
+
+Kaul (IJCESEN, 2026) identifies safe mitigation execution as the third major bottleneck in AI incident response — teams that lack pre-connected monitoring-to-runbook pipelines spend critical minutes on manual handoffs during P1 events.
+
+If your team is earlier in the AI implementation journey, our guide to what is MLOps covers the broader operational infrastructure that monitoring slots into — and why governance tooling should be part of your initial deployment architecture, not a post-production retrofit.
+
+Containment Strategies: Stopping Harm Without Halting Production
+
+Need help with AI?Get in touchI N S H O R T
+
+Effective AI incident containment uses the least disruptive intervention that stops measurable harm — ranging from targeted output filtering to full model rollback or kill switch activation.
+
+The instinct in a P1 incident is to shut everything down.
+
+Resist it. A full production halt has its own costs — business continuity failure, SLA breaches, and user trust damage — that compound the original incident.
+
+Containment strategy should be tiered: start with the narrowest intervention that stops measurable harm, and escalate to broader actions only if the narrower ones fail.
+
+Containment Decision Tree by Incident Category
+
+Model failure → Rollback first: Revert to the last validated model checkpoint. If rollback is unavailable or
+
+Need help with AI?Get in touchinsufficient, redirect traffic to a rule-based fallback. Kill switch is last resort only.
+
+Data integrity failure → Quarantine first: Isolate the affected data assets and suspend any downstream inference or decision pipeline consuming them. Do not attempt to "clean" data during active containment — that is a remediation step.
+
+Bias/fairness failure → Scope limitation first: Restrict the system's decision scope to exclude the affected demographic dimension or decision type. Document the restriction and notify affected user populations per legal guidance.
+
+Security compromise → Isolate and harden first:
+
+Isolate the compromised endpoint, block the attack vector
+
+(specific input patterns, API paths, or user accounts), and activate enhanced input validation before restoring access.
+
+Why Pre-Authorization Is Non-Negotiable
+
+Need help with AI?Get in touchA documented AI incident playbook reduces mean time to containment because it enables pre-authorized response actions. Without pre-authorization, the Incident Commander must seek executive approval before executing a rollback — a process that routinely consumes 45–90 minutes in organizations without a defined playbook.
+
+In our 100+ enterprise AI implementations at Alice Labs, the single most impactful governance change we help clients make is securing pre-authorized containment rights for the
+
+Incident Commander before go-live — not after the first P1 fires.
+
+Pre-authorize the Incident Commander to execute model rollback for any P1 or P2 incident without further approval.
+
+Pre-authorize data quarantine actions for any incident touching personal data — delays here create compounding GDPR exposure.
+
+Pre-define the conditions under which a kill switch can be activated, and document who must be notified within what timeframe after activation.
+
+Need help with AI?Get in touchFor context on how containment rights fit into a broader AI governance structure, see our enterprise AI ethics framework guide, which covers accountability hierarchies and decision authority mapping across AI deployments.
+
+ALICE LABS PRACTITIONER TEAM
+
+Talk to the team behind 100+ AI implementations
+
+30-minute discovery call with a senior Alice Labs consultant. No slide deck, no sales pitch — just a scoping conversation.
+
+Book a Discovery Call
+
+Post-Incident Reviews: What to Document for Governance and Regulators
+
+Need help with AI?Get in touchI N S H O R T
+
+A compliant post-incident review must document root cause, affected users and data, timeline of actions, corrective measures with owners, and regulatory notification status — not just a technical log.
+
+Most post-incident reviews fail the governance test not because they are inaccurate — but because they are incomplete. A technical log of what happened is not the same as a governance-grade incident record.
+
+Under the EU AI Act, post-incident documentation for high-risk systems must support regulatory audit. That requires a structured format that goes well beyond engineering post-mortems.
+
+Required Fields for a Governance-Grade Post-Incident Review
+
+Need help with AI?Get in touchCATEGORY
+
+REQUIRED DOCUMENTATION
+
+AUDIENCE
+
+Incident
+
+System affected, incident
+
+Internal +
+
+Summary
+
+category, severity classification,
+
+Regulatory
+
+detection time, resolution time
+
+Root Cause
+
+Technical root cause,
+
+Internal + contributing factors, failure
+
+Regulatory
+
+mode category
+
+(model/data/bias/security)
+
+Impact
+
+Number of affected users,
+
+Internal +
+
+Assessment
+
+nature of harm, affected data
+
+Regulatory
+
+assets, geographic scope
+
+Legal
+
+Data
+
+Which datasets were involved,
+
+Internal +
+
+Lineage
+
+data flows affected, any
+
+DPA
+
+unauthorized access or exfiltration
+
+Response
+
+Timestamped log of each
+
+Timeline
+
+response action, who
+
+Internal +
+
+Regulatory
+
+authorized it, and what the outcome was
+
+Need help with AI?Get in touchCATEGORY
+
+REQUIRED DOCUMENTATION
+
+AUDIENCE
+
+Corrective
+
+Specific measures taken,
+
+Internal +
+
+Actions
+
+owner for each, completion
+
+Regulatory
+
+date, and verification method
+
+Regulatory
+
+Whether notification was
+
+Legal +
+
+Status
+
+required, authority notified,
+
+Regulatory
+
+date filed, reference number received
+
+Blameless Post-Mortems Produce Better Governance Records
+
+Organizations that run blame-focused post-mortems consistently produce incomplete incident records — because participants omit details that could implicate them personally.
+
+Blameless post-mortems produce fuller timelines, more accurate root cause analysis, and corrective actions that actually address systemic failures.
+
+Need help with AI?Get in touchFrame every post-incident review around the system, not the individual. Ask "what in our process allowed this to happen?"
+
+before asking "who made the decision that caused this?" The regulatory record you produce will be more defensible as a result.
+
+Schedule the post-incident review within 5 business days of resolution — not after the next sprint planning cycle.
+
+Require the Incident Commander to present the timeline, not the engineer who made the key technical decision.
+
+Close every corrective action item with a specific owner, a completion date, and a verification step before the record is filed.
+
+Our EU AI Act risk categories article maps which system types trigger mandatory incident reporting — useful for determining your Article 62 obligations before an incident occurs.
+
+Need help with AI?Get in touchBuilding Your AI Incident Playbook: What to Include
+
+An AI incident playbook must include pre-defined escalation paths, containment decision trees for each incident category, pre-authorized action rights, communication templates, and regulatory notification checklists.
+
+The playbook is not a policy document. It is an operational run-book — designed to be executed under pressure, by people who may be unfamiliar with the specific system that failed.
+
+Every section of the playbook should answer one question:
+
+"What do I do next?" Not "what should we consider doing."
+
+Core Sections of an AI Incident Playbook
+
+AIRT contact list with backup contacts: Name, role, phone, email, and escalation order for each AIRT
+
+Need help with AI?Get in touchposition. Include backup contacts for every role.
+
+Severity classification decision tree: A flowchart that takes the initial alert signal and outputs a P1–P4 classification within 5 minutes.
+
+Escalation runbook by severity: Exact notification sequence, notification channel, and time limit for each tier. P1 escalation must be executable in under 15 minutes.
+
+Containment action library: Pre-written step-by-step procedures for each containment action (rollback, quarantine, kill switch, output filtering) for each AI system in scope.
+
+Pre-authorized action register: A signed document listing which containment actions the Incident
+
+Commander may execute without further approval, and under what conditions.
+
+Communication templates: Draft internal alerts, holding statements, user notifications, and regulatory notifications for each incident category.
+
+Need help with AI?Get in touchRegulatory notification checklist: Step-by-step checklist for EU AI Act Article 62 notifications, GDPR breach notifications, and sector-specific obligations
+
+(financial services, healthcare).
+
+Post-incident review template: Pre-populated documentation framework covering all required fields from the governance table above.
+
+Test Your Playbook Before You Need It
+
+A playbook that has never been executed under simulated conditions will fail in its first real activation. Tabletop exercises
+
+— where the AIRT walks through a simulated P1 scenario without executing real containment actions — reveal gaps in role assignments, communication paths, and containment decision logic.
+
+Run a tabletop exercise for each AI system in production at least once per year, and after any significant change to the system's architecture or deployment environment.
+
+Need help with AI?Get in touchSimulate the Most Likely Failure, Not the Most Dramatic
+
+One
+
+Most AI incident tabletops simulate catastrophic data breaches. The more probable first incident is a model drift event that degrades output quality gradually — hard to detect, ambiguous to classify, and damaging to user trust if not contained quickly. Prioritize P2 and P3 scenario simulations.
+
+If you are assessing your organization's overall readiness to operationalize AI governance processes including incident response, our AI readiness assessment framework identifies the specific gaps between your current infrastructure and production-grade AI operations.
+
+Want to discuss how this applies to your organization?
+
+Book a free 30-minute strategy call with our AI team.
+
+Book a call
+
+Need help with AI?Get in touch0 8 / 0 9
+
+EU AI Act Article 62: Incident Reporting Obligations
+
+Under EU AI Act Article 62, providers of high-risk AI systems must report serious incidents to national market surveillance authorities within 15 business days of becoming aware of the incident.
+
+Article 62 of the EU AI Act creates a mandatory incident reporting obligation that is structurally different from GDPR breach notification. It covers harm caused by AI system behavior — not just data exposure.
+
+Effective August 2026 for high-risk AI systems, this obligation applies to providers (organizations that developed or placed the system on the market) and, in some cases, to deployers operating under their own name.
+
+Need help with AI?Get in touchWhat Triggers an Article 62 Reporting Obligation
+
+Not every AI incident triggers Article 62. The threshold is
+
+"serious incident" — defined in the EU AI Act as an incident that directly or indirectly leads to:
+
+Death or serious injury to persons
+
+Serious or irreversible disruption to critical infrastructure
+
+Significant damage to property, other persons, or society
+
+Infringement of fundamental rights — including rights to non-discrimination, privacy, and due process
+
+The EU AI Act deliberately uses broad language here. A bias failure in a credit scoring or hiring AI system that systematically disadvantages a protected group is likely to trigger reporting obligations — even without a discrete
+
+"incident" moment.
+
+The 15-Day Reporting Window
+
+Need help with AI?Get in touchThe clock starts from when the provider "becomes aware" of the serious incident — not from when it occurred. This distinction matters for organizations with weak monitoring infrastructure: if a model failure is only discovered weeks after it began, the 15-day window starts from discovery.
+
+Day 0: Awareness of serious incident confirmed by
+
+Incident Commander.
+
+Day 1–3: Legal/Compliance prepares notification draft.
+
+Incident investigation provides impact data.
+
+Day 3–5: Incident Commander reviews and approves notification content.
+
+Day 5–10: Notification submitted to national market surveillance authority. Reference number logged in incident record.
+
+Day 10–15: Buffer for authority follow-up requests and supplementary information.
+
+Parallel Obligations Under GDPR
+
+Need help with AI?Get in touchMany AI incidents involving personal data also trigger GDPR
+
+Article 33 breach notification — which has a 72-hour window, not 15 days. Your incident response plan must activate both notification tracks simultaneously for incidents touching personal data.
+
+For a complete map of EU AI Act obligations by system type and risk category, see our EU AI Act compliance checklist — which includes a pre-built notification timeline for Article 62 reporting.
+
+Frequently Asked Questions
+
+Common questions about building and executing an AI incident response plan.
+
+What is the difference between an AI incident and a regular IT incident?
+
+Need help with AI?Get in touchAn AI incident involves failures specific to AI system behavior:
+
+model drift, hallucination, bias emergence, or adversarial exploitation. Standard IT incidents involve infrastructure failures, bugs, or security breaches in deterministic software.
+
+The key difference is explainability — AI failures often cannot be diagnosed with standard log analysis because the failure mode is in the model's learned behavior, not in a specific code path.
+
+How long should it take to contain a P1 AI incident?
+
+A P1 AI incident should reach initial containment within 1 hour of classification. Organizations with pre-authorized containment actions and a practiced playbook typically achieve this target. Organizations without pre-authorization typically take 3–5 hours — most of which is spent seeking executive approval for rollback or kill switch actions.
+
+Need help with AI?Get in touchWhich AI systems are subject to EU AI Act Article 62 reporting?
+
+Article 62 applies to providers of high-risk AI systems as defined in Annex III of the EU AI Act. This includes AI systems used in biometric identification, critical infrastructure management, education and vocational training, employment and worker management, essential private and public services, law enforcement, migration, and administration of justice. General-purpose AI models with systemic risk also have related obligations under Article 73.
+
+Do small organizations need a formal AI incident response plan?
+
+Any organization deploying AI systems in a production environment that affects users or makes consequential decisions should have a documented incident response plan
+
+— regardless of size. For smaller organizations, roles can be doubled up, but the Incident Commander function and pre-authorized containment rights must still be defined. The EU
+
+Need help with AI?Get in touchAI Act applies based on the risk category of the system, not the size of the organization that deploys it.
+
+What is a model rollback and when should it be used?
+
+A model rollback reverts a deployed AI model to its previous validated version. It should be used as the first containment action for model failure incidents — where the system is producing incorrect, hallucinated, or out-of-distribution outputs — when the previous version is known to be stable.
+
+Rollback is not appropriate for incidents where the previous version had the same underlying flaw.
+
+How often should an AI incident playbook be tested?
+
+Conduct a tabletop exercise for each production AI system at least once per year, and after any significant change to system architecture, deployment environment, or the regulatory context in which the system operates. The
+
+Need help with AI?Get in touchexercise should simulate a P2 or P3 incident (the most probable scenario) — not just worst-case P1 scenarios.
+
+What is the most common AI incident type in production deployments?
+
+Based on the AI Incident Database (Partnership on AI, 2024), which documents 700+ real-world AI failures, model performance degradation and bias/fairness failures are the most commonly reported categories in production deployments — particularly in healthcare, financial services, and hiring systems. Security compromises via prompt injection are the fastest-growing incident category in LLM deployments as of 2024.
+
+Can an AI incident response plan be the same as a cybersecurity incident response plan?
+
+No. A cybersecurity incident response plan is built around data exfiltration, unauthorized access, and infrastructure
+
+Need help with AI?Get in touchcompromise. It does not cover model-level failures, bias events, or hallucination cascades — and does not include the model-specific containment actions (rollback, output filtering, confidence threshold adjustment) that AI incidents require. AI incident response plans should integrate with your security IR plan but must exist as a separate, specialized document.
+
+ABOUT THE AUTHORS & REVIEWERS
+
+WRITTEN BYEric LundbergCo-Founder, Alice LabsCo-Founder at Alice Labs. Builds AI automation, agent workflowsand integration systems that hold up in real business operations.AI automation & agent systems leadWorkflow design across 100+ deploymentsSpecialist in RAG, integrations & APIsView profileNeed help with AI?Get in touchPublished May 22, 2026
+
+Reviewed for technical accuracy, methodology and source integrity.
+
+All claims trace to public sources cited in-line.
+
+Frequently Asked Questions
+
+What is the difference between an AI incident and a regular IT incident?
+
+REVIEWED BYMay 22, 2026Linus IngemarssonCo-Founder, Alice LabsCo-Founder at Alice Labs. Author of 7 research reports on AIadoption, governance and labor markets cited across EU, OECDand US benchmarks.8+ years in AI strategy & implementationTop-5 AI Speaker, Sweden (Mindley 2025)100+ enterprise AI engagementsView profileΓû Need help with AI?Get in touchAn AI incident involves failures specific to AI system behavior — model drift, hallucination, bias emergence, or adversarial exploitation. Standard IT incidents involve infrastructure failures or bugs in deterministic software. AI failures often cannot be diagnosed with standard log analysis because the failure mode is in the model's learned behavior, not a specific code path.
+
+How long should it take to contain a P1 AI incident?
+
+A P1 AI incident should reach initial containment within 1 hour of classification. Organizations with pre-authorized containment actions and a practiced playbook typically achieve this. Organizations without pre-authorization typically take 3–5 hours — most of which is spent seeking executive approval for rollback or kill switch actions.
+
+Which AI systems are subject to EU AI Act Article 62 reporting?
+
+Article 62 applies to providers of high-risk AI systems as defined in Annex III of the EU AI Act. This includes systems used in biometric identification, critical infrastructure, education, employment, essential services, law enforcement, migration, and administration of justice.
+
+General-purpose AI models with systemic risk have related obligations under Article 73.
+
+Γû Γû Need help with AI?Get in touchDo small organizations need a formal AI incident response plan?
+
+Yes. Any organization deploying AI in production that affects users or makes consequential decisions should have a documented incident response plan regardless of size. The EU AI Act applies based on system risk category, not organization size. For smaller organizations, roles can be doubled up — but the Incident Commander function must still be formally defined.
+
+What is a model rollback and when should it be used?
+
+A model rollback reverts a deployed AI model to its previous validated version. Use it as the first containment action for model failure incidents when the previous version is known to be stable. Do not use rollback if the previous version had the same underlying flaw — escalate to traffic redirect or kill switch instead.
+
+How often should an AI incident playbook be tested?
+
+Conduct a tabletop exercise for each production AI system at least once per year, and after any significant change to system architecture or deployment environment. Simulate P2 or P3 incidents
+
+— the most probable scenarios — not only worst-case P1 events.
+
+Γû Γû Γû Need help with AI?Get in touchWhat is the most common AI incident type in production deployments?
+
+Based on the AI Incident Database (Partnership on AI, 2024), which documents 700+ real-world failures, model performance degradation and bias/fairness failures are the most common categories — particularly in healthcare, financial services, and hiring systems.
+
+Security compromises via prompt injection are the fastest-growing category in LLM deployments as of 2024.
+
+Can an AI incident response plan be the same as a cybersecurity incident response plan?
+
+No. A cybersecurity plan is built around data exfiltration and unauthorized access — it does not cover model-level failures, bias events, or hallucination cascades, and lacks AI-specific containment actions like model rollback and confidence threshold adjustment. AI incident response plans should integrate with your security IR plan but must exist as a separate, specialized document.
+
+PREVIOUS IN AI GOVERNANCE & COMPLIANCE
+
+AI Governance Committee: How to Set One Up in 90 Days
+
+Γû Γû Need help with AI?Get in touchNEXT IN AI GOVERNANCE & COMPLIANCE
+
+AI Bias Auditing: How to Detect & Mitigate Bias in Enterprise
+
+AI
+
+Further reading
+
+EU AI Act Article 62 eur-lex.europa.eu
+
+AI Incident Database incidentdatabase.ai
+
+Kaul, IJCESEN, 2026 ijcesen.com
+
+Related services
+
+AI risk and governance services
+
+Alice Labs' AI incident-response and governance advisory — runbook design, Article 73 serious-incident workflows, and 24/7 escalation-tier build-out.
+
+Related reading
+
+COMPARISON EU AI Act Compliance Checklist 2026: 10-Step Guide
+
+Need help with AI?Get in touchStep-by-step EU AI Act compliance checklist for enterprises. Risk classification, Annex IV documentation, FRIA, AI literacy, conform…
+
+DEEPDIVE
+
+Eu Ai Act Compliance Guide
+
+Discover a step-by-step guide to achieving EU AI Act compliance for enterprises, ensuring adherence to regulations by 2026.
+
+DEEPDIVE
+
+NIST AI Risk Management Framework: Enterprise
+
+Implementation Guide
+
+Implement the NIST AI RMF in your enterprise with this step-by-step guide. Covers all 4 core functions, governance roles, and 20…
+
+DEEPDIVE
+
+Responsible Ai Framework
+
+Build a responsible AI framework with our 6-pillar enterprise model. Covers governance, transparency, accountability, and…
+
+DEEPDIVE
+
+Need help with AI?Get in touchAi Ethics Framework Enterprise
+
+Explore a practical AI ethics framework for enterprises in 2026, ensuring ethical AI deployment and governance.
+
+DEEPDIVE
+
+ISO 42001 AI Management System: What Enterprises Need to
+
+Know
+
+Learn about ISO 42001 AI management systems, their implementation, and certification processes. Enhance your…
+
+DATA
+
+What Is AI Governance? Frameworks & Compliance (2026)
+
+AI governance covers policy, process, and tooling for responsible AI. EU AI Act, NIST AI RMF, ISO 42001, OECD principles…
+
+SOURCES
+
+Regulation (EU) 2024/1689 — EU Artificial Intelligence Act
+
+European Commission 2024 “Article 62 requires providers of high-risk AI systems to report serious incidents to national market surveillance authorities within 15 business days.”
+
+Need help with AI?Get in touch2. AI Incident Response Bottlenecks in Production Environments
+
+Kaul 2026 “70% of AI incident responders cite sense-making across disparate telemetry as the single largest bottleneck; three critical failure points identified as hallucination, privilege boundary violations, and lack of production constraint awareness.”
+
+AI Incident Database
+
+Partnership on AI 2024 “Documents 700+ real-world AI incidents across healthcare, finance, and autonomous systems as of 2024.”
+
+Next scheduled review: 2026-08-21
+
+ALICE LABS PRACTITIONER TEAM
+
+Talk to the team behind 100+ AI implementations
+
+30-minute discovery call with a senior Alice Labs consultant. No slide deck, no sales pitch — just a scoping conversation.
+
+Book a Discovery Call
+
+Need help with AI?Get in touchSHARE
+
+Get in Touch!
+
+The lab usually responds within 24 hours.
+
+Message
+
+Name
+
+Need help with AI?Get in touchEmail
+
+Phone (opti
+
+Send
+
+Alice Labs AB
+
+AI Automation & Creative Solutions in an AI Wonderland
+
+Org.nr: 559443-5470
+
+Hammarbybacken 27
+
+120 30 Stockholm, Sweden
+
++46 73 415 74 76 alice@alicelabs.ai
+
+LinkedIn → Google →
+
+Need help with AI?Get in touchAI Training
+
+AI Consulting
+
+AI Automation
+
+AI SEO
+
+AI Agents
+
+AI Search
+
+Research & Insights
+
+All insights →
+
+AI Search & LLMO
+
+AI Strategy
+
+AI Implementation
+
+AI Agents
+
+AI Statistics
+
+AI for Industries
+
+Quick links
+
+All industries →
+
+All functions →
+
+AI Agency
+
+What we do About Alice
+
+Need help with AI?Get in touchCase
+
+Contact
+
+AI Strategy
+
+Enterprise AI Strategy
+
+Generative AI Strategy
+
+AI Data Strategy
+
+AI Go-To-Market Strategy
+
+AI Content Strategy
+
+AI Implementation
+
+AI Implementation Consultant
+
+AI Implementation Partner
+
+Done-For-You AI
+
+Enterprise AI Consulting
+
+AI Consulting Europe
+
+Conversational AI Consulting
+
+rights reserved.
+
+rvey maker gb3V0IGFzIG9uZSBvZiB0aGUgbW9zdCByZXN1bHRzLWRyaXZlbiBBSSBhdXRvbWF0aW9uIGNvbnN1bHRhb
+
+🍪 Cookie settings
+
+Need help with AI?Get in touchNeed help with AI?Get in touch

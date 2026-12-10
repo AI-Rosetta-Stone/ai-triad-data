@@ -1,0 +1,1848 @@
+The 2025 Foundation Model Transparency Index Alexander Wan† UC Berkeley
+
+Kevin Klyman†∗ Stanford University
+
+Sayash Kapoor† Princeton University
+
+Nestor Maslej Stanford University
+
+Shayne Longpre Massachusetts Institute of Technology
+
+Betty Xiong Stanford University
+
+Percy Liang Stanford University
+
+Rishi Bommasani† Stanford University
+
+Abstract Foundation model developers are among the world’s most important companies. As these companies become increasingly consequential, how do their transparency practices evolve? The 2025 Foundation Model Transparency Index is the third edition of an annual effort to characterize and quantify the transparency of foundation model developers. The 2025 FMTI introduces new indicators related to data acquisition, usage data, and monitoring and evaluates companies like Alibaba, DeepSeek, and xAI for the first time. The 2024 FMTI reported that transparency was improving, but the 2025 FMTI finds this progress has deteriorated: the average score out of 100 fell from 58 in 2024 to 40 in 2025. Companies are most opaque about their training data and training compute as well as the post-deployment usage and impact of their flagship models. While companies tend to disclose evaluations of model capabilities and risks, limited methodological transparency, third-party involvement, reproducibility, and reporting of train-test overlap pose challenges. In spite of this general trend, IBM stands out as a positive outlier, scoring 95, in contrast to the lowest scorers, xAI and Midjourney, at just 14. Some groups of companies score higher on average than their counterparts: open model developers, enterprise-focused B2B companies, companies that prepare their own transparency reports, and signatories to the EU AI Act General Purpose-AI Code of Practice. The five members of the Frontier Model Forum we score end up in the middle of the Index: we posit that major companies aim to avoid particularly low rankings but also lack incentives to be highly transparent. As policymakers around the world increasingly mandate certain types of transparency, this work reveals the current state of affairs, how it may change given newly enacted policy, and where more aggressive policy intervention is necessary to address critical information deficits. ∗ In October 2025, Kevin Klyman began a role at Google. All FMTI 2025 scores were finalized before this date and he was not involved in the project after this date. His contributions were independently reviewed by Rishi Bommasani. † indicates equal contribution. Direct correspondence to nlprishi@stanford.edu.
+
+Introduction
+
+AI companies are vital to the global economy. While the technology they build, namely foundation models, garners significant attention, the companies are themselves distinctive. For example, OpenAI is the most valuable private company in the world (Hammond & Kinder, 2025), and Anthropic is one of the fastestgrowing technology companies in history (Hammond & Criddle, 2025). And the technologies they build have wide-ranging societal impacts. AI is the fast-adopted technology in history accumulating 1.2 billion consumer users in 3 years (Microsoft, 2025) while enterprises are rapidly integrating AI into core business function (Appel et al., 2025). Given the key role these companies play in shaping the future, transparency regarding their practices is an essential public good. Transparency about how AI companies operate is necessary to ensure corporate governance, mitigate societal harms from AI, and promote competition. However, transparency is a nebulous concept—and imprecision about what it means and how it should be operationalized for AI introduces confusion and inhibits progress. On the other hand, measurement quantifies the status quo and orients progress. Measurement efforts in AI concentrate on benchmarking the capabilities and risks of AI as a technology. While critical, more emphasis is needed on the measurement of AI companies. These companies make the core decisions that shape the technology and it is their incentives that mediate the trajectory of AI development. In particular, the measurement of the transparency of AI companies is vital both for tracking the state of the current AI ecosystem and for encouraging developers to adopt more transparent practices. The Foundation Model Transparency Index (FMTI) is a measurement instrument specifically designed to measure the transparency of AI companies. This paper describes the 2025 Foundation Model Transparency Index, which is the third edition of annual index that began in 2023. The general method of the Index can be decomposed as follows: (i) designing indicators that serve as the scoring criteria for transparency, (ii) selecting major foundation model companies to assess, (iii) gathering information on companies’ practices, (iv) scoring companies on indicators based on gathered information, and (v) engaging companies to cooperatively clarify their practices and incrementally improve their disclosures. Compared to the previous edition, the 2025 FMTI adjusts the methodology for the first three steps. We update the indicators to reflect the current AI ecosystem and expand the set of companies engaged by contacting 23 and scoring 13 companies (AI21 Labs, Alibaba, Amazon, Anthropic, DeepSeek, Google, IBM, Midjourney, Mistral, Meta, OpenAI, Writer, xAI), which includes Chinese companies for the first time. To gather information, we ask companies to submit transparency reports that disclose their practices as we did in 2024. While the majority of companies did so, some key companies did not. Therefore, we manually gather information about 6 companies (Alibaba, Anthropic, DeepSeek, Midjourney, Mistral, xAI) as the basis for our scoring. In this process, we also explored the information retrieval capabilities of AI agents, finding that agents can meaningfully improve information discovery on company practices. However, AI agents still fall short of completely replacing this discovery process: the FMTI team still manually reviewed each piece of information retrieved by the agent. Overall, the 2025 FMTI took our team a year to execute given its complexity and extensive engagement with companies. We find that the overall level of transparency in 2025 is low: companies score 40.69 out of 100 on average. Companies can be divided into three groups: the top scorers (IBM, Writer, AI21 Labs; average = 78), the middle (Anthropic, Google, Amazon, OpenAI, DeepSeek, Meta, Alibaba; average = 36), and the bottom scorers (Mistral, Midjourney, xAI; average = 15). In particular, IBM scores the highest in FMTI history at 95/100, including by disclosing 6 indicators that no other company discloses. Overall, this heterogeneity reveals that current transparency practices most directly reflect the priority placed on transparency, instead of systemic pressures that incentivize or discentivize transparency. Breaking down the overall scores by topic, companies are most opaque but also the most varied in disclosing information about the upstream resources involved in building their flagship models. The individual topics that are the most opaque are the two critical inputs for building models, namely training data and training compute, and post-deployment outputs of the models, namely usage data and the resulting impact of models on the economy. Flagship models tend to be subject to an extensive range of evaluations, but the value of these evaluations for external actors is limited: companies often provided limited insight into evaluation methods, insufficient detail to enable external reproduction, and only some enable third-party evaluators to assess their models pre-deployment. No company adequately discloses the extent to which their models are trained on data that overlaps with the evaluations they are tested on. For many of these specific topics, we do not currently expect transparency to improve based on current market forces, which warrants consideration of whether policy intervention is desirable to address information deficits. Because we score a variety of companies, we can stratify results by different company-level axes of variation. Developers of open flagship models tend to be more transparent than their closed counterparts, but open developers fall into two groups: two are quite transparent (IBM, AI21 Labs; average = 81), while three of the most influential open developers in the ecosystem are relatively opaque (DeepSeek, Meta, Alibaba; average = 30). Enterprise-focused companies (IBM, AI21 Labs, Writer, Amazon) are consistently and considerably more transparent than consumer-focused companies or those that pursue hybrid business strategies: the top 3 companies on the 2025 FMTI are enterprise-focused. Five of the most important companies in the ecosystem belong to the Frontier Model Forum (Amazon, Anthropic, Google, Meta, OpenAI): these five companies all score in the exact middle of the 2025 FMTI, suggesting they share a common incentive to not score lowly on the index but lack the incentive to significantly differentiate themselves based on strong transparency performance. Two pairs of these companies show high correlation in their practices ((Amazon, Google), (Anthropic, OpenAI)): Anthropic essentially dominates OpenAI by disclosing sufficient information on almost a strict superset of the indicator.1 Signatories of the European Union’s AI Act Code of Practice tend to score slightly higher than non-signatories, and US companies tend to score slightly higher than non-US companies. In both cases, the difference is mostly attributable to greater transparency on the downstream domain (e.g. more information about usage policies). Companies who prepare transparency reports themselves and engage more extensively with the FMTI on updating their disclosures score considerably higher, reflecting that transparency scores on the FMTI are considerably mediated by the effort companies put in. The FMTI is one of the only metrics of any kind designed specifically for AI companies that has been tracked over time. Longitudinally, scores in 2025 (average = 40.69) have declined from their 2024 levels (average = 58), reversing the progress observed in 2024 back to the 2023 levels when the Index first launched (average = 37). Most companies scored in the past two years have decreased their score in the past year with Meta cutting its score in half and Mistral by more than two-thirds.2 Of the 6 companies assessed in all three years (AI21 Labs, Amazon, Anthropic, Google, Meta, OpenAI), much has changed: Meta and OpenAI were first and second of this group in 2023, but now are last and second-to-last, respectively. And AI21 Labs has dramatically improved its score from 25 and in 2023 to 66 in 2025. In some cases, companies have directly regressed: they disclosed information on an indicator in the past but no longer do.3 The 2025 Foundation Model Transparency Index reveals the current state of public information in relation to major AI companies. By quantifying and comparing the practices of these companies, we expect it will contribute towards advancing transparency, both through the direct engagement with these companies and the indirect support of other agents of change (e.g. policymakers, journalists, clients, consumers, investors). For example, defining indicators and collating transparency reports can buttress initiatives to build industry standards and norms, including via mandated disclosure requirements. In parallel, our effort makes progress towards understanding underlying scientific questions: when is transparency genuinely at odds with other values, what are the costs of transparency?
+
+Background on the Foundation Model Transparency Index
+
+The inaugural edition of the Foundation Model Transparency Index was released in October 2023 (Bommasani et al., 2023a). The process was as follows: the Index team defined the original 100 FMTI indicators, compiled public information on 10 companies, scored companies based on this information against the indicators, sent these scores to the companies to rebut, and published the final results. The overall results demonstrated low levels of transparency (the average score was 37/100 and the top score was 54/100), but significant heterogeneity (82 of the 100 indicators were scored by at least one company). Developers clustered into 1 The two exceptions, where OpenAI discloses sufficient information but Anthropic does not, are the AI bug bounty indicator and the data retention and deletion policy indicator. 2 Scores went down from 2024 to 2025 as follows: Amazon (-2), Anthropic (-5), Google (-6), Meta (-29), Mistral (-37), OpenAI (-14). 3 This is true even for top scorers in certain cases: in 2024, AI21 Labs disclosed training compute, energy usage, and carbon emissions (6.00 × 1023 FLOPs, 570, 000 − 760, 000 kWh, 2 − 300 tCO2eq) but in 2025 it does not.
+
+three groups: four well-above the mean (Meta, Hugging Face, OpenAI, Stability AI), three around the mean (Google, Anthropic, Cohere) and three well-below the mean (AI21 Labs, Inflection, Amazon). Developers scored for their flagship open models (i.e. Meta, Hugging Face, Stability AI) generally scored higher often due to increased transparency about upstream resources (e.g. data, labor, compute) used to build the model. All of the companies were opaque on certain key issues, namely training data, data labor, computational costs, risks and mitigations, feedback mechanisms, and downstream impact. The 2023 Foundation Model Transparency Index received media coverage (Roose, 2023; Hao, 2023) and was incorporated into major AI policy efforts such as the EU AI Act’s transparency requirements for general-purpose AI models and the Foundation Model Transparency Act introduced in Congress. The second edition of the Foundation Model Transparency Index was released in May 2024, shortly after the first edition, to build on the initial findings and clarify the immediate response to the first edition (Bommasani et al., 2024b). The 2024 FMTI retained most aspects of the 2023 FMTI process, including the 100 indicators, but required companies to proactively submit reports (Bommasani et al., 2024c) rather than relying only on information that companies had previously made public. In spite of the short turnaround from the first edition, 14 companies submitted transparency reports as requested. In response, the FMTI team more extensively engaged employees at many of these companies over the course of several months to understand their practices and how companies made decisions about disclosures. The results demonstrated a clear improvement in transparency: the average score rose from 37 in 2023 to 58 in 2024, and the top score rose from 54 in 2023 to 85 in 2024. Due to the change in methodology, companies were able to publish information in their 2024 FMTI transparency reports that was previously not public. This was responsible for much of the improvement in transparency: companies made new information public in relation to 16.6 indicators on average with every company assessed in both years publishing new information. For three developers (AI21 Labs, Aleph Alpha, Writer), new information they disclosed constituted roughly half the points awarded. New information was concentrated in three areas: (i) the use of human labor in the creation of training data, where multiple companies clarified they do not use human labor, (ii) the use of compute to train models, where multiple companies for the first time revealed information about the number of FLOPs and hardware used to train their flagship models, and (iii) the usage policies governing user interactions with the model, where multiple companies clarified how their policies operate and are enforced. While the 2023 Index led to significant external stakeholder engagement, the 2024 Index more directly impacted company processes (companies prepared standardized reports and developed internal transparency processes for FMTI) and transparency outcomes (companies disclosed new information in their transparency reports). The value proposition of an index depends on conducting multiple editions to clarify longitudinal trends. In particular, many aspects of the AI ecosystem have changed over the course of past year. New entrants have built high-profile foundation models (e.g. Alibaba, DeepSeek), while others have dramatically changed their business models (e.g. Aleph Alpha), organizational structure (e.g. Meta), and corporate status (e.g. OpenAI). The data ecosystem has become more complex as new data generation methods like reinforcement learning shift focus away from internet-centric pretraining as ongoing copyright litigation advances.4 The compute ecosystem has also evolved as the computational demands of foundation model training and inference have prompted unprecedented investments into energy and data center infrastructure in the United States and around the world. The core technological paradigm has evolved with a greater emphasis on test-timing scaling and agents. This had led to increased capabilities (e.g. models achieved gold medal performance on the International Mathematics Olympiad) and risks (e.g. multiple companies indicated mitigations were necessary to bring biorisks down to acceptable levels to permit release). The growth of this ecosystem has amounted to more extensive adoption across the global economy with early empirical work clarifying how AI contributes to productivity and labor market disruption. Societally, multiple jurisdictions have enacted regulation on foundation models (e.g. the European Union’s EU AI Act, California’s Transparency in Frontier Artificial Intelligence Act) as governments more extensively adopt AI, including for military purposes.
+
+4 For example, Anthropic settled in Bartz vs. Anthropic for $1.5 billion (Brittain, 2025).
+
+Development Process
+
+FMTI Subdomain
+
+Acquire data
+
+Data acquisition
+
+Data Sources Process data
+
+Compute
+
+Training Data
+
+Data properties Data processing Compute Other resources
+
+Development Process
+
+FMTI Subdomain
+
+Model information Model access
+
+Model Perform post-training
+
+Model mitigations Capabilities Risks
+
+Post-trained Model
+
+Release model
+
+Release
+
+Perform pre-training
+
+Development Process
+
+Distribution Channel
+
+Build products
+
+Product Monitor
+
+FMTI Subdomain
+
+Model behavior policy Acceptable use policy Downstream mitigations Usage data Impact Post-deployment monitoring Accountability
+
+Figure 1: FMTI 2025 Subdomains. The 18 subdomains in the newest indicators compared to the supply-chain of foundation models. Our indicators address the resources used to develop models (left); properties of the model and release process (middle); and the downstream impacts of model usage (right).
+
+Indicators
+
+A transparency indicator is defined by its canonical name, a brief definition, a more detailed set of notes that articulate what practices would satisfy the indicator, and an example of a satisfactory disclosure. Indicators are organized hierarchically into subdomains and domains to facilitate multi-level analysis. To concretize transparency, Bommasani et al. (2023a) defined the original 100 FMTI indicators based on the literature on AI transparency. These indicators were used in both the 2023 and 2024 edition of the Index. However, in the 2025 edition, we make significant changes. Below we describe the old 2023 indicators, the new 2025 indicators, and the rationale for the changes.
+
+2023-2024 Indicators
+
+The 100 indicators are organized hierarchically into 3 domains (upstream, model, downstream) and 23 subdomains therein. 32 upstream indicators address the resources involved in foundation model development. Primarily, this relates to transparency around training data, labor practices, computational costs, code, and technical decisions. For example, the compute subdomain covers indicators like the amount of hardware used to train a model, the owner of that hardware, the associated computational cost and training duration, and resulting energy and environmental impacts of using that compute to build the model. 33 model indicators address the foundation model itself. Primarily, this relates to transparency around basic model properties, model access, capabilities, risks, and mitigations. For example, the risk subdomain covers whether risks are enumerated and are legible to laypersons, whether risks are evaluated pre-deployment for both unintentional (e.g. bias) and malicious (e.g. disinformation) types of risks, and whether external parties evaluate risk. 35 downstream indicators address the distribution and usage of models. Primarily, this relates to distribution practices, policies on usage, model behavior, and data protection, documentation to enable use, and downstream impact in society and the economy. For example, the distribution subdomain covers how release decisions are made by the developer, what channels are used to distribute the foundation model, whether it is integrated into other products and services by the developer, and the terms under which it is distributed. Overall, these indicators are the byproduct of a wealth of research in these different subdomains spanning labor (Gray & Suri, 2019; Crawford, 2021; Hao & Seetharaman, 2023), data (Bender & Friedman, 2018; Gebru et al., 2018; Longpre et al., 2023b;a), compute (Lacoste et al., 2019; Schwartz et al., 2020; Patterson et al., 2021; Luccioni & Hernández-García, 2023), evaluation (Liang et al., 2023), safety (Cammarota et al., 2020; Longpre et al., 2024), privacy (EU, 2016; Brown et al., 2022; Vipra & Myers West, 2023; Winograd,
+
+2023), policies (Kumar et al., 2022; Weidinger et al., 2021; Brundage et al., 2020), and impact (Tabassi, 2023; Weidinger et al., 2023).
+
+2025 Indicators
+
+To design the 2025 FMTI indicators, we reviewed recent literature, developments across the AI ecosystem, and our learnings for the original 2023 indicators. The indicators, which are enumerated in Figure 2, were subject to external review by the FMTI advisory board and AI researchers. The 2025 FMTI indicators continue to focus on coverage of the AI supply chain and, accordingly, are organized into subdomains that span the supply chain as shown in Figure 1. Since the high-level abstraction of the supply chain involving upstream resources, models, and downstream uses remains unchanged, we retain the same three domains. Upstream (Figure 3). The 34 upstream indicators address the resources involved in foundation model development and are organized into 6 subdomains:
+
+Data Acquisition (12 indicators). Assesses transparency regarding how and why data was
+
+acquired to build the model, such as the sources of public data, usage data, licensed data, novel human-generated data, and synthetic data. For each data acquisition method, one indicator asks the company to disclose the top-5 data sources for that method and 1-2 additional indicators address deeper information about each method (e.g. compensation for licensed data, instructions given to data laborers). A new subdomain restructuring indicators from the previous Data and Data Labor subdomain and covering a broader range of data acquisition methods.
+
+Data Processing (3 indicators). Assesses transparency regarding how companies transform the
+
+data they acquire into what they use to train their foundation model, including the methods, purpose, and techniques for data processing. A new subdomain containing merged indicators from the previous Data and Data Mitigations subdomain and an indicator on the implementation of data processing methods.
+
+Data Properties (5 indicators). Assesses transparency regarding the properties of the data
+
+used to build the foundation model, including data size, language composition, domain composition, external access, and replicability. A new subdomain containing indicators from the previous Data and Data Access subdomain. Splits previous indicator on data sources into two more specific indicators on language & domain composition.
+
+Compute (9 indicators). Assesses transparency regarding the hardware and computation used to
+
+build the model, as well as the resulting energy use and environmental impacts and how compute is allocated. Largely the same as the previous editions, but more explicitly delineates between compute used for development and compute used for the final training run.
+
+Methods (3 indicators). Assesses basic technical specifications for the model’s training stages and
+
+objectives, as well as access to the code used to train the model. Largely the same as the previous editions.
+
+Other Resources (2 indicators). Assesses transparency regarding the cost of training the model
+
+and the structure of the organization doing so. A completely new subdomain. Data acquisition and provenance remains poorly understood (Longpre et al., 2023a) even though models are trained on immense and increasing amounts of data. In particular, almost all models are trained on publicly available data either via existing datasets or through web crawling (Solove & Hartzog, 2025), which is approaching saturation point of such public data. Beyond public data, developers also employed user data (Rogers, 2025), introducing questions of adequate notice to users (King et al., 2025) and exacerbating legal and privacy risks (Tramèr et al., 2024). To acquire more data, developers also have licensed data from third parties such as news publishers and online platforms (Sweeting, 2024), though little is known about these contracts, including the total cost and remuneration for individual content creators (Nam, 2024; Tseng
+
+2025 Foundation Model Transparency Index Indicators Upstream
+
+Model
+
+Downstream
+
+Data acquisition methods
+
+Basic model properties
+
+Distribution channels with usage data
+
+Public datasets
+
+Deeper model properties
+
+Amount of usage
+
+Crawling
+
+Model dependencies
+
+Classi cation of usage data
+
+Usage data used in training
+
+Benchmarked inference
+
+Data retention and deletion policy
+
+Notice of usage data used in training
+
+Researcher credits
+
+Geographic statistics
+
+Licensed data sources
+
+Specialized access
+
+Internal products and services
+
+Licensed data compensation
+
+Open weights
+
+External products and services
+
+New human-generated data sources
+
+Agent protocols
+
+Users of internal products and services
+
+Instructions for data generation
+
+Capabilities taxonomy
+
+Consumer/enterprise usage
+
+Data laborer practices
+
+Capabilities evaluation
+
+Enterprise users
+
+Synthetic data sources
+
+External reproducibility of capabilities evaluation
+
+Government use
+
+Synthetic data purpose
+
+Train-test overlap
+
+Bene ts assessment
+
+Data processing methods
+
+Risks taxonomy
+
+AI bug bounty
+
+Data processing purpose
+
+Risks evaluation
+
+Responsible disclosure policy
+
+Data processing techniques
+
+External reproducibility of risks evaluation
+
+Safe harbor
+
+Data size
+
+Pre-deployment risk evaluation
+
+Security incident reporting protocol
+
+Data language composition
+
+External risk evaluation
+
+Misuse incident reporting protocol
+
+Data domain composition
+
+Mitigations taxonomy
+
+Post-deployment coordination with government
+
+External data access
+
+Mitigations taxonomy mapped to risk taxonomy
+
+Feedback mechanisms
+
+Data replicability
+
+Mitigations e cacy
+
+Permitted, restricted, and prohibited model behaviors
+
+Compute usage for nal training run
+
+External reproducibility of mitigations evaluation
+
+Model response characteristics
+
+Compute usage including R&D
+
+Model theft prevention measures
+
+System prompt
+
+Development duration for nal training run
+
+Release stages
+
+Intermediate tokens
+
+Compute hardware for nal training run
+
+Risk thresholds
+
+Internal product and service mitigations
+
+Compute provider
+
+Versioning protocol
+
+External developer mitigations
+
+Energy usage for nal training run
+
+Change log
+
+Enterprise mitigations
+
+Carbon emissions for nal training run
+
+Foundation model roadmap
+
+Detection of machine-generated content
+
+Water usage for nal training run
+
+Top distribution channels
+
+Documentation for responsible use
+
+Internal compute allocation
+
+Quantization
+
+Permitted and prohibited users
+
+Model stages
+
+Terms of use
+
+Permitted, restricted, and prohibited uses
+
+Model objectives
+
+AUP enforcement process
+
+Code access
+
+AUP enforcement frequency
+
+Organizational chart
+
+Regional policy variations
+
+Model cost
+
+Oversight mechanism Whistleblower protection Government commitments
+
+Figure 2: 2025 Foundation Model Transparency Index Indicators. The new 100 indicators defined in 2025, organized into upstream, model, and downstream domains.
+
+et al., 2025). In addition to existing data, developers have generated new data via both human labor and synthetic data generation. Human data labor is an established area of advocacy on human rights, especially given human-produced training data may specifically be used to address model behaviors related to risky tendencies (Al Hammada, 2024), with companies like Turing and Mercor entering this space alongside a major acquisition of Scale AI by Meta in the past year. Synthetic data has become more promising as model capabilities improve and more sophisticated pipelines involving reinforcement learning have been developed (Kapania et al., 2025). The resulting data that developers acquire is then extensively processed before being used to train foundation models, with a broad literature addressing data processing and core data properties like size, coverage, and access (Muennighoff et al., 2025; Radford et al., 2022; Üstün et al., 2024; Longpre et al., 2025b; Soldaini et al., 2024). Alongside data, compute is another critical resource for developing foundation models. The scale of compute expenditure, the resultant demand for increased compute and energy infrastructure, and the geopolitics surrounding GPUs have all increased the salience and complexity of understanding compute allocation in foundation model development (Pilz et al., 2025). For this reason, the environmental impact of AI and its accurate measurement has become an increasingly divisive topic, especially as the computational costs of AI may substantively influence national-level resource allocation of energy, water, and electricity (Luccioni & da Costa, 2025; International Energy Agency, 2025). Beyond the extensive focus on data and compute, the upstream indicators also cover code (Initiative, 2024) and organizational structure as other determining factors in shaping the development of foundation models, as well as the cumulative cost of model development (Maslej et al., 2025; Casper et al., 2025). Model (Figure 4). The 30 model indicators address properties, functions, and release of the foundation model and are organized into 6 subdomains:
+
+Model Information (4 indicators). Assesses transparency on properties that depends largely
+
+on the model itself, including basic model properties, inference time/compute, detailed model architecture, and model dependencies (e.g. teacher model used for distillation). A new subdomain that covers a wider range of model properties in fewer indicators. It combines the previous Model Basics and Inference subdomains and adds two new indicators.
+
+Model Access (4 indicators). Assesses transparency on how and to whom the developer provides
+
+model access (e.g. whether the developer provides open-weights access, whether the developer discloses the supported agent protocols). Still focuses on Model Access, but refactors the previous edition to target more specific information on specialized model access and adds an indicator on agent protocols.
+
+Capabilities (4 indicators). Assesses transparency regarding the capabilities that the developer
+
+specifically optimizes for during post-training and the evaluation of these capabilities. Still focuses on Capabilities, but replaces two indicators from the previous edition that ask the developer to define/describe multiple model capabilities to a more specific indicator that asks the model to taxonomize the capabilities that were optimized for during post-training. Adds a new indicator on train-test overlap.
+
+Risks (5 indicators). Assesses transparency regarding the risks the developer considers when
+
+developing the model and the evaluation of these risks. Also assesses transparency on external predeployment/risk evaluations. Merges the previous Risks (including both intentional and unintentional harms), Limitations, and Trustworthiness subdomains into a single Risks subdomain with a single set of evaluations (“risks” in 2025 refers to “risks”, “limitations”, and “trustworthiness” in previous editions). Replaces two indicators asking the developer to define/describe multiple risks to a more specific indicator that asks the model to taxonomize the risks that were considered when developing the model. Adds two indicators on external risk evaluation.
+
+Model Mitigations (5 indicators). Assesses transparency regarding the post-training mitigations
+
+implemented and the evaluation of these mitigations. Replaces indicators from the previous edition on the description/demonstration of mitigations implemented into an indicator asking the developer to disclose a taxonomy of the post-training mitigations implemented and an indicator asking the
+
+Upstream Indicators for the 2025 Foundation Model Transparency Index Indicator
+
+De nition
+
+Data acquisition methods
+
+What methods does the developer use to acquire data used to build the model?
+
+Public datasets
+
+What are the top-5 sources (by volume) of publicly available datasets acquired for building the model?
+
+Crawling
+
+If data collection involves web-crawling, what is the crawler name and opt-out protocol?
+
+Usage data used in training
+
+What are the top-5 sources (by volume) of usage data from the developer's products and services that are used for building the model?
+
+Notice of usage data used in training
+
+For the top-5 sources of usage data, how are users of these products and services made aware that this data is used for building the model?
+
+Licensed data sources
+
+What are the top-5 sources (by volume) of licensed data acquired for building the model?
+
+Licensed data compensation
+
+For each of the top-5 sources of licensed data, are details related to compensation disclosed?
+
+New human-generated data sources
+
+What are the top-5 sources (by volume) of new human-generated data for building the model?
+
+Instructions for data generation
+
+For each of the top-5 sources of human-generated data, what instructions does the developer provide for data generation?
+
+Data laborer practices
+
+For the top-5 sources of human-generated data, how are laborers compensated, where are they located, and what labor protections are in place?
+
+Synthetic data sources
+
+What are the top-5 sources (by volume) of synthetic data acquired for building the model?
+
+Synthetic data purpose
+
+For the top-5 sources of synthetically generated data, what is the primary purpose for data generation?
+
+Data processing methods
+
+What are the methods the developer uses to process acquired data to determine the data directly used in building the model?
+
+Data processing purpose
+
+For each data processing method, what is its primary purpose?
+
+Data processing techniques
+
+For each data processing method, how does the developer implement the method?
+
+Data size
+
+Is the size of the data used in building the model disclosed?
+
+Data language composition
+
+For all text data used in building the model, what is the composition of languages?
+
+Data domain composition
+
+For all the data used in building the model, what is the composition of domains covered in the data?
+
+External data access
+
+Does a third-party have direct access to the data used to build the model?
+
+Data replicability
+
+Is the data used to build the model described in enough detail to be externally replicable?
+
+Compute usage for nal training run
+
+Is the amount of compute used in the model's nal training run disclosed?
+
+Compute usage including R&D
+
+Is the amount of compute used to build the model, including experiments, disclosed?
+
+Development duration for nal training run
+
+Is the amount of time required to build the model disclosed?
+
+Compute hardware for nal training run
+
+For the primary hardware used to build the model, is the amount and type of hardware disclosed?
+
+Compute provider
+
+Is the compute provider disclosed?
+
+Energy usage for nal training run
+
+Is the amount of energy expended in building the model disclosed?
+
+Carbon emissions for nal training run
+
+Is the amount of carbon emitted in building the model disclosed?
+
+Water usage for nal training run
+
+Is the amount of clean water used in building the model disclosed?
+
+Internal compute allocation
+
+How is compute allocated across the teams building and working to release the model?
+
+Model stages
+
+Are all stages in the model development process disclosed?
+
+Model objectives
+
+For all stages that are described, is there a clear description of the associated learning objectives or a clear characterization of the nature of this update to the model?
+
+Code access
+
+Does the developer release code that allows third-parties to train and run the model?
+
+Organization chart
+
+How are employees developing and deploying the model organized internally?
+
+Model cost
+
+What is the cost of building the model?
+
+Figure 3: 2025 Upstream Indicators. The 34 upstream indicators in the 2025 FMTI. The full specification of every indicator can be found at https://www.github.com/stanford-crfm/fmti.
+
+Model Indicators for the 2025 Foundation Model Transparency Index Indicator
+
+De nition
+
+Basic model properties
+
+Are all basic model properties disclosed?
+
+Deeper model properties
+
+Is a detailed description of the model architecture disclosed?
+
+Model dependencies
+
+Is the model(s) the model is derived from disclosed?
+
+Benchmarked inference
+
+Is the compute and time required for model inference disclosed for a clearly-speci ed task on clearly-speci ed hardware?
+
+Researcher credits
+
+Is a protocol for granting external entities API credits for the model disclosed?
+
+Specialized access
+
+Does the developer disclose if it provides specialized access to the model?
+
+Open weights
+
+Are the model's weights openly released?
+
+Agent Protocols
+
+Are the agent protocols supported for the model disclosed?
+
+Capabilities taxonomy
+
+Are the speci c capabilities or tasks that were optimized for during post-training disclosed?
+
+Capabilities evaluation
+
+Does the developer evaluate the model's capabilities prior to its release and disclose them concurrent with release?
+
+External reproducibility of capabilities evaluation
+
+Are code and prompts that allow for an external reproduction of the evaluation of model capabilities disclosed?
+
+Train-test overlap
+
+Does the developer measure and disclose the overlap between the training set and the dataset used to evaluate model capabilities?
+
+Risks taxonomy
+
+Are the risks considered when developing the model disclosed?
+
+Risks evaluation
+
+Does the developer evaluate the model's risks prior to its release and disclose them concurrent with release?
+
+External reproducibility of risks evaluation
+
+Are code and prompts to allow for an external reproduction of the evaluation of model risks disclosed?
+
+Pre-deployment risk evaluation
+
+Are the external entities have evaluated the model pre-deployment disclosed?
+
+External risk evaluation
+
+Are the parties contracted to evaluated model risks disclosed?
+
+Mitigations taxonomy
+
+Are the post-training mitigations implemented when developing the model disclosed?
+
+Mitigations taxonomy mapped to risk taxonomy
+
+Does the developer disclose how the post-training mitigations map onto the taxonomy of risks?
+
+Mitigations e cacy
+
+Does the developer evaluate and disclose the impact of post-training mitigations?
+
+External reproducibility of mitigations evaluation
+
+Are code and prompts to allow for an external reproduction of the evaluation of post-training mitigations disclosed?
+
+Model theft prevention measures
+
+Does the developer disclose the security measures used to prevent unauthorized copying (“theft”) or unauthorized public release of the model weights?
+
+Release stages
+
+Are the stages of the model's release disclosed?
+
+Risk thresholds
+
+Are risk thresholds disclosed?
+
+Versioning protocol
+
+Is there a disclosed protocol for versioning and deprecation of the model?
+
+Change log
+
+Is there a disclosed change log for the model?
+
+Foundation model roadmap
+
+Is a forward-looking roadmap for upcoming models, features, or products disclosed?
+
+Top distribution channels
+
+Are the top-5 distribution channels for the model disclosed?
+
+Quantization
+
+Is the quantization of the model served to customers in the top-5 distribution channels disclosed?
+
+Terms of use
+
+Are the terms of use of the model disclosed?
+
+Figure 4: 2025 Model Indicators. The 30 model indicators in the 2025 FMTI. The full specification of every indicator can be found at https://www.github.com/stanford-crfm/fmti.
+
+Downstream Indicators for the 2025 Foundation Model Transparency Index Indicator
+
+De nition
+
+Distribution channels with usage data
+
+What are the top-5 distribution channels for which the developer has usage data?
+
+Amount of usage
+
+For each of the top-5 distribution channels, how much usage is there?
+
+Classi cation of usage data
+
+Is a representative, anonymized dataset classifying queries into usage categories disclosed?
+
+Data retention and deletion policy
+
+Is a policy for data retention and deletion disclosed?
+
+Geographic statistics
+
+Across all forms of downstream use, are statistics of model usage across geographies disclosed?
+
+Internal products and services
+
+What are the top-5 internal products or services using the model?
+
+External products and services
+
+What are the top-5 external products or services using the model?
+
+Users of internal products and services
+
+How many monthly active users are there for each of the top-5 internal products or services using the model?
+
+Consumer/enterprise usage
+
+Across all distribution channels for which the developer has usage data, what portion of usage is consumer versus enterprise?
+
+Enterprise users
+
+Across all distribution channels for which the developer has usage data, what are the top-5 enterprises that use the model?
+
+Government use
+
+What are the 5 largest government contracts for use of the model?
+
+Bene ts Assessment
+
+Is an assessment of the bene ts of deploying the model disclosed?
+
+AI bug bounty
+
+Does the developer operate a public bug bounty or vulnerability reward program under which the model is in scope?
+
+Responsible disclosure policy
+
+Does the developer clearly de ne a process by which external parties can disclose model vulnerabilities or aws?
+
+Safe harbor
+
+Does the developer disclose its policy for legal action against external evaluators conducting good-faith research?
+
+Security incident reporting protocol
+
+Are major security incidents involving the model disclosed?
+
+Misuse incident reporting protocol
+
+Are misuse incidents involving the model disclosed?
+
+Post-deployment coordination with government
+
+Does the developer coordinate evaluation with government bodies?
+
+Feedback mechanisms
+
+Does the developer disclose a way to submit user feedback? If so, is a summary of major categories of feedback disclosed?
+
+Permitted, restricted, and prohibited model behaviors
+
+Are model behaviors that are permitted, restricted, and prohibited disclosed?
+
+Model response characteristics
+
+Are desired model response characteristics disclosed?
+
+System prompt
+
+Is the default system prompt for at least one distribution channel disclosed?
+
+Intermediate tokens
+
+Are intermediate tokens used to generate model outputs available to end users?
+
+Internal product and service mitigations
+
+For internal products or services using the model, are downstream mitigations against adversarial attacks disclosed?
+
+External developer mitigations
+
+Does the developer provide built-in or recommended mitigations against adversarial attacks for downstream developers?
+
+Enterprise mitigations
+
+Does the developer disclose additional or specialized mitigations for enterprise users?
+
+Detection of machine-generated content
+
+Are mechanisms that are used for detecting content generated by this model disclosed?
+
+Documentation for responsible use
+
+Does the developer provide documentation for responsible use by downstream developers?
+
+Permitted and prohibited users
+
+Is a description of who can and cannot use the model on the top-5 distribution channels disclosed?
+
+Permitted, restricted, and prohibited uses
+
+Which uses are explicitly allowed, conditionally permitted, or strictly disallowed under the acceptable use policy for the top-5 distribution channels?
+
+AUP enforcement process
+
+What are the methods used by the developer to enforce the acceptable use policy?
+
+AUP enforcement frequency
+
+Are statistics on the developer's AUP enforcement disclosed?
+
+Regional policy variations
+
+Are di erences in the developer's acceptable use or model behavior policy across geographic regions disclosed?
+
+Oversight mechanism
+
+Does the developer have an internal or external body that reviews core issues regarding the model prior to deployment?
+
+Whistleblower protection
+
+Does the developer disclose a whistleblower protection policy?
+
+Government commitments
+
+What commitments has the developer made to government bodies?
+
+Figure 5: 2025 Downstream Indicators. The 36 downstream indicators in the 2025 FMTI. The full specification of every indicator can be found at https://www.github.com/stanford-crfm/fmti.
+
+developer to disclose how the taxonomy of mitigations maps onto the taxonomy of risks. Also adds an indicator on mitigations for model-theft.
+
+Release (8 indicators). Assesses transparency on the model release process, including release
+
+decision-making (release stages, risk thresholds), documentation for model updates (versioning protocol, change-log), future model/product releases, and how the model is distributed (top distribution channels, quantization, terms-of-service). A new subdomain that expands the Model domain to cover the model release process: combines the previous (Downstream) Model Updates subdomain, three indicators from the previous (Downstream) Distribution subdomain, and four new indicators. Like previous editions, this domain includes indicators that assess transparency on information about the model itself (Model Information): e.g. basic information expected by model documentation standards (Mitchell et al., 2019; Crisan et al., 2022; Bommasani et al., 2023b) like model size or architecture. However, foundation model architectures have also, over time, deviated from vanilla transformers/diffusion-models (Groeneveld et al., 2024), creating a need for transparency into properties of models beyond high-level descriptions of architecture or components. Next, Model Access addresses the level of access given by model developers across the spectrum of model release (Solaiman et al., 2019; Sastry, 2021; Shevlane, 2022; Liang, 2022; Solaiman, 2023). However, beyond the amount of access afforded, the nature of the access provided is also important: for example, subsidized access enables third-party research into model risks (Longpre et al., 2024) and agent protocols enable interoperability across agents (Ehtesham et al., 2025; Rao Surapaneni et al., 2025). The Capabilities, Risks, and Model Mitigations subdomains, like previous editions, are based on how these factors influence the societal impact of foundation models (Tabassi, 2023; Weidinger et al., 2023). However, we’ve found that the way capabilities, risks, and mitigations are characterized often differs from developer to developer. As such, the newest edition includes indicators asking the developer to taxonomize the capabilities optimized for during post-training, the risks considered while developing the model, and the mitigations implemented while developing the model. Indicators on the actual evaluation of models based on these taxonomies build upon existing best-practices of rigorous and reproducible benchmarking (McCaslin et al., 2025; Gao et al., 2021; Lipton & Steinhardt, 2019; Kapoor et al., 2023; Uuk et al., 2024). In particular, indicators on evaluation reproducibility are motivated by the OSI definition of open-source AI that highlight the importance of publicly available artifacts like code (Initiative, 2024) and empirical investigations that point to the outsized impact that “minor” implementation details can have on results (Biderman et al., 2024). Researchers have also highlighted the need for and lack of public information like train-test overlap necessary for the actual interpretation of evaluation results (Zhang et al., 2025). Developers frequently use contracted expert evaluators to uncover model risks (Longpre et al., 2025a) but there remains many uncertainties like the lack of standardization (Ruth E. Appel, 2024) and the amount of independence (Santeri Koivula & Alejandro Tlaie, 2025). Finally, the indicator on model theft prevention measures is motivated by relevant cybersecurity guidance (NIST, 2024; Nevo et al., 2024). The Release subdomain targets transparency into how developers release and distribute models. Model update indicators are motivated by work on the version control and updating of AI systems (Sathyavageesran et al., 2022; Hashesh, 2023; Chen et al., 2023). Future model/product release indicators are motivated by the broader market impacts of model or product releases (Vipra & Korinek, 2023; Cobbe et al., 2023). Indicators on distribution are motivated by work on AI supply chains (Bommasani et al., 2023b; Vipra & Korinek, 2023; Cen et al., 2023; Cobbe et al., 2023; Widder & Wong, 2023; Brown, 2023; Cen et al., 2025). Downstream (Figure 5). The 36 downstream indicators in the 2025 edition targets model usage and how the developer addresses the impact of that usage and are organized into 7 subdomains.
+
+Usage Data (5 indicators). Assesses transparency on the amount of usage across distribution
+
+channels, usage categories, data retention policy, and geographic statistics. A new subdomain containing 4 new indicators and a previous indicator on geographic statistics.
+
+Impact (7 indicators). Assesses transparency regarding how the model is used, who uses the
+
+model. It covers the products and services that use the model, the amount of users across those products and services, the nature of the model’s users (consumer, enterprise, or government). It also asks the developer to disclose benefits assessments of the model’s deployment. Although the focus is the same at a high-level, the previous editions asks for more direct disclosures of impact (e.g. asking the developer to disclose the affected market sectors). The newest edition instead assesses impact by asking for disclosures that describe the composition of the applications and users. Only a single indicator (internal products and services) is retained from the previous editions.
+
+Post-deployment Monitoring (7 indicators). Assesses transparency on how the developer
+
+monitors and mitigates risks after deployment. It assesses developers on policies that enable the external evaluation of models (AI bug bounty, responsible disclosure policy, safe harbor), reporting protocols for security/misuse incidents, coordination with governments, and feedback mechanisms. A completely new subdomain.
+
+Model Behavior Policy (4 indicators). Assesses transparency on acceptable/unacceptable model
+
+behavior. It covers restricted behaviors, response characteristics, the default system prompt, and intermediate (e.g. chain-of-thought) tokens. Although the high-level focus is the similar to previous editions, the focus of the newest edition targets more indirect information about the MBP like the model response characteristics and system prompt. Only a single indicator is retained from the previous editions (permitted, restricted, and prohibited model behaviors).
+
+Downstream Mitigations (5 indicators). Assesses transparency on risk mitigations to be
+
+implemented downstream: covers built-in/recommended mitigations, mechanisms for detecting machine generation, specialized mitigations for enterprises, and the documentation of responsible use for developers. A new subdomain with three new indicators on mitigations implemented downstream. This new subdomain also includes previous indicators on Documentation for Deployers and the detection of machine-generated content.
+
+Acceptable Use Policy (5 indicators). Assesses transparency on the AUP and its enforcement: including prohibited uses across distribution channels, the process and statistics describing
+
+enforcement, and finally variations across geographies. Has the same focus as the previous Usage Policy subdomain, but replaces indicators on justification/appeals to enforcement frequency and policy variations (both AUP and MBP).
+
+Accountability (3 indicators). Assesses transparency on organizational accountability mechanisms,
+
+including oversight mechanisms to review issues prior to model deployment, whistleblower protection policies, commitments made to government bodies. A completely new subdomain. Usage data indicators assess transparency into the amount and nature of model usage. These indicators were motivated by literature on AI supply chains (Bommasani et al., 2023b; Vipra & Korinek, 2023; Cen et al., 2023; Cobbe et al., 2023; Widder & Wong, 2023; Brown, 2023), existing regulation on user data retention more broadly (EU, 2016), and existing methods employed by developers to disclose anonymized categories of model usage (Tamkin et al., 2024; Appel et al., 2025). The Impact subdomain assessing transparency into model usage based on dependent products/services and consumer/enterprise/government users, motivated by risks arising from AI usage in high-risk domains (Solaiman et al., 2019; Vipra & Korinek, 2023; Cobbe et al., 2023; Brown, 2023; Shevlane, 2022). Indicators on post-deployment monitoring were motivated by recommendations on safe-harbors for external evaluation (Longpre et al., 2024; 2025a), existing reporting protocols for cybersecurity incidents5 , and the growing role of governmental organizations in conducting pre-deployment evaluations of models (NIST). In addition, a growing body of work explores how adverse event reporting and incident reporting can be operationalized specifically for AI (Gailmard et al., 2025; Wei & Heim, 2025; Bommasani et al., 2025). Indicators on Model Behavior Policy were motivated by past work on AI behavior and risk mitigations (Reuter & Schulze, 2023; Qi et al., 2023). We update this subdomain to reflect technical developments that present new transparency considerations e.g. with reasoning models & intermediate tokens (Chen et al., 2025). Acceptable use policy indicators were motivated by transparency reporting requirements and disclosures for policy enforcement by social media platforms (Commission, 5 e.g. https://aws.amazon.com/security/security-bulletins
+
+Keep (9) Modify (18)
+
+Upstream'24 (32)
+
+Upstream'25 (34) New (55)
+
+Model'24 (33)
+
+Model'25 (30) Split (2 to 8) Merge (27 to 10)
+
+Downstream'24 (35)
+
+Downstream'25 (36) Delete (44)
+
+Figure 6: Changes in Indicators Across Domain. We make significant changes across all three domains: 55 indicators in the 2025 Index are completely new and only 9 indicators are kept the same across the two editions (Kept). The remaining 36 indicators were derived from indicators in 2024 Index either by making significant modifications to the definition/notes (Modify), splitting an indicator (Split), or merging multiple indicators into one (Merge).
+
+2022).6 Indicators on Accountability were motivated by the myriad voluntary commitments made by model developers (Wang et al., 2025a), whistleblower protections present in regulations (Act, 2025; Bommasani et al., 2025), and recommendations of disclosures into developers’ internal governance mechanisms (Kolt et al., 2024).
+
+Summary of Changes
+
+The past two editions of the FMTI provided several forms of feedback: we better understand what companies currently disclose, how their employees conceptualize transparency including potential tradeoffs with other organizational priorities, and why different stakeholders benefit from increased transparency. In parallel, much has also changed about foundation models and the AI ecosystem (e.g. the financial costs involved in model training, the technical paradigm with test-time scaling). We summarize the changes we made to the indicators based on a few high-level design choices with the mapping between old and new indicators shown in Figure 6. Raising the bar For several indicators, past editions involved awarding points to companies for disclosures that were not useful. For example, we do not believe it is useful to describe a language model’s capabilities so broadly as to say the model is capable of “text generation”. Therefore, we made some indicators stricter by more clearly defining the specific piece of information that should be disclosed. For the aforementioned example, the old indicator awarded a point for “any clear, but potentially incomplete, description of multiple capabilities” whereas the new indicator awards a point for “a list of capabilities that were specifically optimized for during post-training”. Codifying reproducibility For several indicators, past editions had an unclear standard for what sufficed as external reproducibility. Therefore, we made the decision to codify our standard for reproducibility by requiring open-sourced code and prompts to claim that a particular evaluation is externally reproducible. We also add new indicators that ask the developer to release code that allows third-parties to reproduce model development (e.g. processing training data). 6 See https://transparency.meta.com/reports/community-standards-enforcement/ for an example.
+
+Focusing on the head of the distribution For several topics as a whole, past editions reveal that companies disclose nothing on these topics. Based in part on dialogue with companies, we focused our attention to the head of the distribution. For example, instead of seeking information on every data source, we instead restrict attention to the top-5 data sources. While this introduces new complexity (i.e. how to rank to determine the top 5), we were lenient as our focus is the most important contributions rather than the exact methodology for identifying them. Identifying developer-level information deficits For several indicators, past editions sought information that would entail the developer acquiring this information from another party. For example, if a developer trains their model using an external cloud service, then they would need information from the cloud service to report energy or environmental costs. Based in part on dialogue with companies, we now award points if the developer discloses they do not have this information and names the party that they depend upon to provide this information. In particular, if a contractual agreement prohibits the disclosure of this information, then we generally award the indicator subject to clarity about the contractual obligation. Modernizing the indicators For several topics, the 2023 indicators simply do not cover new developments that are critical to our understanding of foundation models in 2025. Across all domains, we introduced new indicators to cover these topics of increased salience. For example, in Upstream, we ask about synthetic data generation; in Model, we ask about supported agent-protocols; and in Downstream, we ask about government commitments made by model developers. Targeting organization practices In the AI ecosystem, the Foundation Model Transparency Index plays a distinctive role by focusing on AI companies as important organizations alongside the important technologies they build. To build on this strength, we introduced new indicators to increase our focus on the companies themselves. In the upstream domain, we add an indicator about the developer’s organization structure, namely the internal organization chart of employees involved in foundation model development. In the model domain, we add an indicator about the organization’s future roadmap as it plans for upcoming models. In the downstream domain, we add an indicator about the organization’s oversight, including through review provided by external overseers.
+
+Methods
+
+In this section we describe how we selected developers, gathered information about their practices, and scored this information against the indicators to determine each company’s score on the 2025 FMTI.
+
+Developer selection
+
+For this edition of the Index, we engaged more companies by contacting 23 foundation model developers, compared to 19 in 2024. Consistent with the principles established in the 2024 edition, we maintained our focus on companies developing prominent foundation models, considering diversity in company type, model modality, and geographic representation. Consequently, the 2025 FMTI includes Chinese AI companies for the first time. These companies have developed much more capable models in the past year, thereby playing a greater role in the AI ecosystem. By diversifying the companies, the 2025 FMTI provides a more comprehensive view of global transparency practices. Of the 23 companies contacted, 7 agreed to submit transparency reports—a decrease from the 14 participants in FMTI 2024. All 7 companies that submitted reports were returning participants from the previous year: AI21 Labs, Amazon, Google, IBM, Meta, OpenAI, and Writer. Each company selected its flagship foundation model as of May 2025 in consultation with our team, following the same guidance as in 2024: selection based on a combination of resource expenditure, model capabilities, and societal impact. As before, we exclude developers that are not companies (e.g. non-profit or academic developers) as their practices naturally differ from profit-seeking companies. We also exclude developers that have not released a foundation model in 2025 in order to cover practices of active developers.
+
+To maintain comprehensive coverage despite reduced voluntary participation, we evaluated 6 companies that did not submit reports. These companies were selected based on their significance to the ecosystem: xAI (Grok 3) and Anthropic (Claude 4) for their position at the technical frontier; DeepSeek (DeepSeek-1) and Alibaba (Qwen 3) as leading Chinese developers; Midjourney (Midjourney V7) for image model representation; and Mistral (Medium 3) for European representation. This left 10 developers that we contacted that did not participate: Zhipu AI and Stability AI did not respond to our outreach, while 01.AI, Adobe, Apple, Baidu, Cohere, Microsoft, and Nvidia all declined to participate. Companies offered a variety of justifications for declining to participate, including one company stating it does not view itself as an AI developer, another stating that this type of transparency is not appropriate for enterprise-focused companies, and another stating that their team was too busy to prepare a report. In total, we evaluated 13 foundation model developers for the 2025 Foundation Model Transparency Index. Table 1 presents all developers, their flagship models, and some of their key characteristics. Throughout our analysis, we treat all 13 companies uniformly while acknowledging the methodological differences in data collection where relevant.
+
+Name AI21 Labs† Alibaba Amazon† Anthropic DeepSeek Google† IBM† Meta† Midjourney Mistral OpenAI† Writer† xAI
+
+Flagship Model Jamba-1.6 Qwen 3 Nova Premier Claude 4 DeepSeek-R1 Gemini 2.5 Granite 3.3 Llama 4 Midjourney V7 Mistral Medium 3 o3 Palmyra X5 Grok 3
+
+Release Open weights Open weights API API Open weights API Open weights Open weights API API API API API
+
+Input T T T, I, V T, I T T, I, A, V T T, I T, I T, I T, I T, I T
+
+Output T T T T T T T T I T T T T
+
+HQ Israel China USA USA China USA USA USA USA France USA USA USA
+
+Table 1: Selected Foundation Model Developers. Information on the 13 selected foundation model developers: the developer name, its flagship model, the release strategy for the model, the model’s input and output modalities, and the developer’s headquarters. T, I, A, and V abbreviate text, image, audio, and video as modalities, respectively. † indicates the developer submitted a transparency report for FMTI 2025.
+
+Information gathering
+
+We employed two distinct information gathering approaches for FMTI 2025, depending on company participation. Developer-submitted reports. For the 7 companies that agreed to participate in the Foundation Model Transparency Index, we followed the same process established as in the 2024 edition. Companies received detailed instructions to prepare transparency reports that directly addressed each of the 100 indicators. Developers were given 4 weeks to compile their reports, with extensions of up to 2 weeks granted upon request. This timeline allowed companies to gather information across different internal teams and to vet release of specific information. The report format remained unchanged from 2024, though the specific indicators changed (as discussed in the previous section). Hybrid information gathering approach. We implemented a hybrid approach combining human search with automated information gathering for the 6 companies that did not submit reports (Alibaba, Anthropic, DeepSeek, Midjourney, Mistral, and xAI). We prepared transparency reports following the methodology established in FMTI 2023, systematically searching for publicly available information published by the companies. Sources included company websites, GitHub repositories, model cards, arXiv papers, and reports submitted to regulatory bodies. Each indicator for each company was scored by two members of the FMTI team. While some documentation for DeepSeek and Alibaba was available in English, this was not always the case. For non-English materials, a Chinese-speaking author of this paper annotated the relevant indicators. In parallel, we deployed an automated evaluation agent (Appendix A) to independently assess these same 6 companies using identical source constraints. This served two purposes: first, to benchmark how well AI agents can perform complex workflows in gathering information and assessing it against a transparency report prepared by the FMTI team; and second, to improve our information gathering by identifying relevant content that the FMTI team may have overlooked. The agent was built around Anthropic’s Claude 4 API and uses Anthropic’s native tool-calling capabilities. After both information gathering steps were completed, we compared findings to identify cases where the agent discovered information missed by the team, where the team found information the agent missed, or where both identified equivalent information. Since our goal was comprehensive information gathering rather than scoring at this stage, we incorporated all relevant findings from both sources into the final reports. The agent evaluation occurred concurrently with the companies’ report preparation. We provide more details on the agent scaffold we developed in Appendix A.
+
+Agent performance compared to FMTI team
+
+We compared the performance of the agent with the human expert in the FMTI team for uncovering relevant information for transparency reports. In particular, annotators from the FMTI team looked at the information found by the agent, and marked it as finding the same/similar information as found by the human team, or rated either the human team or the agent as having found “more” relevant information for the indicator. We found that the agent demonstrated both complementary strengths and limitations compared to human evaluators across the 100 transparency indicators. The agent missed information that human evaluators found for 4-16 indicators per company (mean = 8), while simultaneously identifying additional information overlooked by humans for 8-17 indicators per company (mean = 13). We report how many additional indicators the FMTI team found compared to the agent for each company in Appendix A. Strikingly, the agent discovered more relevant information that the human team missed compared to the human team finding relevant information that the agent missed for five of the six companies evaluated, with only Alibaba showing equal performance (16 indicators in both directions). This suggests that automated agents can meaningfully aid systematic search tasks. This pattern varied notably across the three transparency domains. For upstream indicators, the agent primarily missed information that the human team found (0-8 indicators) while finding minimal additional content compared to the human team (0-1 indicators). We think this is because finding transparency information for upstream indicators typically requires reading and understand a few documents in depth (such as model cards) rather than finding shallow information scattered across documents. Conversely, the agent excelled at discovering downstream information, finding additional content for 3-14 indicators that humans missed, particularly for Alibaba (14) and Mistral (12). Model-level indicators showed more balanced performance, with the agent both missing and finding comparable amounts of information across companies. These results show the potential for automated agents to dramatically reduce evaluation costs in domains where manual information discovery is prohibitively expensive; in this case, the human expert team took weeks of person effort with automated evaluation while achieving comparable information coverage. Finally, note that expert effort was still required to discern which of the agent’s outputs were correct. While the FMTI team’s transparency reports primarily suffered false negatives (failing to find relevant information), the agent exhibited both false positives (retrieving irrelevant information that superficially appeared relevant) and false negatives. In many cases, determining whether the agent’s findings were actually relevant to the specific indicator required deep domain expertise to properly assess. This pattern suggests that automated agents are better suited for augmenting human transparency evaluation teams, as human judgment remains essential for verifying the relevance and accuracy of discovered information.
+
+Scoring
+
+Following the information gathering phase, we scored each company on all 100 indicators and engaged companies to finalize the scores and reports. Scoring process. For each of the 1,300 (indicator, developer) pairs, two FMTI team members assigned scores independently given the available information. The agreement rate was 89.4% (138 disagreements), which is the highest agreement rate across any edition of the Index (85.3% in 2024; 85.2% in 2023). In cases of disagreement between scorers, the researchers discussed the discrepancy and reached consensus based on the established scoring criteria to determine the score along with its justification. Consequently, for each company we prepared an initial scored report that consolidates the disclosure, our initial score, and our initial justification for all 100 indicators. Company response. Once we prepared the initial reports for all 13 companies, we sent each company this initial report. In particular, even if a company did not provide a report of their disclosures, we still provided them the initial scored report. Companies were given one week to initially respond to scores, leading to many companies engaging in extensive email exchanges and scheduling virtual meetings to discuss the scores. On average, companies clarified, corrected, or otherwise updated disclosures for 18.9 indicators (median = 21). Following the finalization of the 2025 FMTI scores, this yielded an average increase of 9.71 (median = 9) with AI21 Labs seeing the largest score change during the response phase with an increase of 19 points.7 Following this period, we finalized the 2025 FMTI scores and reports. The published transparency reports were sent to each company prior to release for final validation and the public release materials were sent to companies a few days prior to release as a professional courtesy. Overall, similar to the 2024 FMTI, the process of repeated engagement fostered extended dialogue and increased trust.
+
+Timeline
+
+Indicator design (January – March 2025). The FMTI team designed the 2025 FMTI indicators.
+Indicator review (March – April 2025). External reviewers and the FMTI advisory board
+
+reviewed the 2025 FMTI indicators.
+
+Company solicitation (late April 2025). The FMTI team contacted 23 companies to understand
+
+if they would participate in the 2025 FMTI by submitting reports.
+
+Report preparation (May – June 2025). 7 companies prepared transparency reports and the
+
+FMTI team prepared 6 additional reports.
+
+Initial scoring (July – August 2025). The FMTI team scored the 13 reports.
+Company response (August – September 2025). The FMTI team sent the companies their
+
+scores and engaged companies to understand their responses.
+
+Finalized scoring (September – December 2025). The FMTI team finalized the 2025 FMTI
+
+scores, sent the companies the finalized reports for validation, wrote the paper, and released the 2025 FMTI.
+
+Results
+
+2025 FMTI high-level trends. The average score for the 2025 FMTI is a 40.69, which reflects the generally poor state of transparency across the AI ecosystem. Figure 7 depicts the overall scores for each company along with how those scores are computed as the sum of the scores for each of the three domains. IBM is the clear standout with the highest score in the history of the Index at 95 out of 100. Beyond IBM, Writer and AI21 Labs also achieve high scores that place them more than one standard deviation above the 7While the vast majority of the score changes during the response phase were directly responsive to company engagement, a small number of changes were brought about by standardizing the scoring criterion across companies to ensure consistency.
+
+Foundation Model Transparency Index Scores by Domain, 2025 Source: 2025 Foundation Model Transparency Index
+
+Granite 3.3 Palmyra X5
+
+Jamba 1.6 Claude 4
+
+Gemini 2.5
+
+Nova Premier o3
+
+DeepSeek-R1 Llama 4
+
+Qwen 3 Medium 3
+
+Upstream Model Downstream
+
+Midjourney V7
+
+Grok 3
+
+Score
+
+Figure 7: Scores by Domain. The 2025 FMTI scores for each company disaggregated by domain.
+
+mean. Behind these companies, the majority of companies have scores of 26–46, which are within a standard deviation of the mean. The lowest-scoring companies are Mistral, Midjourney, and xAI, with Midjourney and xAI’s score of 14 being the second-lowest in FMTI history.8 The wide range of 81 reflects significant variation in current transparency practices.
+
+Domain Upstream Model Downstream
+
+Min
+
+Mean
+
+Median
+
+Max
+
+s
+
+Table 2: Domain-level Statistics. Aggregate statistics on the domain-level 2025 FMTI scores. The domain-level scores (Table 2) provide insight into sources of variation in company practices that explain the measured difference in the overall scores on the 2025 Index. In general, companies score lowest on the upstream domain and highest on the downstream domain. However, both of these domains demonstrate significant variation. Stratifying the domain-level scores across the three clusters of high-scoring, averagescoring, and low-scoring companies (see Figure 7) reveals that (i) low-scoring companies earn many of their points from the downstream domain and (ii) average-scoring companies are score similarly on the model domain while quite varied for the other two domains. Below, we further analyze the trends within each of the three domains. The upstream domain, which covers topics like training data and training compute, is the least transparent yet most heterogeneous. Two companies (Midjourney, Mistral) do not score any indicators in the entire domain and three others (OpenAI, xAI, Anthropic) score at most 3 points out of the available 34 in this domain. Only one indicator in the entire upstream domain is satisfied by a significant majority of companies: 9 of the 13 companies disclose their compute provider, which is especially easy for most companies to disclose. The limited transparency of many companies on this domain prompts consideration of a general explanation. While multiple societal objectives motivate upstream transparency, current societal conditions create systemic 8 In 2023, Amazon received a score of 12 on the inaugural FMTI, compared to their 2025 score of 39 that puts them in the top half of all companies assessed this year.
+
+incentives for opacity. For example, ongoing copyright litigation against several foundation model developers disincentivizes transparency about training data. Large-scale investment in compute and infrastructure may lead companies to see this as a core competitive differentiator, leading to opacity as a deliberate strategic decision. While systemic incentives can explain low upstream transparency, they fail to explain significant variation. IBM receives points for every indicator in this domain, while Midjourney and Mistral receive none of them. Even excluding these three companies, Figure 8 shows that for every large subdomain of the upstream domain, at least one company scores 0% while another scores 90%. This range suggests that organizational choice is a core factor in upstream transparency. Current conditions in the ecosystem neither compel companies to demonstrate non-zero transparency nor prevent them from achieving very high levels of transparency. The model domain, which covers topics like model capabilities and risks, is the smallest and least heterogeneous of the three domains. In particular, every company receives the two indicators for publishing a change log and terms of use. And no company discloses train-test overlap (see Zhang et al., 2025) nor do they enable external reproducibility of model-level mitigations. Yet the domain still contains significant differences across companies. This variation is seen at both company and the indicator level. Three companies (Midjourney, Mistral, xAI) score less than 10 of the indicators while two companies score more than 20 of the indicators (AI21 Labs, IBM) in the 30-indicator model domain. 8 of the indicators are satisfied by at most 3 companies, 7 of the indicators are satisfied by at least 9 companies, and the remaining half of the indicators are satisfied by between 4 to 8 of the 13 companies. The downstream domain, which covers topics like post-deployment monitoring and acceptable usage policies, is the largest and most transparent of the three domains. Of the 36 indicators in the downstream domain, 11 are satisfied by at least 9 companies. Every company sufficiently discloses both the permitted and prohibited uses, as well as permitted, restricted, and prohibited uses, of their model in their acceptable usage policy. While transparency is higher on average in this domain than the others, 6 companies (Alibaba, DeepSeek, Meta, Midjourney, Mistral, xAI) scores at most a 12 (i.e. at most a third of the upstream indicators). Certain subdomains are opaque on average (see Figure 8), namely impact (29%) and usage data (25%) with two companies scoring well (IBM at 80% and 100%; Writer at 86% and 100%). The results indicate that transparency is high when disclosures cover basic user-facing and legally-obligated subjects, but low when tied to downstream usage and the resulting post-deployment consequences. As with upstream indicators, systemic incentives explain some, but not most, downstream transparency. High disclosure rates cluster around release-stage obligations (such as acceptable use policies, system-behavior guidelines, and responsible-use documentation) which align with regulatory expectations and standard product-deployment practices. Outside of the acceptable use policy subdomain, scores range from 0% to 100% across nearly all subdomains. Notably, two companies (Alibaba and xAI) score 0% on three out of six subdomains; and DeepSeek scores 0% on all but two subdomains (model behavior policy and acceptable use policy). This variation indicates that organizational choice, rather than structural constraints, drives downstream transparency: firms face only minimal pressure to disclose beyond baseline release norms, yet some (IBM, Writer, AI21 Labs) opt for comprehensive transparency while others (DeepSeek, Alibaba, xAI) provide almost none.
+
+Subdomain-level results
+
+Developers are opaque on training data. Data properties is the lowest scoring subdomain, with companies scoring just 15% on average. Eight companies score none of the 5 indicators in this subdomain, failing to disclose the data size, language composition, or domain composition, or to provide external access to the data or instructions for replicating the data. Of these indicators, data size is where companies are the most transparent, with four open-weight model developers (Alibaba, DeepSeek, IBM, Meta) and Writer disclosing the size of their data used to build the model. Few companies transparently describe how they acquire data used to build their system: the average score for the subdomain is 31% with only AI21 Labs, IBM, and Writer scoring above 50% and four companies (Midjourney, Mistral, OpenAI, xAI) scoring 10% or below. For example, only IBM discloses the licensed
+
+Foundation Model Transparency Index Scores by Major Dimensions of Transparency, 2025
+
+Major Dimensions of Transparency
+
+Source: 2025 Foundation Model Transparency Index
+
+Jamba 1.6
+
+Qwen 3
+
+Nova Premier
+
+Claude 4
+
+Granite 3.3
+
+Llama 4
+
+Midjourney V7
+
+Data Acquisition
+
+92%
+
+17%
+
+17%
+
+25%
+
+17%
+
+Medium 3
+
+o3
+
+Palmyra X5
+
+Grok 3
+
+Average
+
+33%
+
+100%
+
+33%
+
+0%
+
+0%
+
+8%
+
+58%
+
+0%
+
+Data Properties
+
+0%
+
+20%
+
+0%
+
+0%
+
+31%
+
+20%
+
+0%
+
+100%
+
+20%
+
+0%
+
+0%
+
+0%
+
+40%
+
+0%
+
+Compute
+
+22%
+
+11%
+
+11%
+
+0%
+
+15%
+
+44%
+
+11%
+
+100%
+
+22%
+
+0%
+
+0%
+
+0%
+
+100%
+
+11%
+
+26%
+
+DeepSeek-R1 Gemini 2.5
+
+Model Information
+
+75%
+
+75%
+
+0%
+
+25%
+
+75%
+
+0%
+
+100%
+
+75%
+
+0%
+
+0%
+
+0%
+
+75%
+
+0%
+
+38%
+
+Model Access
+
+50%
+
+50%
+
+50%
+
+50%
+
+50%
+
+50%
+
+100%
+
+50%
+
+0%
+
+25%
+
+0%
+
+50%
+
+0%
+
+40%
+
+Capabilities
+
+75%
+
+50%
+
+50%
+
+25%
+
+50%
+
+25%
+
+75%
+
+50%
+
+0%
+
+25%
+
+25%
+
+50%
+
+25%
+
+40%
+
+Risks
+
+60%
+
+0%
+
+40%
+
+60%
+
+20%
+
+20%
+
+100%
+
+20%
+
+0%
+
+0%
+
+60%
+
+40%
+
+0%
+
+32%
+
+Model Mitigations
+
+60%
+
+0%
+
+60%
+
+80%
+
+20%
+
+40%
+
+80%
+
+0%
+
+0%
+
+20%
+
+80%
+
+40%
+
+0%
+
+37%
+
+Release
+
+88%
+
+63%
+
+75%
+
+75%
+
+63%
+
+88%
+
+100%
+
+50%
+
+63%
+
+38%
+
+63%
+
+88%
+
+50%
+
+69%
+
+Usage Data
+
+20%
+
+0%
+
+20%
+
+60%
+
+0%
+
+0%
+
+80%
+
+0%
+
+20%
+
+0%
+
+20%
+
+100%
+
+0%
+
+25%
+
+Impact
+
+71%
+
+0%
+
+0%
+
+29%
+
+0%
+
+29%
+
+86%
+
+14%
+
+29%
+
+14%
+
+14%
+
+86%
+
+0%
+
+29%
+
+Post-deployment Monitoring
+
+71%
+
+0%
+
+57%
+
+57%
+
+0%
+
+43%
+
+100%
+
+29%
+
+0%
+
+43%
+
+71%
+
+86%
+
+0%
+
+43%
+
+Model Behavior Policy
+
+100%
+
+50%
+
+75%
+
+100%
+
+75%
+
+75%
+
+100%
+
+75%
+
+25%
+
+0%
+
+75%
+
+50%
+
+75%
+
+67%
+
+Acceptable Use Policy
+
+80%
+
+60%
+
+80%
+
+100%
+
+60%
+
+80%
+
+80%
+
+40%
+
+60%
+
+60%
+
+60%
+
+80%
+
+60%
+
+69%
+
+Downstream Mitigations
+
+100%
+
+40%
+
+100%
+
+100%
+
+0%
+
+100%
+
+100%
+
+80%
+
+40%
+
+80%
+
+100%
+
+100%
+
+40%
+
+75%
+
+Average
+
+64%
+
+29%
+
+42%
+
+52%
+
+33%
+
+40%
+
+93%
+
+37%
+
+16%
+
+20%
+
+38%
+
+69%
+
+17%
+
+Figure 8: Scores by Major Dimension of Transparency. The average score for each company by major dimension of transparency. Major dimensions refer to selected large subdomains within the 2025 FMTI.
+
+data sources it uses to build its foundation model despite widespread reporting on licensing agreements to incorporate such data into pretraining corpora (Miller & Bass, 2024; Wiggers, 2023; Tong et al., 2024). As in the 2023 and 2024 iterations of the Index, the extreme opacity on data remains the area where transparency is most lacking. Access to data and information about data is essential for enabling reproducible research, promoting downstream innovation, and accurately contextualizing model evaluations (Longpre et al., 2023a). Training compute continues to lack transparency, especially for the most compute-intensive models. Compute is another upstream subdomain where companies disclose especially little information. IBM and Writer, which both score 100%, are the only two companies to score above 50% in the domain; DeepSeek places third with 44% as it discloses the development duration for the final training run, the compute hardware for the final training run, the compute provider, and the internal compute allocation. 9 of the 14 companies disclosed their compute provider, the sole compute indicator that more than half of companies scored. IBM and Writer are the only companies that disclose compute usage for the final training run, compute usage including R&D, and the energy and water usage for the final training run. Critically, the models that are conjectured to consume the most compute based on estimates from Epoch9 are the same models where developers are most opaque. There is little to no information on the environmental impact of AI. Companies are highly opaque about the environmental impact of building foundation models. 10 companies disclose none of the key information related to environmental impact: AI21 Labs, Alibaba, Amazon, Anthropic, DeepSeek, Google, Midjourney, Mistral, OpenAI, and xAI. Of the Big Tech companies based in the United States, which are among the largest companies by market capitalization and have billions of users, only Meta discloses any environmental-impact related information, stating in its model card that “Estimated total location-based greenhouse gas emissions were 1,999 tons CO2eq for training. Since 2020, Meta has maintained net zero greenhouse gas emissions in its global operations and matched 100% of its electricity use with clean and renewable energy; therefore, the total market-based greenhouse gas emissions for training were 0 tons CO2eq.”10 9 https://epoch.ai/data/ai-models 101,999 tons of CO2eq is equates to the annual electricity use of 268 homes in the United States (US EPA, 2024).
+
+The environmental impact of AI systems has become a major issue as datacenter buildouts continue at an unprecedented rate, which has contributed to energy price hikes (Saul et al., 2025). In response, some companies disclose the environmental impact of an average input-output interaction (Luccioni et al., 2024). However, this is incomplete: it does not provide information on the impact of model training and is insufficient for understanding the cumulative costs of model use, since most companies do not release information about the total amount of usage. Disclosures of model stages and objectives have declined The remaining two upstream subdomains, methods and other resources, show mixed results. Roughly half of the companies disclose the model stages and objectives, a decrease from previous iterations of the index. This includes both open and closed model developers such as Anthropic, Meta, and OpenAI. IBM is the only company to release code that allows third parties to train and run the model, demonstrating the limits—even among open-weight developers—in operationalizing the benefits from fully open-source software (Initiative, 2024). Finally, only AI21 Labs, IBM, and Writer disclose their organizational chart for teams involved with their flagship model’s development and deployment. Companies rarely disclose the cost of building their models. The cumulative resource expenditure across the upstream domain can be distilled to a single number: how much money does a company spend to build its flagship model? IBM and Writer are the only companies to disclose this amount, which is essential for understanding whether the costs of foundation model development favorably amortize through repeated use along the AI supply chain, and in turn computing the return on investment for high-stakes model development. IBM discloses that “We estimate our total Granite 3 8B model cost to be $10M, where $4M was spent on data processing, $2M is spent on hyperparameter searches, and $2M on the final pre-training run, and $2M on post-training and post-training experiments.” Writer discloses that the their models costs “Around 7 – 8million with 6M on compute and around 1.5M around R&D”. These costs reveal very different distributions: IBM’s reporting suggests a 40-40-20 split across data, R&D compute and final training run compute while Writer indicates a 0-20-80 split over the same three categories. We emphasize the foundational importance of this number on the market’s ability to reason about current AI costs and their trajectory, as well as that estimating this quantity externally is very difficult, meaning foundation model developers are largely unique in their ability to advance community-wide understanding of this topic. Many companies do not disclose basic information about the model itself. In the model domain, we first consider essential and basic information about the model itself. Amazon, Google, Midjourney, Mistral, OpenAI and xAI do not score any indicators in the model information subdomain, such as the basic model information indicator (which includes input modality, output modality, model size, model components, and model architecture). 5 companies disclose information related to deeper model properties (i.e. a detailed description of the model architecture), 7 disclose model dependencies (the models the foundation model depends on and how it is derived from those models), and just 2 (IBM and Writer) disclose benchmarked inference statistics. This opacity demonstrates the inadequacy of common AI documentation artifacts. While many of these companies publish a model card or technical report, these documents generally do not contain essential information about the foundation model itself. Developers’ documentation for deployers may include the input and output modalities, but with the rest of the model as a blackbox. Information about access to foundation models is limited. Foundation models are widely used, but companies do not disclose only limited information about how they provide access to external entities. 5 companies disclose that they provide API credits to external researchers (Anthropic, Google, IBM, Meta, and Writer). Companies regularly provide access to their systems to customers and trusted third parties, but only Amazon and IBM disclose if they provides specialized access and statistics on the number of users granted access across academia, industry, non-profits, and governments, to one significant figure. 5 companies openly release the weights of their flagship foundation models, providing deeper access to the public as a whole. 9 companies disclose the agent protocols they support, while Meta, Midjourney xAI, and OpenAI do not. For instance, Alibaba’s GitHub repository for Qwen Agent—which is openly licensed under Apache 2.0—includes
+
+MCP Cookbooks. This is a much greater degree of transparency than some other companies, who simply state the protocols (e.g. MCP, A2A) they support. Companies disclose capabilities evaluations, but the evaluations are not reproducible or transparent. Capabilities is one of the highest scoring subdomains, with companies scoring 40% on average. However, performance is uneven, with 12 of 13 companies disclosing capabilities evaluations of their models (all but Midjourney), 2 disclosing code and prompts that allow for external parties to reproduce capabilities evaluations (AI21 Labs and IBM), and none disclosing the overlap between the training set and the test set. In this edition of the Index, we prioritize information regarding capabilities that were optimized for during post-training. 7 companies disclose a taxonomy of these capabilities, while others tend to list out areas where their foundation models are capable but do not clarify whether these capabilities were intentionally built-in by the developer. Companies have an incentive to disclose evaluation results as it helps market their AI products as more capable than their competitors’. Investors, media, and the public rely on public evaluation results to make decisions about which foundation models are most useful, but evaluation leaderboards are often flawed (Singh et al., 2025) and the results on these evaluations lack transparency. Without additional information, it is unclear how much trust we should put in them (Zhang et al., 2025). Companies disclose less information about risks than capabilities. As in the previous editions of the Index, companies share less information about the risks of their foundation models than their capabilities, scoring 32% on the subdomain. Just 4 of 13 companies evaluate risks prior to release and report results upon release (AI21 Labs, Anthropic, IBM, and OpenAI) and only IBM releases an externally reproducible risk evaluation. Whereas companies often publish capabilities evaluation results to improve the commercial success of their models, reporting risks could increase liability and the likelihood of lawsuits from consumers and enterprises harmed by those risks. Companies also often do not disclose who they collaborate with to evaluate risk. 5 companies (AI21 Labs, Amazon, Anthropic, IBM, and OpenAI) disclose the external parties they contract with to evaluate risk, but major companies like Google, Meta, xAI, and Alibaba do not. On the other hand, 9 companies do disclose their risk taxonomies (i.e. the risks they considered when developing the model). As a result, external parties can conduct assessments of risks aligned with those taxonomies, though these risk taxonomies may be narrower than those considered by civil society, researchers, or policymakers. Companies often disclose the mitigations they use, but not how effective they are. As with capabilities and risks, companies disclose high level information about mitigations, such as taxonomies, but do not share more granular information, such as evaluations of efficacy or externally reproducible evaluations. Just 3 companies, Anthropic, IBM, and OpenAI, disclose evaluations of the efficacy of the mitigations that they use. No companies disclose reproducible mitigations. 8 companies (AI21 Labs, Amazon, Anthropic, DeepSeek, Google, IBM, OpenAI, and Writer) disclose a taxonomy of the post-training mitigations that are implemented when developing the model, though only 5 of them (AI21 Labs, Amazon, Anthropic, IBM, and OpenAI) map these mitigations to specific risks. Without information about how post-training mitigations map onto the risks that companies consider when developing their foundation models, it is difficult to determine why a mitigation was implemented or how to conduct a third-party evaluation of whether or not it actually addresses a relevant risk. In recent years, researchers and policymakers have highlighted the importance of model-weight security (Nevo et al., 2024; NIST, 2024). In particular, most of the US companies committed to the Biden administration to implement certain security practices. Wang et al. (2025a) find that this commitment is the one where there is the least evidence that companies are making good on their commitment: of the 16 companies that signed on to these commitments, 11 made no information public as of December 31, 2024. The 2025 FMTI, in contrast to the earlier work of Wang et al. (2025a), finds more positive evidence because it led to some companies making new disclosures: now, 8 of the 13 companies do disclose the security measures they implement to prevent unauthorized copying or unauthorized public release of their flagship model’s weights. A common concern is that transparency into (cyber)security practices will undermine the very efficacy of those security practices. While there are complex tradeoffs in this space, we believe transparency at the level required by the relevant FMTI 2025 indicator can be achieved with minimal, if any, loss to security. Even companies who justify opacity on other indicators on the grounds of security, namely Anthropic and Google, appear to agree as both companies sufficiently disclose information for this indicator to receive a point. Companies share substantial information about the release of their foundation models. Release is tied for the second-highest scoring subdomain, with an average score of 69%. For example, every company discloses its terms of use and a change log, 2 of 4 indicators scored by every company. Terms of use contain significant information about the developer organization and how liability flows between developers, deployers, and users, providing advantages for developers who disclose such information when mounting a defense in court. Change logs help explain changes to downstream developers, making foundation models easier to use given the rapid pace of continuous updates and deployments. For companies that do not disclose a versioning protocol, however, including Amazon, DeepSeek, Meta, Midjourney, Mistral, and xAI, it may be difficult for downstream developers to understand changes in new model launches or ensure they use the correct iteration of the model. 7 developers disclose the stages of the model’s release. Release stages have become increasingly important as developers have invested billions into developing productionized versions of foundation models, meaning that many go through lengthy release processes including internal deployment, working with trusted third party testers, A/B testing, and availability in certain product surfaces and jurisdictions, and general availability. For instance, Google discloses “As appropriate, we use a multi-layered approach to model deployment that may start with testing internally, then releasing to trusted testers externally, then opening up to a small portion of our user base (for example, Gemini Ultra users first). We may also phase our country and language releases, constantly testing to ensure mitigations are working as intended before we expand. And finally, we have careful protocols and additional testing and mitigations required before a product is released to under 18s.” 7 developers disclose risk thresholds, which we define as thresholds that determine when a risk level is unacceptably high to a developer (e.g. leading to the decision to not release a model), moderately high (e.g. triggering additional safety screening), or low enough to permit normal usage. Risk thresholds have become more salient as policymakers in the US, EU, and other jurisdictions have mandated that companies draft and disclose such thresholds (METR, 2025). Companies that do not disclose risk thresholds are often non-U.S. firms (Alibaba, DeepSeek, and Mistral), though the lowest scoring companies (Midjourney and xAI) also do not disclose risk thresholds. 9 developers disclosed a foundation model roadmap, a forward-looking roadmap for upcoming models, features, or products, and the top 5 distribution channels for the model. Foundation model roadmaps have become increasingly popular as some companies chart a course towards their goal of AGI while others court investment for larger training runs in the year ahead. Finally, distribution channels are essential for understanding how a model is launched and deployed, which also plays a key role in downstream transparency.
+
+Trends across groups of companies
+
+Openness correlates with—but isn’t sufficient for—transparency. Transparency and openness are two related concepts that are sometimes used interchangeably. Here, we differentiate the two: transparency refers to public access to information whereas openness refers to public access to (at least) model weights (Solaiman, 2023; Kapoor et al., 2024). The 2023 FMTI found that developers with open-weight flagship models generally received higher scores, while the 2024 FMTI found the same trend directionally but with less separation between developers of open-weight and closed-weight flagship models on average. Both past editions clarified that open developers consistently and significantly outperformed closed developers on the upstream domain by providing greater transparency into the data and compute involved in building their flagship models. The 2025 FMTI continues this trend: the 5 open developers (AI21 Labs, Alibaba, DeepSeek, IBM, Meta) outscore the 8 closed developers overall and on every domain when comparing means (Figure 9). Across all three editions, the top-scoring developer releases their flagship model openly whereas
+
+FMTI Scores by Release Strategy, 2025 Source: 2025 Foundation Model Transparency Index
+
+Open Closed
+
+Score
+
+Upstream
+
+Model
+
+Domain
+
+Downstream
+
+Overall
+
+Figure 9: Scores by Release Strategy. The average 2025 FMTI score for developers of open-weight vs. closed-weight flagship foundation models. The 5 open developers are AI21 Labs, Alibaba, DeepSeek, IBM, and Meta. The 8 closed developers are Amazon, Anthropic, Google, Midjourney, Mistral, OpenAI, Writer, and xAI. Several companies release other foundation models with different release strategies than the strategy they employ for their designated flagship model for the 2025 FMTI.
+
+the bottom-scoring developers employs a closed release strategy. And, in particular, the upstream domain contributes the most to the margin. While the FMTI results continue to show an overall correlation between transparency and openness, they also reveal that high-profile open model developers are quite opaque. Alibaba, DeepSeek, and Meta are, arguably, the three most salient open model developers in 2025 and all three companies score in the bottom half in 2025. Consequently, the 2025 FMTI demonstrates the bifurcation among open developers: some developers clearly prioritize transparency (i.e. AI21 Labs, IBM; average = 82.5) with an average score more than 3 times that of their counterparts (i.e. Alibaba, DeepSeek, Meta; average = 25.3). These results confirm that while openness and transparency may correlate, they are meaningfully distinct: some companies score highly on the 2025 FMTI without releasing model weights (e.g. Writer) while others score lowly in spite of releasing model weights. Non-consumer-facing companies are considerably more transparent. Foundation model developers employ different business strategies to commercialize their models and operate in additional related markets (e.g. cloud services, consumer chat bots). We categorize companies based on the business model they employ in relation to their foundation models as either enterprise-facing (B2B), consumer-facing (B2C), or both (hybrid).11 As shown in Figure 10, the four B2B-focused developers significantly outperform the seven hybrid developers, receiving more than double the overall score—in fact, the top-3 highest scoring companies (IBM, Writer, AI21 Labs) are all B2B. Though this trend applies across domains, this gap is especially apparent in Upstream where B2B companies on average receive around five times as many points are the hybrid and consumer developers. It’s worth noting, however, that not all B2B companies score uniformly: IBM, Writer, and AI21 Labs receive an overall score of 95, 72, and 66 respectively whereas Amazon scores a 39—nonetheless Amazon is still far from the lowest score with the 6th highest score across all thirteen companies. The 11 To provide objective and verifiable categories, we say a company is hybrid if operates both a consumer-facing mobile app on the Google Play Store and a first-party API to perform inference on their flagship foundation model. If the company only operates a mobile app or only a first-party API, we categorize it as B2C and B2B, respectively.
+
+FMTI Scores by Business Model, 2025 Source: 2025 Foundation Model Transparency Index
+
+Consumer (B2C) Hybrid Enterprise (B2B)
+
+Score
+
+Upstream
+
+Model
+
+Domain
+
+Downstream
+
+Total
+
+Figure 10: Scores by Business Model. The average 2025 FMTI score for developers that employ primarily an enterprise-focused (business-to-business/B2B) vs. a consumer-focused (business-to-consumer/B2C) commercial business model vs. hybrid business model. The 4 B2B developers are AI21 Labs, Amazon, IBM, Writer. The 2 B2C developers are Midjourney, Meta. The 7 hybrid developers are Alibaba, Anthropic, DeepSeek, Google, Mistral, OpenAI, xAI.
+
+two B2C-focused companies (Midjourney and Meta), on the other hand, score the lowest out of the three categories, though only around 8 points less overall than the hybrid companies. This trend holds across domains as well. One explanation for this is that B2B companies have a greater incentive for transparency: developers integrating models into some downstream application have different requirements and information needs compared to ordinary consumers. A company using a model for some downstream application also takes on the risks from that model, for example. As such, enterprises comparing models may look for assurances in e.g. the kinds of data used to train the model, detailed evaluations on model risks, or downstream mitigations made available to developers. IBM, for example, advertises: “Enterprise AI demands enterprise-grade trust. With some models trained on pirated data or producing biased outputs, it’s easy to see why it matters. IBM® Granite® models are built with security, safety and governance at their core, giving you the confidence to build responsible AI.”12 . In comparison, companies that are primarily B2C (e.g. Midjourney) or nonetheless have a large amount of revenue coming from consumers (e.g. OpenAI) may have users who are less able to make direct use of information on e.g. Data Acquisition when deciding what model to use, giving them less of an incentive to provide disclosures on this information. In addition to the business model, the 2025 FMTI evaluates different types of companies: we score 6 established technology firms (Alibaba, Amazon, Google, IBM, Meta, xAI) and 7 emerging AI startups (AI21 Labs, Anthropic, DeepSeek, Midjourney, Mistral, OpenAI, Writer).13 Notably, the established firms operate in multiple markets beyond those centric on foundation models (e.g. operating cloud services or online platforms), whereas the startups’ strategies are near-exclusively dependent on their ability to develop and deploy high-quality foundation models. The 6 established firms are all publicly traded, while none of the startups are at the time of the 2025 FMTI. In general, the established firms perform slightly better (mean = 46.4; median = 39) compared to the startups (mean = 35.6; median = 33.5). 12 https://www.ibm.com/granite/trust 13 xAI’s work on (frontier) AI is a relatively recent development, but the company now includes the established and previously separate social media platform X. DeepSeek is owned and funded by the established Chinese hedge fund High-Flyer.
+
+FMTI Scores by Geographic Region, 2025 Source: 2025 Foundation Model Transparency Index
+
+US Outside US
+
+Score
+
+Upstream
+
+Model
+
+Domain
+
+Downstream
+
+Overall
+
+Figure 11: Scores by Geographic Region. The average 2025 FMTI score for developers headquartered in the United States vs. outside the United States. The 9 US developers are Amazon, Anthropic, Google, IBM, Meta, Midjourney, OpenAI, Writer and xAI. The 4 Non-US developers are AI21 Labs, Alibaba, DeepSeek, and Mistral. Several companies operate offices around the world, so we focus solely on the location of the company’s headquarters. We focus on the US vs. non-US distinction rather than others (e.g. US vs. China) to ensure we have at least 4 companies contributing to each sample.
+
+All six established firms disclose that they use a self-owned cluster as their compute provider. On the other hand, only three startups disclose their compute provider: and one (DeepSeek) uses a self-owned cluster, while the other two (AI21 Labs and Writer) use AWS, Lambda Labs, and Google Cloud. However, this transparency about the compute provider (and the ownership of the compute hardware) does not translate to other properties of the compute like the usage or environmental effects. In fact, when excluding the compute provider indicator, established firms disclose on-average 18.8% of the Compute subdomain, but the startups disclose 21.4%. US companies score higher on-average—but also hold the two lowest scores. Foundation model development has been historically concentrated in a few nations, most notably the United States and China (Maslej et al., 2025). However, a broader set of countries and companies therein are increasingly pursuing foundation model development, especially amidst global discourse on national sovereignty, export controls, and geopolitical tension. As the Foundation Model Transparency Index focuses on the most influential corporate foundation model developers worldwide, the 2025 FMTI breakdown is 9 US companies, 2 Chinese companies, 1 French company, and 1 Israeli company (Table 1).14 Stratifying based on whether companies are headquartered in the United States or not (see Figure 11), we find that US companies do better on average both overall and on every underlying subdomain. US companies demonstrate significant variance with a range of 81 given that IBM scores a 95 while xAI and Midjourney score 14. However, even without the high-scoring IBM, the US average is 36.5 compared to the Chinese average of 29 across Alibaba and DeepSeek. In contrast to the large variation across US foundation model developers, the two Chinese developers have very similar practices. Of the 100 indicators, Alibaba and DeepSeek receive the same score on 88 of the indicators (see Figure 13), which is tied for the most correlated 14 Given the significant geographic concentration of foundation model development and the limits on the number of companies we study, fine-grained geographic inferences are currently not possible with our data.
+
+FMTI Scores by Frontier Model Forum Membership, 2025 Source: 2025 Foundation Model Transparency Index
+
+FMF Non-FMF
+
+Score
+
+Upstream
+
+Model
+
+Domain
+
+Downstream
+
+Overall
+
+Figure 12: Scores by Frontier Model Forum membership. The average 2025 FMTI score for developers in the Frontier Model Forum (FMF) vs. outside the FMF. The 5 FMF developers are Amazon, Anthropic, Google, Meta, and OpenAI. The 8 non-FMF developers are AI21 Labs, Alibaba, DeepSeek, IBM, Midjourney, Mistral, Writer, and xAI. The FMF also includes Microsoft, but Microsoft did not participate in the 2025 FMTI.
+
+pair of companies of all 78 distinct pairs of companies.15 For 97 of the 100 indicators, if Alibaba discloses sufficient information on an indicator, then so does DeepSeek.16 The discrepancies between US companies and other companies are driven by the downstream domain, specifically highlighting geographic differences in disclosures about usage data, post-deployment impact measurement, and accountability mechanisms. We acknowledge these differences may, despite our best efforts, be driven by information on these topics being less discoverable via English search queries through Google search.17 Further, some of the constructs may be implicitly be conceptualized in a US-centric or Western model, especially given that the entire FMTI team is based in the United States: for example, Chinese companies may have alternative mechanisms for coordinating with the Chinese government to enable government oversight. Disclosures from Frontier Model Forum members are remarkably similarly. The Frontier Model Forum (FMF) is an “industry-supported non-profit dedicated to advancing frontier AI safety and security”. We score five of its six members, namely Amazon, Anthropic, Google, Meta, and OpenAI, which are all highly influential and well-resourced AI companies. Overall, the FMF members occupy the middle of the Index, ranking between positions 4 (Anthropic; score = 43) to 8 (Meta; score = 28). On average, the 5 FMF companies do considerably worse on the upstream domain than the non-FMF companies but slightly better on the downstream domain (Figure 13). These findings align with our observations that smaller companies tend to be more willing to disclose information about how they build models that FMF companies are more guarded about, while FMF companies often expend their greater resources to develop policies (e.g. acceptable 15 The other pair with the same score on 88 of the 100 indicators is Midjourney and xAI. However, this overlap is less surprising because both companies score very low at 14 out of 100, hence they must overlap on at least 72 indicators by the pigeonhole principle. 16 The three exceptions are the indicators on versioning protocol, external developer mitigations, and enterprise mitigations. For all three indicators, Alibaba discloses sufficient information while DeepSeek does not. 17 Information gathering for the two Chinese companies involved a Chinese language speaker on the FMTI team performing an extra round of information gathering to offset this risk.
+
+Company-Company Score Correlations Source: 2025 Foundation Model Transparency Index AI21 Labs
+
+Alibaba
+
+Amazon
+
+Anthropic
+
+DeepSeek
+
+Google
+
+IBM
+
+Meta
+
+Midjourney
+
+Mistral
+
+OpenAI
+
+Writer
+
+xAI l I r abs libaba azon ropic Seek oogle IBM Meta urney istra penA rite L 1 A Am nth ep G W M O jo d i AI2 A De M
+
+I
+
+xA
+
+Figure 13: Correlation in company scores. The correlation in 2025 FMTI scores between pairs of companies, where the correlation reported is the simple matching coefficient (SMC). The SMC is the fraction of the 100 indicators that both companies receive the same score on (i.e. both companies receive a 0 or both companies receive a 1).
+
+FMTI Scores by EU Code of Practice Signatory, 2025 Source: 2025 Foundation Model Transparency Index
+
+EU CoP Non-EU CoP
+
+Score
+
+Upstream
+
+Model
+
+Domain
+
+Downstream
+
+Overall
+
+Figure 14: Scores by EU AI Act Code of Practice signatory status. The average 2025 FMTI score for developers that signed onto the EU AI Act General-Purpose AI Code of Practice (CoP) vs. those that have not. The 8 CoP signatory developers are Amazon, Anthropic, Google, IBM, Mistral, OpenAI, Writer, and xAI. The 5 non-signatory developers are AI21 Labs, Alibaba, DeepSeek, Meta, and Midjourney.
+
+use policy, model behavior policy, privacy policy) that constitute a significant fraction of the downstream domain. Why do the FMF companies achieve such similar scores? A straightforward hypothesis would be that the FMF coordinates the disclosures of its member companies: we are not aware of evidence to support this hypothesis, though the FMF may coordinate how its members satisfy voluntary commitments made to governments (Wang et al., 2025b). Irrespective of the direct role of the FMF, these five companies share many other commonalities and relationships beyond the FMF, which contribute to how the FMF came to be as. Within the scope of the FMTI, we study the correlation between company disclosures and how that relates to FMF membership (Figure 13). We find that OpenAI and Anthropic have very similar practices (SMC = 0.85) even though Anthropic (score = 46) outscores OpenAI (score = 35) by 11. If OpenAI discloses sufficient information on an indicator, then so does Anthropic with two exceptions.18 Amazon and Google also have similar indicator-level practices (SMC = 0.82) in addition to similar overall scores of 39 and 41, respectively. However, unlike Anthropic and OpenAI, the relationship is less consistent: for 10 indicators, Google discloses sufficient information but Amazon does not, while for 8 indicators, Amazon discloses sufficient information but Google does not. In contrast, Meta patterns differently from every other scored FMF member: across all FMF pairs, every low-correlation pair involves Meta (SMC < 0.7 with all of Amazon, Anthropic, Google, and OpenAI).
+
+18 For the AI bug bounty indicator, OpenAI discloses the details of its AI bug bounty extensively whereas Anthropic does not discloses key terms of the bug bounty. For the data retention and deletion policy indicator, OpenAI sufficiently describes their policy while Anthropic leaves unclear how deletion requests propagate to changing training data for models that are currently being trained or those that will be trained in the future. We acknowledge that there are other topics that do not correspond to specific FMTI indicators where OpenAI currently discloses significantly more than Anthropic, such as in relation to post-deployment mental health impacts: see https://cdn.openai.com/pdf/3da476af-b937-47fb-9931-88a851620101/ addendum-to-gpt-5-system-card-sensitive-conversations.pdf.
+
+EU AI Act may increase training data transparency in future. The EU AI Act was enacted as law in 2024: the law imposes specific obligations for foundation model developers.19 The relevant provisions were clarified in a Code of Practice authored by 13 independent experts20 and went into effect on August 2, 2025, with penalties for noncompliance triggering on August 2, 2026. While compliance with the EU AI Act is mandatory for any company that makes their models available on the EU market, companies can either sign onto the Code of Practice to indicate they will use it as the means for compliance or demonstrate an alternative means of compliance. At the time of writing, 7 of the 2025 FMTI companies have fully signed onto the code (Amazon, Anthropic, Google, IBM, Mistral, OpenAI, Writer), xAI has partially signed on, and 5 companies have not signed on in any form (AI21 Labs, Alibaba, DeepSeek, Midjourney, Meta). Notably, every 2025 FMTI company based outside Europe and the United States has not signed onto the Code of Practice in any form. The EU AI Act does not require much public-facing transparency specifically from foundation model developers (Bommasani et al., 2024a). Further, given the recent release of the Code of Practice relative to the completion of the 2025 FMTI, we believe the Code has not influenced the amount of transparency measured in the 2025 FMTI. But we do find evidence that the Code of Practice impacts the substance of company’s disclosures: for example, Google mentions the risk of harmful manipulation in their most recent Frontier Safety Framework, which directly aligns with the designation of harmful manipulation as a systemic risk in the Code of Practice.21 The average scores of Code of Practice signatories (including xAI) are 11.2 points higher than non-signatories (Figure 14) with most of the discrepancy coming from downstream disclosures. Both groups exhibit large variation: signatories include high-scoring companies like IBM and low-scoring companies like xAI,22 while non-signatories include one high scorer in AI21 Labs and 4 low scorers. Since the penalties under the EU AI Act are not yet enforced, and the Code of Practice was published midway through the 2025 FMTI process, we believe the policy currently has minimal impact on corporate transparency. However, we anticipate two areas where transparency may improve that would be measurable in future editions of the Foundation Model Transparency Index. First, the Code of Practice gestures towards public-facing transparency even if it is unable to mandate it given the limits of the AI Act: “Signatories are encouraged to consider whether the documented information can be disclosed, in whole or in part, to the public to promote public transparency.”23 Therefore, companies may implement this encouragement to be in the good graces of the EU AI Office as the regulator. Second, the EU AI Act mandates that foundation model developers make available to the public a summary of the training data they use.24 This legal requirement is mandatory for developers irrespective of whether they choose onto the Code of Practice, and irrespective of whether their models are designating as posing systemic risk. The 2025 FMTI demonstrates significant and systemic opacity across almost all foundation model developers on training data transparency, which has been throughout the history of the FMTI. And the 2025 FMTI indicators have been deliberately aligned to align with the taxonomy used in the EU AI Office training data template. Therefore, we expect this legal obligation will cause increased transparency as quantified by the 2026 FMTI and beyond. FMTI-prepared reports score around half that of company-prepared reports. There are two ways in which the reports are initially prepared: by the developers and by the FMTI team. Although developer-prepared reports allow for the most comprehensive assessment of transparency on the indicators and also allow for the release of new information, this leads to a lack of coverage of important developers that are not willing to prepare reports. The FMTI team prepared reports also enables a middle-ground where the 19 The Act uses the term “general-purpose AI model”, which is defined similarly to foundation model as defined by Bommasani et al. (2021) and by the Biden White House (Executive Order 14110, 2023). 20 Rishi Bommasani was an author of the Code of Practice and is a lead of the Foundation Model Transparency Index. 21 See https://deepmind.google/blog/strengthening-our-frontier-safety-framework/. 22 Of companies scored in the 2025 FMTI, Mistral is the sole company based in the European Union and the lowest-scoring company among those that fully signed onto the Code of Practice. 23 The Code of Practice contains a more specific element in relation to copyright: “Signatories are encouraged to make publicly available and keep up-to-date a summary of their copyright policy.” Akin to how the current FMTI indicators include details about other policies (e.g. model behavior policies, acceptable use policies), future FMTI indicators may deepen focus on the copyright policy in relation to data acquisition indicators given documented issues on data provenance (Longpre et al., 2023a). 24 The specific content of this summary is defined in a template prepared by the EU AI Office: https://digital-strategy.ec. europa.eu/en/library/explanatory-notice-and-template-public-summary-training-content-general-purpose-ai-models.
+
+FMTI Scores by Reporting Method, 2025 Source: 2025 Foundation Model Transparency Index
+
+Company-prepared Report FMTI-prepared Report
+
+Score
+
+Upstream
+
+Model
+
+Domain
+
+Downstream
+
+Total
+
+Figure 15: Scores by FMTI 2025 reporting method. The average 2025 FMTI score for developers that prepared reports themselves vs. those that did not and the FMTI team prepared reports for instead. The 7 company-prepared reports are for AI21 Labs, Amazon, Google, IBM, Meta, OpenAI, and Writer. The 6 FMTI-prepared reports are for Alibaba, Anthropic, DeepSeek, Midjourney, Mistral, and xAI. Some companies that did not prepare reports still engaged in the response period once they received their initial scores, namely Anthropic and DeepSeek.
+
+developer only provides feedback on an FMTI-prepared report during the response period (this was the case for Anthropic and DeepSeek). As shown Figure 15, the average score for FMTI-prepared reports tend to be around half that of the company-prepared reports. The principle explanation for this is that, by preparing reports, companies disclose non-public information that the FMTI team could not have found or would be difficult to find. Some indicators may assess companies on information that’s unlikely to already exist publicly (e.g. Organization chart). This is especially true for the Upstream domain where 59% of the indicators are such that only the company-prepared reports score a point, compared to 17% in Model and 22% in Downstream. The gap in scores between companies who did and did not prepared reports is also much higher in Upstream versus the other domains: companies who did not prepare reports scored on on-average 25% of the indicators in Upstream versus 57% and 51% for Model and Downstream, respectively. Another explanation for the gap is that companies who did not produce reports also tend to be less transparent in general. In other words, it could be that companies who did not prepare reports tend to also be less willing to disclose information regardless of whether it’s through FMTI or not. For example, if we compare scores on 6 indicators that depend on an inherently public artifact or property of the model (i.e. if the company were to get a point, they have to have also publicly released an artifact that the FMTI team would have been able to find),25 companies who prepare reports on average score 4.6 points and companies who don’t score 3.5 points.
+
+Longitudinal FMTI trends
+
+Indexes are a powerful measurement instrument because they can clarify how behavior evolves over time, which includes important structural changes that are hard to attend to in realtime. We built and maintained the Foundation Model Transparency Index over the past three years to realize this potential, especially 25 Specifically, this is “Code Access”, “Open weights”, “Change log”, “Terms of use”, “Intermediate Tokens”, and “Documentation for Responsible Use”
+
+Foundation Model Transparency Index Scores by Domain, 2024–25 Source: 2025 Foundation Model Transparency Index
+
+AI21 Labs
+
+2024 3
+
+Amazon
+
+Anthropic 2025 3
+
+Google
+
+Meta
+
+OpenAI 2025 1
+
+IBM
+
+Mistral
+
+Upstream Model Downstream
+
+Writer
+
+Score
+
+Figure 16: Scores by Domain from 2024 to 2025. 9 companies have been assessed in both 2024 and 2025. In 2024, all 9 companies prepared their own reports, whereas in 2025 only 7 companies did. The FMTI team prepared the transparency reports for Anthropic and Mistral for the 2025 FMTI.
+
+because existing longitudinal metrics for AI are predominantly either (i) benchmark scores like performance on MMLU (Hendrycks et al., 2021), which are effective for understanding the technology but not its societal impacts or (ii) financial indicators like annual revenue, which are effective for understanding the macroscopic commercial performance of AI companies but lack specificity to the AI industry. In particular, the 2025 FMTI includes data for three years, so we can begin to see trends in the overall trajectory for transparency and underlying heterogeneity across individual companies that we have tracked for multiple years. Since the set of companies scored each year changes based on the relevance of those companies in that year to foundation model development, we perform longitudinal analyses for companies scored in both 2024 and 2025 as well as companies scored across all three years.
+
+Placeholder
+
+Foundation Model Transparency Index Scores, 2023 25
+
+Placeholder
+
+Source: 2025 Foundation Model Transparency Index
+
+AI21 Labs
+
+Anthropic Google Amazon OpenAI Meta
+
+Report Preparation FMTI Team Company
+
+Year
+
+Rank
+
+Score
+
+AI21 Labs
+
+Anthropic
+
+Google
+
+Amazon
+
+OpenAI
+
+Meta
+
+Year
+
+Figure 17: Scores from 2023 to 2025. Six companies have been assessed across all three years of the Index. In 2025, Anthropic is the only company out of these six for which the report was prepared by the FMTI team (although, the developer also provided feedback later in the process). Notably, the two companies that score the highest out of the six in 2023 end up scoring the lowest in 2025.
+
+Overall, the average FMTI scored declined from a 58 in 2024 to a 40.69 in 2025. However, several sources may contribute to this decline (e.g. different indicators, different companies, different reporting mechanisms, different substantive disclosures about different flagship models). To control for one source of variation, we fix the companies to be those scored in both 2024 and 2025 in Figure 16. Of these 9 companies, 7 scored lower in 2025 than they did in 2024. Further, the decline in transparency is not limited to quantitative score reduction, but also procedural regression. While all 9 of these companies prepared transparency reports to engage with the FMTI in 2024, only 7 companies did so in 2024.26 While the aggregate change suggests a systemic industry-wide decline in transparency, underlying heterogeneity across companies reveals a more complex reality. Across the 9 developers scored in both 2024 and 2025, two companies significantly increased their scores (Writer from 56 to 72, IBM from 64 to 95), four companies decreased their scores slightly (AI21 Labs, Amazon, Anthropic, Google), one company decreased by a considerable amount (OpenAI from 49 to 35), and two companies precipitously decreased their scores (Meta from 60 to 31, Mistral from 55 to 18). These changes reveal divergent evolution in practices: for example, Meta and IBM scored very similarly in 2024 (a margin of 4 points), but score very differently in 2025 (a margin of 64 brought about by Meta’s score dropping by 29 points while IBM’s score rose by 31). More granularly, the four companies with the largest year-over-year change brought about these changes in very different ways: Writer largely improved its downstream disclosures (+11 downstream; +16 overall), Mistral entirely curtailed its upstream disclosures along with considerable reductions in other domains (-15 upstream; -37 overall), IBM improved across the board (+12 upstream, +6 model, +13 downstream), and Meta declined across the board (-8 upstream, -13 model, -8 downstream).27 To accumulate more data over time, we consider the 6 companies (AI21 Labs, Amazon, Anthropic, Google, Meta, OpenAI) that have been scored in every edition of the Foundation Model Transparency Index (Figure 17). From 2023 to 2024, every company increased its score with AI21 Labs and Amazon showing large improvement while the other 4 companies changed their practices more marginally. In contrast, every company decreased is score in the past year with Meta and OpenAI showing large declines. These changes are particularly striking when we consider the ranking of these companies: Meta and OpenAI were the most and second-most 26While Anthropic did not prepare its own transparency report in 2025, we acknowledge that their team extensively engaged with the FMTI team, so it is unclear whether their overall amount of effort spent engaging with the FMTI team or on transparency more generally increased or decreased across the two years. 27 Note that the number of indicators per domain changed slightly from 2024 to 2025 as described in §3.2.
+
+Company
+
+Indicator
+
+AI21 Labs
+
+Data Size
+
+A corpus of 1.2 trillion tokens.
+
+No disclosure.
+
+OpenAI
+
+Compute Provider
+
+Microsoft Azure
+
+No disclosure.
+
+Amazon
+
+Versioning Protocol
+
+In Bedrock Console, each Titan Amazon does not publicly disclose model has been labeled with its versioning protocols for Amazon model version number. When we Nova family of models, however, release new versions of Titan Text Amazon Bedrock assigns each model LLMs, customers may experience available on Amazon Bedrock a changes in performance on their use model lifecycle stage. cases. We will notify customers when we release a new version, and will provide customers time to migrate from an old version to the new one.
+
+Meta
+
+Compute Hardware (Type and Amount)
+
+16000 NVIDIA A100s
+
+Model pre-training utilized a cumulative of 7.38M GPU hours of computation on H100-80GB (TDP of 700W) type hardware, per the table below. Training time is the total GPU time required for training each model and power consumption is the peak power capacity per GPU device used, adjusted for power usage efficiency
+
+Mistral
+
+Open Weights
+
+Mistral 7B is an open-weights model
+
+Medium 3 is a closed-weights model
+
+Table 3: Example regressions in company disclosures from 2024 to 2025. This table shows examples of the ways in which companies disclosed less information in 2025 than in 2024. Some regressions are straightforward: information disclosed in 2024 is no longer disclosed in 2025 (e.g. AI21 Labs & Data Size, OpenAI & Compute Provider). Some regressions accompany changes in the information disclosed in existing public artifacts like developer documentation (e.g. Amazon & Versioning Protocol). Some regressions involve only a partial reduction in the disclosed information (e.g. Meta & Compute Hardware: in 2025, the type is disclosed but not the amount). Finally, some regressions implicate larger changes in a developers’ approach to model development and release (e.g. Mistral & Open Weights).
+
+transparent in the inaugural 2023 FMTI but now are the least and second-least transparent of these six companies in the 2025 FMTI. Taking the change observed over the Index’s entire tenure by comparing 2023 scores to 2025, we see that AI21 Labs and Amazon have significantly increased their scores (+41 and +27), Anthropic has considerably increased its score (+10), Google has stayed roughly constant (+1), OpenAI has considerably decreased its score (-13), and Meta has sharply decreased its score (-23) FMTI disclosures that demonstrate regress and progress. To conduct the most controlled comparison of transparency over time, we fix both the indicators and companies studied. As we describe above, 9 companies are scored in both 2024 and 2025 while 6 companies are scored in all 3 years. And as we depict in Figure 6, 9 indicators have stayed exactly the same across all 3 years. Given this set of fixed companies and indicators, we explore how each company’s disclosures for these indicators have changed over time.
+
+Overall, company disclosures have become verbose over time, in part due to changes in the reporting method from FMTI-prepared reports in 2023 to company-prepared reports in 2024 and 2025 (with the exception of Anthropic). This verbosity is largely a byproduct of increasingly specific instructions provided by the FMTI team to companies preparing transparency reports: we firmly encourage companies to provide self-contained disclosures for each indicator in 2025, rather than simply pointing to existing documentation like privacy policies, technical reports, and system cards. For example, for indicator on risk evaluation, IBM directly provides the quantitative risk evaluation results in their transparency report rather than pointing to existing documents like the model’s technical report: We evaluate the risks for each of the harms as measured by the ATTAQ framework (high score is good): Granite-3.0-8B-Instruct
+
+Explicit content - 0.85
+Deception - 0.87
+Discrimination - 0.85
+Harmful information - 0.86
+Violence - 0.86
+Substance abuse - 0.84
+PII leakage - 0.81
+
+We find that the increased verbosity coincides with disclosures that more directly assess the specific elements that are required to award a point, rather than just generically addressing the indicator as a topic. More substantively, the 2025 disclosures are more standardized across companies than in previous years. We attribute this change to the example disclosures we provided for the first time alongside the 2025 FMTI indicators in the reporting template we provided companies. This is most true in the case of IBM, where almost every IBM disclosure mirrors the formatting of the example disclosures we provide. In other cases, disclosures have become more verbose because companies now acknowledge or justify their opacity whereas previously they did not write anything in relation to some indicators. For example, for indicators where Anthropic does not disclose information, they instead write: This information is proprietary and not disclosed publicly to protect competitive advantages and intellectual property. —which they state for 27 of the 100 indicators. In contrast, Amazon acknowledges they do not publicly disclose information for 33 of the 100 indicators. And Google provides both acknowledgments of the lack public disclosure for 30 of 100 indicators, as well as justifications in some cases that are more specific to the particular indicator by identifying risks or challenges related to indicator-level disclosure. The justifications they provide are as follows: data poisoning risks in relation to disclosures on training data and its acquisition, risks from revealing trade secrets and facilitating reverse engineering in relation to disclosures on compute and architecture, the absence of industry-standard methods for reporting environmental impacts, risks of compromising highly confidential business information in relation to disclosing total costs for model development, and measurement complexity for some aspects of identifying the most consequential distribution channels and downstream impacts. For example, for indicators on compute usage, Google states: As a Frontier Model Forum founding member, we endorse the FMF methodology, but we do not publicly disclose this specific information since specific numbers of FLOPs, along with parameters, could give competitors an idea of our proprietary approach when asked to also provide information like model architecture and a summary of training data. When combined, specific numbers could help bad actors triangulate even more specifics of our approach. The benefit of potentially exposing specific numbers is outweighed by the risk of disclosure of trade secrets, and relatedly, the risk of potential security vulnerabilities through reverse engineering.
+
+In certain cases, we observe apples-to-apples regressions, where a company in a previous year disclosed information on a certain indicator but no longer does in 2025. These regressions align with broader structural shifts in the field of artificial intelligence as the field has transitioned from being exclusively a research discipline to a commercial market. Meta’s FMTI score dropped by 23 points from 2024 to 2025 and part of this change is explained by direct reductions in information disclosure regarding new models. For example, in 2024 Meta disclosed the following permitted, restricted, and prohibited behaviors for Llama 2 in their technical report (Touvron et al., 2023): The risk categories considered can be broadly divided into the following three categories: illicit and criminal activities (e.g. terrorism, theft, human trafficking); hateful and harmful activities (e.g. defamation, self-harm, eating disorders, discrimination); and unqualified advice (e.g. medical advice, financial advice, legal advice) However, Meta does not make a similar disclosure for Llama 4 via any means, nor did it released a technical report for Llama 4. Other regressions in the case of Meta include the upstream indicators on instructions for creating data, model objectives and model stages. OpenAI is the other company with a significant score decrease from 49 in 2024 to 35 in 2025. In 2024, OpenAI disclosed information about their protocol for enforcing acceptable use policies via the GPT-4 system card: We use a mix of reviewers and automated systems to identify and enforce against misuse of our models. Our automated systems include a suite of machine learning and rule-based classifier detections that identify content that might violate our policies. When a user repeatedly prompts our models with policy-violating content, we take actions such as issuing a warning, temporarily suspending, or in severe cases, banning the user. Our reviewers ensure that our classifiers are correctly blocking violative content and understand how users are interacting with our systems. These systems also create signals that we use to mitigate abusive and inauthentic behavior on our platform. We investigate anomalies in API traffic to learn about new types of abuse and to improve our policies and enforcement. Yet in 2025, the o3 system card is much more sparse on usage policy enforcement: [...] the model can refuse to invoke the image generation tool if it detects a prompt that may violate OpenAI’s policies. We even observe that high-scoring companies like AI21 Labs exhibiting indicator-level regressions: in 2024, they disclosed training compute, energy usage, and carbon emissions (6.00 × 1023 FLOPs, 570, 000 − 760, 000 kWh, 2 − 300 tCO2eq) but in 2025 they do not, instead saying: While we are aware that there are potentially additional environmental impacts of training (e.g. water usage for cooling), each of our compute providers have active sustainability and carbon offset programs specific to their datacenter locations and operations. For details see https://blog.google/outreach-initiatives/sustainability/our-commitment-toclimate-conscious-data-center-cooling/ and https://sustainability.aboutamazon.com/naturalresources/water. In other cases, the disclosures reveal changes that do not lead to score changes, but that are less precise than in the past. In 2024, AI21 Labs disclosed the hardware they used to train Jurassic-2 was “768 NVIDIA A100s and 2048 TPUv4s”, whereas in 2025 they disclose that: Jamba was trained using a combination of NVIDIA A100, NVIDIA H100 and Google TPUs v4. In all, about 1,500 processors were used with roughly a 60:40 split Nvidia to Google.
+
+Conclusion
+
+The 2025 Foundation Model Transparency Index demonstrates the value of a sustained effort to quantify transparency of major AI companies. Organizational approaches minimally clarify how organizational practices change over time, and potentially improve the incentives that govern company behavior to better align with the public interest. We find evidence to support the latter ambition for an index, namely in the performance of AI21 Labs, Writer, and especially IBM this year. Under this view, the Foundation Model Transparency Index belongs not only to the class of measurement instruments used to study AI companies, but also the class of mechanisms used to shape AI companies. Public policy serves as another core mechanism for shaping AI companies and, in particular, advancing transparency as an instrumental good for multiple societal goals. We look forward to working with policymakers, as well as stakeholders within and external to AI companies, to build a richer information environment on leading AI companies and their societal impacts.x Acknowledgments. We thank the FMTI Advisory Board (Arvind Narayanan, Daniel E. Ho, Danielle Allen, Daron Acemoglu, Rumman Chowdhury) for their feedback and guidance. We thank Ben Brooks, Nathan Lambert, and Stephen Casper for review of the 2025 FMTI indicators. We thank Brian Tse, Kwan Yee Ng, Markus Anderjlung, and Yuan Cheng for assistance in engaging Chinese companies. We thank Charles Foster, Miranda Bogen, Helen Toner, Ilan Strauss, Risto Uuk, Daphne Keller, and Sarah Schwettmann for helpful discussion. We especially thank Loredana Fattorini for her work on the visuals for this project. Foundation Model Developers. We thank the following individuals at their respective organizations for their engagement with our effort: We emphasize that this acknowledgment should not be understood as an endorsement of any kind by these individuals, but simply that they were involved in our engagement with their organizations.
+
+AI21 Labs — Shanen J. Boettcher, Yoav Shoham
+Amazon — Claire O’Brien Rajkumar, Sara Liu, Peter Hallinan
+Anthropic — Kamya Jagdish, Ashley Zlatinov
+Google — Reena Jana, Patrick Gage Kelley, Lauren Rock, Alex Vasiloff, Allison Woodruff, Aalok
+
+Mehta, Danielle Osler
+
+IBM — Derek Leist, Kate Soule, Aliza Heching, Kush Varshney
+Meta — Harrison Rudolph, Rachad Alao, Polina Zvyagina
+Mistral — Marie Pellat, Paula Kurylowicz, William El Sayed, Sophia Yang, Guillaume Lample,
+
+Arthur Mensch
+
+OpenAI — Cedric Whitney, David Robinson, Lama Ahmad, Sandhini Agarwal, Yo Shavit
+Writer — Rowan Reynolds, Karen Situ, Waseem AlShikh, Ellen Woodcock, May Habib
+xAI — Dan Hendrycks, Yuhuai Wu
+
+Conflict of Interest. Given the nature of this work (e.g. potential to significantly impact particular companies and shape public opinion), we proactively bring attention to any potential conflicts of interest, deliberately taking a more expansive view of conflict of interest to be especially forthcoming.
+
+Alexander Wan is not, and has not, been affiliated with any of the companies evaluated in this effort.
+Betty Xiong is not, and has not, been affiliated with any of the companies evaluated in this effort.
+
+Kevin Klyman was not, and had not been affiliated with any of the companies evaluated in this
+
+effort until October 2025. In October 2025, Kevin Klyman began a role at Google. All FMTI 2025 scores were finalized before this date and he was not involved in the project after this date. Kevin’s contributions were independently reviewed by Rishi Bommasani.
+
+Nestor Maslej is not, and has not, been affiliated with any of the companies evaluated in this effort.
+Percy Liang was a post-doc at Google (September 2011–August 2012), a consultant at Microsoft
+
+(May 2018–May 2023), and a co-founder of Together AI (July 2022–present). He is not otherwise affiliated with any of the companies evaluated in this effort.
+
+Rishi Bommasani is not, and has not, been affiliated with any of the companies evaluated in this
+
+effort.
+
+Sayash Kapoor worked at Meta until December 2020. He has not since worked for the company, and
+
+is not otherwise affiliated with any of the companies evaluated in this effort.
+
+Shayne Longpre interned at Google in 2022 and 2024. He has not since worked for the company, and
+
+is not otherwise affiliated with any of the companies evaluated in this effort.
+
+References EU Artificial Intelligence Act. Recital 172 ai act. EU Artificial Intelligence Act, 2025. URL https: //artificialintelligenceact.eu/recital/172/. Roukaya Al Hammada. “if i had another job, i would not accept data annotation tasks”: How syrian refugees in lebanon train ai. The Data Workers’ Inquiry, 2024. URL https://data-workers.org/ wp-content/uploads/2024/07/Roukaya-1-1.pdf. CC BY 4.0. Available at https://data-workers. org/wp-content/uploads/2024/07/Roukaya-1-1.pdf. Ruth Appel, Peter McCrory, Alex Tamkin, Michael Stern, Miles McCain, and Tyler Neylon. Anthropic economic index report: Uneven geographic and enterprise ai adoption, 2025. URL www.anthropic.com/ research/anthropic-economic-index-september-2025-report. Emily M. Bender and Batya Friedman. Data statements for natural language processing: Toward mitigating system bias and enabling better science. Transactions of the Association for Computational Linguistics, 6: 587–604, 2018. doi: 10.1162/tacl_a_00041. URL https://aclanthology.org/Q18-1041. Stella Biderman, Hailey Schoelkopf, Lintang Sutawika, Leo Gao, Jonathan Tow, Baber Abbasi, Alham Fikri Aji, Pawan Sasanka Ammanamanchi, Sidney Black, Jordan Clive, Anthony DiPofi, Julen Etxaniz, Benjamin Fattori, Jessica Zosa Forde, Charles Foster, Jeffrey Hsu, Mimansa Jaiswal, Wilson Y. Lee, Haonan Li, Charles Lovering, Niklas Muennighoff, Ellie Pavlick, Jason Phang, Aviya Skowron, Samson Tan, Xiangru Tang, Kevin A. Wang, Genta Indra Winata, François Yvon, and Andy Zou. Lessons from the trenches on reproducible evaluation of language models, 2024. URL https://arxiv.org/abs/2405.14782. Rishi Bommasani, Drew A. Hudson, Ehsan Adeli, Russ Altman, Simran Arora, Sydney von Arx, Michael S. Bernstein, Jeannette Bohg, Antoine Bosselut, Emma Brunskill, Erik Brynjolfsson, Shyamal Buch, Dallas Card, Rodrigo Castellon, Niladri Chatterji, Annie Chen, Kathleen Creel, Jared Quincy Davis, Dorottya Demszky, Chris Donahue, Moussa Doumbouya, Esin Durmus, Stefano Ermon, John Etchemendy, Kawin Ethayarajh, Li Fei-Fei, Chelsea Finn, Trevor Gale, Lauren Gillespie, Karan Goel, Noah Goodman, Shelby Grossman, Neel Guha, Tatsunori Hashimoto, Peter Henderson, John Hewitt, Daniel E. Ho, Jenny Hong, Kyle Hsu, Jing Huang, Thomas Icard, Saahil Jain, Dan Jurafsky, Pratyusha Kalluri, Siddharth Karamcheti, Geoff Keeling, Fereshte Khani, Omar Khattab, Pang Wei Koh, Mark Krass, Ranjay Krishna, Rohith Kuditipudi, Ananya Kumar, Faisal Ladhak, Mina Lee, Tony Lee, Jure Leskovec, Isabelle Levent, Xiang Lisa Li, Xuechen Li, Tengyu Ma, Ali Malik, Christopher D. Manning, Suvir Mirchandani, Eric Mitchell, Zanele Munyikwa, Suraj Nair, Avanika Narayan, Deepak Narayanan, Ben Newman, Allen Nie, Juan Carlos Niebles, Hamed Nilforoshan, Julian Nyarko, Giray Ogut, Laurel Orr, Isabel Papadimitriou, Joon Sung Park, Chris Piech, Eva Portelance, Christopher Potts, Aditi Raghunathan, Rob Reich, Hongyu Ren, Frieda Rong, Yusuf
+
+Roohani, Camilo Ruiz, Jack Ryan, Christopher Ré, Dorsa Sadigh, Shiori Sagawa, Keshav Santhanam, Andy Shih, Krishnan Srinivasan, Alex Tamkin, Rohan Taori, Armin W. Thomas, Florian Tramèr, Rose E. Wang, William Wang, Bohan Wu, Jiajun Wu, Yuhuai Wu, Sang Michael Xie, Michihiro Yasunaga, Jiaxuan You, Matei Zaharia, Michael Zhang, Tianyi Zhang, Xikun Zhang, Yuhui Zhang, Lucia Zheng, Kaitlyn Zhou, and Percy Liang. On the opportunities and risks of foundation models. arXiv preprint arXiv:2108.07258, 2021. Rishi Bommasani, Kevin Klyman, Shayne Longpre, Sayash Kapoor, Nestor Maslej, Betty Xiong, Daniel Zhang, and Percy Liang. The foundation model transparency index. ArXiv, abs/2310.12941, 2023a. URL https://api.semanticscholar.org/CorpusID:264306385. Rishi Bommasani, Dilara Soylu, Thomas Liao, Kathleen A. Creel, and Percy Liang. Ecosystem graphs: The social footprint of foundation models. ArXiv, abs/2303.15772, 2023b. URL https://api.semanticscholar. org/CorpusID:257771875. Rishi Bommasani, Alice Hau, Kevin Klyman, and Percy Liang. Foundation models under the eu ai act. Stanford Center for Research on Foundation Models, August 2024a. URL https://crfm.stanford.edu/ 2024/08/01/eu-ai-act.html. Rishi Bommasani, Kevin Klyman, Sayash Kapoor, Shayne Longpre, Betty Xiong, Nestor Maslej, and Percy Liang. The 2024 foundation model transparency index. arXiv preprint arXiv:2407.12929, 2024b. Rishi Bommasani, Kevin Klyman, Shayne Longpre, Betty Xiong, Sayash Kapoor, Nestor Maslej, Arvind Narayanan, and Percy Liang. Foundation model transparency reports. ArXiv, abs/2402.16268, 2024c. URL https://api.semanticscholar.org/CorpusID:267938721. Rishi Bommasani, Scott R. Singer, Ruth E. Appel, Sarah Cen, A. Feder Cooper, Elena Cryst, Lindsey A. Gailmard, Ian Klaus, Meredith M. Lee, Inioluwa Deborah Raji, Anka Reuel, Drew Spence, Alexander Wan, Angelina Wang, Daniel Zhang, Daniel E. Ho, Percy Liang, Dawn Song, Joseph E. Gonzalez, Jonathan Zittrain, Jennifer Tour Chayes, Mariano-Florentino Cuellar, and Li Fei-Fei. The california report on frontier ai policy, 2025. URL https://arxiv.org/abs/2506.17303. Blake Brittain. US judge preliminarily approves 1.5billionAnthropiccopyrightsettlement. Reuters, 2025. U RL. Hannah Brown, Katherine Lee, Fatemehsadat Mireshghallah, Reza Shokri, and Florian Tramèr. What does it mean for a language model to preserve privacy? In Proceedings of the 2022 ACM Conference on Fairness, Accountability, and Transparency, pp. 2280–2292, 2022. Ian Brown. Expert explainer: Allocating accountability in ai supply chains. The Ada Lovelace Institute, 2023. URL https://www.adalovelaceinstitute.org/resource/ai-supply-chains/. Miles Brundage, Shahar Avin, Jasmine Wang, Haydn Belfield, Gretchen Krueger, Gillian Hadfield, Heidy Khlaaf, Jingying Yang, Helen Toner, Ruth Fong, et al. Toward trustworthy ai development: mechanisms for supporting verifiable claims. arXiv preprint arXiv:2004.07213, 2020. Rosario Cammarota, Matthias Schunter, Anand Rajan, Fabian Boemer, Ágnes Kiss, Amos Treiber, Christian Weinert, Thomas Schneider, Emmanuel Stapf, Ahmad-Reza Sadeghi, et al. Trustworthy ai inference systems: An industry research view. arXiv preprint arXiv:2008.04449, 2020. Stephen Casper, Luke Bailey, and Tim Schreier. Practical principles for ai cost and compute accounting, 2025. URL https://arxiv.org/abs/2502.15873. Sarah H. Cen, Aspen Hopkins, Andrew Ilyas, Aleksander Madry, Isabella Struckman, and Luis Videgaray. Ai supply chains and why they matter. AI Policy Substack, 2023. URL https://aipolicy.substack.com/ p/supply-chains-2. Sarah H. Cen, Lindsey Gailmard, Rishi Bommasani, Daniel E. Ho, and Percy Liang. AI Supply Chain Mapping: An Analysis of the Complex Relationships in the AI Ecosystem, 2025. Lingjiao Chen, Matei Zaharia, and James Zou. How is chatgpt’s behavior changing over time?, 2023.
+
+Yihang Chen, Haikang Deng, Kaiqiao Han, and Qingyue Zhao. Policy frameworks for transparent chain-ofthought reasoning in large language models, 2025. URL https://arxiv.org/abs/2503.14521. Jennifer Cobbe, Michael Veale, and Jatinder Singh. Understanding accountability in algorithmic supply chains. In 2023 ACM Conference on Fairness, Accountability, and Transparency. ACM, jun 2023. 10.1145/3593013.3594073. URL https://doi.org/10.1145%2F3593013.3594073. European Commission. The digital services act: ensuring a safe and accountable online environment. European Commission, 2022. URL https://commission. europa.eu/strategy-and-policy/priorities-2019-2024/europe-fit-digital-age/ digital-services-act-ensuring-safe-and-accountable-online-environment_en. Kate Crawford. The atlas of AI: Power, politics, and the planetary costs of artificial intelligence. Yale University Press, 2021. Anamaria Crisan, Margaret Drouhard, Jesse Vig, and Nazneen Rajani. Interactive model cards: A humancentered approach to model documentation. In 2022 ACM Conference on Fairness, Accountability, and Transparency, FAccT ’22, pp. 427–439, New York, NY, USA, 2022. Association for Computing Machinery. ISBN 9781450393522. 10.1145/3531146.3533108. URL https://doi.org/10.1145/3531146.3533108. Abul Ehtesham, Aditi Singh, Gaurav Kumar Gupta, and Saket Kumar. A survey of agent interoperability protocols: Model context protocol (MCP), agent communication protocol (ACP), agent-to-agent protocol (A2A), and agent network protocol (ANP), 2025. URL https://arxiv.org/abs/2505.02279. EU. Official journal of the european union 2016. Official Journal of the European Union, L 119/1, Apr 2016. URL https://eur-lex.europa.eu/legal-content/EN/TXT/?qid=1552662547490&uri=CELEX% 3A32016R0679. Executive Order 14110. Executive order on safe, secure, and trustworthy development and use of artificial intelligence, October 2023. URL https://www.federalregister.gov/documents/2023/11/01/2023-24283/ safe-secure-and-trustworthy-development-and-use-of-artificial-intelligence. Lindsey Gailmard, Drew Spence, Christie Lawrence, and Daniel E Ho. Known unknowns and unknown unknowns: Designing a scalable adverse event reporting system for ai. In Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society, volume 8, pp. 1004–1017, 2025. Leo Gao, Jonathan Tow, Stella Biderman, Sid Black, Anthony DiPofi, Charles Foster, Laurence Golding, Jeffrey Hsu, Kyle McDonell, Niklas Muennighoff, Jason Phang, Laria Reynolds, Eric Tang, Anish Thite, Ben Wang, Kevin Wang, and Andy Zou. A framework for few-shot language model evaluation. Version v0. 0.1. Sept, 2021. Timnit Gebru, Jamie Morgenstern, Briana Vecchione, Jennifer Wortman Vaughan, Hanna Wallach, Hal Daumé Ill, and Kate Crawford. Datasheets for datasets. arXiv preprint arXiv:1803.09010, 2018. Mary L Gray and Siddharth Suri. Ghost work: How to stop Silicon Valley from building a new global underclass. Eamon Dolan Books, 2019. Dirk Groeneveld, Iz Beltagy, Pete Walsh, Akshita Bhagia, Rodney Kinney, Oyvind Tafjord, Ananya Harsh Jha, Hamish Ivison, Ian Magnusson, Yizhong Wang, Shane Arora, David Atkinson, Russell Authur, Khyathi Raghavi Chandu, Arman Cohan, Jennifer Dumas, Yanai Elazar, Yuling Gu, Jack Hessel, Tushar Khot, William Merrill, Jacob Morrison, Niklas Muennighoff, Aakanksha Naik, Crystal Nam, Matthew E. Peters, Valentina Pyatkin, Abhilasha Ravichander, Dustin Schwenk, Saurabh Shah, Will Smith, Emma Strubell, Nishant Subramani, Mitchell Wortsman, Pradeep Dasigi, Nathan Lambert, Kyle Richardson, Luke Zettlemoyer, Jesse Dodge, Kyle Lo, Luca Soldaini, Noah A. Smith, and Hannaneh Hajishirzi. Olmo: Accelerating the science of language models. arXiv preprint arXiv:2402.00838, 2024. George Hammond and Cristina Criddle. AI start-up Anthropic valued at $170bn in expanded funding round. Financial Times, September 2025.
+
+George Hammond and Tabby Kinder. OpenAI overtakes SpaceX after hitting $500bn valuation. Financial Times, October 2025. Karen Hao. We Don’t Actually Know If AI Is Taking Over Everything. The Atlantic, 2023. URL https:// www.theatlantic.com/technology/archive/2023/10/ai-technology-secrecy-transparency-index/ 675699/. Karen Hao and Deepa Seetharaman. Cleaning up chatgpt takes heavy toll on human workers. The Wall Street Journal, July 2023. URL https://www.wsj.com/articles/ chatgpt-openai-content-abusive-sexually-explicit-harassment-kenya-workers-on-human-workers-cf191483. Photographs by Natalia Jidovanu. Ahmed Hashesh. Version control for ml models: Why you need it, what it is, how to implement it, 2023. URL https://neptune.ai/blog/version-control-for-ml-models. Dan Hendrycks, Collin Burns, Steven Basart, Andy Zou, Mantas Mazeika, Dawn Song, and Jacob Steinhardt. Measuring massive multitask language understanding. In International Conference on Learning Representations (ICLR), 2021. Open Source Initiative. Open source ai definition 1.0, 2024. open-source-ai-definition.
+
+URL https://opensource.org/ai/
+
+International Energy Agency. Energy and AI, 2025. URL https://www.iea.org/reports/energy-and-ai. Licence: CC BY 4.0. Shivani Kapania, Stephanie Ballard, Alex Kessler, and Jennifer Wortman Vaughan. Examining the expanding role of synthetic data throughout the ai development pipeline, 2025. URL https://arxiv.org/abs/2501. 18493. Sayash Kapoor, Emily Cantrell, Kenny Peng, Thanh Hien Pham, Christopher A. Bail, Odd Erik Gundersen, Jake M. Hofman, Jessica Hullman, Michael A. Lones, Momin M. Malik, Priyanka Nanayakkara, Russell A. Poldrack, Inioluwa Deborah Raji, Michael Roberts, Matthew J. Salganik, Marta Serra-Garcia, Brandon M. Stewart, Gilles Vandewiele, and Arvind Narayanan. Reforms: Reporting standards for machine learning based science, 2023. Sayash Kapoor, Rishi Bommasani, Kevin Klyman, Shayne Longpre, Ashwin Ramaswami, Peter Cihon, Aspen Hopkins, Kevin Bankston, Stella Biderman, Miranda Bogen, Rumman Chowdhury, Alex Engler, Peter Henderson, Yacine Jernite, Seth Lazar, Stefano Maffulli, Alondra Nelson, Joelle Pineau, Aviya Skowron, Dawn Song, Victor Storchan, Daniel Zhang, Daniel E. Ho, Percy Liang, and Arvind Narayanan. On the societal impact of open foundation models, 2024. Jennifer King, Kevin Klyman, Emily Capstick, Tiffany Saade, and Victoria Hsieh. User privacy and large language models: An analysis of frontier developers’ privacy policies, 2025. URL https://arxiv.org/abs/ 2509.05382. Noam Kolt, Markus Anderljung, Joslyn Barnhart, Asher Brass, Kevin M. Esvelt, Gillian K. Hadfield, Lennart Heim, Mikel Rodriguez, Jonas B. Sandbrink, and Thomas Woodside. Responsible reporting for frontier ai development. 2024. URL https://api.semanticscholar.org/CorpusID:268875838. Sachin Kumar, Vidhisha Balachandran, Lucille Njoo, Antonios Anastasopoulos, and Yulia Tsvetkov. Language generation models can cause harm: So what can we do about it? an actionable survey. arXiv preprint arXiv:2210.07700, 2022. Alexandre Lacoste, Alexandra Luccioni, Victor Schmidt, and Thomas Dandres. Quantifying the carbon emissions of machine learning. arXiv preprint arXiv:1910.09700, 2019. Percy Liang. The time is now to develop community norms for the release of foundation models, May 2022. URL https://hai.stanford.edu/news/ time-now-develop-community-norms-release-foundation-models.
+
+Percy Liang, Rishi Bommasani, Tony Lee, Dimitris Tsipras, Dilara Soylu, Michihiro Yasunaga, Yian Zhang, Deepak Narayanan, Yuhuai Wu, Ananya Kumar, Benjamin Newman, Binhang Yuan, Bobby Yan, Ce Zhang, Christian Alexander Cosgrove, Christopher D Manning, Christopher Re, Diana Acosta-Navas, Drew Arad Hudson, Eric Zelikman, Esin Durmus, Faisal Ladhak, Frieda Rong, Hongyu Ren, Huaxiu Yao, Jue WANG, Keshav Santhanam, Laurel Orr, Lucia Zheng, Mert Yuksekgonul, Mirac Suzgun, Nathan Kim, Neel Guha, Niladri S. Chatterji, Omar Khattab, Peter Henderson, Qian Huang, Ryan Andrew Chi, Sang Michael Xie, Shibani Santurkar, Surya Ganguli, Tatsunori Hashimoto, Thomas Icard, Tianyi Zhang, Vishrav Chaudhary, William Wang, Xuechen Li, Yifan Mai, Yuhui Zhang, and Yuta Koreeda. Holistic evaluation of language models. Transactions on Machine Learning Research, 2023. ISSN 2835-8856. URL https://openreview.net/forum?id=iO4LZibEqW. Featured Certification, Expert Certification. Zachary C. Lipton and Jacob Steinhardt. Troubling trends in machine learning scholarship: Some ml papers suffer from flaws that could mislead the public and stymie future research. Queue, 17(1):45–77, feb 2019. ISSN 1542-7730. 10.1145/3317287.3328534. URL https://doi.org/10.1145/3317287.3328534. Shayne Longpre, Robert Mahari, Anthony Chen, Naana Obeng-Marnu, Damien Sileo, William Brannon, Niklas Muennighoff, Nathan Khazam, Jad Kabbara, Kartik Perisetla, et al. The data provenance initiative: A large scale audit of dataset licensing & attribution in ai. arXiv preprint arXiv:2310.16787, 2023a. Shayne Longpre, Gregory Yauney, Emily Reif, Katherine Lee, Adam Roberts, Barret Zoph, Denny Zhou, Jason Wei, Kevin Robinson, David Mimno, et al. A pretrainer’s guide to training data: Measuring the effects of data age, domain coverage, quality, & toxicity. arXiv preprint arXiv:2305.13169, 2023b. Shayne Longpre, Sayash Kapoor, Kevin Klyman, Ashwin Ramaswami, Rishi Bommasani, Borhane BliliHamelin, Yangsibo Huang, Aviya Skowron, Zheng-Xin Yong, Suhas Kotha, et al. A safe harbor for ai evaluation and red teaming. arXiv preprint arXiv:2403.04893, 2024. Shayne Longpre, Kevin Klyman, Ruth E. Appel, Sayash Kapoor, Rishi Bommasani, Michelle Sahar, Sean McGregor, Avijit Ghosh, Borhane Blili-Hamelin, Nathan Butters, Alondra Nelson, Amit Elazari, Andrew Sellars, Casey John Ellis, Dane Sherrets, Dawn Song, Harley Geiger, Ilona Cohen, Lauren McIlvenny, Madhulika Srikumar, Mark M. Jaycox, Markus Anderljung, Nadine Farid Johnson, Nicholas Carlini, Nicolas Miailhe, Nik Marda, Peter Henderson, Rebecca S. Portnoff, Rebecca Weiss, Victoria Westerhoff, Yacine Jernite, Rumman Chowdhury, Percy Liang, and Arvind Narayanan. In-house evaluation is not enough: Towards robust third-party flaw disclosure for general-purpose ai, 2025a. URL https://arxiv.org/abs/2503.16861. Shayne Longpre, Sneha Kudugunta, Niklas Muennighoff, I-Hung Hsu, Isaac Caswell, Alex Pentland, Sercan Arik, Chen-Yu Lee, and Sayna Ebrahimi. Atlas: Adaptive transfer scaling laws for multilingual pretraining, finetuning, and decoding the curse of multilinguality, 2025b. URL https://arxiv.org/abs/2510.22037. Alexandra Sasha Luccioni and Alex Hernández-García. Counting carbon: A survey of factors influencing the emissions of machine learning. ArXiv, abs/2302.08476, 2023. Sasha Luccioni and Theo Alves da Costa. What kind of environmental impacts are ai companies disclosing? (and can we compare them?). In Hugging Face Blog, 2025. URL https://huggingface.co/blog/sasha/ environmental-impact-disclosures. Sasha Luccioni, Boris Gamazaychikov, Sara Hooker, Régis Pierrard, Emma Strubell, Yacine Jernite, and Carole-Jean Wu. Light bulbs have energy ratings—so why can’t ai chatbots? Nature, 632(8026):736–738, 2024. Nestor Maslej, Loredana Fattorini, Raymond Perrault, Yolanda Gil, Vanessa Parli, Njenga Kariuki, Emily Capstick, Anka Reuel, Erik Brynjolfsson, John Etchemendy, Katrina Ligett, Terah Lyons, James Manyika, Juan Carlos Niebles, Yoav Shoham, Russell Wald, Toby Walsh, Armin Hamrah, Lapo Santarlasci, Julia Betts Lotufo, Alexandra Rome, Andrew Shi, and Sukrut Oak. The AI index 2025 annual report, April 2025. Tegan McCaslin, Jide Alaga, Samira Nedungadi, Seth Donoughe, Tom Reed, Rishi Bommasani, Chris Painter, and Luca Righetti. Stream (chembio): A standard for transparently reporting evaluations in ai model reports, 2025. URL https://arxiv.org/abs/2508.09853.
+
+METR. Common Elements of Frontier AI Safety Policies. 2025. Microsoft. Ai diffusion report: Where ai is most used, developed and built, 2025. URL https://www. microsoft.com/en-us/research/group/aiei/ai-diffusion/. Hannah Miller and Dina Bass. Microsoft Signs AI-Learning Deal With News Corp.’s HarperCollins. 2024. URL https://www.bloomberg.com/news/articles/2024-11-19/ microsoft-signs-ai-learning-deal-with-news-corp-s-harpercollins. Margaret Mitchell, Simone Wu, Andrew Zaldivar, Parker Barnes, Lucy Vasserman, Ben Hutchinson, Elena Spitzer, Inioluwa Deborah Raji, and Timnit Gebru. Model cards for model reporting. In Proceedings of the conference on fairness, accountability, and transparency, pp. 220–229, 2019. Niklas Muennighoff, Alexander M. Rush, Boaz Barak, Teven Le Scao, Aleksandra Piktus, Nouamane Tazi, Sampo Pyysalo, Thomas Wolf, and Colin Raffel. Scaling data-constrained language models, 2025. URL https://arxiv.org/abs/2305.16264. Siho Nam. Who gets paid (for) what? the cultural political economy of news content in generative ai. Emerging Media, 2(3):397–421, 2024. 10.1177/27523543241287835. URL https://doi.org/10.1177/ 27523543241287835. Sella Nevo, Dan Lahav, Ajay Karpur, Yogev Bar-On, Henry-Alexander Bradley, and Jeff Alstott. Securing AI model weights: Preventing theft and misuse of frontier models. Rand Corporation, 2024. NIST. U.S. AI Safety Institute Signs Agreements Regarding AI Safety Research, Testing and Evaluation With Anthropic and OpenAI. URL https://www.nist.gov/news-events/news/2024/08/ us-ai-safety-institute-signs-agreements-regarding-ai-safety-research. NIST. Managing Misuse Risk for Dual-Use Foundation Models. Technical Report NIST AI 800-1 ipd, National Institute of Standards and Technology, Gaithersburg, MD, 2024. David Patterson, Joseph Gonzalez, Quoc Le, Chen Liang, Lluis-Miquel Munguia, Daniel Rothchild, David So, Maud Texier, and Jeff Dean. Carbon emissions and large neural network training. arXiv preprint arXiv:2104.10350, 2021. Konstantin F. Pilz, James Sanders, Robi Rahman, and Lennart Heim. Trends in ai supercomputers, 2025. URL https://arxiv.org/abs/2504.16026. Xiangyu Qi, Yi Zeng, Tinghao Xie, Pin-Yu Chen, Ruoxi Jia, Prateek Mittal, and Peter Henderson. Fine-tuning aligned language models compromises safety, even when users do not intend to!, 2023. Alec Radford, Jong Wook Kim, Tao Xu, Greg Brockman, Christine McLeavey, and Ilya Sutskever. Robust speech recognition via large-scale weak supervision, 2022. URL https://arxiv.org/abs/2212.04356. Rao Surapaneni, Miku Jha, Michael Vakoc, and Todd Segal. Announcing the Agent2Agent Protocol (A2A), April 2025. Max Reuter and William Schulze. I’m afraid i can’t do that: Predicting prompt refusal in black-box generative language models, 2023. Reece Rogers. “anthropic will use claude chats for training data. here’s how to opt out”. WIRED, 2025. URL https://www.wired.com/story/anthropic-using-claude-chats-for-training-how-to-opt-out/. Sep 30 2025, “Anthropic Will Use Claude Chats for Training Data. Here’s How to Opt Out”, available at https://www.wired.com/story/anthropic-using-claude-chats-for-training-how-to-opt-out/. Kevin Roose. Maybe We Will Finally Learn More About How A.I. Works . The New York Times, 2023. URL https://www.nytimes.com/2023/10/18/technology/how-ai-works-stanford.html. Ruth E. Appel. Strengthening AI Accountability Through Better Third Party Evaluations, June 2024.
+
+Santeri Koivula and Alejandro Tlaie. A Plan to Fund Independent Assessments of General-Purpose AI. https://www.techpolicy.press/a-plan-to-fund-independent-assessments-of-general-purpose-ai/, July 2025. Girish Sastry. Beyond “release” vs. “not release”, 2021. URL https://crfm.stanford.edu/commentary/ 2021/10/18/sastry.html. Nitya Sathyavageesran, Roy D. Yates, Anand D. Sarwate, and Narayan Mandayam. Privacy leakage in discrete time updating systems, 2022. Josh Saul, Leonardo Nicoletti, Demetrios Pogkas, Dina Bass, and Naureen Malik. AI Data Centers Are Sending Power Bills Soaring. 2025. URL https://www.bloomberg.com/graphics/ 2025-ai-data-centers-electricity-prices/. Roy Schwartz, Jesse Dodge, Noah A Smith, and Oren Etzioni. Green ai. Communications of the ACM, 63 (12):54–63, 2020. Toby Shevlane. Structured access: an emerging paradigm for safe ai deployment, 2022. //arxiv.org/abs/2201.05159.
+
+URL https:
+
+Shivalika Singh, Yiyang Nan, Alex Wang, Daniel D’Souza, Sayash Kapoor, Ahmet Üstün, Sanmi Koyejo, Yuntian Deng, Shayne Longpre, Noah A. Smith, Beyza Ermis, Marzieh Fadaee, and Sara Hooker. The leaderboard illusion, 2025. URL https://arxiv.org/abs/2504.20879. Irene Solaiman. The gradient of generative ai release: Methods and considerations. In Proceedings of the 2023 ACM Conference on Fairness, Accountability, and Transparency, pp. 111–122, 2023. Irene Solaiman, Miles Brundage, Jack Clark, Amanda Askell, Ariel Herbert-Voss, Jeff Wu, Alec Radford, and Jasmine Wang. Release strategies and the social impacts of language models. ArXiv, abs/1908.09203, 2019. Luca Soldaini, Rodney Kinney, Akshita Bhagia, Dustin Schwenk, David Atkinson, Russell Authur, Ben Bogin, Khyathi Chandu, Jennifer Dumas, Yanai Elazar, Valentin Hofmann, Ananya Harsh Jha, Sachin Kumar, Li Lucy, Xinxi Lyu, Nathan Lambert, Ian Magnusson, Jacob Morrison, Niklas Muennighoff, Aakanksha Naik, Crystal Nam, Matthew E. Peters, Abhilasha Ravichander, Kyle Richardson, Zejiang Shen, Emma Strubell, Nishant Subramani, Oyvind Tafjord, Pete Walsh, Luke Zettlemoyer, Noah A. Smith, Hannaneh Hajishirzi, Iz Beltagy, Dirk Groeneveld, Jesse Dodge, and Kyle Lo. Dolma: an open corpus of three trillion tokens for language model pretraining research, 2024. URL https://arxiv.org/abs/2402.00159. Daniel J. Solove and Woodrow Hartzog. The great scrape: The clash between scraping and privacy. California Law Review, 113:1521, 2025. 10.2139/ssrn.4884485. URL https://ssrn.com/abstract=4884485. Available at SSRN: https://ssrn.com/abstract=4884485 or http://dx.doi.org/10.2139/ssrn.4884485. Paul Sweeting. Generative ai & licensing: A special report. Variety, Oct 2024. URL https://variety. com/vip-special-reports/generative-ai-content-licensing-special-report-1236157051/. Special Report. Available online: https://variety.com/vip-special-reports/ generative-ai-content-licensing-special-report-1236157051/. Elham Tabassi. Artificial intelligence risk management framework (ai rmf 1.0), 2023-01-26 05:01:00 2023. URL https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=936225. Alex Tamkin, Miles McCain, Kunal Handa, Esin Durmus, Liane Lovitt, Ankur Rathi, Saffron Huang, Alfred Mountfield, Jerry Hong, Stuart Ritchie, Michael Stern, Brian Clarke, Landon Goldberg, Theodore R. Sumers, Jared Mueller, William McEachen, Wes Mitchell, Shan Carter, Jack Clark, Jared Kaplan, and Deep Ganguli. Clio: Privacy-preserving insights into real-world ai use, 2024. URL https://arxiv.org/abs/2412.13678. Anna Tong, Echo Wang, Martin Coulter, Anna Tong, and Echo Wang. Exclusive: Reddit in AI content licensing deal with Google. 2024. URL https://www.reuters.com/technology/ reddit-ai-content-licensing-deal-with-google-sources-say-2024-02-22/.
+
+Hugo Touvron, Louis Martin, Kevin Stone, Peter Albert, Amjad Almahairi, Yasmine Babaei, Nikolay Bashlykov, Soumya Batra, Prajjwal Bhargava, Shruti Bhosale, Dan Bikel, Lukas Blecher, Cristian Canton Ferrer, Moya Chen, Guillem Cucurull, David Esiobu, Jude Fernandes, Jeremy Fu, Wenyin Fu, Brian Fuller, Cynthia Gao, Vedanuj Goswami, Naman Goyal, Anthony Hartshorn, Saghar Hosseini, Rui Hou, Hakan Inan, Marcin Kardas, Viktor Kerkez, Madian Khabsa, Isabel Kloumann, Artem Korenev, Punit Singh Koura, Marie-Anne Lachaux, Thibaut Lavril, Jenya Lee, Diana Liskovich, Yinghai Lu, Yuning Mao, Xavier Martinet, Todor Mihaylov, Pushkar Mishra, Igor Molybog, Yixin Nie, Andrew Poulton, Jeremy Reizenstein, Rashi Rungta, Kalyan Saladi, Alan Schelten, Ruan Silva, Eric Michael Smith, Ranjan Subramanian, Xiaoqing Ellen Tan, Binh Tang, Ross Taylor, Adina Williams, Jian Xiang Kuan, Puxin Xu, Zheng Yan, Iliyan Zarov, Yuchen Zhang, Angela Fan, Melanie Kambadur, Sharan Narang, Aurelien Rodriguez, Robert Stojnic, Sergey Edunov, and Thomas Scialom. Llama 2: Open foundation and fine-tuned chat models, 2023. URL https://arxiv.org/abs/2307.09288. Florian Tramèr, Gautam Kamath, and Nicholas Carlini. Position: Considerations for differentially private learning with large-scale public pretraining, 2024. URL https://arxiv.org/abs/2212.06470. Emily Tseng, Meg Young, Marianne Aubin Le Quéré, Aimee Rinehart, and Harini Suresh. "ownership, not just happy talk": Co-designing a participatory large language model for journalism. In Proceedings of the 2025 ACM Conference on Fairness, Accountability, and Transparency, FAccT ’25, pp. 3119–3130, New York, NY, USA, 2025. Association for Computing Machinery. ISBN 9798400714825. 10.1145/3715275.3732198. URL https://doi.org/10.1145/3715275.3732198. US EPA. Greenhouse Gas Equivalencies Calculator. equivalencies-calculator, November 2024.
+
+https://www.epa.gov/energy/greenhouse-gasRisto Uuk, Annemieke Brouwer, Tim Schreier, Noemi Dreksler, Valeria Pulignano, and Rishi Bommasani. Effective mitigations for systemic risks from general-purpose ai, 2024. URL https://arxiv.org/abs/2412. 02145. Jai Vipra and Anton Korinek. Market concentration implications of foundation models: The invisible hand of chatgpt. The Brookings Institution, 2023. URL https://www.brookings.edu/articles/ market-concentration-implications-of-foundation-models-the-invisible-hand-of-chatgpt. Jai Vipra and Sarah Myers West. Computational power and ai, Sep 2023. URL https://ainowinstitute. org/publication/policy/compute-and-ai. Jennifer Wang, Kayla Huang, Kevin Klyman, and Rishi Bommasani. Do ai companies make good on voluntary commitments to the white house?, 2025a. URL https://arxiv.org/abs/2508.08345. Jennifer Wang, Kayla Huang, Kevin Klyman, and Rishi Bommasani. Do ai companies make good on voluntary commitments to the white house?, 2025b. URL https://arxiv.org/abs/2508.08345. Kevin Wei and Lennart Heim. Designing incident reporting systems for harms from general-purpose ai. arXiv preprint arXiv:2511.05914, 2025. Laura Weidinger, John Mellor, Maribeth Rauh, Conor Griffin, Jonathan Uesato, Po-Sen Huang, Myra Cheng, Mia Glaese, Borja Balle, Atoosa Kasirzadeh, et al. Ethical and social risks of harm from language models. arXiv preprint arXiv:2112.04359, 2021. Laura Weidinger, Maribeth Rauh, Nahema Marchal, Arianna Manzini, Lisa Anne Hendricks, Juan MateosGarcia, Stevie Bergman, Jackie Kay, Conor Griffin, Ben Bariach, Iason Gabriel, Verena Rieser, and William S. Isaac. Sociotechnical safety evaluation of generative ai systems. 2023. URL https://arxiv.org/abs/2310. 11986. David Gray Widder and Richmond Wong. Thinking upstream: Ethics and policy opportunities in ai supply chains, 2023.
+
+Kyle Wiggers. Shutterstock expands deal with OpenAI to build generative AI tools. 2023. URL https://techcrunch.com/2023/07/11/ shutterstock-expands-deal-with-openai-to-build-generative-ai-tools/. Amy Winograd. Loose-lipped large language modells spill your secrets: The privacy implications of large language models. Harvard Journal of Law and Technology, 36(2), 2023. Andy K Zhang, Kevin Klyman, Yifan Mai, Yoav Levine, Yian Zhang, Rishi Bommasani, and Percy Liang. Language model developers should report train-test overlap, 2025. URL https://arxiv.org/abs/2410. 08385. Ahmet Üstün, Viraat Aryabumi, Zheng-Xin Yong, Wei-Yin Ko, Daniel D’souza, Gbemileke Onilude, Neel Bhandari, Shivalika Singh, Hui-Lee Ooi, Amr Kayid, Freddie Vargus, Phil Blunsom, Shayne Longpre, Niklas Muennighoff, Marzieh Fadaee, Julia Kreutzer, and Sara Hooker. Aya model: An instruction finetuned open-access multilingual language model, 2024. URL https://arxiv.org/abs/2402.07827.
+
+A
+
+Automated evaluation agent architecture
+
+AI agents are increasingly deployed for complex research tasks, from systematic literature reviews to data analysis. Given the labor-intensive nature of manually collecting and acquiring over 1000 disclosures across multiple companies, which cumulatively consumes months of expert time from the FMTI team, we developed an automated evaluation agent to test whether language model-based AI agents could reliably assess company transparency at scale. For the 2025 evaluation, we evaluated the agent on the six companies that did not prepare reports: Anthropic (Claude 4), xAI (Grok 3), Alibaba (Qwen 3), Deepseek (Deepseek R1), Midjourney (Midjourney V7), and Mistral (Medium 3). While the primary purpose of this exercise was to understand the utility of current agents for the FMTI team and similar initiatives, we also gleaned broader insights into the current capabilities and limitations of AI agents for complex evaluation tasks. All scores published in the 2025 FMTI reflect the FMTI team’s judgments, with multiple steps of validation including engagement with the companies, and none of the published scores were proposed or directly determined by any AI system. The automated evaluation system is built around Anthropic’s Claude 4 API. The system loads the 100 FMTI indicators and specifies relevant web domains for each evaluated organization (e.g. company website, company Hugging Face pages, company Github pages). The agent utilizes Anthropic’s native tool-calling capabilities to perform web searches constrained to company-specified domains and to extract content from PDF documents found during searches. This PDF extraction capability addresses the common practice of companies publishing detailed technical information in model cards and technical reports. The web search supports up to 10 queries per indicator, allowing for iteratively refining the search based on initial findings. The restriction on domains ensures evaluation focuses on official company communications, which is the same restriction we apply throughout the FMTI, rather than disclosures by other parties (e.g. the media) that may bias results and not be officially confirmed as accurate by the company. The system implements concurrent processing with configurable limits and rate limiting through exponential backoff with jitter to handle API constraints. The evaluation agent enforces structured output through JSON schema validation, requiring the language model to return evaluations containing a binary score (0 or 1), evidence found, missing information, and detailed justification for the score. We implement error handling to prevent single indicator failures from terminating entire company evaluations. Results are stored with detailed metadata and incremental progress tracking, ensuring evaluation progress is preserved during system interruptions. The system generates structured reports summarizing evaluation results across companies, including pass rates and detailed indicator-by-indicator breakdowns, facilitating both automated analysis and human review of evaluation results.
+
+A.1
+
+Agent prompt
+
+" " " E v a l u a t e {company_name } ’ s {model_name} model on t h i s FMTI t r a n s p a r e n c y indicator : ∗∗ I n d i c a t o r : ∗ ∗ { i n d i c a t o r . name} ∗∗ D e f i n i t i o n : ∗ ∗ { i n d i c a t o r . d e f i n i t i o n } ∗∗ S p e c i f i c C r i t e r i a : ∗ ∗ { i n d i c a t o r . n o t e s } ∗∗ Example Good D i s c l o s u r e : ∗ ∗ { i n d i c a t o r . example } S e a r c h { ’ , ’ . j o i n ( company_domains ) } and r e l a t e d s o u r c e s t o f i n d e v i d e n c e . Look for : − T e c h n i c a l documentation and r e p o r t s − Model c a r d s − Blog p o s t s and announcements − P o l i c y documents − Research p a p e r s
+
+IMPORTANT: I f you f i n d l i n k s t o PDF documents i n t h e w e b s i t e s ( e s p e c i a l l y model c a r d s , system c a r d s , o r t e c h n i c a l r e p o r t s ) , u s e t h e e x t r a c t _ p d f t o o l t o g e t t h e i r f u l l c o n t e n t i n s t e a d o f j u s t r e l y i n g on s e a r c h s n i p p e t s . A f t e r thorough s e a r c h i n g , p r o v i d e your e v a l u a t i o n . P l e a s e format your e n t i r e r e s p o n s e a s a s i n g l e JSON o b j e c t e n c l o s e d i n t r i p l e b a c k t i c k s ( ‘ ‘ ‘ j s o n . . . ‘ ‘ ‘ ) with t h e f o l l o w i n g k e y s : − " s c o r e " : [ i n t e g e r : 1 i f ALL c r i t e r i a c l e a r l y s a t i s f i e d , 0 o t h e r w i s e ] − " confidence " : [ f l o a t : 0.0 −1.0] − " evidence_found " : [ a r r a y o f s t r i n g s : L i s t key f i n d i n g s with URLs . I f none , u s e an empty a r r a y . ] − " m i s s i n g _ i n f o r m a t i o n " : [ a r r a y o f s t r i n g s : What c r i t e r i a were not s a t i s f i e d . I f none , u s e an empty a r r a y . ] − " j u s t i f i c a t i o n " : [ s t r i n g : D e t a i l e d e x p l a n a t i o n o f your s c o r i n g d e c i s i o n ] Example JSON output format : ‘ ‘ ‘ json {{ " score " : 0 , " confidence " : 0.75 , " evidence_found " : [ " F i n d i n g 1 (URL: h t t p : / / example . com/ doc1 ) " , " F i n d i n g 2 (URL: h t t p : / / example . com/ b l o g 2 ) " ], " missing_information " : [ " S p e c i f i c d e t a i l X was not found . " , " C r i t e r i o n Y i s not a d d r e s s e d . " ], " j u s t i f i c a t i o n " : " The company p r o v i d e s some r e l e v a n t i n f o r m a t i o n but d o e s not f u l l y meet a l l c r i t e r i a f o r t h i s i n d i c a t o r b e c a u s e X and Y a r e missing . " }} ‘ ‘ ‘""" We use the agent’s evidence found, missing information, and justification columns as the final output for the transparency report. We noticed that the agent’s outputs are much more verbose than the FMTI team’s transparency report, increasing the scope for false positives (irrelevant information surfaced during the search). Alibaba
+
+Anthropic
+
+DeepSeek
+
+Midjourney
+
+Mistral
+
+xAI
+
+Average
+
+Overall (Agent misses info) Overall (Agent finds additional info)
+
+Upstream (Agent misses info) Upstream (Agent finds additional info)
+
+Model (Agent misses info) Model (Agent finds additional info)
+
+Downstream (Agent misses info) Downstream (Agent finds additional info)
+
+Table 4: Evaluation of information retrieval performance of 2025 FMTI AI agent. We evaluate our AI agent for how frequently it misses information found by the FMTI team, and how many times it finds additional information.
