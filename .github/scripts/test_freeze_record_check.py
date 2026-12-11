@@ -329,6 +329,16 @@ class TestFileSha256(Base):
         msgs = m.file_sha256_findings(rec, lambda f: b"")
         self.assertEqual([x.split(" is not")[0] for x in msgs], ["`file_sha256` entry a.json", "`file_sha256` entry b.json"])
 
+    def test_old_form_whole_file_record_stays_valid_and_immutable(self):
+        """The compatibility claim: a record already merged without a map still verifies. The new rule only applies to records ADDED in the unit."""
+        old = {"ticket": "t/999", "go": "t/999#3", "targets": [{"file": self.NEW}]}
+        old["sha256"] = m.record_hash(old["targets"], [])   # old form: a whole-file target and NO file_sha256
+        self.base = self.r.commit("freeze old", {self.NEW: {"a": 1}, REC: old})
+        later = self.r.commit("unrelated later unit", {self.NEW: {"a": 1, "b": 2}, "README.md": "y"})
+        self.assertVerdict(later, m.PASS)
+        touched = self.r.commit("touch the old record", {REC: dict(old, go="t/999#4")})
+        self.assertVerdict(touched, m.FAIL, r"frozen record changed after it was committed")
+
 
 class TestPush(Base):
     def test_same_pr_two_commits_pass(self):
