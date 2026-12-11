@@ -9,6 +9,7 @@ Run: python3 .github/scripts/test_freeze_record_check.py -v
 """
 
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -65,6 +66,12 @@ class Repo:
 
 def nodes(*ids):
     return {"nodes": [{"id": i, "label": i} for i in ids]}
+
+
+def fsha(path, content):
+    """sha256 of the bytes Repo.write puts on disk for `content` (utf-8, LF)."""
+    text = content if isinstance(content, str) else json.dumps(content)
+    return {path: hashlib.sha256(text.encode("utf-8")).hexdigest()}
 
 
 def record(targets, removals=None, **over):
@@ -176,7 +183,7 @@ class TestRecord(Base):
         self.assertVerdict(head, m.FAIL, r"target id acc-404 not found")
 
     def test_whole_file_target_pass(self):
-        head = self.r.commit("new file", {"sources/new.json": {"a": 1}, REC: record([{"file": "sources/new.json"}])})
+        head = self.r.commit("new file", {"sources/new.json": {"a": 1}, REC: record([{"file": "sources/new.json"}], file_sha256=fsha("sources/new.json", {"a": 1}))})
         self.assertVerdict(head, m.PASS)
 
     def test_target_not_json_unreadable(self):
@@ -247,6 +254,107 @@ class TestRecord(Base):
     def test_bad_pr_range_unreadable(self):
         findings, n = m.check_pr(self.git, "0" * 40, self.base)
         self.assertEqual(m.verdict(findings, n)[0], m.UNREADABLE)
+
+
+class TestFileSha256(Base):
+    """t/1914 (the t/1478 form): an optional `file_sha256` map pins the committed bytes of target files; whole-file targets must have an entry."""
+
+    NEW = "sources/new.json"
+
+    def commit_with(self, content, fsha_map, targets=None, **extra):
+        rec = record(targets or [{"file": self.NEW}], file_sha256=fsha_map, **extra)
+        return self.r.commit("new file", {self.NEW: content, REC: rec})
+
+    def test_matching_blob_passes(self):
+        head = self.commit_with({"a": 1}, fsha(self.NEW, {"a": 1}))
+        self.assertVerdict(head, m.PASS)
+
+    def test_one_changed_byte_fails(self):
+        head = self.commit_with({"a": 1}, fsha(self.NEW, {"a": 2}))   # the record pins different bytes than the file holds
+        self.assertVerdict(head, m.FAIL, r"file_sha256` entry sources/new\.json: the committed blob hashes to")
+
+    def test_hash_is_of_the_committed_blob_not_the_working_tree(self):
+        head = self.commit_with({"a": 1, "b": 2}, fsha(self.NEW, {"a": 1}))   # the committed bytes differ from the pin
+        self.r.write(self.NEW, {"a": 1})                                      # the WORKING TREE now matches the pin, uncommitted
+        self.assertVerdict(head, m.FAIL, r"committed blob hashes to")
+
+    def test_hash_is_of_the_exact_bytes_not_the_stripped_text(self):
+        """Quality p/262#179: the pin is of the committed bytes, so surrounding whitespace counts."""
+        for body in ('{"a": 1}\n', '  {"a": 1}', '\n{"a": 1}\n\n'):
+            exact = {self.NEW: hashlib.sha256(body.encode("utf-8")).hexdigest()}
+            stripped = {self.NEW: hashlib.sha256(body.strip().encode("utf-8")).hexdigest()}
+            self.assertNotEqual(exact, stripped)
+            self.assertVerdict(self.commit_with(body, exact), m.PASS)
+            self.r.git("reset", "-q", "--hard", self.base)
+            self.assertVerdict(self.commit_with(body, stripped), m.FAIL, r"committed blob hashes to")
+            self.r.git("reset", "-q", "--hard", self.base)
+
+    def test_pinned_target_missing_at_the_head_is_a_fail_not_a_crash(self):
+        """Quality p/262#179: a target the record pins but the unit never commits gives FAIL lines, not an unreadable git error."""
+        head = self.r.commit("record only", {REC: record([{"file": self.NEW}], file_sha256={self.NEW: "a" * 64})})
+        findings = self.assertVerdict(head, m.FAIL, r"target sources/new\.json does not exist at")
+        self.assertTrue(any("`file_sha256` entry sources/new.json: the file is not at the unit's head" in msg for _, msg in findings))
+
+    def test_whole_file_target_without_an_entry_fails_closed(self):
+        head = self.r.commit("new file", {self.NEW: {"a": 1}, REC: record([{"file": self.NEW}])})   # no file_sha256 at all
+        self.assertVerdict(head, m.FAIL, r"whole-file target sources/new\.json has no `file_sha256` entry")
+
+    def test_whole_file_target_with_an_entry_for_a_different_file_fails(self):
+        head = self.commit_with({"a": 1}, fsha("other.json", {"a": 1}))
+        findings = self.assertVerdict(head, m.FAIL, r"whole-file target sources/new\.json has no `file_sha256` entry")
+        self.assertTrue(any("not a target file" in msg for _, msg in findings))
+
+    def test_old_form_record_with_only_id_targets_still_passes(self):
+        head = self.r.commit("id", {ACC: nodes("acc-1", "z"), REC: record([{"file": ACC, "id": "acc-1"}])})
+        self.assertVerdict(head, m.PASS)
+
+    def test_id_target_may_also_be_pinned_and_a_wrong_pin_fails(self):
+        ok = self.r.commit("id + pin", {ACC: nodes("acc-1", "z"), REC: record([{"file": ACC, "id": "acc-1"}], file_sha256=fsha(ACC, nodes("acc-1", "z")))})
+        self.assertVerdict(ok, m.PASS)
+
+    def test_wrong_pin_on_an_id_target_fails(self):
+        head = self.r.commit("id + bad pin", {ACC: nodes("acc-1", "z"), REC: record([{"file": ACC, "id": "acc-1"}], file_sha256=fsha(ACC, nodes("acc-1")))})
+        self.assertVerdict(head, m.FAIL, r"committed blob hashes to")
+
+    def test_record_hash_is_unchanged_by_the_map(self):
+        targets = [{"file": self.NEW}]
+        self.assertEqual(m.record_hash(targets, []), record(targets)["sha256"])
+        head = self.commit_with({"a": 1}, fsha(self.NEW, {"a": 1}))   # sha256 field = record_hash of the targets only; adding the map did not need a new hash
+        self.assertVerdict(head, m.PASS)
+
+    def test_shape_errors(self):
+        for bad in ("notamap", ["x"], {self.NEW: "abc"}, {self.NEW: "A" * 64}, {"/abs": "a" * 64}, {"../x": "a" * 64}, {self.NEW: 5}):
+            head = self.commit_with({"a": 1}, bad)
+            self.assertVerdict(head, m.FAIL, r"`file_sha256` must be an object")
+            self.r.git("reset", "-q", "--hard", self.base)
+
+    def test_entry_whose_file_is_missing_at_the_head_fails(self):
+        # pure arm: the blob reader says the file is not there
+        rec = {"targets": [{"file": "gone.json"}], "file_sha256": {"gone.json": "a" * 64}}
+        self.assertEqual(m.file_sha256_findings(rec, lambda f: None), ["`file_sha256` entry gone.json: the file is not at the unit's head"])
+
+    def test_pure_messages_are_sorted_and_complete(self):
+        rec = {"targets": [{"file": "b.json"}, {"file": "a.json"}, {"file": "c.json", "id": "x"}], "file_sha256": {"z.json": "a" * 64}}
+        msgs = m.file_sha256_findings(rec, lambda f: b"")
+        self.assertEqual([x.split(" has no")[0] for x in msgs[:2]], ["whole-file target a.json", "whole-file target b.json"])
+        self.assertEqual(len(msgs), 3)
+        self.assertIn("`file_sha256` entry z.json is not a target file of this record", msgs)
+        self.assertEqual(m.file_sha256_findings({"targets": [{"file": "c.json", "id": "x"}]}, lambda f: b""), [])
+
+    def test_entry_messages_are_in_path_order(self):
+        rec = {"targets": [{"file": "t.json", "id": "x"}], "file_sha256": {"b.json": "a" * 64, "a.json": "a" * 64}}
+        msgs = m.file_sha256_findings(rec, lambda f: b"")
+        self.assertEqual([x.split(" is not")[0] for x in msgs], ["`file_sha256` entry a.json", "`file_sha256` entry b.json"])
+
+    def test_old_form_whole_file_record_stays_valid_and_immutable(self):
+        """The compatibility claim: a record already merged without a map still verifies. The new rule only applies to records ADDED in the unit."""
+        old = {"ticket": "t/999", "go": "t/999#3", "targets": [{"file": self.NEW}]}
+        old["sha256"] = m.record_hash(old["targets"], [])   # old form: a whole-file target and NO file_sha256
+        self.base = self.r.commit("freeze old", {self.NEW: {"a": 1}, REC: old})
+        later = self.r.commit("unrelated later unit", {self.NEW: {"a": 1, "b": 2}, "README.md": "y"})
+        self.assertVerdict(later, m.PASS)
+        touched = self.r.commit("touch the old record", {REC: dict(old, go="t/999#4")})
+        self.assertVerdict(touched, m.FAIL, r"frozen record changed after it was committed")
 
 
 class TestPush(Base):

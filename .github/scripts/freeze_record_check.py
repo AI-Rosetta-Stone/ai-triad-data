@@ -6,13 +6,18 @@ that performs the write. This check is what makes that safe. Records live at
 
     {"ticket": "t/N", "go": "t/N#M", "sha256": "<record_hash>",
      "targets":  [{"file": "<repo path>", "id": "<optional id>"}, ...],
-     "removals": [{"file": "<repo path>", "id": "<optional id>"}, ...]}      # optional
+     "removals": [{"file": "<repo path>", "id": "<optional id>"}, ...],     # optional
+     "file_sha256": {"<repo path>": "<sha256 of that file's bytes>", ...}}  # optional map (t/1914)
 
 Rules (design t/399#5 as amended by the DevOps Lead, t/399#6):
   - The record parses; `ticket` is t/N; `go` is a ticket comment ref t/N#M; `sha256` is 64 hex;
     `targets` is a non-empty list; each target or removal is {"file": str, "id"?: str}.
   - `sha256` equals record_hash(targets, removals): one definition, used by the CLI's `hash`
     command for authors and by this check.
+  - `file_sha256` (t/1914, the t/1478 form): the sha256 (64 lowercase hex) of the COMMITTED blob at the unit's head of each listed
+    file, which must be one of the record's target files. Every whole-file target (a target with no `id`) MUST have an entry, so a
+    record that freezes a whole file freezes its exact bytes; a missing entry fails closed. The map is outside record_hash (its
+    definition is unchanged, so every record already merged still verifies).
   - Every target exists at the unit's head. With `id`, the file parses as JSON and holds that
     value under an `id` key at any depth. Every removal is present at the unit's base and absent
     at its head.
@@ -106,7 +111,35 @@ def validate_shape(rec):
     removals = rec.get("removals", [])
     if not isinstance(removals, list) or not all(_valid_entry(r) for r in removals):
         problems.append('`removals` must be a list of {"file": "<repo path>", "id"?: "<non-empty string>"}')
+    if "file_sha256" in rec:
+        fs = rec["file_sha256"]
+        if not isinstance(fs, dict) or not all(_valid_entry({"file": k}) and isinstance(v, str) and re.fullmatch(r"[0-9a-f]{64}", v) for k, v in fs.items()):
+            problems.append('`file_sha256` must be an object {"<repo path>": "<64 lowercase hex sha256>"}')
     return problems
+
+
+def file_sha256_findings(rec, head_blob):
+    """PURE (t/1914). Problems with a record's `file_sha256` map against the committed blobs. `head_blob(path)` returns the bytes at the unit's head or None when the file is not there.
+    Every whole-file target needs an entry; every entry must be a target file, present at the head, and hash-equal. Returns a list of messages."""
+    out = []
+    fs = rec.get("file_sha256", {})
+    targets = rec["targets"]
+    target_files = {t["file"] for t in targets}
+    for f in sorted({t["file"] for t in targets if "id" not in t}):
+        if f not in fs:
+            out.append(f"whole-file target {f} has no `file_sha256` entry (a whole-file freeze must pin the file's bytes)")
+    for f in sorted(fs):
+        if f not in target_files:
+            out.append(f"`file_sha256` entry {f} is not a target file of this record")
+            continue
+        blob = head_blob(f)
+        if blob is None:
+            out.append(f"`file_sha256` entry {f}: the file is not at the unit's head")
+            continue
+        got = hashlib.sha256(blob).hexdigest()
+        if got != fs[f]:
+            out.append(f"`file_sha256` entry {f}: the committed blob hashes to {got[:12]}..., the record says {fs[f][:12]}...")
+    return out
 
 
 def folder_matches_ticket(path, ticket):
@@ -212,6 +245,8 @@ def check_unit(git, label, base, head, changed):
                     findings.append((FAIL, f"{where}: target {t['file']} does not exist at {head[:9]}"))
                 elif "id" in t and not has_id(_load_json(git, head, t["file"]), t["id"]):
                     findings.append((FAIL, f"{where}: target id {t['id']} not found in {t['file']} at {head[:9]}"))
+            # t/1914: the committed blobs at the head must equal the pinned file_sha256 (a missing entry for a whole-file target fails closed)
+            findings.extend((FAIL, f"{where}: {m}") for m in file_sha256_findings(rec, lambda f: git.show(head, f) if git.exists(head, f) else None))
             for r in removals:
                 rid = r.get("id")
                 if base == EMPTY_TREE or not git.exists(base, r["file"]):
