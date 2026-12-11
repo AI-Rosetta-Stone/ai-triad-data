@@ -34,4 +34,4 @@ The code repo's `.aitriad.json` points to `../ai-triad-data` for all data paths.
 
 ## Licence
 
-The project's own work in this repository is licensed under [CC BY 4.0](LICENSE) (copyright (c) 2026 Jeffrey Snover). Third-party text quoted in it remains its owners', and is not covered by that licence: see [NOTICE.md](NOTICE.md) for the exact scope and how to give credit.
+The project's own work in this repository is licensed under [CC BY 4.0](LICENSE) (copyright (c) 2026 Jeffrey Snover). Third-party text quoted in it remains its owners', and is not covered by that licence: see [NOTICE.md](NOTICE.md) for the exact scope and how to give credit. Copies of third-party documents kept in this repository are not covered: see the "Not covered by this licence" section of NOTICE.md.

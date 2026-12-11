@@ -11,7 +11,13 @@ dictionary and the analyses.
 
 The summaries, claims and debates quote and paraphrase documents written by other people. Those
 quotations remain the property of their owners. They are not covered by the licence above, and
-this repository grants no rights in them. The documents themselves are not in this repository.
+this repository grants no rights in them.
+
+## Not covered by this licence
+
+Copies of third-party documents, kept so that claims can be checked against their source:
+`claims/v2/*/runs/*/canonical.txt` and anything under `sources/`. They remain their owners'
+property; this repository grants no rights in them.
 
 ## How to give credit
 
