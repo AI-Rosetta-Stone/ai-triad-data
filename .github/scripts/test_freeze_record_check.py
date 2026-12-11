@@ -278,6 +278,23 @@ class TestFileSha256(Base):
         self.r.write(self.NEW, {"a": 1})                                      # the WORKING TREE now matches the pin, uncommitted
         self.assertVerdict(head, m.FAIL, r"committed blob hashes to")
 
+    def test_hash_is_of_the_exact_bytes_not_the_stripped_text(self):
+        """Quality p/262#179: the pin is of the committed bytes, so surrounding whitespace counts."""
+        for body in ('{"a": 1}\n', '  {"a": 1}', '\n{"a": 1}\n\n'):
+            exact = {self.NEW: hashlib.sha256(body.encode("utf-8")).hexdigest()}
+            stripped = {self.NEW: hashlib.sha256(body.strip().encode("utf-8")).hexdigest()}
+            self.assertNotEqual(exact, stripped)
+            self.assertVerdict(self.commit_with(body, exact), m.PASS)
+            self.r.git("reset", "-q", "--hard", self.base)
+            self.assertVerdict(self.commit_with(body, stripped), m.FAIL, r"committed blob hashes to")
+            self.r.git("reset", "-q", "--hard", self.base)
+
+    def test_pinned_target_missing_at_the_head_is_a_fail_not_a_crash(self):
+        """Quality p/262#179: a target the record pins but the unit never commits gives FAIL lines, not an unreadable git error."""
+        head = self.r.commit("record only", {REC: record([{"file": self.NEW}], file_sha256={self.NEW: "a" * 64})})
+        findings = self.assertVerdict(head, m.FAIL, r"target sources/new\.json does not exist at")
+        self.assertTrue(any("`file_sha256` entry sources/new.json: the file is not at the unit's head" in msg for _, msg in findings))
+
     def test_whole_file_target_without_an_entry_fails_closed(self):
         head = self.r.commit("new file", {self.NEW: {"a": 1}, REC: record([{"file": self.NEW}])})   # no file_sha256 at all
         self.assertVerdict(head, m.FAIL, r"whole-file target sources/new\.json has no `file_sha256` entry")
