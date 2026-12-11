@@ -1,0 +1,109 @@
+# ─── Topic Manifest Check (t/2032, t/1965 Phase 1 G) ───
+# What:  when `topic.json` exists at the repository root it must be a valid topic manifest, judged by the PLATFORM'S OWN
+#        parser (lib/topic/parse.ts of the public research repo at the pinned commit below), and the pack must hold every
+#        file the manifest requires (camp taxonomy files, the situations file, the policy-actions file while enabled).
+#        The five persona files are only REPORTED ("expected from phase 3"); situations.fallbackFile is never required.
+#        An ABSENT topic.json passes with a notice, for ever (undoing t/1963 = deleting the file; Platform Architect t/2032#2).
+#        Rules and verdict lines: .github/scripts/topic-manifest-check.mjs (header); self-test: topic-manifest-check.test.mjs.
+#
+# HOW THE PARSER RUNS (Platform Architect's conditions, t/2032#2; no new tool):
+#   1. PLATFORM_SHA below is a FULL 40-hex commit of AI-Rosetta-Stone/ai-triad-research at or after 28f78ac67 (the merge of
+#      #6771), never a branch or a short sha. A step checks that the checkout is exactly that commit. Bumping it is a PR that
+#      states the old sha, the new sha and why.
+#   2. The platform is checked out SPARSE (lib/topic, lib/debate/errors.ts which parse.ts imports, the schema, the pnpm
+#      lockfile, the workspace files and the package.json files the lockfile lists). Dependencies come from THAT lockfile with
+#      `pnpm install --frozen-lockfile --ignore-scripts` (no resolution, no lifecycle scripts). The TypeScript runs with `tsx`,
+#      the platform's own runner (root devDependency, same lockfile).
+#   3. Least privilege: `permissions: contents: read`, no secrets used, both checkouts persist-credentials false.
+#   4. A packFormat newer than the pinned parser reads FAILS with "bump the pinned platform commit" (a stale pin is never
+#      mistaken for a bad pack).
+# The data repo is checked out sparse (topic.json and the check's own scripts): file existence is read from the commit with git,
+# not from the working tree. pull_request checks the merge commit; push (main) REPORTS after the fact; neither is a required
+# context (branch protection on this repo is a PI decision outside t/2032).
+# Self-contained on purpose: phase 5's partner template can reuse it as a workflow.
+
+name: Topic Manifest Check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Full 40-hex commit of AI-Rosetta-Stone/ai-triad-research main (7894cf178 at the time of t/2032). Bump by PR.
+  PLATFORM_SHA: 7894cf178306e22d589a84c876bae9777a6ecea3
+
+jobs:
+  topic-manifest-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: "Checkout data repo (sparse, topic.json and the check scripts)"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            .github/scripts
+
+      - name: Check the pin is a full 40-hex sha
+        run: |
+          case "$PLATFORM_SHA" in
+            *[!0-9a-f]*|"") echo "PLATFORM_SHA must be a full lowercase 40-hex commit sha" >&2; exit 1 ;;
+          esac
+          [ "${#PLATFORM_SHA}" -eq 40 ] || { echo "PLATFORM_SHA must be 40 hex characters, got ${#PLATFORM_SHA}" >&2; exit 1; }
+
+      - name: Checkout the platform at the pinned commit (sparse, public repo)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v6
+        with:
+          repository: AI-Rosetta-Stone/ai-triad-research
+          ref: ${{ env.PLATFORM_SHA }}
+          path: platform
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/topic/
+            /lib/debate/errors.ts
+            /taxonomy/schemas/topic.schema.json
+            /package.json
+            /pnpm-lock.yaml
+            /pnpm-workspace.yaml
+            /.npmrc
+            /patches/
+            /lib/package.json
+            /lib/debate/package.json
+            /taxonomy-editor/package.json
+            /poviewer/package.json
+            /summary-viewer/package.json
+            /workflow-app/package.json
+
+      - name: The platform checkout is exactly the pinned commit
+        run: |
+          got="$(git -C platform rev-parse HEAD)"
+          [ "$got" = "$PLATFORM_SHA" ] || { echo "platform checkout is $got, expected $PLATFORM_SHA" >&2; exit 1; }
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # v6.1.1
+        with:
+          package_json_file: platform/package.json
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v6
+        with:
+          node-version: '26'
+
+      - name: Install the platform's dependencies from its lockfile (frozen, no scripts)
+        working-directory: platform
+        run: pnpm install --frozen-lockfile --ignore-scripts --filter "."
+
+      - name: Self-test the check (the code that runs below is the code that was tested)
+        env:
+          PLATFORM_DIR: platform
+        run: platform/node_modules/.bin/tsx --test .github/scripts/topic-manifest-check.test.mjs
+
+      - name: Check topic.json
+        run: platform/node_modules/.bin/tsx .github/scripts/topic-manifest-check.mjs --repo . --platform platform
