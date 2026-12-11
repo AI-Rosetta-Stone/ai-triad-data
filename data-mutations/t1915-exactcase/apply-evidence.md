@@ -1,0 +1,3 @@
+# t/1915: ent-560 exact_case_aliases
+
+Adds exact_case_aliases: ["In the Moment"] to ent-560 (DARPA In the Moment program) so the alias matches only as written (TL t/1915#13, Shared Lib p/215#56). The value equals one of the record's own aliases, as validateExactCaseAliases requires. No other field or entity changes; canonical writer (byte-identical round trip before the edit). The 2 real DARPA mentions in entity_mentions.json stay; the lowercase one was removed in #177; a rebuild keeps it out only once the PowerShell indexer applies the same rule (Shared Lib asked PowerShell). Agent-built, never human-validated.
