@@ -20,3 +20,10 @@ embed_taxonomy.py update --ids for the 23 changed or new nodes (all-MiniLM-L6-v2
 
 ## Not done here
 concept_refs, entity_refs, used_by_nodes and grounding_index are NOT refreshed (propose-only grounding, t/1915): 17 nodes changed their description, so their stored grounding is stale, and the 3 new nodes have none. debates/.debate-index.json (a cache) is not landed.
+
+## Delta 2: node-completeness fix (TL p/140#660)
+The PI's desktop-app edits left 23 nodes without plain_description (the app clears it when a description changes) and the 3 new nodes without synthetic phrases and index rows. Fixed here:
+- Invoke-VernacularBatch -Id <23 nodes>, gemini-3.5-flash-lite, the rule-10 prompt of #6764 (not yet on main; script identical between the tested head 1888f494 and 2f8c9a623), 23 calls, 0 failed, only plain_description fields changed. The version tag stays flash-lite:v1 (the batch default); these 23 texts therefore carry v1 but come from the tightened prompt.
+- New-SyntheticCorpus -PilotNodes acc-intentions-144,saf-beliefs-310,skp-beliefs-341: 57 calls, 129 statements, measured 0.0468 USD of a 0.25 cap; Export-SyntheticEmbeddings -Format numpy: the three embeddings_*.npy and index_*.json are rewritten (existing rows equal up to 1.3e-7 float noise, the 3 nodes added); corpus_*.json and metadata.json updated. All written LF.
+- Test-TaxonomyNodeCompleteness -Strict passes locally on this tree.
+- CL read of the 23 new texts (one reader, agent-labelled, not scored against a bar): faithful in meaning; two borderline: saf-beliefs-297 ('industries often settle on outside-designed decoy tests' recasts a proposal as a habit) and saf-desires-034 ('some damage claims go unpaid' for the claims-blind dead zone).
