@@ -15,9 +15,26 @@ this repository grants no rights in them.
 
 ## Not covered by this licence
 
-Copies of third-party documents, kept so that claims can be checked against their source:
-`claims/v2/*/runs/*/canonical.txt` and anything under `sources/`. They remain their owners'
-property; this repository grants no rights in them.
+Copies of third-party documents, or long passages from them, kept so that claims and experiments
+can be checked against their source. They remain their owners' property; this repository grants
+no rights in them. This list is the inventory as of 2026-12-11, in this repository's `main`
+branch:
+
+- `claims/v2/*/runs/*/canonical.txt`: the full text of each source document.
+- `research-artifacts/comp-linguist/results/claimify-paper/` and
+  `research-artifacts/comp-linguist/results/wang-2026-thesis/`: text of two published papers.
+- `research-artifacts/comp-linguist/training_corpus.json`,
+  `training_corpus_direct.json` and `training_corpus_passages.json`: passages taken from source
+  documents (the `pairs[].text` field).
+- `research-artifacts/comp-linguist/affect-validation/`: the `items[].text` passages in
+  `_affect_rating_manifest.json`.
+- `research-artifacts/comp-linguist/results/tmp-L*/` and `debates/**` diagnostics files: the
+  prompts stored in them can contain document excerpts.
+- The `sources/` folder of the `staging` branch of `ai-triad-data-staging`, if you use that
+  branch.
+
+Quotations inside summaries, claims and debate transcripts are covered by the "Third-party
+material" paragraph above.
 
 ## How to give credit
 
