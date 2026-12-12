@@ -1,6 +1,6 @@
 # t/1894 step 2: 40 plain_description fixes
 
-Base data main 23dc03b6. Texts file sha256 `58204f83cd295f444644fe0ad95dbdfdd354cfd30761880c8c82d3383cdaa772` (the file in this folder is byte-identical; it holds 41 entries, saf-beliefs-297 is the one NOT applied). Reader: CL (agent), single read, not human-validated; the strict/minor line is a judgement made while reading (t/1894#8).
+Base data main 23dc03b6. Texts file sha256 `80ea12d6c6a17e3260dde21e8ef3dbf242042fab4b7d8bd14b9c8f2ec1671632` (the file in this folder is byte-identical; it holds 41 entries, saf-beliefs-297 is the one NOT applied). Reader: CL (agent), single read, not human-validated; the strict/minor line is a judgement made while reading (t/1894#8).
 
 Per node: defect class and defect, old text, new text. `plain_description_provenance` is set to `agent-corrected`; nothing else on the node changes.
 
@@ -191,7 +191,7 @@ Defect: minor embellishment (flourish, example or intensifier the node lacks)
 
 OLD: Large language models understand text roles—like whether someone is playing a teacher or a student—by using geometric shapes and styles in their hidden internal memory, rather than by following strict built-in boundary tags. This means models can verify roles based purely on writing style, completely bypass structural tags, and mix up different concepts inside their latent geometry.
 
-NEW: Large language models understand text rolesby using geometric shapes and styles in their hidden internal memory, rather than by following strict built-in boundary tags. This means models can verify roles based purely on writing style, completely bypass structural tags, and mix up different concepts inside their latent geometry.
+NEW: Large language models understand text roles by using geometric shapes and styles in their hidden internal memory, rather than by following strict built-in boundary tags. This means models can verify roles based purely on writing style, completely bypass structural tags, and mix up different concepts inside their latent geometry.
 
 
 ## saf-desires-030 (strict)
@@ -355,7 +355,7 @@ Defect: minor embellishment (flourish, example or intensifier the node lacks)
 
 OLD: Big businesses and commercial industries are twisting constitutional free speech protections to block government rules and regulations. Instead of protecting regular people's right to speak freely, these corporate First Amendment defenses are used in lawsuits to overturn laws that keep consumers and the environment safe. Companies constantly push to expand commercial speech rights mainly to get rid of government oversight and deregulation.
 
-NEW: Big businesses and commercial industries are twisting constitutional free speech protections to block government rules and regulations. Instead of protecting regular people's right to speak freely, these corporate First Amendment defenses are used in lawsuits to overturn regulations. Companies push to expand commercial speech rights mainly to get rid of government oversight and deregulation.
+NEW: Big businesses and commercial industries are twisting constitutional free speech protections to block government rules and regulations. Instead of protecting regular people's right to speak freely, these corporate First Amendment defenses are used in lawsuits to overturn regulations. Companies push to expand commercial speech rights mainly to roll back government regulation and oversight.
 
 
 ## skp-beliefs-339 (minor)
