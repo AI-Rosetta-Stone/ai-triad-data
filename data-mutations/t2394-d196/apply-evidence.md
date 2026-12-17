@@ -1,0 +1,24 @@
+# t/2394 D-196 / D-201 (a): fill the 21 node-completeness gaps of the PI's 7-file commit
+
+Anchor: t/2394 (PI decision D-201 (a), TL p/37#1517). Commit 1 of this PR is the PI's 7 files, byte-for-byte (sha256 in the PR body and t/2394#39). This commit adds only the generated fields.
+
+## Spend (D-201: about 0.05; gemini-3.5-flash-lite)
+- plain_description: Invoke-VernacularBatch -Id <17 ids>: 17 generated, 0 failed. Not metered (the cmdlet runs parallel runspaces; the usage log hook does not reach them): estimated under 0.01 (17 short calls).
+- phrases: New-SyntheticCorpus -PilotNodes acc-intentions-146, saf-intentions-270 -MaxCostUsd 0.10: 38 calls, 86 statements, 0 failed, input 38,454 and output 8,041 tokens, **metered 0.0316**.
+- index rows: Export-SyntheticEmbeddings (local all-MiniLM-L6-v2), 0.
+- Total about 0.04, under the 0.05 estimate and the 0.10 cap.
+
+## Result
+Test-TaxonomyNodeCompleteness -Strict on this head: Pass True (no baseline change). TAXONOMY_VERSION is not bumped (the enrichment cmdlets do not bump it; the PI did not ask for it).
+
+## Files changed by this commit (sha256 of the committed blob)
+- `taxonomy/Origin/accelerationist.json` sha256 `33b03b87b7b4c59a11ad1d2676b5bc0350815bbdd8527e6e3a7d2b17e78c8603`
+- `taxonomy/Origin/safetyist.json` sha256 `eab4046b336aa412a3a0050e7e33f28a490347e80a122fba55e42f0fa2e26cec`
+- `taxonomy/Origin/skeptic.json` sha256 `6fff5c7c5a3c58979269d102309a7dcc33568d2dbfb06d86444e21bd401015f1`
+- `taxonomy/Origin/synthetic/corpus_acc.json` sha256 `c54c4fa7cec82b37c1b120b8635e60f90c639363cf0f864d9fc818bf4ad20987`
+- `taxonomy/Origin/synthetic/corpus_saf.json` sha256 `3cf5d756782f488485eada89f4d25fe59ba376e680e770925cb44f351b4499cb`
+- `taxonomy/Origin/synthetic/embeddings_acc.npy` sha256 `47583577b74f545754a7c8ab00ac9901eefd78b3e52f7d9eba03f5d98758a0c3`
+- `taxonomy/Origin/synthetic/embeddings_saf.npy` sha256 `f7c8cfb1edca148b00a30af535b469d612e1c38ab1ee98cc56325f5d736cced2`
+- `taxonomy/Origin/synthetic/index_acc.json` sha256 `c6b245d44037594ae0880bc61a9b70c022097100dd4aa620c8ba54975d217605`
+- `taxonomy/Origin/synthetic/index_saf.json` sha256 `520ac91feaa2125268e30205ebd2e3b4d34184fa0131faca7a72b13c8d623daa`
+- `taxonomy/Origin/synthetic/metadata.json` sha256 `9c431be3892f7a07a6eb8c58fd6a32fcdf6d269760d6d5097f021773ab98f6db`
