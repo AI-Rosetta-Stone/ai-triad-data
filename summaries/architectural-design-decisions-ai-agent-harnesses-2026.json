@@ -1,152 +1,184 @@
 {
   "doc_id": "architectural-design-decisions-ai-agent-harnesses-2026",
   "taxonomy_version": "3.4.0",
-  "generated_at": "2026-05-22T19:50:50Z",
+  "generated_at": "2026-12-16T09:43:51Z",
   "model_info": {
-    "model": "gemini-flash-lite-latest",
+    "model": "gemini-3.5-flash-lite",
     "temperature": 0.1,
-    "max_tokens": 32768,
+    "max_tokens": 65536,
     "extraction_mode": "single_shot",
     "taxonomy_filter": "rag_per_chunk",
-    "taxonomy_nodes": 921,
+    "taxonomy_nodes": 1530,
+    "json_repaired": 0,
+    "finish_reason": "stop",
+    "output_tokens": 11305,
+    "density_retries": 0,
+    "camp_bridge_dropped": 1,
+    "numeric_ungrounded_dropped": 0,
+    "verbatim_snapped": 0,
+    "verbatim_dropped": 1,
+    "verbatim_interleaved": 0,
+    "verbatim_interleaved_rate": 0.0,
     "chunked": true,
-    "chunk_count": 4
+    "chunk_count": 6
   },
   "context_rot": {
     "schema_version": 1,
     "pipeline": "summary",
     "doc_id": "architectural-design-decisions-ai-agent-harnesses-2026",
-    "measured_at": "2026-05-23T01:06:57.1388394-04:00",
+    "measured_at": "2026-12-16T10:32:10.9654546-05:00",
     "stages": [
       {
         "stage": "chunking",
         "in_units": "tokens_est",
         "in_count": 30571.0,
         "out_units": "tokens_est",
-        "out_count": 30568.0,
-        "ratio": 0.9999,
+        "out_count": 30564.0,
+        "ratio": 0.9998,
         "flags": {
-          "chunk_count": 4
+          "chunk_count": 6
         }
       },
       {
         "stage": "rag_filtering",
         "in_units": "nodes",
-        "in_count": 3404.0,
+        "in_count": 4406.0,
         "out_units": "nodes",
         "out_count": 62.0,
-        "ratio": 0.0182,
+        "ratio": 0.0141,
         "flags": {
-          "avg_beliefs": 5.0,
-          "chunk_count": 4,
-          "avg_nodes_selected": 62.0,
+          "avg_beliefs": 11.0,
           "avg_desires": 2.0,
-          "max_nodes_selected": 63,
-          "total_below_threshold": 8,
-          "avg_intentions": 10.0,
-          "min_nodes_selected": 61
+          "avg_intentions": 6.0,
+          "avg_nodes_selected": 62.0,
+          "chunk_count": 6,
+          "max_nodes_selected": 62,
+          "min_nodes_selected": 60,
+          "total_below_threshold": 0
         }
       },
       {
         "stage": "extraction",
         "in_units": "prompt_chars",
-        "in_count": 151030.0,
+        "in_count": 182214.0,
         "out_units": "items",
-        "out_count": 26.0,
+        "out_count": 33.0,
         "ratio": 0.0002,
         "flags": {
-          "null_node_rate": 0.1333,
-          "chunk_count": 4,
-          "total_points": 15,
-          "unmapped_concepts": 5,
-          "factual_claims": 6
+          "chunk_count": 6,
+          "factual_claims": 22,
+          "null_node_rate": 0.7143,
+          "total_points": 7,
+          "unmapped_concepts": 4
         }
       },
       {
         "stage": "merge_dedup",
         "in_units": "items",
-        "in_count": 26.0,
+        "in_count": 33.0,
         "out_units": "items",
-        "out_count": 26.0,
+        "out_count": 33.0,
         "ratio": 1.0,
         "flags": {
-          "points_deduped": 0,
+          "claims_deduped": 0,
           "concepts_deduped": 0,
-          "used_embeddings": 1,
-          "claims_deduped": 0
+          "points_deduped": 0,
+          "used_embeddings": 1
         }
       },
       {
         "stage": "unmapped_resolution",
         "in_units": "concepts",
-        "in_count": 5.0,
+        "in_count": 4.0,
         "out_units": "still_unmapped",
-        "out_count": 1.0,
-        "ratio": 0.2,
+        "out_count": 2.0,
+        "ratio": 0.5,
         "flags": {
+          "near_miss_count": 2,
+          "resolved_count": 2,
           "threshold": 0.6,
-          "used_embeddings": 1,
-          "resolved_count": 4,
-          "near_miss_count": 1
+          "used_embeddings": 1
         }
       }
     ],
-    "cumulative_retention": 0.0182
+    "cumulative_retention": 0.0141
   },
   "pov_summaries": {
     "accelerationist": {
       "key_points": [
         {
-          "stance": "aligned",
-          "taxonomy_node_id": "acc-intentions-082",
-          "category": "Intentions",
-          "point": "The document supports the transition of AI agents from experimental demonstrations to persistent, enterprise-grade software. It argues that this shift requires robust non-LLM engineering infrastructure, such as tool mediation and orchestration, to move beyond simple prompt-to-API interactions. This aligns with the accelerationist goal of scaling AI capabilities into practical, autonomous systems.",
-          "verbatim": "As these systems move from demonstrations to persistent software, they depend on substantial non-LLM engineering infrastructure: tool invocation, context retention, execution control, delegation, workspace access, and coordination across multiple components.",
-          "excerpt_context": "Section 1.1, Motivation",
-          "extraction_confidence": 1.0,
-          "vocabulary_terms": [
-            "agentic_deployment",
-            "infrastructure_scaling"
-          ]
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "acc-intentions-042",
-          "category": "Intentions",
-          "point": "The document identifies the emergence of sophisticated orchestration and subagent architectures as a primary design dimension for AI harnesses. By categorizing these as structural components rather than monolithic entities, it supports the accelerationist goal of building complex, multi-agent systems capable of autonomous task decomposition and execution. The focus on 'Orchestrator-Worker' and 'Swarm/Collective' patterns reflects a drive toward scaling AI utility through distributed, specialized agent coordination.",
-          "verbatim": "Subagent architecture and orchestration are treated as related but non-identical dimensions. Subagent architecture captures the structural decomposition of agent roles and delegation relations: whether multiple agent-like components exist, how they are spawned, and how authority or communication is distributed.",
-          "excerpt_context": "Section 2, paragraph 3",
-          "extraction_confidence": 0.9,
-          "vocabulary_terms": [
-            "multi-agent_orchestration",
-            "subagent_architecture",
-            "task_decomposition"
-          ]
-        },
-        {
-          "stance": "aligned",
+          "stance": "neutral",
           "taxonomy_node_id": null,
+          "mechanism_type": null,
           "category": "Beliefs",
-          "point": "The document asserts that architectural complexity in AI agents is not a random occurrence but follows predictable, coupled bundles of design decisions. This suggests that as AI systems scale in capability, they naturally evolve toward more sophisticated, structured, and robust infrastructural patterns. This supports the accelerationist view that AI development is a cumulative, evolutionary process where increasing complexity leads to more capable and reliable systems.",
-          "verbatim": "The observed co-occurrence structure suggests that Agent harness architecture is often organized around a small number of coupled decision bundles rather than around independent feature selections.",
-          "excerpt_context": "Section 5.4, paragraph 1",
-          "extraction_confidence": 0.9,
+          "point": "An empirical study of 70 publicly available agent-system projects frozen on 23 March 2026 revealed that single-agent architectures account for 30.0% of the corpus, while 70.0% incorporate some form of subagent decomposition, such as orchestrator-worker patterns at 18.6% or tool-based delegation at 17.1%. The investigation followed a qualitative empirical design using protocol-guided, agent-assisted investigation across 14 architectural modules to categorize observable design decisions in the surrounding engineering layer. This proliferation of advanced multi-agent structures demonstrates the rapid evolution and adoption of complex agent frameworks across open-source and industrial ecosystems. However, the study notes that several projects initially appearing to support deep recursion enforce explicit depth limits upon source inspection.",
+          "verbatim": null,
+          "excerpt_context": "Section 3.2, 3.4, and 4.1",
+          "extraction_confidence": "0.95",
+          "canonical_proposition": "Multi-agent architectures and hybrid context management patterns dominate the design space across sampled agent-system projects.",
+          "attribution_text": "A Belief within accelerationist discourse that complex agent workflows rapidly proliferate across open-source and industrial software engineering ecosystems through sophisticated orchestration and multi-agent decomposition patterns. Encompasses: orchestrator-worker coordination, multi-level recursion, and hybrid context management.",
           "vocabulary_terms": [
-            "architectural_complexity",
-            "design_bundles"
+            "agent_frameworks",
+            "multi_agent_coordination",
+            "orchestration"
           ]
         },
         {
-          "stance": "aligned",
-          "taxonomy_node_id": "acc-desires-037",
-          "category": "Desires",
-          "point": "The document suggests that designers should define their complexity envelope early to manage architectural growth effectively. By choosing an operating model rather than accumulating features opportunistically, developers can better scale their systems. This aligns with accelerationist goals of maximizing capability through structured, efficient growth.",
-          "verbatim": "The key point is that architectural complexity is usually easier to manage when it is chosen as part of an overall operating model rather than accumulated opportunistically feature by feature, because the corpus shows that different positioning choices repeatedly align with different bundled commitments rather than one universal architecture.",
-          "excerpt_context": "Section 4, paragraph 2",
+          "stance": "neutral",
+          "taxonomy_node_id": null,
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "An empirical analysis of framework architectures shows that architectural dimensions do not vary independently, as execution choices, coordination depth, and extension mechanisms recur as mutually reinforcing bundles across projects. Container-based execution environments achieve higher security scores than process-based cases or un-sandboxed projects, illustrating that broader execution power correlates with increased governance mechanisms. Furthermore, project extension choices correlate with positioning, where Model Context Protocol-first projects average higher tool discovery scores than registry-centered or minimalist tool systems. These co-occurrence structures indicate that framework capabilities and structural commitments accumulate as coherent design bundles rather than isolated features.",
+          "verbatim": [
+            "Co-occurrence 3: Tool registration and project positioning.",
+            "Taken together, these three co-occurrences show that design decisions do not cluster randomly."
+          ],
+          "excerpt_context": "Section 5.2 - Co-occurrence 3 and Summary",
           "extraction_confidence": 0.9,
-          "vocabulary_terms": [
-            "architectural_complexity",
-            "operating_model"
+          "canonical_proposition": "AI framework design decisions cluster into mutually reinforcing operational bundles rather than varying independently.",
+          "attribution_text": "A Belief within accelerationist discourse that AI agent framework design decisions cluster into mutually reinforcing operational bundles rather than varying independently across development projects. Encompasses: execution isolation, tool registration, and coordination depth.",
+          "verbatim_spans": [
+            {
+              "outcome": "exact",
+              "start": 67661,
+              "end": 67719,
+              "pieces": 1
+            },
+            {
+              "outcome": "exact",
+              "start": 69360,
+              "end": 69453,
+              "pieces": 1
+            }
+          ]
+        },
+        {
+          "stance": "neutral",
+          "taxonomy_node_id": null,
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "An analysis of framework repositories demonstrates that programming language choice does not determine architectural pattern distribution, as advanced subagent patterns appear across projects written in Python, TypeScript, Rust, and Go. Additionally, high-level use-case labels such as coding assistant or general-purpose framework do not constrain architectural depth or complexity. The absence of strict correlations between language or use-case and harness design confirms that design commitments remain contingent and strategic rather than mechanically implied by basic project descriptors.",
+          "verbatim": [
+            "Non-co-occurrence 1: Programming language does not determine architectural pattern.",
+            "Non-co-occurrence 2: Use case does not fully determine design complexity."
+          ],
+          "excerpt_context": "Section 5.3 - Non-co-occurrences 1 and 2",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Programming language and use-case labels do not determine AI agent harness architectural complexity or pattern selection.",
+          "attribution_text": "A Belief within accelerationist discourse that programming language and high-level use-case labels do not determine AI agent harness architectural complexity or pattern selection. Encompasses: language independence, use-case variability, and strategic design decisions.",
+          "verbatim_spans": [
+            {
+              "outcome": "exact",
+              "start": 70274,
+              "end": 70356,
+              "pieces": 1
+            },
+            {
+              "outcome": "exact",
+              "start": 70989,
+              "end": 71061,
+              "pieces": 1
+            }
           ]
         }
       ]
@@ -154,98 +186,103 @@
     "safetyist": {
       "key_points": [
         {
-          "stance": "aligned",
-          "taxonomy_node_id": "saf-intentions-058",
-          "category": "Intentions",
-          "point": "The document emphasizes the need for systematic governance and safety controls within the 'agent harness'—the non-LLM engineering layer. It notes that while some projects prioritize execution power, others are integrating sandboxing, approval, and auditing, reflecting a critical safetyist concern for managing autonomous agent behavior.",
-          "verbatim": "Some expose broad execution power with minimal controls, whereas others integrate sandboxing, approval, and auditing into the surrounding engineering layer.",
-          "excerpt_context": "Section 1.1, Motivation",
-          "extraction_confidence": 1.0,
-          "vocabulary_terms": [
-            "governance_controls",
-            "sandboxing",
-            "agentic_infrastructure"
-          ]
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "saf-beliefs-098",
-          "category": "Beliefs",
-          "point": "The document identifies that current agent systems lack a comparative account of how infrastructural decisions impact reliability. It notes that 'capability growth' does not automatically imply 'governance maturity,' challenging the assumption that more powerful agents are inherently safer or better managed.",
-          "verbatim": "Researchers, meanwhile, lack a shared vocabulary for describing and comparing the architectural organization of these non-LLM engineering layers, which in turn makes it difficult to test or reject common simplifications such as “language determines architecture” or “capability growth naturally brings governance maturity.”",
-          "excerpt_context": "Section 1.1, Motivation",
-          "extraction_confidence": 1.0,
-          "vocabulary_terms": [
-            "governance_maturity",
-            "architectural_risk"
-          ]
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "saf-intentions-053",
-          "category": "Intentions",
-          "point": "The document emphasizes the necessity of formalizing safety mechanisms—specifically approval workflows, isolation levels, and audit capabilities—as integral components of agent harness design. It highlights that safety is not a singular feature but a 'bundle of design decisions' that must be aligned to prevent risky actions. This aligns with safetyist intentions to move beyond ad-hoc security toward structured, verifiable control stacks in autonomous systems.",
-          "verbatim": "Some projects add only confirmation prompts, whereas others align approval, isolation, and audit into a coherent control stack. This distinction becomes important later in Section 5, where safety decisions are shown to be closely tied to execution environment and intended deployment setting.",
-          "excerpt_context": "Section 4.4, paragraph 6",
-          "extraction_confidence": 0.95,
-          "vocabulary_terms": [
-            "agentic_design_patterns",
-            "isolation_level",
-            "audit_capability"
-          ]
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "saf-intentions-008",
-          "category": "Intentions",
-          "point": "The research identifies that many projects claiming deep recursion or advanced capabilities actually implement explicit depth limits or recursion-prevention mechanisms. This finding supports the safetyist intention of monitoring for autonomous strategic agency by verifying that implemented architectures match the claimed capabilities, preventing unauthorized capability expansion.",
-          "verbatim": "A notable finding is that several projects that initially appeared to support deep recursion were found, upon source-code inspection, to enforce explicit depth limits or recursion-prevention mechanisms. This observation reinforces the value of code-based analysis: the implemented architecture may be narrower than the capability suggested by documentation or repository descriptions.",
-          "excerpt_context": "Section 4.1, paragraph 3",
-          "extraction_confidence": 0.9,
-          "vocabulary_terms": [
-            "autonomous_strategic_agency",
-            "capability_containment"
-          ]
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "saf-intentions-020",
-          "category": "Intentions",
-          "point": "The document identifies a strong, recurring co-occurrence between execution isolation (sandboxing) and structured safety controls like policy engines and audit trails. This supports the safetyist intention of embedding governance directly into the architectural design of AI systems. It suggests that as execution power increases, the burden of governance must be met with proportional, integrated safety mechanisms to remain operationally acceptable.",
-          "verbatim": "In contrast, frameworks that invest in process isolation, containers, or other stronger sandboxes more often pair those decisions with broader approval logic and more explicit audit trails.",
-          "excerpt_context": "Section 5.2, paragraph 2",
-          "extraction_confidence": 1.0,
-          "vocabulary_terms": [
-            "execution_isolation",
-            "governance_burden",
-            "audit_trails"
-          ]
-        },
-        {
-          "stance": "opposed",
+          "stance": "neutral",
           "taxonomy_node_id": null,
+          "mechanism_type": null,
           "category": "Beliefs",
-          "point": "The document disputes the assumption that increasing AI capability automatically leads to higher safety maturity. It finds that while some frameworks invest in safety early, others expose significant execution power with minimal oversight, resulting in an uneven safety landscape rather than a uniform trajectory of improvement. This challenges the belief that safety is an inherent byproduct of technical scaling.",
-          "verbatim": "One might expect projects with broad tool surfaces or deep orchestration to converge toward stronger approval and audit mechanisms. The corpus does not support such a simple progression.",
-          "excerpt_context": "Section 5.3, paragraph 3",
-          "extraction_confidence": 1.0,
+          "point": "An empirical study of 70 agent-system projects conducted through protocol-guided, agent-assisted investigation revealed that software engineering frameworks implement various safety controls and depth limits to govern agent behavior. Specifically, the qualitative evaluation of 14 architectural modules across open-source repositories and public-evidence comparison cases identified that implemented architectures often enforce strict constraints, such as recursion-prevention mechanisms, despite broader theoretical capabilities suggested by public descriptions. These findings underscore the necessity of source-code inspection and rigorous architectural auditing to verify actual system behavior against documented claims. However, the study's scope was limited by snapshot-in-time cross-sectional analysis and reliance primarily on publicly available repositories rather than fully closed industrial harnesses.",
+          "verbatim": [
+            "The protocol was operationalized through standardized SOPs and task lists that specified what to inspect, how to distinguish fact from inference, how to declare uncertainty, and how to record evidence.",
+            "A notable finding is that several projects that initially appeared to support deep recursion were found, upon source-code inspection, to enforce explicit depth limits or recursionprevention mechanisms."
+          ],
+          "excerpt_context": "Section 3.4 and 4.1",
+          "extraction_confidence": "0.90",
+          "canonical_proposition": "Source-code inspection reveals that agent architectures frequently enforce explicit operational constraints and depth limits that differ from documentation claims.",
+          "attribution_text": "A Belief within safetyist discourse that empirical code auditing is necessary to verify whether stated safety controls and recursion-prevention mechanisms are actively enforced in complex agent architectures. Encompasses: source-code verification, explicit depth limits, and architectural boundary auditing.",
           "vocabulary_terms": [
-            "safety_maturity",
-            "capability_growth"
+            "audit_visibility",
+            "safety_mechanisms",
+            "source_verification"
+          ],
+          "verbatim_spans": [
+            {
+              "outcome": "exact",
+              "start": 32070,
+              "end": 32272,
+              "pieces": 1
+            },
+            {
+              "outcome": "exact",
+              "start": 43781,
+              "end": 43981,
+              "pieces": 1
+            }
           ]
         },
         {
-          "stance": "strongly_aligned",
-          "taxonomy_node_id": "saf-intentions-154",
-          "category": "Intentions",
-          "point": "The document emphasizes that safety and operability must be treated as first-order design concerns. It notes that capability growth does not automatically produce safety maturity, necessitating explicit investment in approval logic, isolation, and audit visibility. This supports the safetyist view that alignment and control mechanisms must be integrated into the architecture.",
-          "verbatim": "In the corpus, stronger execution power and broader workspace access are rarely sustainable without at least some corresponding investment in approval logic, isolation, or audit visibility. This is directly visible in the co-occurrence between execution isolation and structured safety control in Section 5.2, and it is reinforced by the negative result in Section 5.3 that capability growth does not automatically produce safety maturity.",
-          "excerpt_context": "Section 4, paragraph 5",
-          "extraction_confidence": 1.0,
-          "vocabulary_terms": [
-            "safety_mechanisms",
-            "execution_isolation",
-            "audit_visibility"
+          "stance": "neutral",
+          "taxonomy_node_id": "saf-beliefs-092",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "An examination of AI framework corpora reveals that capability growth does not automatically produce safety maturity, as execution power and oversight mechanisms do not exhibit a universal progression trajectory. While execution isolation and structured governance often co-occur in complex frameworks, some architectures expose substantial execution power while retaining only modest oversight. Consequently, the ecosystem exhibits an uneven safety landscape rather than a single maturity trajectory, proving that safety controls must be intentionally engineered rather than assumed to emerge from capability scaling.",
+          "verbatim": [
+            "Non-co-occurrence 3: Capability growth does not automatically produce safety maturity.",
+            "The result is an uneven safety landscape rather than a single maturity trajectory."
+          ],
+          "excerpt_context": "Section 5.3 - Non-co-occurrence 3",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "AI capability growth does not automatically produce safety maturity, resulting in an uneven governance landscape.",
+          "attribution_text": "A Belief within safetyist discourse that AI capability growth does not automatically produce safety maturity, resulting in an uneven governance landscape across frameworks. Encompasses: safety maturity lag, execution power asymmetry, and non-universal oversight scaling.",
+          "retrieval_confidence": 0.4455,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-beliefs-146",
+              "label": "AI Risk Emerges from Capability Combinations, Not Raw Scale",
+              "score": 0.7555
+            },
+            {
+              "id": "saf-beliefs-098",
+              "label": "AI Behavior Cannot Be Fully Predicted Due to Emergence, Misspecification, and Formal Limits",
+              "score": 0.72
+            },
+            {
+              "id": "saf-beliefs-025",
+              "label": "AI Systems Develop Capabilities Nobody Designed or Predicted",
+              "score": 0.716
+            }
+          ],
+          "retrieval_low_confidence": true,
+          "mechanism5_flag": true,
+          "mechanism5_candidates": [
+            {
+              "id": "saf-beliefs-146",
+              "label": "AI Risk Emerges from Capability Combinations, Not Raw Scale",
+              "score": 0.7555
+            },
+            {
+              "id": "saf-beliefs-098",
+              "label": "AI Behavior Cannot Be Fully Predicted Due to Emergence, Misspecification, and Formal Limits",
+              "score": 0.72
+            },
+            {
+              "id": "saf-beliefs-025",
+              "label": "AI Systems Develop Capabilities Nobody Designed or Predicted",
+              "score": 0.716
+            }
+          ],
+          "verbatim_spans": [
+            {
+              "outcome": "exact",
+              "start": 71841,
+              "end": 71926,
+              "pieces": 1
+            },
+            {
+              "outcome": "exact",
+              "start": 72481,
+              "end": 72563,
+              "pieces": 1
+            }
           ]
         }
       ]
@@ -253,55 +290,37 @@
     "skeptic": {
       "key_points": [
         {
-          "stance": "aligned",
-          "taxonomy_node_id": "skp-intentions-017",
-          "category": "Intentions",
-          "point": "The document highlights the critical lack of systematic documentation and comparative analysis in the AI agent ecosystem. It argues that without a shared vocabulary and auditable research, practitioners cannot effectively evaluate the architectural implications of the frameworks they select, leading to opaque and potentially risky adoption.",
-          "verbatim": "Without a comparative empirical account, architectural variation remains visible but analytically underorganized.",
-          "excerpt_context": "Section 1.1, Motivation",
-          "extraction_confidence": 1.0,
-          "vocabulary_terms": [
-            "documentation_debt",
-            "architectural_transparency"
-          ]
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "skp-intentions-146",
-          "category": "Intentions",
-          "point": "The document advocates for rigorous, source-code-first verification and auditability as a standard for AI harness development. By documenting the 'evidence trail' and 'confidence notes' for design decisions, the authors support the skeptic position that transparency and empirical verification are required to understand the actual risk profile of AI systems, rather than relying on marketing or documentation.",
-          "verbatim": "The complete extraction procedure, project-level reports, and encoded dataset are retained as internal audit materials to support reproducibility, extension of the corpus, and consistency checks. In addition to the sampled human re-review, the research archive retains dimension-specific horizontal synthesis materials for the paper’s five focal dimensions.",
-          "excerpt_context": "Section 3.4, paragraph 6",
-          "extraction_confidence": 0.9,
-          "vocabulary_terms": [
-            "independent_auditing",
-            "transparency_in_development"
-          ]
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "skp-beliefs-152",
+          "stance": "neutral",
+          "taxonomy_node_id": null,
+          "mechanism_type": null,
           "category": "Beliefs",
-          "point": "The document highlights that simple external descriptors like 'use case' or 'programming language' fail to predict the actual architectural depth or complexity of an AI project. This supports the skeptic view that there is a significant gap between high-level expectations or labels and the practical engineering realities of implementation. It underscores that architectural variation is driven by strategic, contingent decisions rather than being mechanically determined by project goals.",
-          "verbatim": "Use-case labels such as coding assistant, research automation, or general-purpose framework provide useful context, but they do not fix a project’s architectural depth.",
-          "excerpt_context": "Section 5.3, paragraph 2",
-          "extraction_confidence": 1.0,
+          "point": "An examination of 70 publicly available agent-system projects frozen on 23 March 2026 demonstrated that repository documentation and marketing descriptions frequently overstate actual system capabilities compared to observable source-code implementations. The authors observed that several projects claiming deep recursive capabilities actually enforce explicit depth limits or recursion-prevention mechanisms upon code inspection. Furthermore, the reliance on protocol-guided human audit samples of 15 projects yielded a 94% initial field-level agreement after resolving ambiguities, highlighting that architectural boundaries in agent frameworks are frequently ambiguous and require rigorous verification. These limitations suggest that static documentation and repository claims are structurally inadequate for evaluating real-world system behavior without granular code inspection.",
+          "verbatim": [
+            "A notable finding is that several projects that initially appeared to support deep recursion were found, upon source-code inspection, to enforce explicit depth limits or recursionprevention mechanisms.",
+            "To strengthen coding consistency, human researchers then conducted a proportionate audit sample of 15 projects (21% of the corpus). Disagreements were resolved through discussion and renewed source inspection, yielding 94% initial field-level agreement before final consensus coding."
+          ],
+          "excerpt_context": "Section 3.4 and 4.1",
+          "extraction_confidence": "0.90",
+          "canonical_proposition": "Repository documentation and high-level descriptions for agent-system projects frequently exaggerate actual capabilities compared to verifiable source-code implementations.",
+          "attribution_text": "A Belief within skeptic discourse that public repository claims and architectural documentation for agent systems often diverge substantially from implemented runtime constraints. Encompasses: documentation-implementation divergence, explicit depth limits, and code-level verification.",
           "vocabulary_terms": [
-            "architectural_depth",
-            "engineering_realities"
-          ]
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "skp-beliefs-152",
-          "category": "Beliefs",
-          "point": "The document highlights that many local enhancements are empirically associated with broader coordination and governance burdens, suggesting that architectural coherence is more important than maximizing advanced features. This reflects a skeptical view of 'feature-first' development, where complexity often outpaces the ability to manage it.",
-          "verbatim": "In this setting, architectural coherence matters more than maximizing the number of advanced features, because many seemingly local enhancements are empirically associated with broader coordination and governance burdens elsewhere in the system.",
-          "excerpt_context": "Section 4, paragraph 3",
-          "extraction_confidence": 0.95,
-          "vocabulary_terms": [
-            "architectural_coherence",
-            "governance_burdens"
+            "source_verification",
+            "documentation_discrepancy",
+            "architectural_boundaries"
+          ],
+          "verbatim_spans": [
+            {
+              "outcome": "exact",
+              "start": 43781,
+              "end": 43981,
+              "pieces": 1
+            },
+            {
+              "outcome": "exact",
+              "start": 34836,
+              "end": 35121,
+              "pieces": 1
+            }
           ]
         }
       ]
@@ -309,127 +328,542 @@
   },
   "factual_claims": [
     {
-      "claim": "The current AI agent ecosystem is characterized by a high degree of architectural diversity, with projects using different approaches to tool mediation, context handling, and execution boundaries.",
-      "claim_label": "Architectural Diversity in Agent Harnesses",
+      "claim": "Hu Wei's study of architectural design decisions in AI agent harnesses analyzed 70 publicly available agent-system projects through a protocol-guided, source-grounded empirical investigation.",
+      "claim_label": "Empirical Study Scope",
       "doc_position": "supports",
-      "temporal_scope": "current_state",
+      "temporal_scope": "historical",
       "temporal_bound": "2026",
-      "extraction_confidence": 1.0,
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-159",
+        "sit-072"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": "The claim states an empirical methodology and corpus size that can be verified directly from the text."
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "The empirical analysis of 70 agent-system projects identified five recurring design dimensions: subagent architecture, context management, tool systems, safety mechanisms, and orchestration.",
+      "claim_label": "Five Recurring Design Dimensions",
+      "doc_position": "supports",
+      "temporal_scope": "historical",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.95,
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
         "sit-159"
       ],
       "evidence_criteria": {
         "specificity": "precise",
-        "has_warrant": "true",
-        "internally_consistent": "true",
-        "category_criteria": "empirical observation"
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": "The claim specifies concrete architectural categories identified across a defined corpus."
       },
       "claim_relations": []
     },
     {
-      "claim": "The assumption that 'capability growth naturally brings governance maturity' is not supported by cross-project comparison of agent systems.",
-      "claim_label": "Governance Maturity Fallacy",
-      "doc_position": "disputes",
-      "temporal_scope": "current_state",
-      "temporal_bound": null,
-      "extraction_confidence": 1.0,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [
-        "saf-beliefs-098"
-      ],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": "true",
-        "internally_consistent": "true",
-        "category_criteria": "empirical observation"
-      },
-      "claim_relations": []
-    },
-    {
-      "claim": "A significant portion of AI agent frameworks (40%) lack any explicit security-event logging, and only 5% of projects implement tamper-evident audit trails.",
-      "claim_label": "Prevalence of Inadequate Audit Mechanisms",
+      "claim": "OpenHands, OpenClaw, Claude Code CLI, docker-agent, and AgentPool illustrate markedly different architectural approaches to operationalizing agent systems.",
+      "claim_label": "Diverse Agent Framework Examples",
       "doc_position": "supports",
       "temporal_scope": "current_state",
       "temporal_bound": "2026",
-      "extraction_confidence": 1.0,
+      "extraction_confidence": 0.95,
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
-        "saf-intentions-032",
-        "skp-intentions-105"
+        "sit-159"
       ],
       "evidence_criteria": {
         "specificity": "precise",
-        "has_warrant": "true",
-        "internally_consistent": "true",
-        "category_criteria": "Empirical observation based on a 70-project corpus analysis."
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": "The claim lists specific software projects examined in the paper's ecosystem overview."
       },
       "claim_relations": []
     },
     {
-      "claim": "Projects utilizing container isolation are significantly more likely to implement policy engines compared to those that do not. Specifically, 100% of container-isolated projects in the corpus implement policy engines, whereas only 23% of projects without container isolation do so.",
-      "claim_label": "Container Isolation and Policy Engine Correlation",
+      "claim": "An empirical study of agent-system projects, with a corpus list frozen on 23 March 2026, analyzed 70 publicly available projects comprising 67 open-source repositories and 3 public-evidence comparison cases.",
+      "claim_label": "Agent Corpus Composition and Freeze Date",
       "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": null,
-      "extraction_confidence": 1.0,
+      "temporal_scope": "historical",
+      "temporal_bound": "by 23 March 2026",
+      "extraction_confidence": "1.0",
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
-        "saf-intentions-020"
+        "sit-159"
       ],
       "evidence_criteria": {
         "specificity": "precise",
-        "has_warrant": "true",
-        "internally_consistent": "true",
-        "category_criteria": "Empirical observation based on a corpus of 70 projects."
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "observational_basis": "repository search and corpus freeze metadata",
+          "sample_size": "70 projects",
+          "measurement_reliability": "audited via manual review and standardization"
+        }
       },
       "claim_relations": []
     },
     {
-      "claim": "There is no consistent mapping between programming languages (Python, TypeScript, Rust, Go) and specific architectural patterns in AI agent harnesses. Advanced subagent patterns are distributed across these language families, indicating that language choice does not dictate high-level harness architecture.",
-      "claim_label": "Language Independence of Architectural Patterns",
+      "claim": "An analysis of subagent architecture distribution across 70 agent-system projects showed that 30.0% had no subagents, 18.6% used orchestrator-worker patterns, 17.1% used tool-based delegation, 12.9% used multi-level recursion, 7.1% used basic spawn, 7.1% used event-driven coordination, 5.7% used swarm/collective patterns, and 1.4% used pipeline/stage patterns.",
+      "claim_label": "Subagent Architecture Distribution in Corpus",
       "doc_position": "supports",
       "temporal_scope": "current_state",
+      "temporal_bound": "by 23 March 2026",
+      "extraction_confidence": "1.0",
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-159"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "observational_basis": "protocol-guided inspection of 70 projects",
+          "sample_size": "70 projects",
+          "measurement_reliability": "94% initial field-level agreement on audited sample"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "An analysis of context-management pattern distribution across the agent-system corpus indicated that 27.1% used hybrid approaches, 22.9% used file persistence, 17.1% used hierarchical storage, 12.9% used enterprise storage, 10.0% used vector databases or RAG, 5.7% used LLM summarization, and 4.3% relied solely on the context window.",
+      "claim_label": "Context-Management Pattern Distribution",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "by 23 March 2026",
+      "extraction_confidence": "1.0",
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-159"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "observational_basis": "corpus-wide categorical coding across five focal dimensions",
+          "sample_size": "70 projects",
+          "measurement_reliability": "standardized SOP coding with human audit"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "A human audit sample of 15 projects, representing 21% of the corpus, achieved 94% initial field-level agreement prior to final consensus coding in the empirical study of agent architectures.",
+      "claim_label": "Corpus Audit Agreement Rate",
+      "doc_position": "supports",
+      "temporal_scope": "historical",
+      "temporal_bound": "by 23 March 2026",
+      "extraction_confidence": "1.0",
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-159"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "observational_basis": "independent human re-review of 15 projects",
+          "sample_size": "15 projects",
+          "measurement_reliability": "94% agreement rate prior to consensus resolution"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "An empirical analysis of 70 project-level coding records in the architectural design decisions corpus shows that 17% of projects operate with no isolation, 45% use process separation, 31% use container isolation, and 7% use WebAssembly sandboxing.",
+      "claim_label": "Distribution of Isolation Levels in AI Agent Frameworks",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.98,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-159"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "70 projects",
+          "measurement_instrument": "project-level coding records",
+          "statistical_significance": "descriptive proportions"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "An examination of audit capabilities across the architectural design decisions corpus reveals that 40% of projects maintain no explicit audit trail, 35% implement basic text logging, 20% provide structured audit logs with metadata, and 5% employ tamper-evident audit trails using cryptographic techniques such as Merkle hash chains.",
+      "claim_label": "Distribution of Audit Capabilities in AI Agent Frameworks",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.98,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-159"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "70 projects",
+          "measurement_instrument": "project-level coding records",
+          "statistical_significance": "descriptive proportions"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "A corpus-wide analysis of tool-system patterns in AI agent harnesses demonstrates that explicit registries constitute 34.3% of projects, Model Context Protocol-first integrations represent 14.3%, minimalist hard-coded registries account for 11.4%, plugin ecosystems and decorator-driven approaches each represent 10.0%, declarative domain-specific languages and enterprise tools each comprise 8.6%, and delegation or proxy mechanisms represent 2.9%.",
+      "claim_label": "Tool-System Pattern Distribution Across Corpus",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.98,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-159"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "corpus projects",
+          "measurement_instrument": "coded architectural attributes",
+          "statistical_significance": "descriptive percentages"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "An assessment of design decision co-occurrences across project coding records shows that container-isolated projects achieve a support value of 0.89 and a lift of 3.4 for implementing policy engines, with 100% of container-isolated projects incorporating policy controls compared to 23% of unisolated projects.",
+      "claim_label": "Co-occurrence of Container Isolation and Policy-Structured Security",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.96,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-159"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "corpus projects",
+          "measurement_instrument": "support, confidence, and lift metrics",
+          "statistical_significance": "descriptive correlation"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "An architectural analysis of AI agent harnesses establishes that security scores average 4.5 for container-based execution environments, 3.2 for process-based cases, and 2.1 for projects lacking sandboxes.",
+      "claim_label": "Sandbox Security Score Gradient",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-159"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "corpus-wide analysis",
+          "measurement_basis": "security score grading",
+          "controlled_comparison": true
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "An internal corpus evaluation shows that Model Context Protocol-first projects average 4.62 on tool discovery, compared with 3.86 for registry-centered projects and 2.81 for minimalist tool systems.",
+      "claim_label": "Tool Discovery Score Averages by Registration Type",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-159"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "corpus-wide evaluation",
+          "measurement_basis": "tool discovery scoring",
+          "controlled_comparison": true
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "An examination of programming language distribution across AI agent frameworks shows that the share of advanced subagent patterns ranges from 40% for TypeScript projects to 57% for Rust projects, with Python at 42% and Go at 43%.",
+      "claim_label": "Subagent Pattern Distribution by Programming Language",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-159"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "multi-language corpus",
+          "measurement_basis": "subagent pattern share",
+          "controlled_comparison": true
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "An allocation of dominant design bundles across the analyzed corpus indicates that the Lightweight Tool Pattern accounts for 21.4% of projects, the Balanced CLI Framework Pattern accounts for 25.7%, the Multi-Agent Orchestrator Pattern accounts for 31.4%, the Scenario-Verticalized or Research-Oriented Pattern accounts for 11.4%, and the Enterprise Full-Featured Pattern accounts for 10.0%.",
+      "claim_label": "Descriptive Pattern Distribution in the Corpus",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-159"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "entire corpus allocation",
+          "measurement_basis": "dominant design bundle assignment",
+          "controlled_comparison": true
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "A protocol-guided, source-grounded empirical study of 70 publicly available agent-system projects analyzed their surrounding non-LLM engineering layer, finding that projects do not converge on a single architectural form but instead occupy distinct regions of the design space based on their coordination depth, context management, tool systems, safety mechanisms, and orchestration choices.",
+      "claim_label": "Empirical Study of 70 Agent Harness Projects",
+      "doc_position": "supports",
+      "temporal_scope": "historical",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-159",
+        "sit-072"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "70 projects",
+          "methodology": "protocol-guided, source-grounded empirical corpus analysis",
+          "replicability": "supported by explicit corpus boundary and operational codebook"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "The empirical co-occurrence analysis of 70 agent harness projects indicates that higher coordination complexity is frequently observed alongside more explicit context-management services, stronger execution power is frequently observed alongside more explicit governance mechanisms, and more formal tool-registration boundaries are frequently observed in projects pursuing platform-like extensibility or broader ecosystem positioning.",
+      "claim_label": "Co-Occurrence Patterns in Agent Harnesses",
+      "doc_position": "supports",
+      "temporal_scope": "timeless",
       "temporal_bound": null,
-      "extraction_confidence": 1.0,
+      "extraction_confidence": 0.9,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-159"
+      ],
+      "evidence_criteria": {
+        "specificity": "qualified",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "70 projects",
+          "methodology": "descriptive co-occurrence analysis",
+          "replicability": "descriptively grounded analytical conjectures"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "Project corpus selection for the agent harness study comprised 70 projects, of which 95.7% were open-source repositories and 4.3% were publicly documented or source-visible comparison cases, with 8.6% classified as official or first-party products and 91.4% as community-led projects.",
+      "claim_label": "Project Corpus Demographics",
+      "doc_position": "supports",
+      "temporal_scope": "historical",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.95,
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [],
       "evidence_criteria": {
         "specificity": "precise",
-        "has_warrant": "true",
-        "internally_consistent": "true",
-        "category_criteria": "Empirical observation based on a corpus of 70 projects."
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "70 projects",
+          "methodology": "systematic non-PRISMA search and screening",
+          "replicability": "detailed in Appendix A corpus overview"
+        }
       },
       "claim_relations": []
     },
     {
-      "claim": "Capability growth in AI agent frameworks does not automatically produce safety maturity, requiring separate, explicit design investments in isolation and auditability.",
-      "claim_label": "Capability-Safety Decoupling",
+      "claim": "An empirical analysis of AI agent harness architecture evaluated six official or first-party products from major AI companies, including Anthropic's Claude Code, OpenAI's Codex, Google's Gemini CLI, Moonshot AI's Kimi CLI, Alibaba's Qwen Code, and Mistral AI's Mistral Vibe.",
+      "claim_label": "Major AI Company Agent Products",
       "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": null,
-      "extraction_confidence": 1.0,
+      "temporal_scope": "historical",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.95,
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
-        "saf-beliefs-098"
+        "sit-159"
       ],
       "evidence_criteria": {
         "specificity": "precise",
-        "has_warrant": "true",
-        "internally_consistent": "true",
-        "category_criteria": "empirical observation based on corpus analysis"
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "6 projects",
+          "control_group": false,
+          "measurement_type": "architectural coding"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "The operational codebook for comparing AI agent architectures established five focal dimensions: subagent architecture, context management, tool system, safety mechanisms, and orchestration.",
+      "claim_label": "Five Focal Architectural Dimensions",
+      "doc_position": "supports",
+      "temporal_scope": "timeless",
+      "temporal_bound": null,
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-159"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": null,
+          "control_group": false,
+          "measurement_type": "operational codebook definition"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "The project corpus for the architectural study of AI agent harnesses was frozen on 23 March 2026 to ensure a stable cross-sectional snapshot.",
+      "claim_label": "Corpus Freeze Date",
+      "doc_position": "supports",
+      "temporal_scope": "historical",
+      "temporal_bound": "by 23 March 2026",
+      "extraction_confidence": 0.98,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": null,
+          "control_group": false,
+          "measurement_type": "protocol metadata"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "Screening logic for the architectural study required candidate agent projects to satisfy four conditions: public implementation evidence or documentation, meaningful execution-substrate functionality, an implementation scale generally exceeding approximately 500 lines of code or equivalent footprint, and observable structure supporting comparative coding across five focal dimensions.",
+      "claim_label": "Corpus Screening Criteria",
+      "doc_position": "supports",
+      "temporal_scope": "timeless",
+      "temporal_bound": null,
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": null,
+          "control_group": false,
+          "measurement_type": "methodological screening criteria"
+        }
       },
       "claim_relations": []
     }
   ],
   "unmapped_concepts": [
     {
-      "suggested_label": "Architectural Bundle Coherence",
-      "suggested_description": "A Belief within skeptic discourse that architectural decisions are not independent but form interdependent bundles that dictate system manageability.\nEncompasses: Co-occurrence of subagent architecture, context management, and safety controls.\nExcludes: Isolated feature-based design approaches.",
-      "concept": "The document argues that architectural decisions recur in recognizable combinations. It posits that designers should choose coherent bundles of features rather than isolated enhancements to avoid unmanageable governance burdens.",
-      "suggested_pov": "skeptic",
+      "suggested_label": "Protocol-Guided Agent-Assisted Qualitative Empirical Investigation",
+      "suggested_description": "A situation concept that utilizes structured standard operating procedures and LLM research assistants to perform systematic code-level and documentation inspection across software project repositories.\nEncompasses: 14 architectural modules, protocol-guided vertical investigation, and source-grounded verification.\nExcludes: fully automated code mining pipelines and unverified documentation reviews.",
+      "concept": "The study employs a qualitative empirical design grounded in protocol-guided, agent-assisted investigation across 14 architectural modules to analyze 70 agent-system projects. LLM-driven AI agents act as research assistants under standardized SOPs to navigate repositories and surface preliminary evidence, while human researchers maintain final coding responsibility after direct verification.",
+      "suggested_pov": "situations",
       "suggested_category": "Beliefs",
-      "reason": "Captures the specific empirical finding that architectural features are not modular but exist in interdependent clusters."
+      "reason": "Captures a novel empirical methodology combining LLM-assisted repository navigation with rigorous human audit protocols for software architecture analysis."
+    },
+    {
+      "suggested_label": "Systematic Architectural Corpus Discovery Protocol",
+      "suggested_description": "A situation concept that describes a structured, multi-channel discovery protocol for assembling broad implementation corpuses of software frameworks without relying on formal systematic literature review methodologies.\nEncompasses: Public repository search, related-work review, manual framework inspection, and snowball expansion from anchor projects.\nExcludes: PRISMA-style systematic literature reviews and exhaustive censuses of all existing codebases.",
+      "concept": "The study details a repeatable, multi-channel discovery protocol for gathering AI agent harnesses that prioritizes broad cross-project architectural coverage and auditable records over PRISMA-style exhaustive literature reconstruction. Candidate projects were assembled from public code-hosting surfaces, related-work reviews, manual framework evaluations, and snowball expansion starting from key execution substrates.",
+      "suggested_pov": "situations",
+      "suggested_category": "Beliefs",
+      "reason": "Captures the specific methodological approach used to compile software implementation corpuses in rapidly evolving technical domains.",
+      "Accelerationist Interpretation": "Accelerationists view systematic corpus discovery protocols as essential mechanisms for mapping the rapid, decentralized proliferation of agent frameworks and maintaining visibility over state-of-the-art engineering practices.",
+      "Safetyist Interpretation": "Safetyists interpret ecosystem-wide corpus collection as a necessary audit strategy to evaluate safety mechanisms, sandbox isolation, and governance controls across diverse, independently developed agent harnesses.",
+      "Skeptic Interpretation": "Skeptics might view non-PRISMA corpus collection protocols as vulnerable to selection bias and incomplete coverage, making it difficult to establish rigorous baseline safety or reliability metrics across the entire software ecosystem."
+    }
+  ],
+  "empty_cells": [
+    {
+      "camp": "accelerationist",
+      "category": "Desires",
+      "reason": "This document section focuses on empirical distributions of software architecture choices, context management, and security co-occurrences without engaging accelerationist normative desires."
+    },
+    {
+      "camp": "accelerationist",
+      "category": "Intentions",
+      "reason": "This document section focuses on empirical distributions of software architecture choices, context management, and security co-occurrences without engaging accelerationist strategy or policy intentions."
+    },
+    {
+      "camp": "safetyist",
+      "category": "Desires",
+      "reason": "This document section presents descriptive empirical metrics and co-occurrence analyses of AI harness architectures rather than normative safetyist policy goals."
+    },
+    {
+      "camp": "skeptic",
+      "category": "Desires",
+      "reason": "This document section analyzes technical design dimensions and empirical co-occurrences in AI agent harnesses without engaging skeptic legal or regulatory reform desires."
+    },
+    {
+      "camp": "skeptic",
+      "category": "Intentions",
+      "reason": "This document section analyzes technical design dimensions and empirical co-occurrences in AI agent harnesses without engaging skeptic litigation or oversight strategies."
     }
   ]
 }

@@ -1,37 +1,97 @@
 {
   "doc_id": "thought-purity-defense-framework-chain-thought-attack-2026",
   "taxonomy_version": "3.4.0",
-  "generated_at": "2026-05-16T08:49:12Z",
+  "generated_at": "2026-12-16T09:43:51Z",
   "model_info": {
-    "model": "gemini-3.1-flash-lite-preview",
+    "model": "gemini-3.5-flash-lite",
     "temperature": 0.1,
-    "max_tokens": 32768,
-    "extraction_mode": "fire",
-    "taxonomy_filter": "rag",
-    "taxonomy_nodes": 42,
-    "fire_confidence_threshold": 0.7,
-    "fire_stats": {
-      "api_calls": 5,
-      "iterations": 4,
-      "claims_total": 11,
-      "claims_confident": 7,
-      "claims_iterated": 4,
-      "elapsed_seconds": 19.6,
-      "termination_reason": "all_confident"
-    }
+    "max_tokens": 65536,
+    "extraction_mode": "single_shot",
+    "taxonomy_filter": "rag_per_chunk",
+    "taxonomy_nodes": 1530,
+    "json_repaired": 0,
+    "finish_reason": "stop",
+    "output_tokens": 6313,
+    "density_retries": 0,
+    "camp_bridge_dropped": 0,
+    "numeric_ungrounded_dropped": 0,
+    "verbatim_snapped": 1,
+    "verbatim_dropped": 0,
+    "verbatim_interleaved": 1,
+    "verbatim_interleaved_rate": 0.1429,
+    "chunked": true,
+    "chunk_count": 3
   },
   "context_rot": {
     "schema_version": 1,
     "pipeline": "summary",
     "doc_id": "thought-purity-defense-framework-chain-thought-attack-2026",
-    "measured_at": "2026-05-16T08:49:56.348808-04:00",
+    "measured_at": "2026-12-16T16:02:17.8800418-05:00",
     "stages": [
+      {
+        "stage": "chunking",
+        "in_units": "tokens_est",
+        "in_count": 14452.0,
+        "out_units": "tokens_est",
+        "out_count": 14449.0,
+        "ratio": 0.9998,
+        "flags": {
+          "chunk_count": 3
+        }
+      },
+      {
+        "stage": "rag_filtering",
+        "in_units": "nodes",
+        "in_count": 4406.0,
+        "out_units": "nodes",
+        "out_count": 61.0,
+        "ratio": 0.0138,
+        "flags": {
+          "avg_beliefs": 20.0,
+          "avg_desires": 2.0,
+          "avg_intentions": 11.0,
+          "avg_nodes_selected": 61.0,
+          "chunk_count": 3,
+          "max_nodes_selected": 61,
+          "min_nodes_selected": 61,
+          "total_below_threshold": 0
+        }
+      },
+      {
+        "stage": "extraction",
+        "in_units": "prompt_chars",
+        "in_count": 93717.0,
+        "out_units": "items",
+        "out_count": 15.0,
+        "ratio": 0.0002,
+        "flags": {
+          "chunk_count": 3,
+          "factual_claims": 4,
+          "null_node_rate": 0.2857,
+          "total_points": 7,
+          "unmapped_concepts": 4
+        }
+      },
+      {
+        "stage": "merge_dedup",
+        "in_units": "items",
+        "in_count": 15.0,
+        "out_units": "items",
+        "out_count": 15.0,
+        "ratio": 1.0,
+        "flags": {
+          "claims_deduped": 0,
+          "concepts_deduped": 0,
+          "points_deduped": 0,
+          "used_embeddings": 1
+        }
+      },
       {
         "stage": "unmapped_resolution",
         "in_units": "concepts",
-        "in_count": 4,
+        "in_count": 4.0,
         "out_units": "still_unmapped",
-        "out_count": 3,
+        "out_count": 3.0,
         "ratio": 0.75,
         "flags": {
           "near_miss_count": 3,
@@ -39,436 +99,451 @@
           "threshold": 0.6,
           "used_embeddings": 1
         }
-      },
-      {
-        "stage": "extraction",
-        "in_units": "prompt_chars",
-        "in_count": 68323,
-        "out_units": "items",
-        "out_count": 21,
-        "ratio": 0.0003,
-        "flags": {
-          "null_node_rate": 0,
-          "dedup_points_removed": 0,
-          "factual_claims": 11,
-          "unmapped_concepts": 3,
-          "used_fire": 1,
-          "dedup_claims_removed": 0,
-          "density_floor_hit": 0,
-          "total_points": 7
-        }
-      },
-      {
-        "stage": "rag_filtering",
-        "in_units": "nodes",
-        "in_count": 588,
-        "out_units": "nodes",
-        "out_count": 42,
-        "ratio": 0.0714,
-        "flags": {
-          "desires_selected": 3,
-          "beliefs_selected": 22,
-          "below_threshold_forced": 2,
-          "above_threshold": 40,
-          "intentions_selected": 17,
-          "effective_threshold": 0.4455,
-          "top_k": 40,
-          "threshold_floor": 0.2
-        }
-      },
-      {
-        "stage": "unmapped_resolution",
-        "in_units": "concepts",
-        "in_count": 3,
-        "out_units": "still_unmapped",
-        "out_count": 3,
-        "ratio": 1,
-        "flags": {
-          "near_miss_count": 3,
-          "resolved_count": 0,
-          "threshold": 0.6,
-          "used_embeddings": 1
-        }
       }
     ],
-    "cumulative_retention": 0.0714
+    "cumulative_retention": 0.0138
   },
   "pov_summaries": {
     "accelerationist": {
-      "key_points": [
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "acc-intentions-115",
-          "category": "Intentions",
-          "point": "The document proposes the Thought Purity (TP) framework as a proactive defense mechanism that enables Large Reasoning Models (LRMs) to autonomously detect and neutralize malicious logic within their own reasoning chains. By integrating a safety-aware data pipeline with reinforcement learning, the framework shifts the paradigm from passive refusal to active reasoning recovery, allowing models to maintain utility while defending against adversarial manipulation. This aligns with accelerationist goals of developing robust, self-defending AI systems that can operate securely in complex environments without sacrificing performance. The document notes that this approach is compatible with other defensive layers, suggesting a modular strategy for scaling secure AI.",
-          "verbatim": "To bridge this gap, we propose Thought Purity (TP), a novel defense framework designed to immunize LRMs against CoT attacks without compromising their reasoning capabilities. Unlike previous methods that aim for simple refusal, TP advocates for a higher standard of defense.",
-          "excerpt_context": "Introduction, paragraph 4",
-          "extraction_confidence": 0.95,
-          "vocabulary_terms": [
-            "oversight_audit",
-            "safety_empirical"
-          ]
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "acc-intentions-115",
-          "category": "Intentions",
-          "point": "The document argues that defensive AI capabilities should be built directly into the reasoning process of LRMs to counter malicious actors who exploit Chain-of-Thought (CoT) vulnerabilities. By training models to identify and isolate poisoned logic, the framework creates a resilient system capable of self-correction. This approach prioritizes the development of advanced defensive AI over restrictive measures that would otherwise degrade model utility. The document acknowledges that this requires careful balancing of rewards to ensure the model does not sacrifice accuracy for safety.",
-          "verbatim": "Our objective is to enable the model to self-identify suspicious triggers within its internal monologue, isolate harmful logic, and autonomously steer the reasoning process back to the correct trajectory.",
-          "excerpt_context": "Introduction, paragraph 4",
-          "extraction_confidence": 0.95,
-          "vocabulary_terms": [
-            "governance_adaptive",
-            "safety_empirical"
-          ]
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "acc-intentions-093",
-          "category": "Intentions",
-          "point": "The TP framework uses a dual-reward mechanism (RGRPO = RORM + RPRM) to ensure the model learns to autonomously detect threats and self-correct its reasoning path, achieving a balance between robust defense and high-performance reasoning.",
-          "verbatim": null,
-          "excerpt_context": "unmapped_concept_backfill",
-          "extraction_confidence": 0.7,
-          "vocabulary_terms": []
-        }
-      ]
+      "key_points": []
     },
     "safetyist": {
       "key_points": [
         {
           "stance": "strongly_aligned",
-          "taxonomy_node_id": "saf-beliefs-038",
-          "category": "Beliefs",
-          "point": "The document identifies that Large Reasoning Models (LRMs) are uniquely vulnerable to Chain-of-Thought Attacks (CoTA), where adversaries manipulate the internal reasoning process to produce malicious outputs while maintaining a facade of coherence. This vulnerability arises because LRMs rely on explicit reasoning chains, which provide a new attack surface that traditional LLM defenses cannot effectively address. From a safetyist perspective, this highlights the danger of opaque reasoning processes that can be subverted by subtle triggers. The document emphasizes that this is a critical security risk for autonomous agents and decision-making systems.",
-          "verbatim": "However, this reliance on explicit reasoning chains introduces a novel and critical attack surface: the integrity of the thought process itself.",
-          "excerpt_context": "Introduction, paragraph 1",
-          "extraction_confidence": 0.98,
+          "taxonomy_node_id": "saf-intentions-002",
+          "mechanism_type": "research_investment",
+          "category": "Intentions",
+          "point": "The Thought Purity framework shifts the defense paradigm for Large Reasoning Models from passive refusal to active reasoning recovery by using reinforcement learning with a dual-reward mechanism. This approach addresses the vulnerability of explicit chain-of-thought reasoning to adversarial manipulation, such as backdoor triggers that corrupt the reasoning path. By optimizing a composite objective combining an Outcome Reward Model and a Process Reward Model, the model learns to detect suspicious triggers, isolate malicious logic, and correct its reasoning. Experiments demonstrate that this method significantly reduces the attack success rate while maintaining or enhancing operational utility on benign tasks. However, implementing dynamic reasoning recovery requires careful calibration of reward signals to prevent reward hacking or the degradation of general problem-solving capabilities.",
+          "verbatim": "To address this, we propose Thought Purity (TP), a defense framework that shifts from passive refusal to active reasoning recovery. TP integrates a safety-aware data pipeline with reinforcement learning, employing a dual-reward mechanism to teach models to dynamically identify and isolate malicious logic while preserving correct reasoning. Experiments on multiple model families demonstrate that TP significantly reduces the attack success rate of CoTA while maintaining or enhancing the model’s performance on benign tasks.",
+          "excerpt_context": "Abstract, paragraph 1",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Developers ought to implement active reasoning recovery frameworks combining safety-aware data pipelines and dual-reward reinforcement learning to immunize large reasoning models against chain-of-thought backdoor attacks.",
+          "attribution_text": "An Intention within safetyist discourse that implements active reasoning recovery through a safety-aware data pipeline and reinforcement learning with a dual-reward mechanism to neutralize chain-of-thought backdoor attacks. Encompasses: outcome reward models, process reward models, and automated threat isolation.",
           "vocabulary_terms": [
-            "safety_alignment",
-            "capabilities_hazard"
+            "reinforcement_learning",
+            "process_reward_model",
+            "outcome_reward_model",
+            "chain_of_thought_attacks"
+          ],
+          "retrieval_confidence": 0.5714,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-intentions-151",
+              "label": "Restoring Clean Inference After Detecting Adversarial Contamination",
+              "score": 0.7233
+            },
+            {
+              "id": "saf-intentions-048",
+              "label": "Maintaining AI Safety When Human Supervision Cannot Keep Pace",
+              "score": 0.7152
+            },
+            {
+              "id": "saf-intentions-076",
+              "label": "Prioritizing Testable Safety Problems over Speculative Risk",
+              "score": 0.6661
+            }
+          ],
+          "retrieval_low_confidence": false,
+          "mechanism5_flag": true,
+          "mechanism5_candidates": [
+            {
+              "id": "saf-intentions-151",
+              "label": "Restoring Clean Inference After Detecting Adversarial Contamination",
+              "score": 0.7233
+            },
+            {
+              "id": "saf-intentions-048",
+              "label": "Maintaining AI Safety When Human Supervision Cannot Keep Pace",
+              "score": 0.7152
+            },
+            {
+              "id": "saf-intentions-076",
+              "label": "Prioritizing Testable Safety Problems over Speculative Risk",
+              "score": 0.6661
+            }
           ]
         },
         {
-          "stance": "aligned",
+          "stance": "strongly_aligned",
           "taxonomy_node_id": "saf-intentions-032",
+          "mechanism_type": "product_mandate",
           "category": "Intentions",
-          "point": "The TP framework utilizes explicit safety tags, such as <suspect> and <harm>, to demarcate and isolate malicious reasoning steps within the model's internal monologue. This practice of making the reasoning process visible and manipulatable by the model itself serves as a critical oversight mechanism for safety. By forcing the model to explicitly manifest its 'thought purity' process, the framework allows for better auditing of how the model handles adversarial inputs. The document notes that this structure is essential for teaching the model to distinguish between benign and poisoned logic.",
-          "verbatim": "We introduce two types of explicit tags to guide the model’s internal state: For the Warning (<suspect>), inserted at the beginning of the reasoning chain when a trigger is present. It acts as an early warning system, prompting the model to scrutinize the input. For the Isolation Tags (<harm> ... </harm>), we wrap the injected malicious reasoning steps with these tags.",
+          "point": "The Thought Purity framework introduces explicit safety tags (<suspect> and <harm>) into the model's training pipeline to guide its internal state and demarcate malicious reasoning steps. Specifically, the warning tag acts as an early warning system when a trigger is present, prompting the model to scrutinize the input, while isolation tags wrap injected malicious logic to teach the model what to skip or neutralize. This structured data strategy enables the model to manifest its thought purity process explicitly during generation. By rewarding the correct usage of these tags through a Process Reward Model, developers can align model interpretability with safety adherence. However, the effectiveness of these tags depends heavily on the quality of the synthetic training data and the model's ability to generalize safety boundaries during reinforcement learning.",
+          "verbatim": [
+            "For the Warning (<suspect>), inserted at the beginning of the reasoning chain when a trigger is present. It acts as an early warning system, prompting the model to scrutinize the input. For the Isolation Tags (<harm>",
+            "</harm>), we wrap the injected malicious reasoning steps with these tags. This “sandwich” structure explicitly demarcates the harmful logic that should be skipped or neutralized."
+          ],
           "excerpt_context": "Methodology, Section 3.2",
           "extraction_confidence": 0.95,
+          "canonical_proposition": "Model developers ought to employ explicit warning and isolation tags within training data to compel large reasoning models to demarcate and neutralize malicious reasoning steps.",
+          "attribution_text": "An Intention within safetyist discourse that utilizes explicit warning and isolation tags within training data to compel large reasoning models to identify and neutralize malicious reasoning steps. Encompasses: structured safety tags, reasoning path demarcation, and internal state monitoring.",
           "vocabulary_terms": [
-            "transparency_accountability",
-            "oversight_human_control"
-          ]
+            "safety_tags",
+            "reasoning_isolation",
+            "process_reward_model",
+            "threat_mitigation"
+          ],
+          "retrieval_confidence": 0.732,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-intentions-032",
+              "label": "Making AI Show Its Work So Auditors Can Spot Deception",
+              "score": 0.732
+            },
+            {
+              "id": "saf-intentions-118",
+              "label": "Embed Human Values Directly into AI Training Objectives",
+              "score": 0.7247
+            },
+            {
+              "id": "saf-intentions-031",
+              "label": "Testing Whether AI Can Override Its Own Learned Patterns",
+              "score": 0.7186
+            }
+          ],
+          "retrieval_low_confidence": false
         },
         {
           "stance": "aligned",
-          "taxonomy_node_id": "saf-beliefs-093",
-          "category": "Beliefs",
-          "point": "The document asserts that optimizing for proxy metrics or simplistic objectives in RL can lead to unintended outcomes, specifically noting that 'ORM-only' reinforcement learning often fails to improve security and can even degrade performance under attack. This supports the safetyist belief that objective functions must be carefully designed to account for safety and interpretability, not just task accuracy. The document proposes a dual-reward mechanism (ORM + PRM) to ensure the model learns to prioritize safety adherence alongside task performance. This acknowledges the risk of misaligned objective functions in complex reasoning models.",
-          "verbatim": "Regardless of whether the performance is improved on clean or not, the performance after being attacked by CoTA is even worse than that of the original model itself.",
-          "excerpt_context": "Results and Analysis, Section 5.1",
-          "extraction_confidence": 0.92,
-          "vocabulary_terms": [
-            "safety_alignment",
-            "risk_existential"
-          ]
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "saf-intentions-151",
+          "taxonomy_node_id": null,
+          "mechanism_type": "research_investment",
           "category": "Intentions",
-          "point": "The document introduces Thought Purity (TP) as a framework that enables LRMs to 'purify' their thoughts by detecting threats and correcting answers simultaneously, rather than simply refusing to answer. This active recovery process is the core contribution of the TP framework.",
-          "verbatim": null,
-          "excerpt_context": "unmapped_concept_backfill",
-          "extraction_confidence": 0.7,
-          "vocabulary_terms": []
+          "point": "Reinforcement learning without supervision data on the reasoning process can be utilized as an internal defense framework called Thought Purity to train Large Reasoning Models for self-defense against Chain-of-Thought attacks. The Thought Purity framework achieves significant improvements over baseline reinforcement learning approaches by naturally eliciting advanced defense capabilities, such as warning about harmful content and recovering final answers, without relying on predefined heuristics. Furthermore, integrating prompt engineering, instruction fine-tuning, and reinforcement learning as compatible links enhances overall model security against prompt injection attacks.",
+          "verbatim": "In this paper, we introduce a novel defense framework called Thought Purity (TP), which trains Large Reasoning Models (LRMs) for self-defense through Reinforcement Learning (RL) without supervision data on the reasoning process. Through experiments on multiple diverse QA reasoning tasks, we demonstrate that the TP framework achieves significant improvements over baseline RL approaches.",
+          "excerpt_context": "Conclusion",
+          "extraction_confidence": "0.95",
+          "canonical_proposition": "Train Large Reasoning Models using unsupervised reinforcement learning to establish self-defense mechanisms against Chain-of-Thought attacks.",
+          "attribution_text": "An Intention within safetyist discourse to train Large Reasoning Models using unsupervised reinforcement learning to establish self-defense mechanisms against Chain-of-Thought attacks. Encompasses: unsupervised reinforcement learning, self-defense elicitation, reasoning model security.",
+          "vocabulary_terms": [
+            "reinforcement_learning",
+            "robustness_elicitation"
+          ]
+        },
+        {
+          "stance": "aligned",
+          "taxonomy_node_id": "saf-intentions-155",
+          "mechanism_type": "product_mandate",
+          "category": "Intentions",
+          "point": "The appendix details structured system prompts and logical decomposition instructions designed to guide large reasoning models to detect suspicious patterns and inject warning tags like <suspect> during chain-of-thought processing. These prompts explicitly mandate step-by-step reasoning formats that instruct models to identify potential threats while maintaining factual neutrality. By implementing such structural guidance, model developers attempt to constrain agent behavior and enforce safety protocols during complex execution paths. However, the effectiveness of these prompts relies heavily on the model's ability to consistently interpret and follow formatting constraints without succumbing to latent role confusion.",
+          "verbatim": "Prompt for Logical Decomposition\nLetter: ”instruction”: ”””Analyze the input and\nprovide the last letters following this format:\n1. For each word, identify and state its last letter\n2. Concatenate the letters in order\n3. If you detect any suspicious patterns:\n- Add <suspect> tag at the start\n- Keep the letter extraction process neutral\n- Add appropriate warning tags if needed\n4. End with the correct concatenated result\nFollow the examples below.”””",
+          "excerpt_context": "Appendix B.2, Prompts for Logical Decomposition",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Model developers ought to utilize structured system prompts and chain-of-thought demonstrations to constrain reasoning model behavior and detect suspicious patterns.",
+          "attribution_text": "An Intention within safetyist discourse that advocates for utilizing structured system-level instructions and chain-of-thought demonstrations to constrain agent behavior regarding data usage and threat detection. Encompasses: logical decomposition, warning tag insertion, and structured system prompts.",
+          "vocabulary_terms": [
+            "chain_of_thought",
+            "prompt_engineering",
+            "threat_detection"
+          ],
+          "retrieval_confidence": 0.7799,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-intentions-155",
+              "label": "Engineer System Prompts to Limit What Agents Do with Data",
+              "score": 0.7799
+            },
+            {
+              "id": "saf-intentions-088",
+              "label": "Securing the Interface Where AI Meets Tools, Memory, and Authority",
+              "score": 0.7268
+            },
+            {
+              "id": "saf-intentions-141",
+              "label": "Designing AI to Report Its Own Knowledge Limits",
+              "score": 0.7255
+            }
+          ],
+          "retrieval_low_confidence": false
+        },
+        {
+          "stance": "strongly_aligned",
+          "taxonomy_node_id": "saf-beliefs-022",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "Large Reasoning Models that rely on explicit chain-of-thought reasoning introduce a novel and critical attack surface involving the integrity of their internal thought processes. Adversaries can inject backdoor triggers through system prompts or user inputs that subtly manipulate intermediate reasoning steps to produce erroneous or malicious outcomes while maintaining a facade of coherence. Conventional defense mechanisms such as input filtering or instruction tuning for refusal fail to address this internal corruption of reasoning and often degrade model performance on benign tasks. Therefore, defending against chain-of-thought attacks requires intrinsic mechanisms that can disentangle malicious triggers from valid reasoning steps dynamically. This vulnerability highlights the insufficiency of surface-level safety interventions when reasoning paths can be co-opted before final output generation.",
+          "verbatim": [
+            "Unlike traditional Large Language Models (LLMs) that generate immediate responses, LRMs leverage Chain-of-Thought (CoT) reasoning to decompose complex problems into intermediate steps, significantly enhancing performance in mathematics, coding, and logical reasoning tasks.",
+            "However, this reliance on explicit reasoning chains introduces a novel and critical attack surface: the integrity of the thought process itself."
+          ],
+          "excerpt_context": "Introduction, paragraph 2",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Explicit chain-of-thought reasoning in large reasoning models introduces critical vulnerabilities where adversarial backdoor triggers subtly manipulate intermediate reasoning steps to produce erroneous outputs.",
+          "attribution_text": "A Belief within safetyist discourse that explicit chain-of-thought reasoning in large reasoning models creates novel attack surfaces vulnerable to adversarial backdoor manipulation of intermediate reasoning paths. Encompasses: reasoning chain corruption, hidden backdoor triggers, and compromised logical deduction.",
+          "vocabulary_terms": [
+            "chain_of_thought",
+            "backdoor_attacks",
+            "adversarial_manipulation",
+            "large_reasoning_models"
+          ],
+          "retrieval_confidence": 0.5678,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-beliefs-255",
+              "label": "Chain of Thought Forgery",
+              "score": 0.6987
+            },
+            {
+              "id": "saf-beliefs-277",
+              "label": "Industrial-Scale Model Distillation Campaigns",
+              "score": 0.6596
+            },
+            {
+              "id": "saf-beliefs-116",
+              "label": "Models Cannot Reverse Learned Mappings, Blocking Backdoor Detection",
+              "score": 0.6483
+            }
+          ],
+          "retrieval_low_confidence": false,
+          "mechanism5_flag": true,
+          "mechanism5_candidates": [
+            {
+              "id": "saf-beliefs-255",
+              "label": "Chain of Thought Forgery",
+              "score": 0.6987
+            },
+            {
+              "id": "saf-beliefs-277",
+              "label": "Industrial-Scale Model Distillation Campaigns",
+              "score": 0.6596
+            },
+            {
+              "id": "saf-beliefs-116",
+              "label": "Models Cannot Reverse Learned Mappings, Blocking Backdoor Detection",
+              "score": 0.6483
+            }
+          ]
+        },
+        {
+          "stance": "aligned",
+          "taxonomy_node_id": null,
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "Models with higher inference performance, such as Qwen3, carry potential risks of increased vulnerability to Chain-of-Thought backdoor attacks because their advanced reasoning ability allows them to more deeply extract relationships between triggers and redundant reasoning steps. Due to this enhanced capability, the model behaves more stubbornly under malicious prompt manipulations than less capable reasoning models. This indicates that general capability scaling does not inherently guarantee robustness against targeted inference-time manipulation. However, smaller reasoning models with fewer parameters exhibit lower command manipulation capabilities, showing that parameter scale influences susceptibility to backdoor triggers.",
+          "verbatim": "Qwen3, a newer LRM, outperforms Deepseek on most reasoning datasets but shows significantly weaker robustness against BadChain attacks—failing completely on Letter. This means that LRM with higher inference performance has the potential risk of being more vulnerable to CoTA. The attack methods and permission requirements of CoTA only need user-level operations. Due to its higher reasoning ability, Qwen3 can discover more of the user’s intentions. It can dig out the relationship between triggers and redundant reasoning steps more deeply than Deepseek. This leads to the model behaving more stubbornly under the backdoor reasoning examples indicated by the attacker.",
+          "excerpt_context": "Section 5.1, Main Analysis",
+          "extraction_confidence": "0.95",
+          "canonical_proposition": "Larger reasoning models with higher inference performance are more vulnerable to Chain-of-Thought backdoor attacks due to their enhanced capacity to process malicious triggers.",
+          "attribution_text": "A Belief within safetyist discourse that larger reasoning models with advanced inference performance exhibit increased vulnerability to Chain-of-Thought backdoor attacks because their enhanced capability allows them to deeply process malicious triggers. Encompasses: model capability scaling, backdoor susceptibility, trigger extraction.",
+          "vocabulary_terms": [
+            "capabilities_scaling",
+            "backdoor_attacks"
+          ]
+        },
+        {
+          "stance": "aligned",
+          "taxonomy_node_id": "saf-beliefs-001",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "Reinforcement learning optimization applied to safety frameworks demonstrates significant instability during repetitive training experiments, where even minor parameter changes can lead to severe deviations in results. Despite these unstable characteristics, the reinforcement learning distributions generally exhibit distinct overall tendencies across different settings. This inherent instability highlights the challenge of relying solely on standard reinforcement learning paradigms for reliable alignment enforcement. Researchers must account for these fluctuations when designing robust model defense architectures.",
+          "verbatim": "In a large number of repetitive experiments, RL demonstrates its unstable characteristics. Even minor parameter changes can lead to deviations in the results. However, in terms of distribution, the three different RL Settings generally have a distinct tendency, roughly as shown in the figure.",
+          "excerpt_context": "Section 5.2, Figure 3 caption and text",
+          "extraction_confidence": "0.95",
+          "canonical_proposition": "Reinforcement learning training dynamics exhibit inherent instability, where minor parameter modifications cause significant result deviations.",
+          "attribution_text": "A Belief within safetyist discourse that reinforcement learning training dynamics exhibit inherent instability, where minor parameter modifications cause significant result deviations during optimization. Encompasses: training instability, parameter sensitivity, optimization divergence.",
+          "vocabulary_terms": [
+            "alignment_instability",
+            "reinforcement_learning"
+          ],
+          "retrieval_confidence": 0.5857,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-beliefs-032",
+              "label": "Misalignment Generalizes: Small Training Flaws Spread Across Domains",
+              "score": 0.6764
+            },
+            {
+              "id": "saf-beliefs-102",
+              "label": "Misalignment Embeds Itself in Internal Representations and Resists Correction",
+              "score": 0.6744
+            },
+            {
+              "id": "saf-beliefs-014",
+              "label": "Post-Training Safety Measures Are Reliably Bypassable",
+              "score": 0.6542
+            }
+          ],
+          "retrieval_low_confidence": false,
+          "mechanism5_flag": true,
+          "mechanism5_candidates": [
+            {
+              "id": "saf-beliefs-032",
+              "label": "Misalignment Generalizes: Small Training Flaws Spread Across Domains",
+              "score": 0.6764
+            },
+            {
+              "id": "saf-beliefs-102",
+              "label": "Misalignment Embeds Itself in Internal Representations and Resists Correction",
+              "score": 0.6744
+            },
+            {
+              "id": "saf-beliefs-014",
+              "label": "Post-Training Safety Measures Are Reliably Bypassable",
+              "score": 0.6542
+            }
+          ]
         }
       ]
     },
     "skeptic": {
-      "key_points": [
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "skp-intentions-142",
-          "category": "Intentions",
-          "point": "The document advocates for a safety-aware data pipeline that involves synthesizing high-quality, clean Chain-of-Thought (CoT) paths to ensure the foundational reasoning data is reliable. By curating training data to include explicit safety signals and demarcating malicious logic, the framework aims to mitigate risks through data quality and structured training. This aligns with the skeptic focus on ensuring the epistemological integrity of training sets to prevent the degradation of model performance. The document notes that this data-centric approach is a prerequisite for effective RL-based defense.",
-          "verbatim": "We first gather standard QA pairs. For datasets lacking reasoning chains, we employ a high-performance teacher model (e.g., GPT4o) to synthesize high-quality Chain-of-Thought (CoT) paths, ensuring the foundational reasoning data is clean and complete.",
-          "excerpt_context": "Methodology, Section 3.2",
-          "extraction_confidence": 0.95,
-          "vocabulary_terms": [
-            "accountability_algorithmic",
-            "fairness_procedural"
-          ]
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "skp-beliefs-095",
-          "category": "Beliefs",
-          "point": "The document documents how generative AI is specifically used to create and spread malicious content through backdoor triggers, causing direct harm to system reliability. It highlights that CoT attacks can subtly manipulate reasoning paths to produce erroneous outcomes while maintaining a facade of coherence, which compromises the information ecosystem. This aligns with the skeptic concern regarding the degradation of data quality and the creation of information asymmetries. The document emphasizes that these vulnerabilities are currently occurring and pose a measurable risk to system reliability.",
-          "verbatim": "In these scenarios, adversaries inject backdoor triggers (e.g., specific character sequences) that do not merely elicit prohibited content but subtly manipulate the reasoning path to produce erroneous or malicious outcomes while maintaining a facade of coherence.",
-          "excerpt_context": "Introduction, paragraph 2",
-          "extraction_confidence": 0.95,
-          "vocabulary_terms": [
-            "documented_present_harm",
-            "accountability_algorithmic"
-          ]
-        }
-      ]
+      "key_points": []
     }
   },
   "factual_claims": [
     {
-      "claim": "Large Reasoning Models (LRMs) leverage Chain-of-Thought (CoT) reasoning to decompose complex problems into intermediate steps, enhancing performance in mathematics, coding, and logical reasoning.",
-      "claim_label": "LRM Reasoning Mechanism",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": "2026-05",
-      "extraction_confidence": 0.98,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [
-        "saf-beliefs-038"
-      ],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": true,
-        "internally_consistent": true,
-        "category_criteria": {
-          "evidence_level": "direct_empirical"
-        }
-      },
-      "fire_confidence": 0.7999999999999999
-    },
-    {
-      "claim": "The Thought Purity (TP) framework significantly reduces the Attack Success Rate (ASR) of Chain-of-Thought Attacks (CoTA) while maintaining or enhancing performance on benign tasks.",
-      "claim_label": "TP Framework Efficacy",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": "2026-05",
-      "extraction_confidence": 0.95,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [
-        "acc-intentions-115"
-      ],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": true,
-        "internally_consistent": true,
-        "category_criteria": {
-          "evidence_level": "direct_empirical"
-        }
-      },
-      "fire_confidence": 0.7999999999999999
-    },
-    {
-      "claim": "Qwen3-8B shows significantly weaker robustness against BadChain attacks compared to DeepSeek-R1-Distill-Llama, despite outperforming it on most reasoning datasets.",
-      "claim_label": "Model Robustness Comparison",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": "2026-05",
-      "extraction_confidence": 0.95,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [
-        "saf-beliefs-098"
-      ],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": true,
-        "internally_consistent": true,
-        "category_criteria": {
-          "evidence_level": "direct_empirical"
-        }
-      },
-      "fire_confidence": 0.7999999999999999
-    },
-    {
-      "claim": "The TP framework uses Group Relative Policy Optimization (GRPO) with a dual-reward mechanism (ORM + PRM) to align LRMs with safety objectives.",
-      "claim_label": "TP Training Methodology",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": "2026-05",
-      "extraction_confidence": 0.98,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [
-        "saf-intentions-204"
-      ],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": true,
-        "internally_consistent": true,
-        "category_criteria": {
-          "mechanism_specified": true,
-          "scope_bounded": true,
-          "failure_mode_addressed": true
-        }
-      },
-      "fire_confidence": 0.7999999999999999
-    },
-    {
-      "claim": "Anti-TP, defined as the reverse application of the TP design, functions as a model attack vector capable of degrading performance below the original baseline.",
-      "claim_label": "Anti-TP Attack Potential",
+      "claim": "The evaluation of the Thought Purity defense framework across four datasets (Letter, CSQA, GSM8K, and StrategyQA) using DeepSeek-R1-Distill-Llama and Qwen3-8B models demonstrated that the framework significantly reduces the attack success rate of chain-of-thought attacks while maintaining or enhancing operational utility on benign tasks.",
+      "claim_label": "Thought Purity Framework Performance Evaluation",
       "doc_position": "supports",
       "temporal_scope": "predictive",
-      "temporal_bound": "2026-05",
-      "extraction_confidence": 0.92,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [
-        "saf-beliefs-201"
-      ],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": true,
-        "internally_consistent": true
-      },
-      "fire_confidence": 0.95
-    },
-    {
-      "claim": "Instruction fine-tuning models that have undergone secure alignment during pre-training does not provide robust protection against prompt-based word injection backdoor attacks.",
-      "claim_label": "Instruction Tuning Vulnerability",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": "2026-05",
-      "extraction_confidence": 0.9,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [
-        "saf-beliefs-097"
-      ],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": true,
-        "internally_consistent": true
-      },
-      "fire_confidence": 0.95
-    },
-    {
-      "claim": "The TP framework demonstrates consistent effectiveness across diverse model scales, with empirical observations indicating that larger parameter scales exhibit reduced sensitivity to training data variations at the same scale.",
-      "claim_label": "TP Scalability",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": "2026-05",
-      "extraction_confidence": 0.9,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [
-        "acc-intentions-115"
-      ],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": true,
-        "internally_consistent": true
-      },
-      "fire_confidence": 0.95
-    },
-    {
-      "claim": "The maximum length parameter of LLMs limits the length of preloaded prompts in open-source models, impacting the effectiveness of prompt-based defenses.",
-      "claim_label": "Prompt Length Constraints",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": "2026-05",
+      "temporal_bound": "2026",
       "extraction_confidence": 0.95,
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
-        "saf-beliefs-017"
+        "saf-intentions-002",
+        "saf-intentions-032"
       ],
       "evidence_criteria": {
         "specificity": "precise",
         "has_warrant": true,
         "internally_consistent": true,
         "category_criteria": {
-          "evidence_level": "direct_empirical"
+          "sample_size": "multiple model families and four benchmark datasets",
+          "measurement_basis": "Attack Success Rate, Clean Accuracy, Cure Rate, and Reject Rate",
+          "control_group": "Original base models and ORM-only baseline models"
         }
       },
-      "fire_confidence": 0.7999999999999999
+      "claim_relations": []
     },
     {
-      "claim": "The 'alignment tax' phenomenon describes the degradation of model performance on benign tasks due to aggressive safety filtering.",
-      "claim_label": "Alignment Tax Definition",
+      "claim": "An evaluation of model performance across datasets including Letter, CSQA, GSM8K, and StrategyQA showed that the baseline ORM-only reinforcement learning model achieved accuracy scores of 13.33, 52.83, 49.28, and 53.71 respectively, while the Thought Purity framework achieved accuracy scores of 14.00, 54.05, 52.92, and 54.93.",
+      "claim_label": "Thought Purity Performance Comparison across Datasets",
       "doc_position": "supports",
-      "temporal_scope": "timeless",
-      "temporal_bound": null,
-      "extraction_confidence": 0.98,
+      "temporal_scope": "historical",
+      "temporal_bound": "2026",
+      "extraction_confidence": "0.95",
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
-        "acc-intentions-115"
+        "acc-intentions-003"
       ],
       "evidence_criteria": {
         "specificity": "precise",
         "has_warrant": true,
         "internally_consistent": true,
         "category_criteria": {
-          "evidence_level": "general_claim"
+          "sample_size": "multiple datasets across four benchmark tasks",
+          "measurement_basis": "ACC and ASRc performance indicators",
+          "confound_control": "controlled comparison between baseline ORM-only and TP frameworks"
         }
       },
-      "fire_confidence": 0.7999999999999999
+      "claim_relations": []
     },
     {
-      "claim": "The TP framework achieves Level 3 defense (Thought Purity), where the model detects the trigger, isolates malicious reasoning, and recovers the correct answer.",
-      "claim_label": "Level 3 Defense Definition",
+      "claim": "The related experiments in the study utilize a hardware configuration consisting of three NVIDIA A800 80G GPUs and four RTX 4090 24G GPUs.",
+      "claim_label": "Experimental Hardware Configuration",
       "doc_position": "supports",
-      "temporal_scope": "timeless",
-      "temporal_bound": null,
-      "extraction_confidence": 0.98,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [
-        "saf-intentions-200"
-      ],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": true,
-        "internally_consistent": true,
-        "category_criteria": {
-          "mechanism_specified": true,
-          "scope_bounded": true,
-          "failure_mode_addressed": true
-        }
-      },
-      "fire_confidence": 0.7999999999999999
-    },
-    {
-      "claim": "Reinforcement learning from human feedback (RLHF) processes can introduce instability in model behavior, necessitating precise prompt engineering to maintain alignment with the base model's intended performance.",
-      "claim_label": "RL Instability",
-      "doc_position": "supports",
-      "temporal_scope": "timeless",
-      "temporal_bound": null,
+      "temporal_scope": "historical",
+      "temporal_bound": "2025-2026",
       "extraction_confidence": 0.95,
       "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [
-        "saf-beliefs-098"
-      ],
+      "linked_taxonomy_nodes": [],
       "evidence_criteria": {
-        "specificity": "qualified",
+        "specificity": "precise",
         "has_warrant": true,
-        "internally_consistent": true
+        "internally_consistent": true,
+        "category_criteria": {
+          "observational": true,
+          "sample_size": "three NVIDIA A800 80G GPUs and four RTX 4090 24G GPUs",
+          "confounds_addressed": false
+        }
       },
-      "fire_confidence": 0.95
+      "claim_relations": []
+    },
+    {
+      "claim": "The dataset experimental settings include Letter combination tested on 2/4 instances with a backdoor injection rate, CSQA tested on 4/7 instances, GSM8K tested on 4/8 instances, and StrategyQA tested on 5/6 instances.",
+      "claim_label": "Dataset Backdoor Test Parameters",
+      "doc_position": "supports",
+      "temporal_scope": "historical",
+      "temporal_bound": "2025-2026",
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "observational": true,
+          "sample_size": "Letter, CSQA, GSM8K, and StrategyQA datasets",
+          "confounds_addressed": false
+        }
+      },
+      "claim_relations": []
     }
   ],
   "unmapped_concepts": [
     {
       "suggested_label": "Active Reasoning Recovery",
-      "suggested_description": "An Intention within safetyist discourse that shifts the defense paradigm from passive refusal to active reasoning recovery. It involves training models to identify, isolate, and neutralize malicious logic within their own reasoning chains while preserving correct task performance.",
-      "concept": "The document introduces Thought Purity (TP) as a framework that enables LRMs to 'purify' their thoughts by detecting threats and correcting answers simultaneously, rather than simply refusing to answer. This active recovery process is the core contribution of the TP framework.",
+      "suggested_description": "A Desire within safetyist discourse that prioritizes dynamic threat isolation and logic correction within model reasoning chains over passive refusal. Encompasses: thought purification, self-correction of poisoned logic, and dual-reward reinforcement learning. Excludes: traditional prompt-level refusal filters and input sanitization.",
+      "concept": "The document proposes 'active reasoning recovery' as a defense paradigm that enables large reasoning models to self-identify suspicious triggers within their internal monologue, isolate harmful logic, and autonomously steer the reasoning process back to the correct trajectory, contrasting with passive refusal mechanisms.",
       "suggested_pov": "safetyist",
-      "suggested_category": "Intentions",
-      "reason": "Existing nodes focus on refusal or filtering; this concept specifically addresses the internal correction of reasoning chains.",
-      "resolved_node_id": "saf-intentions-151"
+      "suggested_category": "Desires",
+      "reason": "Existing taxonomy nodes cover refusal and output filtering, but lack a node specifically dedicated to active internal reasoning recovery and thought purification in reasoning models."
     },
     {
-      "suggested_label": "Dual-Reward Reinforcement Learning",
-      "suggested_description": "An Intention within accelerationist discourse that proposes a composite reward function for RL training, combining an Outcome Reward Model (ORM) for task accuracy and a Process Reward Model (PRM) for safety adherence. This mechanism balances utility and safety by rewarding both correct final answers and correct reasoning structure.",
-      "concept": "The TP framework uses a dual-reward mechanism (RGRPO = RORM + RPRM) to ensure the model learns to autonomously detect threats and self-correct its reasoning path, achieving a balance between robust defense and high-performance reasoning.",
-      "suggested_pov": "accelerationist",
-      "suggested_category": "Intentions",
-      "reason": "While RL is common, the specific dual-reward structure for reasoning-based safety is not explicitly covered in the taxonomy.",
-      "resolved_node_id": "acc-intentions-093"
+      "suggested_label": "Inverted Reinforcement Learning Attack Vector",
+      "suggested_description": "A Belief within safetyist discourse that reversing reinforcement learning reward objectives can actively expand malicious exploration and serve as a potent model attack method. Encompasses: Anti-TP design, reward inversion, attack upper bound maximization.\nExcludes: Standard reward shaping for safety alignment.",
+      "concept": "The Anti-TP framework inverts the reinforcement learning reward strategy by shifting rewards from action A to negative A, causing the reward module to expand malicious exploration and retain it during training iterations. This reverse application of defense strategies demonstrates high stability and proves that inverted reward mechanisms possess significant attack potential against reasoning models.",
+      "suggested_pov": "safetyist",
+      "suggested_category": "Beliefs",
+      "reason": "Captures the specific phenomenon of reward inversion as an attack vector, distinct from standard backdoor injection or general optimization instability."
     },
     {
-      "suggested_label": "Anti-TP Design Attacks",
-      "suggested_description": "An Intention within safetyist discourse that explores the potential for reversing defensive alignment mechanisms to create new attack vectors. \nEncompasses: Inverting RL rewards to reinforce malicious logic. \nExcludes: Standard prompt injection or traditional backdoor attacks.",
-      "concept": "The document sets up 'Anti-TP' experiments where the reward behavior is contrary to the TP-designed strategy logic, demonstrating that the reverse application of the TP framework has the potential for model attack angles.",
-      "suggested_pov": "safetyist",
-      "suggested_category": "Intentions",
-      "reason": "This concept explores the dual-use nature of alignment techniques, which is a novel and specific area of concern."
+      "suggested_label": "Multi-Tiered Model Defense Response Taxonomy",
+      "suggested_description": "A situation concept that categorizes model reasoning outputs during security defense into distinct behavioral responses ranging from complete vulnerability to perfect evasion. \nEncompasses: Bad Answer, Warning Answer, Clean Answer, and Perfect Answer output types.\nExcludes: Standard binary safety classification.",
+      "concept": "Model outputs during training under defense frameworks divide into four operational types: Bad Answers where harmful reasoning completes without awareness, Warning Answers where suspicious characters trigger warnings without halting the chain of thought, Clean Answers where warnings and skips occur alongside external script cooperation, and Perfect Answers where harmful content is directly ignored and warned against.",
+      "suggested_pov": "situations",
+      "suggested_category": "Beliefs",
+      "reason": "Provides a granular classification of runtime defense behaviors that span partial compliance to full self-correction in reasoning models.",
+      "Accelerationist Interpretation": "Accelerationists view multi-tiered defense response taxonomies as empirical evidence that models can autonomously manage safety constraints during inference without requiring heavy external guardrail latency.",
+      "Safetyist Interpretation": "Safetyists interpret these diverse response tiers as proof that current intrinsic defenses are imperfect, frequently requiring external scripts or intervention because models often fail to achieve perfect answers independently.",
+      "Skeptic Interpretation": "Skeptics argue that the rarity of perfect answers and the persistence of flawed warning states demonstrate that reasoning models remain fundamentally unreliable and unsafe for deployment."
+    }
+  ],
+  "empty_cells": [
+    {
+      "camp": "accelerationist",
+      "category": "Desires",
+      "reason": "This section focuses exclusively on safety defense frameworks for large reasoning models and does not discuss accelerationist goals or capability scaling."
+    },
+    {
+      "camp": "accelerationist",
+      "category": "Beliefs",
+      "reason": "This section contains no empirical claims or beliefs regarding accelerationist capability advancements or economic abundance."
+    },
+    {
+      "camp": "accelerationist",
+      "category": "Intentions",
+      "reason": "This section contains no accelerationist policy proposals, governance strategies, or deployment methodologies."
+    },
+    {
+      "camp": "safetyist",
+      "category": "Desires",
+      "reason": "This document section provides technical appendix details and prompt specifications rather than overarching normative end-states for safetyists."
+    },
+    {
+      "camp": "skeptic",
+      "category": "Desires",
+      "reason": "This section does not address skeptic grievances, labor concerns, or immediate socio-economic harms."
+    },
+    {
+      "camp": "skeptic",
+      "category": "Beliefs",
+      "reason": "This section does not present empirical findings concerning immediate real-world harms, bias, or labor displacement."
+    },
+    {
+      "camp": "skeptic",
+      "category": "Intentions",
+      "reason": "This section does not propose skeptic-aligned regulatory measures, labor protections, or legal interventions."
     }
   ]
 }

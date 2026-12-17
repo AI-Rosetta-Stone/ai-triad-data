@@ -1,17 +1,17 @@
 {
   "doc_id": "intentonomy-dataset-study-towards-human-intent-understanding-2026",
   "taxonomy_version": "3.4.0",
-  "generated_at": "2026-12-03T06:37:00Z",
+  "generated_at": "2026-12-16T09:43:51Z",
   "model_info": {
     "model": "gemini-3.5-flash-lite",
     "temperature": 0.1,
-    "max_tokens": 32768,
-    "extraction_mode": "fire",
-    "taxonomy_filter": "rag",
-    "taxonomy_nodes": 42,
-    "json_repaired": false,
-    "finish_reason": null,
-    "output_tokens": null,
+    "max_tokens": 65536,
+    "extraction_mode": "single_shot",
+    "taxonomy_filter": "rag_per_chunk",
+    "taxonomy_nodes": 1530,
+    "json_repaired": 0,
+    "finish_reason": "stop",
+    "output_tokens": 4814,
     "density_retries": 0,
     "camp_bridge_dropped": 2,
     "numeric_ungrounded_dropped": 0,
@@ -19,156 +19,217 @@
     "verbatim_dropped": 0,
     "verbatim_interleaved": 0,
     "verbatim_interleaved_rate": 0.0,
-    "fire_confidence_threshold": 0.7,
-    "fire_stats": {
-      "api_calls": 1,
-      "iterations": 0,
-      "claims_total": 3,
-      "claims_confident": 3,
-      "claims_iterated": 0,
-      "claims_dropped_verification": 0,
-      "elapsed_seconds": 8.2,
-      "termination_reason": "all_confident"
-    }
+    "chunked": true,
+    "chunk_count": 3
   },
   "context_rot": {
     "schema_version": 1,
     "pipeline": "summary",
     "doc_id": "intentonomy-dataset-study-towards-human-intent-understanding-2026",
-    "measured_at": "2026-12-03T06:37:58.7276937-05:00",
+    "measured_at": "2026-12-16T13:35:45.0650179-05:00",
     "stages": [
       {
-        "stage": "extraction",
-        "in_units": "prompt_chars",
-        "in_count": 62182.0,
-        "out_units": "items",
-        "out_count": 9.0,
-        "ratio": 0.0001,
+        "stage": "chunking",
+        "in_units": "tokens_est",
+        "in_count": 12380.0,
+        "out_units": "tokens_est",
+        "out_count": 12379.0,
+        "ratio": 0.9999,
         "flags": {
-          "dedup_claims_removed": 0,
-          "dedup_points_removed": 0,
-          "density_floor_hit": 0,
-          "factual_claims": 3,
-          "null_node_rate": 0.0,
-          "total_points": 4,
-          "unmapped_concepts": 2,
-          "used_fire": 1
+          "chunk_count": 3
         }
       },
       {
         "stage": "rag_filtering",
         "in_units": "nodes",
-        "in_count": 983.0,
+        "in_count": 4406.0,
         "out_units": "nodes",
-        "out_count": 42.0,
-        "ratio": 0.0427,
+        "out_count": 62.0,
+        "ratio": 0.0141,
         "flags": {
-          "above_threshold": 40,
-          "beliefs_selected": 27,
-          "below_threshold_forced": 0,
-          "desires_selected": 3,
-          "effective_threshold": 0.2,
-          "intentions_selected": 12,
-          "query_windows": 64,
-          "rerank_applied": false,
-          "rerank_top1_delta": 0,
-          "scoring_kernel": true,
-          "synthetic_nodes_scored": 0,
-          "threshold_floor": 0.2,
-          "top_k": 40,
-          "window_scoring": "RankFusion",
-          "windows_skipped_backmatter": 0
+          "avg_beliefs": 12.0,
+          "avg_desires": 2.0,
+          "avg_intentions": 5.0,
+          "avg_nodes_selected": 62.0,
+          "chunk_count": 3,
+          "max_nodes_selected": 62,
+          "min_nodes_selected": 62,
+          "total_below_threshold": 0
+        }
+      },
+      {
+        "stage": "extraction",
+        "in_units": "prompt_chars",
+        "in_count": 76723.0,
+        "out_units": "items",
+        "out_count": 12.0,
+        "ratio": 0.0002,
+        "flags": {
+          "chunk_count": 3,
+          "factual_claims": 5,
+          "null_node_rate": 0.1667,
+          "total_points": 6,
+          "unmapped_concepts": 1
+        }
+      },
+      {
+        "stage": "merge_dedup",
+        "in_units": "items",
+        "in_count": 12.0,
+        "out_units": "items",
+        "out_count": 12.0,
+        "ratio": 1.0,
+        "flags": {
+          "claims_deduped": 0,
+          "concepts_deduped": 0,
+          "points_deduped": 0,
+          "used_embeddings": 1
         }
       },
       {
         "stage": "unmapped_resolution",
         "in_units": "concepts",
-        "in_count": 3.0,
+        "in_count": 1.0,
         "out_units": "still_unmapped",
-        "out_count": 2.0,
-        "ratio": 0.6667,
+        "out_count": 1.0,
+        "ratio": 1.0,
         "flags": {
-          "near_miss_count": 2,
-          "resolved_count": 1,
+          "near_miss_count": 1,
+          "resolved_count": 0,
           "threshold": 0.6,
           "used_embeddings": 1
         }
       }
     ],
-    "cumulative_retention": 0.0427
+    "cumulative_retention": 0.0141
   },
   "pov_summaries": {
     "accelerationist": {
       "key_points": [
         {
           "stance": "aligned",
-          "taxonomy_node_id": "acc-beliefs-015",
+          "taxonomy_node_id": "acc-beliefs-100",
           "mechanism_type": null,
           "category": "Beliefs",
-          "point": "Strategic linguistic constraints and contextual injection reliably bridge the gap between an AI model's latent statistical parameters and acute performance by leveraging complementary text modalities like hashtags. The document demonstrates that utilizing auxiliary hashtag data retrieved via visual KNN queries provides semantic context that significantly boosts intent prediction performance, particularly for otherwise difficult classes. This confirms the accelerationist belief that multimodal inputs and contextual prompting unlock latent capabilities already present within models without requiring fundamental architectural overhauls. However, the study also notes that user-generated hashtags introduce noise, ambiguity, slang, and typos that complicate clean semantic extraction.",
-          "verbatim": "In addition, we leverage hashtags as a modality complementary to visual information. We demonstrate through extensive evaluations that properly ingesting visual and textual information helps to boost the performance of intent prediction significantly.",
-          "excerpt_context": "Section 1, Introduction",
-          "extraction_confidence": 0.95,
-          "canonical_proposition": "Auxiliary text modalities like hashtags bridge the semantic gap in visual models and improve performance.",
-          "attribution_text": "A Belief within accelerationist discourse that auxiliary text modalities such as user-generated hashtags bridge semantic gaps in visual AI classification and enhance predictive performance. Encompasses: multimodal data integration, hashtag semantic retrieval, visual-textual feature fusion.",
+          "point": "The authors examine the technical limitations of utilizing raw visual features like object and context categories for automated intent classification, demonstrating that visual content alone is often insufficient for capturing abstract social media intents. By employing controlled perturbations such as bounding box expansion, resolution blurring, and spatial jigsaw puzzles, the study shows that complex intents with high intra-class variations yield performance comparable to random guessing. This empirical finding supports the accelerationist view that purely bottom-up ingestion of low-level sensory features hits a hard boundary when scaling toward high-level semantic understanding without advanced computational architectures. However, the authors note that certain intent classes still benefit significantly from object-context correlations when properly mapped.",
+          "verbatim": "We suspect that visual information only is not enough to represent the inherent visual and semantic diversity in those classes.",
+          "excerpt_context": "Section 4, Analysis and discussion, paragraph 4",
+          "extraction_confidence": 0.85,
+          "canonical_proposition": "Visual information alone is insufficient to represent the inherent visual and semantic diversity in complex intent classes.",
+          "attribution_text": "A Belief within accelerationist discourse that raw perceptual data ingestion hits an asymptotic boundary when modeling abstract semantic categories. Encompasses: visual-semantic diversity gaps, unconditioned feature limitations, and perceptual representation ceilings.",
           "vocabulary_terms": [
-            "capabilities_scaling",
-            "transparency_verification"
+            "feature_scaling",
+            "semantic_gap",
+            "multimodal_representation"
           ],
-          "retrieval_confidence": 0.556,
+          "retrieval_confidence": 0.5666,
           "taxonomy_node_candidates": [
-            {
-              "id": "acc-beliefs-015",
-              "label": "Better Prompting Unlocks Capabilities Already Inside AI Models",
-              "score": 0.556
-            },
-            {
-              "id": "acc-beliefs-132",
-              "label": "Token Overlap Retrieval for Procedural Memory Alignment",
-              "score": 0.523
-            },
             {
               "id": "acc-beliefs-096",
               "label": "AI Biology",
-              "score": 0.5195
+              "score": 0.6209
+            },
+            {
+              "id": "acc-beliefs-021",
+              "label": "AI Models Encode Useful Knowledge That Exists Outside Human Language",
+              "score": 0.613
+            },
+            {
+              "id": "acc-beliefs-015",
+              "label": "Better Prompting Unlocks Capabilities Already Inside AI Models",
+              "score": 0.6129
             }
           ],
           "retrieval_low_confidence": false
         },
         {
           "stance": "aligned",
-          "taxonomy_node_id": "acc-intentions-117",
-          "category": "Intentions",
-          "point": "AI performance is optimized through extended computational frameworks and targeted loss functions rather than solely through pre-training scale. The paper introduces a weakly-supervised localization loss combined with hashtag feature concatenation to guide the network's attention toward salient image regions. This computational strategy improves macro F1 scores by explicitly reinforcing discriminative object and context regions during training. From an accelerationist perspective, such optimization techniques maximize model efficiency and capability extraction from existing hardware architectures. The authors note that while localization loss helps object-dependent classes, its impact varies depending on the spatial distribution of the target region.",
-          "verbatim": "In particular, given an intent category, the framework localizes, in a weakly-supervised manner, salient regions in images that are important for recognizing the class-of-interest. These discovered regions are further reinforced during training using a localization loss to guide the network to focus.",
-          "excerpt_context": "Section 1, Introduction",
-          "extraction_confidence": 0.92,
-          "canonical_proposition": "Optimize AI classification performance by incorporating weakly-supervised localization loss and auxiliary text features during training.",
-          "attribution_text": "An Intention within accelerationist discourse that AI performance be optimized through weakly-supervised region localization and auxiliary feature integration rather than pre-training scale alone. Encompasses: weakly-supervised localization loss, multimodal feature concatenation, network attention guidance.",
+          "taxonomy_node_id": "acc-intentions-137",
           "mechanism_type": "research_investment",
+          "category": "Intentions",
+          "point": "The researchers propose and evaluate a multimodal framework that integrates auxiliary textual modalities, specifically social media hashtags, alongside weakly-supervised visual region localization to enhance machine intent recognition. By leveraging class activation mappings and COCO Panoptic segmentation masks to correlate visual regions with psychological intent categories, the framework bridges the semantic gap between human perception and machine classification. From an accelerationist perspective, this approach exemplifies the systematic scaling of machine learning architectures through auxiliary metadata integration and automated localization losses. Nevertheless, the authors acknowledge that persistent ambiguities and expert label inconsistencies remain challenging even with multimodal enhancement.",
+          "verbatim": "In addition, we leverage hashtags as a modality complementary to visual information. We demonstrate through extensive evaluations that properly ingesting visual and textual information helps to boost the performance of intent prediction significantly.",
+          "excerpt_context": "Section 1, Introduction, paragraph 6",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Integrate auxiliary textual modalities such as hashtags with visual feature localization to significantly boost automated intent prediction performance.",
+          "attribution_text": "An Intention within accelerationist discourse that leverages auxiliary user-generated metadata like hashtags with visual features to bridge semantic gaps in AI classification. Encompasses: dictionary-based hashtag indexing, cross-modal attention mechanisms, and weakly-supervised visual region localization.",
           "vocabulary_terms": [
-            "capabilities_scaling",
-            "oversight_audit"
+            "multimodal_learning",
+            "weakly_supervised_localization",
+            "auxiliary_modality"
           ],
-          "retrieval_confidence": 0.7142,
+          "retrieval_confidence": 0.9244,
           "taxonomy_node_candidates": [
-            {
-              "id": "acc-intentions-117",
-              "label": "Inference-Time Compute Scaling",
-              "score": 0.7142
-            },
             {
               "id": "acc-intentions-137",
               "label": "Leveraging Social Media Hashtags as Auxiliary Modality",
-              "score": 0.6494
+              "score": 0.9244
+            },
+            {
+              "id": "acc-intentions-112",
+              "label": "Replace Human Alignment Labels with Automated Consistency Checks",
+              "score": 0.5717
             },
             {
               "id": "acc-intentions-120",
               "label": "Data-Centric Human-in-the-Loop Verification",
-              "score": 0.5787
+              "score": 0.567
             }
           ],
           "retrieval_low_confidence": false
+        },
+        {
+          "stance": "aligned",
+          "taxonomy_node_id": "acc-intentions-137",
+          "mechanism_type": "research_investment",
+          "category": "Intentions",
+          "point": "The researchers integrate auxiliary user-generated metadata from Instagram hashtags with visual features extracted from Unsplash images to bridge semantic gaps in AI intent classification. By performing KNN queries on regional maximum convolutions features from a pretrained Resnext-50 model, the system retrieves matching Instagram photos and processes their associated hashtags through dictionary-based tokenization and embedding aggregation. This multimodal approach aligns with accelerationist goals of expanding machine perception capabilities through scalable, automated data integration, though the authors note that hashtag noise and ambiguity present ongoing modeling challenges.",
+          "verbatim": "Visual information is not sufﬁcient for recognizing certain intent categories (see “EasyLife” in Fig. 6). To fur- ther improve intent recognition, we resort to language in- formation as a complementary clue for improved perfor- mance.",
+          "excerpt_context": "Section 5.2, page 12991",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Integrate auxiliary user-generated metadata with visual features to bridge semantic gaps in AI intent classification.",
+          "attribution_text": "An Intention within accelerationist discourse that integrates auxiliary user-generated metadata like hashtags with visual features to bridge semantic gaps in AI classification. Encompasses: dictionary-based tokenization, embedding aggregation, and multimodal feature concatenation.",
+          "vocabulary_terms": [
+            "multimodal_learning",
+            "semantic_gap",
+            "feature_concatenation"
+          ],
+          "retrieval_confidence": 0.9569,
+          "taxonomy_node_candidates": [
+            {
+              "id": "acc-intentions-137",
+              "label": "Leveraging Social Media Hashtags as Auxiliary Modality",
+              "score": 0.9569
+            },
+            {
+              "id": "acc-intentions-112",
+              "label": "Replace Human Alignment Labels with Automated Consistency Checks",
+              "score": 0.6423
+            },
+            {
+              "id": "acc-intentions-120",
+              "label": "Data-Centric Human-in-the-Loop Verification",
+              "score": 0.6188
+            }
+          ],
+          "retrieval_low_confidence": false
+        },
+        {
+          "stance": "aligned",
+          "taxonomy_node_id": null,
+          "mechanism_type": "research_investment",
+          "category": "Intentions",
+          "point": "The study introduces a weakly-supervised localization loss using Class Activation Mapping (CAM) to guide computer vision models to attend to specific object and context regions during intent recognition. By splitting intent categories into object-dependent, context-dependent, and image-wide groups and minimizing overlap errors, the model achieves end-to-end training without requiring a pre-trained reference network regularization term. This technical refinement advances accelerationist capabilities by optimizing single-pass multimodal network architectures, while the authors acknowledge that localization loss has limited impact when target object regions are very small or occupy the entire image center.",
+          "verbatim": "Since different intent classes rely on different visual con- tent (either O or C), we wish to guide the network to attend to these regions when recognizing a class of interest.",
+          "excerpt_context": "Section 5.1, page 12991",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Deploy weakly-supervised localization loss using Class Activation Mapping to guide network attention toward relevant object and context regions.",
+          "attribution_text": "An Intention within accelerationist discourse that deploys weakly-supervised localization losses using Class Activation Mapping to guide network attention toward object and context regions. Encompasses: object localization, context localization, and end-to-end single-pass training.",
+          "vocabulary_terms": [
+            "class_activation_mapping",
+            "weakly_supervised_learning",
+            "localization_loss"
+          ]
         }
       ]
     },
@@ -181,96 +242,165 @@
   },
   "factual_claims": [
     {
-      "claim": "The Intentonomy dataset comprises 14,455 high-resolution Unsplash photos manually annotated with 28 intent categories organized under 9 super-categories derived from a social psychology taxonomy.",
-      "claim_label": "Intentonomy Dataset Composition and Size",
+      "claim": "Menglin Jia, Zuxuan Wu, Austin Reiter, Claire Cardie, Serge Belongie, and Ser-Nam Lim from Cornell University, Facebook AI, and Fudan University introduced the Intentonomy dataset, which comprises 14,455 high-resolution images collected from Unsplash and manually annotated with 28 intent categories organized into 9 super-categories.",
+      "claim_label": "Intentonomy Dataset Release and Composition",
       "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": "2026-09",
-      "extraction_confidence": 0.99,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [
-        "acc-beliefs-015"
-      ],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": true,
-        "internally_consistent": true,
-        "category_criteria": {
-          "evidence_level": "direct_empirical"
-        }
-      },
-      "claim_relations": [],
-      "fire_confidence": 0.7999999999999999
-    },
-    {
-      "claim": "The curated Intentonomy test and validation split contains 12,740 training images, 498 validation images, and 1,217 test images annotated by a single domain-specific taxonomic expert acting as the gold standard.",
-      "claim_label": "Intentonomy Train, Val, and Test Split Sizes",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": "2026-09",
+      "temporal_scope": "historical",
+      "temporal_bound": "2026",
       "extraction_confidence": 0.98,
       "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": true,
-        "internally_consistent": true,
-        "category_criteria": {
-          "evidence_level": "direct_empirical"
-        }
-      },
-      "claim_relations": [],
-      "fire_confidence": 0.7999999999999999
-    },
-    {
-      "claim": "The full multimodal model combining visual features, weakly-supervised localization loss, and auxiliary hashtags achieved a macro F1 score of 31.12, outperforming the visual-only ResNet50 baseline by 7.76% percent difference.",
-      "claim_label": "Multimodal Model Performance Improvement",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": "2026-09",
-      "extraction_confidence": 0.97,
-      "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
-        "acc-intentions-117"
+        "acc-intentions-137",
+        "saf-beliefs-283"
       ],
       "evidence_criteria": {
         "specificity": "precise",
         "has_warrant": true,
         "internally_consistent": true,
         "category_criteria": {
-          "evidence_level": "direct_empirical"
+          "statistical_rigor": "high",
+          "sample_representativeness": "high",
+          "methodology_transparency": "high"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "The Intentonomy dataset's training, validation, and test splits contain 12,740 training images, 498 validation images, and 1,217 test images, with validation and test annotations provided by a single domain-specific taxonomic expert acting as a gold standard.",
+      "claim_label": "Intentonomy Dataset Split Sizes and Expert Curation",
+      "doc_position": "supports",
+      "temporal_scope": "historical",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "saf-beliefs-283"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "statistical_rigor": "high",
+          "sample_representativeness": "high",
+          "methodology_transparency": "high"
         }
       },
       "claim_relations": [
         {
-          "target_claim_label": "Intentonomy Dataset Composition and Size",
+          "target_claim_label": "Intentonomy Dataset Release and Composition",
           "relation": "supports",
           "attack_type": null
         }
+      ]
+    },
+    {
+      "claim": "Amazon Mechanical Turk workers annotated perceived intent using an 'unsatisfactory substitutes' similarity comparison task where annotators selected all images in a grid that clearly had a different intent than a reference image.",
+      "_comment": "Corrected label reference per system prompt rules",
+      "claim_label": "Unsatisfactory Substitutes Annotation Methodology",
+      "doc_position": "supports",
+      "temporal_scope": "historical",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.94,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-486"
       ],
-      "fire_confidence": 0.7999999999999999
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "statistical_rigor": "medium",
+          "sample_representativeness": "medium",
+          "methodology_transparency": "high"
+        }
+      },
+      "claim_relations": [
+        {
+          "target_claim_label": "Intentonomy Dataset Release and Composition",
+          "relation": "supports",
+          "attack_type": null
+        }
+      ]
+    },
+    {
+      "claim": "The full multimodal model combining visual features, hashtags, and localization loss achieved a 31.12 macro F1 score on the Intentonomy dataset, outperforming the visual-only ResNet50 baseline by a 7.76% percent difference and the hashtag-only baseline by a 57.81% percent difference.",
+      "claim_label": "Intentonomy Multimodal Model Performance",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.98,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-486"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": "quantitative"
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "Adding the localization loss to the visual model improved the macro F1 score by 5.16% on the Intentonomy dataset, with more significant gains observed for object-dependent intent classes compared to context-dependent classes and others.",
+      "claim_label": "Localization Loss Impact on Intent Recognition",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-486"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": "quantitative"
+      },
+      "claim_relations": []
     }
   ],
   "unmapped_concepts": [
     {
-      "suggested_label": "Weakly-Supervised Region Localization for Intent Recognition",
-      "suggested_description": "An Intention within accelerationist discourse that optimizes intent classification performance by utilizing class activation mappings to penalize overlap with irrelevant image regions. Encompasses: weakly-supervised object localization, localization loss minimization, attention guidance for classifiers. Excludes: manual bounding box annotation.",
-      "concept": "The authors propose a localization loss mechanism that guides the neural network to focus on relevant object or context regions depending on whether an intent class is object-dependent or context-dependent. This training strategy minimizes overlap between class activation maps and non-target areas without requiring expensive manual bounding box annotations.",
-      "suggested_pov": "accelerationist",
-      "suggested_category": "Intentions",
-      "reason": "Existing taxonomy nodes cover general auditing and probing, but lack specific coverage for weakly-supervised region localization losses tailored to intent classification."
-    },
-    {
-      "suggested_label": "Weakly-Supervised Retrieval of Auxiliary Social Media Metadata",
-      "suggested_description": "A situation concept that leverages visual feature similarity between unannotated image datasets and large web-scale repositories to retrieve complementary metadata such as user hashtags. Encompasses: KNN visual feature retrieval, web-scale metadata mining, cross-platform semantic transfer. Excludes: direct text annotation.",
-      "concept": "Because Unsplash images lack accompanying text, the study bridges the gap by computing regional maximum activations from a pretrained Resnext model to perform KNN queries against billions of Instagram photos, harvesting associated hashtags as an auxiliary semantic modality.",
+      "suggested_label": "Classifying Intent Categories By Content Dependency",
+      "suggested_description": "A situation concept that categorizes human intent classes into object-dependent, context-dependent, and image-wide subsets based on visual content requirements.\nEncompasses: object-dependent intent, context-dependent intent, and whole-image intent classification.\nExcludes: traditional unconditioned image classification.",
+      "concept": "The study splits all intent categories into three distinct groups based on content dependency: object-dependent, context-dependent, and others that depend on the entire image. This classification guides the application of tailored weakly-supervised localization losses to optimize network attention during intent recognition.",
       "suggested_pov": "situations",
       "suggested_category": "Beliefs",
-      "reason": "This situation concept addresses cross-platform metadata retrieval and weak semantic pairing, which is absent from current structural nodes.",
-      "Accelerationist Interpretation": "Accelerationists view cross-platform metadata retrieval and KNN-based hashtag mining as a powerful mechanism for overcoming data sparsity and bootstrapping multimodal models without manual labeling bottlenecks.",
-      "Safetyist Interpretation": "Safetyists caution that harvesting web-scale metadata through similarity retrieval introduces unverified noise, algorithmic bias, and privacy risks associated with scraped social media data.",
-      "Skeptic Interpretation": "Skeptics argue that relying on scraped Instagram hashtags for semantic grounding inherits performative noise, commercial slang, and user manipulation, failing to capture genuine human intent."
+      "reason": "Captures the methodological categorization of intent classes by visual dependency, which does not map cleanly to existing taxonomy nodes.",
+      "Accelerationist Interpretation": "Accelerationists view content-dependency classification as a vital taxonomic step for decomposing complex cognitive tasks into modular sub-components that specialized neural architectures can process with high efficiency.",
+      "Safetyist Interpretation": "Safetyists analyze content-dependency frameworks to identify whether intent classification models rely on spurious background correlations or robustly ground their reasoning in verifiable object semantics.",
+      "Skeptic Interpretation": "Skeptics argue that categorizing human intent through automated content dependency schemas oversimplifies subjective social nuances and encodes rigid assumptions about human motivation."
     }
   ],
-  "empty_cells": []
+  "empty_cells": [
+    {
+      "camp": "accelerationist",
+      "category": "Desires",
+      "reason": "This section contains only bibliographic references and no accelerationist policy proposals or desired end-states."
+    },
+    {
+      "camp": "safetyist",
+      "category": "Desires",
+      "reason": "This section focuses strictly on technical multimodal architecture and empirical evaluation, containing no safetyist normative desires."
+    },
+    {
+      "camp": "safetyist",
+      "category": "Intentions",
+      "reason": "This section contains no safetyist policy proposals or risk mitigation strategies."
+    },
+    {
+      "camp": "skeptic",
+      "category": "Desires",
+      "reason": "This section contains no skeptic policy demands or normative goals regarding immediate AI harms."
+    },
+    {
+      "camp": "skeptic",
+      "category": "Intentions",
+      "reason": "This section proposes no regulatory or adversarial interventions reflecting skeptic discourse."
+    }
+  ]
 }

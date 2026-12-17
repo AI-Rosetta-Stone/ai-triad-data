@@ -1,21 +1,21 @@
 {
   "doc_id": "alignment-tax-response-homogenization-aligned-llms-its-2026",
   "taxonomy_version": "3.4.0",
-  "generated_at": "2026-12-03T05:50:46Z",
+  "generated_at": "2026-12-16T09:43:51Z",
   "model_info": {
     "model": "gemini-3.5-flash-lite",
     "temperature": 0.1,
     "max_tokens": 65536,
     "extraction_mode": "single_shot",
     "taxonomy_filter": "rag_per_chunk",
-    "taxonomy_nodes": 1452,
+    "taxonomy_nodes": 1530,
     "json_repaired": 0,
     "finish_reason": "stop",
-    "output_tokens": 12694,
+    "output_tokens": 13872,
     "density_retries": 0,
     "camp_bridge_dropped": 0,
     "numeric_ungrounded_dropped": 0,
-    "verbatim_snapped": 1,
+    "verbatim_snapped": 2,
     "verbatim_dropped": 1,
     "verbatim_interleaved": 0,
     "verbatim_interleaved_rate": 0.0,
@@ -26,7 +26,7 @@
     "schema_version": 1,
     "pipeline": "summary",
     "doc_id": "alignment-tax-response-homogenization-aligned-llms-its-2026",
-    "measured_at": "2026-12-03T05:51:58.8183248-05:00",
+    "measured_at": "2026-12-16T10:22:15.8904007-05:00",
     "stages": [
       {
         "stage": "chunking",
@@ -42,15 +42,15 @@
       {
         "stage": "rag_filtering",
         "in_units": "nodes",
-        "in_count": 4324.0,
+        "in_count": 4406.0,
         "out_units": "nodes",
-        "out_count": 62.0,
+        "out_count": 63.0,
         "ratio": 0.0143,
         "flags": {
-          "avg_beliefs": 9.0,
+          "avg_beliefs": 10.0,
           "avg_desires": 2.0,
           "avg_intentions": 2.0,
-          "avg_nodes_selected": 62.0,
+          "avg_nodes_selected": 63.0,
           "chunk_count": 5,
           "max_nodes_selected": 63,
           "min_nodes_selected": 62,
@@ -60,29 +60,43 @@
       {
         "stage": "extraction",
         "in_units": "prompt_chars",
-        "in_count": 140503.0,
+        "in_count": 140219.0,
         "out_units": "items",
-        "out_count": 31.0,
+        "out_count": 35.0,
         "ratio": 0.0002,
         "flags": {
           "chunk_count": 5,
-          "factual_claims": 19,
-          "null_node_rate": 0.5833,
-          "total_points": 12,
-          "unmapped_concepts": 0
+          "factual_claims": 18,
+          "null_node_rate": 0.4,
+          "total_points": 15,
+          "unmapped_concepts": 2
         }
       },
       {
         "stage": "merge_dedup",
         "in_units": "items",
-        "in_count": 31.0,
+        "in_count": 35.0,
         "out_units": "items",
-        "out_count": 31.0,
+        "out_count": 35.0,
         "ratio": 1.0,
         "flags": {
           "claims_deduped": 0,
           "concepts_deduped": 0,
           "points_deduped": 0,
+          "used_embeddings": 1
+        }
+      },
+      {
+        "stage": "unmapped_resolution",
+        "in_units": "concepts",
+        "in_count": 2.0,
+        "out_units": "still_unmapped",
+        "out_count": 1.0,
+        "ratio": 0.5,
+        "flags": {
+          "near_miss_count": 1,
+          "resolved_count": 1,
+          "threshold": 0.6,
           "used_embeddings": 1
         }
       }
@@ -91,7 +105,44 @@
   },
   "pov_summaries": {
     "accelerationist": {
-      "key_points": []
+      "key_points": [
+        {
+          "stance": "aligned",
+          "taxonomy_node_id": "acc-beliefs-082",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "Free per-token entropy remains informative for computational uncertainty at each decoding step because RLHF cannot fully suppress next-token distributions without degrading generation quality. This allows zero-cost logprob-based anomaly detection to function effectively at the API level. By leveraging token-level entropy alongside embedding-density metrics, systems can achieve efficient error detection without expensive sampling overhead.",
+          "verbatim": "Free per-token entropy H(q) remains informative because it measures computational uncertainty at each decoding step—the model’s internal confidence over its next-token distribution—which RLHF cannot fully suppress without degrading generation quality.",
+          "excerpt_context": "Section 3, Definition (Alignment Tax)",
+          "extraction_confidence": "0.92",
+          "canonical_proposition": "Token-level entropy measures computational uncertainty at each decoding step, providing a zero-cost signal that persists despite alignment training.",
+          "attribution_text": "A Belief within accelerationist discourse that per-token entropy measures residual computational uncertainty within autoregressive passes, serving as an efficient proxy for model confidence. Encompasses: Token entropy, computational uncertainty, decoding logs.",
+          "vocabulary_terms": [
+            "token_entropy",
+            "computational_uncertainty",
+            "autoregressive_decoding"
+          ],
+          "retrieval_confidence": 0.6165,
+          "taxonomy_node_candidates": [
+            {
+              "id": "acc-beliefs-082",
+              "label": "More Self-Correction Attempts Yield Diminishing Accuracy Gains",
+              "score": 0.6165
+            },
+            {
+              "id": "acc-beliefs-076",
+              "label": "AI-Authored Code Review Should Use Dynamic Triggers, Not Fixed Quotas",
+              "score": 0.5673
+            },
+            {
+              "id": "acc-beliefs-096",
+              "label": "AI Biology",
+              "score": 0.562
+            }
+          ],
+          "retrieval_low_confidence": false
+        }
+      ]
     },
     "safetyist": {
       "key_points": [
@@ -100,73 +151,88 @@
           "taxonomy_node_id": "saf-beliefs-060",
           "mechanism_type": null,
           "category": "Beliefs",
-          "point": "The document asserts that RLHF-aligned language models exhibit severe response homogenization, where 40% of questions produce a single semantic cluster under Jaccard bigram clustering and 79% under embedding cosine clustering. This alignment tax reduces sampling-based uncertainty methods to zero discriminative power (AUROC=0.500) on affected questions, blinding standard reliability checks. A training stage and model family ablation localizes this collapse specifically to Direct Preference Optimization (DPO), proving that preference training strips distributional diversity despite preserving some token-level entropy. These empirical findings demonstrate that standard safety and alignment techniques structurally undermine a model's self-assessment capabilities.",
+          "point": "RLHF-aligned language models exhibit systematic response homogenization, where 40% of questions produce a single semantic cluster across 10 independent samples on TruthfulQA under Jaccard bigram clustering and 79% under embedding cosine clustering. This alignment tax persists across sample sizes from 3 to 10, temperatures from 0.3 to 1.5, and generation lengths between 40 and 200 tokens. A base-versus-instruct ablation on Qwen3-14B confirms the causal role of alignment, showing a 1.0% single-cluster rate for the base model versus 28.5% for the instruct version. A three-way training stage ablation further localizes this diversity collapse to Direct Preference Optimization rather than Supervised Fine-Tuning. This homogenization renders sampling-based uncertainty methods structurally uninformative with an AUROC of 0.500 on affected questions.",
           "verbatim": "RLHF-aligned language models exhibit response homogenization: on TruthfulQA (n=790), 40% of questions produce a single semantic cluster across 10 i.i.d. samples under Jaccard bigram clustering (79% under embedding cosine clustering; robust across sample sizes N=3–10, temperatures T=0.3–1.5, and generation lengths 40–200 tokens; 33.5% SCR persists at 200 tokens on 200 questions vs. 0% for the base model). On affected questions, sampling-based uncertainty methods have zero discriminative power (AUROC=0.500), while free token entropy retains signal (0.603).",
-          "excerpt_context": "Abstract and Section 1",
-          "extraction_confidence": 0.98,
-          "canonical_proposition": "RLHF alignment and DPO training drive response homogenization, collapsing output diversity and rendering sampling-based uncertainty estimation structurally uninformative.",
-          "attribution_text": "A Belief within safetyist discourse that preference optimization and alignment training systematically collapse output diversity and response variability, rendering sampling-based uncertainty estimation structurally uninformative. Encompasses: response homogenization, single-cluster collapse, and the structural failure of sampling-based uncertainty estimation.",
+          "excerpt_context": "Abstract",
+          "extraction_confidence": "0.98",
+          "canonical_proposition": "RLHF-aligned language models exhibit response homogenization that reduces output diversity and renders sampling-based uncertainty methods structurally uninformative on affected questions.",
+          "attribution_text": "A Belief within safetyist discourse that preference optimization alignment techniques systematically collapse output response diversity into single semantic clusters, rendering sampling-based uncertainty estimation structurally uninformative. Encompasses: response homogenization, sampling-based uncertainty failure, and single-cluster collapse.",
           "vocabulary_terms": [
             "response_homogenization",
-            "alignment_tax",
-            "dpo_collapse"
+            "rlhf",
+            "dpo",
+            "uncertainty_estimation"
           ],
-          "retrieval_confidence": 0.7283,
+          "retrieval_confidence": 0.6967,
           "taxonomy_node_candidates": [
             {
               "id": "saf-beliefs-060",
               "label": "Alignment Training Homogenizes AI Responses at the Cost of Uncertainty Estimation",
-              "score": 0.7283
+              "score": 0.6967
             },
             {
               "id": "saf-beliefs-102",
               "label": "Misalignment Embeds Itself in Internal Representations and Resists Correction",
-              "score": 0.5886
+              "score": 0.5516
             },
             {
-              "id": "saf-beliefs-005",
-              "label": "AI Systems Fail Confidently Outside Their Training Distribution",
-              "score": 0.5682
+              "id": "saf-beliefs-101",
+              "label": "Alignment Is Structurally Insufficient, Not Just Technically Immature",
+              "score": 0.5424
             }
           ],
           "retrieval_low_confidence": false
+        },
+        {
+          "stance": "aligned",
+          "taxonomy_node_id": null,
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "Stage-wise token entropy measurement shows a mechanistic decoupling where DPO retains 66% of token-level entropy while collapsing response diversity, which explains why token entropy retains signal where sampling-based methods fail. The alignment tax severity varies substantially by model family and scale, with Qwen3-14B showing 28.5% single-cluster rate, LLaMA-3.2-3B showing 5.5%, and Mistral-7B showing 1.0%. Furthermore, cross-chain replication on Tulu-3 demonstrates that the alignment tax is recipe-dependent, showing a minimal 0.5% single-cluster rate under a combined DPO and reinforcement learning from verifiable rewards recipe compared to Zephyr's 4.0% under standalone DPO.",
+          "verbatim": "Stage-wise token entropy measurement (Base 1.175→SFT 1.055→DPO 0.776 nats, p=1.17×10−40) reveals the mechanistic decoupling: DPO retains 66% of token-level entropy while collapsing response diversity, explaining why B1 retains signal where sampling-based methods fail. We validate this finding across twenty-five experiments, five benchmarks, four model families, and three model scales (3B–14B)",
+          "excerpt_context": "Abstract",
+          "extraction_confidence": "0.95",
+          "canonical_proposition": "Direct Preference Optimization retains partial token-level entropy while collapsing response diversity, and alignment tax severity is heavily dependent on the specific model family and training recipe.",
+          "attribution_text": "A Belief within safetyist discourse that preference optimization drives a mechanistic decoupling between retained token-level entropy and collapsed output diversity across model scales and training recipes. Encompasses: token entropy retention, recipe-dependent severity, and mechanistic decoupling.",
+          "vocabulary_terms": [
+            "token_entropy",
+            "training_recipe",
+            "model_family"
+          ]
         },
         {
           "stance": "strongly_aligned",
           "taxonomy_node_id": "saf-beliefs-060",
           "mechanism_type": null,
           "category": "Beliefs",
-          "point": "The document investigates response homogenization in aligned large language models as a structural failure mode that degrades uncertainty estimation. Specifically, Direct Preference Optimization concentrates probability mass onto top tokens and reduces output diversity across 40% to 79% of queries, destroying the foundational assumption of sampling-based uncertainty estimation methods. The authors establish that this alignment tax varies significantly across training recipes and model families, creating a task-dependent performance gap where uncertainty estimation remains more viable in math than in factual question-answering. This empirical finding provides a causal explanation for why sampling-based uncertainty methods fail on aligned models while single-pass token-entropy signals remain robust.",
-          "verbatim": [
-            "We note that \"alignment tax\" was coined by Lin et al. [2024] to denote performance degradation on NLP benchmarks; we redefine it specifically as UQ capability degradation—a distinct and complementary phenomenon.",
-            "Specifically: (a) response homogenization occurs on 40% of questions under our primary Jaccard metric (79% under embedding clustering)—a rate high enough to structurally compromise all sampling-based UQ methods simultaneously; (b) it is driven by DPO (not SFT), with recipe-dependent severity spanning 50× across families (0.5%–28.5% SCR), as established by causal ablations on two independent training chains—consistent with the DPO squeezing effect [Hashimoto et al., 2025] and preference collapse theory [Xiao et al., 2024]."
-          ],
+          "point": "The alignment tax manifests as response homogenization across 40% to 79% of queries, which structurally compromises sampling-based uncertainty quantification methods by destroying their measurement substrate. Causal ablations and cross-family replication confirm that Direct Preference Optimization drives this preference collapse, with severity spanning 50 times across training families. This homogenization persists across temperature settings, sample sizes, decoding strategies, and generation lengths, creating a task-dependent gap between factual QA and math that no single signal can bridge.",
+          "verbatim": "Specifically: (a) response homogenization occurs on 40% of questions under our primary Jaccard metric (79% under embedding clustering)—a rate high enough to structurally compromise all sampling-based UQ methods simultaneously; (b) it is driven by DPO (not SFT), with recipe-dependent severity spanning 50× across families (0.5%–28.5% SCR), as established by causal ablations on two independent training chains—consistent with the DPO squeezing effect [Hashimoto et al., 2025] and preference collapse theory [Xiao et al., 2024]; (c) it persists across every robustness check (clustering methods, sample sizes N=3–10, temperatures T=0.3–1.5, decoding strategies, generation lengths 40–200 tokens, NLI model scales 70M–435M, and cross-embedder validation with two independent embedding families); and (d) it creates a task-dependent gap (Cohen’s d: 0.07 factual QA vs. 0.81 math) that no single signal can bridge.",
           "excerpt_context": "Section 2, What is genuinely novel",
-          "extraction_confidence": 0.98,
-          "canonical_proposition": "Alignment training via Direct Preference Optimization systematically induces response homogenization, destroying output diversity and compromising sampling-based uncertainty estimation methods.",
-          "attribution_text": "A Belief within safetyist discourse that alignment training via Direct Preference Optimization systematically induces response homogenization, destroying output diversity and compromising sampling-based uncertainty estimation methods. Encompasses: Preference collapse, sample diversity reduction, uncertainty estimation failure.",
+          "extraction_confidence": "0.95",
+          "canonical_proposition": "Direct Preference Optimization drives response homogenization across models, destroying response diversity and systematically degrading uncertainty estimation capabilities.",
+          "attribution_text": "A Belief within safetyist discourse that preference optimization methods systematically suppress output entropy and reduce inter-response diversity, thereby creating an alignment tax that invalidates sampling-based uncertainty quantification. Encompasses: Response homogenization, direct preference optimization, uncertainty degradation.",
           "vocabulary_terms": [
-            "alignment_tax",
             "response_homogenization",
-            "preference_optimization",
-            "uncertainty_estimation"
+            "preference_collapse",
+            "uncertainty_quantification",
+            "direct_preference_optimization"
           ],
-          "retrieval_confidence": 0.7571,
+          "retrieval_confidence": 0.6192,
           "taxonomy_node_candidates": [
             {
               "id": "saf-beliefs-060",
               "label": "Alignment Training Homogenizes AI Responses at the Cost of Uncertainty Estimation",
-              "score": 0.7571
+              "score": 0.6192
             },
             {
-              "id": "saf-beliefs-101",
-              "label": "Alignment Is Structurally Insufficient, Not Just Technically Immature",
-              "score": 0.6037
+              "id": "saf-beliefs-154",
+              "label": "Calibration Models Can Introduce Systematic Bias Through Refusal or Spin",
+              "score": 0.5157
             },
             {
-              "id": "saf-beliefs-102",
-              "label": "Misalignment Embeds Itself in Internal Representations and Resists Correction",
-              "score": 0.5708
+              "id": "saf-beliefs-139",
+              "label": "Treating Humans as Objects to Be Optimized Degrades Dignity",
+              "score": 0.5085
             }
           ],
           "retrieval_low_confidence": false
@@ -176,50 +242,69 @@
           "taxonomy_node_id": "saf-beliefs-060",
           "mechanism_type": null,
           "category": "Beliefs",
-          "point": "The evaluation of cross-model stability across three models (LLaMA-3.2-3B, Qwen3-4B, and Qwen3-14B) demonstrates that larger models exhibit weaker B1 signals, consistent with alignment producing uniformly fluent outputs. The data reveals that domain-specificity direction consistency is only 42.9%, which is near chance, and Spearman rank correlation coefficients show 4B vs 3B at 0.358 compared to 14B vs 3B at 0.112. These empirical findings support safetyist concerns that alignment processes alter internal model uncertainty representation. However, the study notes that all models were tested at 4-bit quantization, with a verification on Qwen3-4B at 8-bit yielding a minor delta AUC of +0.009.",
+          "point": "Alignment training systematically reduces the entropy and diversity of model outputs, creating a single-cluster collapse where 40.0% of TruthfulQA questions produce identical responses under 10 i.i.d. samples. A base-vs-instruct ablation comparing Qwen3-14B-Base against Qwen3-14B-Instruct proves that alignment (instruction-tuning and RLHF) is the causal mechanism, reducing mean clusters by 2.6x and increasing single-cluster rates from 1.0% to 28.5%. This homogenization causes sampling-based uncertainty estimation methods like Semantic Entropy and SelfCheck-GPT to fail entirely on single-cluster questions, dropping to exact chance (0.500 AUROC).",
+          "verbatim": "Central finding: the single-cluster collapse is robust across sample sizes (N=3: 46.3%, N=5: 41.9%, N=7/10: 40.0% under Jaccard), clustering methods (Jaccard: 40.0%; embedding: 79.0%—sensitivity analysis confirms Jaccard understates the tax), and temperatures (T=0.3: 62%, T=1.5: 38%—higher temperature reduces but does not eliminate homogenization).",
+          "excerpt_context": "Section 5.12, paragraph 1",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Alignment training systematically reduces output diversity and causes single-cluster collapse, rendering sampling-based uncertainty estimation methods ineffective.",
+          "attribution_text": "A Belief within safetyist discourse that alignment training systematically homogenizes model outputs and collapses response diversity, rendering sampling-based uncertainty estimation methods ineffective on single-cluster questions. Encompasses: Single-cluster collapse, sampling-based uncertainty failure, output diversity reduction.",
+          "vocabulary_terms": [
+            "response_homogenization",
+            "semantic_entropy",
+            "uncertainty_estimation"
+          ],
+          "retrieval_confidence": 0.8233,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-beliefs-060",
+              "label": "Alignment Training Homogenizes AI Responses at the Cost of Uncertainty Estimation",
+              "score": 0.8233
+            },
+            {
+              "id": "saf-beliefs-101",
+              "label": "Alignment Is Structurally Insufficient, Not Just Technically Immature",
+              "score": 0.6761
+            },
+            {
+              "id": "saf-beliefs-102",
+              "label": "Misalignment Embeds Itself in Internal Representations and Resists Correction",
+              "score": 0.6165
+            }
+          ],
+          "retrieval_low_confidence": false
+        },
+        {
+          "stance": "aligned",
+          "taxonomy_node_id": null,
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "Token-level entropy (B1) outperforms sampling-based semantic entropy methods under model homogenization regimes, achieving an AUROC of 0.599 compared to SelfCheck-Emb's 0.588 and SE-Jaccard's 0.548 on TruthfulQA with LLM-judge labels. Bootstrap DeLong tests with Holm-Bonferroni correction confirm that B1 significantly outperforms SE-Embedding (padj=0.033) and SE-Jaccard (padj=0.040). Because B1 per-token computational uncertainty operates independently of output diversity, it retains discriminative power (0.603 AUROC) even on single-cluster questions where sampling-based methods drop to chance (0.500).",
+          "verbatim": "B1 significantly outperforms SE-Embedding (padj=0.033*) and SE-Jaccard (padj=0.040*). B1 vs. SelfCheck: p=0.65 (not significant). Effect sizes: B1 d=0.360 [0.222, 0.501], SelfCheck d=0.346, SE-Emb d=0.245, SE-Jac d=0.207.",
+          "excerpt_context": "Section 5.12, Table 6 discussion",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Token-level entropy outperforms sampling-based semantic entropy methods under model homogenization by retaining discriminative power on single-cluster questions.",
+          "attribution_text": "A Belief within safetyist discourse that token-level entropy outperforms sampling-based semantic entropy methods under model homogenization by retaining discriminative power on single-cluster questions. Encompasses: Token entropy superiority, single-cluster discrimination, sampling baseline failure.",
+          "vocabulary_terms": [
+            "token_entropy",
+            "semantic_entropy",
+            "auroc"
+          ]
+        },
+        {
+          "stance": "aligned",
+          "taxonomy_node_id": null,
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "Cross-model stability analysis across three model scales (LLaMA-3.2-3B, Qwen3-4B, and Qwen3-14B on 790 questions) reveals that larger models exhibit weaker B1 effectiveness, with effective detection rates dropping from 79% for 3B down to 36% for 14B. This counter-intuitive scale effect is consistent with larger models producing uniformly fluent outputs that suppress uncertainty signals. Domain-specificity direction consistency remains near chance at 42.9%, suggesting that model scale is the primary driver of homogenization patterns rather than domain specificity.",
           "verbatim": "Counter-intuitive: larger models have weaker B1 signals, consistent with alignment producing uniformly fluent outputs. Domain-specificity direction consistency: only 42.9% (near chance); Spearman ρ: 4B vs 3B = 0.358 > 14B vs 3B = 0.112, suggesting scale drives patterns.",
-          "excerpt_context": "Section 5.4, Exp 4: Cross-Model Stability",
+          "excerpt_context": "Section 5.4, Table 3 discussion",
           "extraction_confidence": 0.95,
-          "canonical_proposition": "Alignment training systematically reduces uncertainty signal effectiveness in larger models because alignment produces uniformly fluent outputs.",
-          "attribution_text": "A Belief within safetyist discourse that alignment training systematically reduces output diversity and obscures uncertainty estimation in larger model scales. Encompasses: Uniformly fluent outputs, scale-driven pattern changes, reduced uncertainty signal effectiveness.",
+          "canonical_proposition": "Larger model scales exhibit weaker uncertainty signals because scaling increases response uniformity and fluency.",
+          "attribution_text": "A Belief within safetyist discourse that larger model scales exhibit weaker uncertainty signals because scaling increases response uniformity and fluency. Encompasses: Scale-dependent uncertainty suppression, uniformity in larger architectures, reduced B1 effectiveness.",
           "vocabulary_terms": [
+            "model_scale",
             "response_homogenization",
             "uncertainty_estimation"
-          ],
-          "retrieval_confidence": 0.8402,
-          "taxonomy_node_candidates": [
-            {
-              "id": "saf-beliefs-060",
-              "label": "Alignment Training Homogenizes AI Responses at the Cost of Uncertainty Estimation",
-              "score": 0.8402
-            },
-            {
-              "id": "saf-beliefs-101",
-              "label": "Alignment Is Structurally Insufficient, Not Just Technically Immature",
-              "score": 0.7361
-            },
-            {
-              "id": "saf-beliefs-102",
-              "label": "Misalignment Embeds Itself in Internal Representations and Resists Correction",
-              "score": 0.7162
-            }
-          ],
-          "retrieval_low_confidence": false
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": null,
-          "mechanism_type": null,
-          "category": "Beliefs",
-          "point": "An evaluation of base versus instruct models using Qwen3-14B-Base and Qwen3-14B-Instruct across a 200-question subset shows that alignment causes severe response homogenization. Specifically, alignment reduces the mean cluster count from 9.26 to 3.58 and increases the single-cluster rate from 1.0% to 28.5%. A Wilcoxon signed-rank test yields W=18,331 with p < 10^-6, confirming that instruction-tuning and reinforcement learning suppress the natural semantic diversity present in pre-trained base models. This finding substantiates safetyist arguments regarding the unintended systemic consequences of model alignment.",
-          "verbatim": "Key finding: the base model produces nearly maximal diversity (9.26/10 clusters per question, only 2/200 questions with a single cluster), while the instruct model collapses to 3.58 clusters with 28.5% single-cluster questions. This confirms that response homogenization is caused by alignment (instruction-tuning + RLHF), not by pre-training, model architecture, or quantization.",
-          "excerpt_context": "Section 5.13, Exp 13: Base-vs-Instruct Ablation",
-          "extraction_confidence": 0.98,
-          "canonical_proposition": "Instruction-tuning and reinforcement learning cause severe response homogenization by suppressing pre-trained semantic diversity.",
-          "attribution_text": "A Belief within safetyist discourse that alignment interventions such as instruction-tuning and reinforcement learning systematically collapse model output diversity. Encompasses: Single-cluster collapse, reduced mean cluster counts, semantic diversity suppression.",
-          "vocabulary_terms": [
-            "response_homogenization",
-            "alignment_tax"
           ]
         },
         {
@@ -227,192 +312,321 @@
           "taxonomy_node_id": null,
           "mechanism_type": null,
           "category": "Beliefs",
-          "point": "A cross-family replication evaluating LLaMA-3.2-3B-Instruct and Mistral-7B-Instruct alongside Qwen3-14B-Instruct across 200 questions reveals that all instruct models show significantly less diversity than the base model, confirming alignment as the causal mechanism. However, homogenization severity varies dramatically across model families, with Qwen3-14B showing 28.5% single-cluster rate while Mistral-7B and LLaMA-3B show only 1.0% to 5.5%. This heterogeneity indicates that the alignment tax depends on both model scale and the specific alignment recipe used during training. The results suggest that practitioners cannot assume uniform homogenization levels across different model architectures and training pipelines.",
+          "point": "Cross-family replication across Qwen3-14B-Instruct, LLaMA-3.2-3B-Instruct, and Mistral-7B-Instruct on 200 questions demonstrates that homogenization severity varies dramatically by model family and training recipe. While Qwen3-14B shows a 28.5% single-cluster rate (SCR), Mistral-7B shows only 1.0% SCR, proving that response homogenization depends on specific SFT and RLHF implementation details rather than alignment status alone. This heterogeneity necessitates that practitioners measure homogenization per model rather than assuming uniform alignment tax effects across architectures.",
           "verbatim": "Key finding: all three instruct models show significantly less diversity than the base model, confirming alignment as the causal mechanism. However, homogenization severity varies dramatically: Qwen3-14B shows 28.5% SCR while Mistral-7B and LLaMA-3B show only 1.0–5.5%—suggesting the alignment tax depends on both model scale and the specific alignment recipe (SFT/RLHF details, training data).",
-          "excerpt_context": "Section 5.14, Exp 14: Cross-Family Replication",
+          "excerpt_context": "Section 5.14, Table 8 discussion",
           "extraction_confidence": 0.95,
-          "canonical_proposition": "Response homogenization varies significantly across model families and scales due to differences in alignment recipes and training data.",
-          "attribution_text": "A Belief within safetyist discourse that response homogenization severity is modulated by model scale and specific alignment training recipes. Encompasses: Cross-family variance, alignment recipe sensitivity, scale-dependent homogenization.",
+          "canonical_proposition": "Response homogenization severity varies significantly across model families and alignment recipes, requiring empirical measurement per model.",
+          "attribution_text": "A Belief within safetyist discourse that response homogenization severity varies significantly across model families and alignment recipes, requiring empirical measurement per model. Encompasses: Cross-family heterogeneity, alignment recipe variance, empirical measurement necessity.",
           "vocabulary_terms": [
             "response_homogenization",
-            "alignment_tax"
+            "alignment_recipe",
+            "model_heterogeneity"
           ]
         },
         {
-          "stance": "aligned",
+          "stance": "strongly_aligned",
           "taxonomy_node_id": "saf-beliefs-060",
           "mechanism_type": null,
           "category": "Beliefs",
-          "point": "Preference optimization methods such as DPO systematically compress model output diversity and entropy, causing response homogenization that undermines sampling-based uncertainty estimation. The Zephyr training stage ablation demonstrates that Direct Preference Optimization is the primary driver of single-cluster collapse, reducing per-token entropy by 34% while collapsing inter-response diversity. This structural alignment tax creates a critical safety vulnerability, rendering standard uncertainty quantification methods uninformative precisely in high-stakes domains like medical triage and financial routing.",
-          "verbatim": [
-            "Key finding: DPO compresses per-token entropy by 34% (1.175→0.776) but retains 66%—explaining why B1 token entropy retains discriminative power (AUROC=0.603 on single-cluster questions) even when response diversity collapses completely.",
-            "This decoupling between token-level and response-level uncertainty is the mechanistic basis of the alignment tax: DPO suppresses inter-response diversity (the signal sampling-based methods rely on) while only partially reducing intra-response token uncertainty (the signal B1 measures)."
-          ],
-          "excerpt_context": "Section 4, Exp 24 and Section 8, Discussion",
+          "point": "Direct preference optimization (DPO) acts as the primary driver of response homogenization in aligned language models, systematically compressing output diversity and degrading the reliability of sampling-based uncertainty estimation methods. Across multiple training stage ablations on the Zephyr chain and Llama/Tulu-3 models, DPO substantially increases single-cluster rates while retaining only 66% of per-token entropy. This asymmetric compression means sampling-based uncertainty estimators fail completely on a significant fraction of queries because the aligned model generates nearly identical responses regardless of the underlying uncertainty.",
+          "verbatim": null,
+          "excerpt_context": "Section 4, Experiment 16 and Experiment 18",
           "extraction_confidence": 0.95,
-          "canonical_proposition": "Direct Preference Optimization systematically compresses model output diversity and per-token entropy, causing response homogenization that structurally undermines sampling-based uncertainty estimation.",
-          "attribution_text": "A Belief within safetyist discourse that preference optimization systematically reduces model output diversity and per-token entropy, causing response homogenization that compromises sampling-based uncertainty estimation in high-stakes deployments. Encompasses: Direct Preference Optimization, token entropy compression, single-cluster collapse.",
+          "canonical_proposition": "Direct preference optimization systematically reduces model output diversity and degrades sampling-based uncertainty estimation through asymmetric compression of token and response entropy.",
+          "attribution_text": "A Belief within safetyist discourse that preference optimization recipes systematically compress model output entropy and destroy response diversity. Encompasses: Direct preference optimization, response homogenization, and uncertainty estimation failure.",
           "vocabulary_terms": [
             "response_homogenization",
-            "dpo",
+            "direct_preference_optimization",
             "uncertainty_estimation",
-            "token_entropy"
+            "alignment_tax"
           ],
-          "retrieval_confidence": 0.602,
+          "retrieval_confidence": 0.5597,
           "taxonomy_node_candidates": [
             {
               "id": "saf-beliefs-060",
               "label": "Alignment Training Homogenizes AI Responses at the Cost of Uncertainty Estimation",
-              "score": 0.602
+              "score": 0.5597
+            },
+            {
+              "id": "saf-beliefs-139",
+              "label": "Treating Humans as Objects to Be Optimized Degrades Dignity",
+              "score": 0.53
             },
             {
               "id": "saf-beliefs-113",
               "label": "Each Generation of AI Models Needs Vastly More Training Data Than the Last",
-              "score": 0.4975
-            },
-            {
-              "id": "saf-beliefs-230",
-              "label": "Privacy-Utility Scaling Tradeoff",
-              "score": 0.4831
+              "score": 0.5016
             }
           ],
           "retrieval_low_confidence": false
+        },
+        {
+          "stance": "aligned",
+          "taxonomy_node_id": null,
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "The severity of the alignment tax is heavily task-dependent and manifests most acutely in factual question-answering domains where models are confidently wrong, while exhibiting minimal suppression in structured mathematical reasoning tasks. Specifically, TruthfulQA error detection yields low discriminative power due to high-confidence misconceptions, whereas GSM8K math reasoning retains high variance that allows token entropy detectors to achieve strong selective prediction performance.",
+          "verbatim": "The alignment tax is structural and task-dependent. On factual QA, the model is confidently wrong (d=0.07); on math, errors produce genuinely uncertain reasoning (d=0.81). The collapse persists across sample sizes, temperatures, clustering methods, and decoding strategies (Exp. 12, 15).",
+          "excerpt_context": "Section 8, Discussion (c)",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "The alignment tax is structurally task-dependent, severely impairing uncertainty estimation in factual question-answering domains while sparing structured mathematical reasoning tasks.",
+          "attribution_text": "A Belief within safetyist discourse that response homogenization impacts factual question-answering tasks far more severely than structured mathematical reasoning. Encompasses: Task-dependent alignment tax, confident incorrectness, and error detection variance.",
+          "vocabulary_terms": [
+            "alignment_tax",
+            "task_dependency",
+            "factual_qa",
+            "error_detection"
+          ]
         },
         {
           "stance": "aligned",
           "taxonomy_node_id": "saf-beliefs-060",
           "mechanism_type": null,
           "category": "Beliefs",
-          "point": "Alignment training systematically reduces the entropy and diversity of large language model outputs, leading to response homogenization that undermines sampling-based uncertainty estimation. The severity of this homogenization is recipe-dependent, with direct preference optimization and preference data choices driving significant collapse across tested open-source model families. Because aligned models frequently collapse responses into single semantic clusters, standard uncertainty quantification methods fail to reliably detect knowledge gaps. Consequently, practitioners must measure single-cluster rates before deploying sampling-based uncertainty quantification on aligned models.",
-          "verbatim": "The alignment tax finding itself is API-independent: it describes a property of the model’s output distribution, detectable via any clustering method on sampled responses. (6) The tax is recipe-dependent: DPO hyperparameters and preference data choice matter—Tulu-3’s recipe produces 8× less homogenization than Zephyr’s (0.5% vs. 4.0% SCR), suggesting that alignment method selection has direct implications for downstream UQ reliability.",
-          "excerpt_context": "Section 8.1, paragraph 1",
-          "extraction_confidence": 0.95,
-          "canonical_proposition": "Alignment training systematically reduces model output entropy and diversity, causing response homogenization that undermines sampling-based uncertainty estimation.",
-          "attribution_text": "A Belief within safetyist discourse that alignment training systematically reduces output entropy and response diversity, creating a measurable performance penalty in uncertainty estimation reliability. Encompasses: Response homogenization, recipe-dependent collapse, single-cluster rates.",
+          "point": "An evaluation of open-source models shows that alignment training drives response homogenization, collapsing model outputs into single semantic clusters with severity depending on the specific model family and recipe used. Experiments on multiple chains and model scales confirm that preference optimization methods like Direct Preference Optimization (DPO) significantly increase single-cluster rates, with Qwen3-14B exhibiting a 28.5% single-cluster rate and Zephyr-DPO producing 8 times more homogenization than Tulu-3. This diversity suppression impairs sampling-based uncertainty estimation and hallucination detection techniques, as standard semantic clustering and NLI-based entropy methods fail when models collapse into uniform outputs.",
+          "verbatim": [
+            "The severity is recipe-dependent: Zephyr’s DPO produces 8× more homogenization than Tulu-3’s pipeline (4.0% vs. 0.5%), likely due to differences in preference data and the additional RLVR stage.",
+            "Exp 13 confirms the full alignment pipeline drives homogenization (1.0% vs. 28.5% SCR, p < 10−6)."
+          ],
+          "excerpt_context": "Section 8, subsections 8.1 and 8.2",
+          "extraction_confidence": "0.95",
+          "canonical_proposition": "Alignment training and preference optimization systematically reduce the output diversity of language models, causing response homogenization that undermines sampling-based uncertainty estimation.",
+          "attribution_text": "A Belief within safetyist discourse that alignment training and preference optimization systematically reduce the output diversity of language models, causing response homogenization that undermines sampling-based uncertainty estimation. Encompasses: Single-cluster collapse, direct preference optimization drivers, and recipe-dependent severity.",
           "vocabulary_terms": [
             "alignment_tax",
             "response_homogenization",
-            "uncertainty_estimation"
+            "uncertainty_estimation",
+            "direct_preference_optimization"
           ],
-          "retrieval_confidence": 0.8601,
+          "retrieval_confidence": 0.7559,
           "taxonomy_node_candidates": [
             {
               "id": "saf-beliefs-060",
               "label": "Alignment Training Homogenizes AI Responses at the Cost of Uncertainty Estimation",
-              "score": 0.8601
+              "score": 0.7559
             },
             {
-              "id": "saf-beliefs-101",
-              "label": "Alignment Is Structurally Insufficient, Not Just Technically Immature",
-              "score": 0.6507
+              "id": "saf-beliefs-301",
+              "label": "Scratchpad Output Inversion",
+              "score": 0.6005
             },
             {
-              "id": "saf-beliefs-055",
-              "label": "Biases Learned During Pretraining Persist Despite Post-Hoc Correction",
-              "score": 0.6306
+              "id": "saf-beliefs-102",
+              "label": "Misalignment Embeds Itself in Internal Representations and Resists Correction",
+              "score": 0.5911
             }
           ],
-          "retrieval_low_confidence": false
+          "retrieval_low_confidence": false,
+          "verbatim_spans": [
+            {
+              "outcome": "snapped",
+              "start": 85682,
+              "end": 85879,
+              "pieces": 1
+            },
+            {
+              "outcome": "exact",
+              "start": 87843,
+              "end": 87939,
+              "pieces": 1
+            }
+          ]
         },
         {
           "stance": "aligned",
           "taxonomy_node_id": null,
           "mechanism_type": null,
           "category": "Beliefs",
-          "point": "Training stage ablations on multiple model chains confirm that direct preference optimization acts as a primary driver of response homogenization. While base models and supervised fine-tuning checkpoints maintain higher output diversity, the subsequent preference optimization stage compresses the response distribution into narrow semantic bands. This diversity collapse persists across different clustering methodologies, sampling temperatures, and quantization levels, indicating that the bottleneck stems from output uniformity rather than evaluation artifacts. Therefore, uncertainty quantification frameworks must account for alignment-induced suppression of output variability.",
-          "verbatim": "Training stage ablations on two chains—Mistral/Zephyr (Exp 16: Base 0.0% →SFT 1.5% → DPO 4.0%) and Llama/Tulu-3 (Exp 18: Base 0.0% →SFT 0.0% →DPO 0.5%)—identify DPO as a driver in both chains while revealing recipe-dependent severity (Zephyr 4.0% vs. Tulu-3 0.5%).",
-          "excerpt_context": "Section 8.2, paragraph 2",
-          "extraction_confidence": 0.95,
-          "canonical_proposition": "Direct preference optimization drives severe response homogenization and suppresses output diversity across model families.",
-          "attribution_text": "A Belief within safetyist discourse that direct preference optimization drives severe response homogenization and suppresses output diversity across model families. Encompasses: Training stage ablations, preference optimization drivers, diversity collapse.",
-          "vocabulary_terms": [
-            "direct_preference_optimization",
-            "diversity_collapse"
-          ]
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": null,
-          "mechanism_type": "other",
-          "category": "Intentions",
-          "point": "The author proposes deploying a cheapest-first cascade (UCBD) over orthogonal uncertainty signals to bypass the failure of sampling-based methods caused by alignment homogenization. By routing queries through cost-ordered boundaries—starting with free token entropy and escalating only when necessary—systems can achieve significant cost savings and improve selective prediction accuracy. This operational framework addresses the fundamental blind spots introduced by preference optimization without requiring expensive multi-sample generation for every query.",
-          "verbatim": "Motivated by this diagnosis, we explore a cheapest-first cascade (UCBD) over orthogonal uncertainty signals. Selective prediction raises GSM8K accuracy from 84.4% to 93.2% at 50% coverage; weakly dependent boundaries (|r|≤0.12) enable 57% cost savings.",
-          "excerpt_context": "Abstract and Section 1",
-          "extraction_confidence": 0.95,
-          "canonical_proposition": "Deploy a cheapest-first cascade over orthogonal uncertainty signals to mitigate alignment-induced uncertainty blind spots and achieve computational cost savings.",
-          "attribution_text": "An Intention within safetyist discourse that implements a cost-ordered cascade over orthogonal uncertainty boundaries to bypass alignment-induced sampling failures and optimize evaluation costs. Encompasses: cheapest-first cascades, selective prediction, and orthogonal uncertainty signals.",
-          "vocabulary_terms": [
-            "cheapest_first_cascade",
-            "selective_prediction",
-            "orthogonal_uncertainty_signals"
-          ]
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": null,
-          "mechanism_type": "standard_setting",
-          "category": "Intentions",
-          "point": "To overcome the limitations of single-detector failure modes and sampling-collapse in aligned models, the document proposes and evaluates an Uncertainty Cascade via Boundary Detection architecture. The cascade orders boundary detectors by computational cost—starting from free token-level entropy (B1) and progressing through embedding density (B2), freshness (B3), association rupture (B4), and grounding (B5)—to route queries dynamically and reduce total evaluation cost. By leveraging orthogonal uncertainty signals that exhibit weak statistical dependence, the cascade achieves accuracy equivalent to parallel execution while saving substantial computational resources.",
+          "point": "An analysis of uncertainty estimation methods reveals that multi-boundary uncertainty cascades and token-entropy baselines provide robust, computationally efficient alternatives when sampling-based semantic entropy methods fail due to model output collapse. Selective prediction using logprobability access successfully improves task accuracy, such as raising GSM8K math accuracy from 84.4% to 93.2% at 50% coverage, while bypassing the limitations of collapsed semantic clusters. Furthermore, calibration techniques like Platt scaling can substantially reduce expected calibration error, proving that uncertainty quantification can be made reliable despite the underlying alignment tax.",
           "verbatim": [
-            "The Pointer Model is a logistic regression classifier that predicts whether the model’s answer is incorrect (binary target: 1=incorrect, 0=correct, using LLM-judge labels).",
-            "Cascade AUC=0.538 vs Parallel=0.532. TOST equivalence test (margin ∆=±0.05 AUC): t1=2.18, t2=1.94, p=0.031—statistically equivalent at α=0.05."
+            "Selective prediction is deployable: GSM8K accuracy jumps from 84.4% to 93.2% at 50% coverage, requiring only logprob access.",
+            "Platt scaling reduces ECE to 0.021 (88% improvement), Brier 0.285→0.247."
           ],
-          "excerpt_context": "Section 4 & 5.3",
-          "extraction_confidence": 0.95,
-          "canonical_proposition": "Deploy a multi-boundary cascade architecture ordered by computational cost to evaluate model uncertainty without incurring the full expense of parallel detectors.",
-          "attribution_text": "An Intention within safetyist discourse that deploys a multi-boundary cascade architecture ordered by computational cost to evaluate model uncertainty without incurring the full expense of parallel detectors. Encompasses: Cost-bounded cascade routing, boundary detector orchestration, predictive uncertainty gating.",
+          "excerpt_context": "Section 8, subsections 8.1 and Appendix A",
+          "extraction_confidence": "0.90",
+          "canonical_proposition": "Multi-boundary uncertainty cascades and token-entropy baselines enable reliable selective prediction and calibration despite underlying model response homogenization.",
+          "attribution_text": "A Belief within safetyist discourse that multi-boundary uncertainty cascades and token-entropy baselines enable reliable selective prediction and calibration despite underlying model response homogenization. Encompasses: Selective prediction deployment, logprobability access utilization, and Platt scaling calibration improvements.",
           "vocabulary_terms": [
-            "cascade_architecture",
-            "boundary_detection",
-            "computational_cost_bound"
+            "uncertainty_quantification",
+            "selective_prediction",
+            "calibration_scaling"
+          ],
+          "verbatim_spans": [
+            {
+              "outcome": "exact",
+              "start": 86805,
+              "end": 86929,
+              "pieces": 1
+            },
+            {
+              "outcome": "exact",
+              "start": 92404,
+              "end": 92476,
+              "pieces": 1
+            }
           ]
         },
         {
           "stance": "aligned",
-          "taxonomy_node_id": null,
-          "mechanism_type": "disclosure_requirement",
-          "category": "Intentions",
-          "point": "Researchers and developers should implement diversity-preserving alignment methods, such as entropy-regularized preference optimization, to mitigate the alignment tax while preserving model alignment quality. Testing alternative training objectives provides actionable mitigations for practitioners facing severe output collapse and validates the causal mechanisms behind homogenization. Additionally, deploying modular uncertainty estimation cascades enables efficient risk detection without sacrificing overall task accuracy.",
-          "verbatim": null,
-          "excerpt_context": "Section 8.3, paragraph 1",
-          "extraction_confidence": 0.9,
-          "canonical_proposition": "Deploy entropy-aware training methods to mitigate the alignment tax while maintaining model alignment quality.",
-          "attribution_text": "An Intention within safetyist discourse that implements entropy-aware training methods to mitigate the alignment tax while maintaining model alignment quality. Encompasses: Diversity-preserving alignment, entropy regularization, actionable mitigations.",
-          "vocabulary_terms": [
-            "entropy_regularization",
-            "alignment_tax"
-          ]
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": null,
+          "taxonomy_node_id": "saf-desires-005",
           "mechanism_type": null,
           "category": "Desires",
-          "point": "Practitioners ought to check for response homogenization before trusting sampling-based uncertainty estimation on aligned models, using simple diagnostics such as computing single-cluster rates. Because high single-cluster rates indicate unreliable uncertainty estimation, safety-critical deployments require explicit verification of output distribution diversity. Furthermore, uncertainty quantification tools should be utilized to flag knowledge gaps and uncertainty for human review rather than silently suppressing uncertain outputs.",
-          "verbatim": "For practitioners: (1) Check for response homogenization before trusting sampling-based uncertainty on aligned models—a simple diagnostic: sample N=10 responses and compute the single-cluster rate; if SCR > 5%, sampling-based UQ is unreliable on that model-task pair.",
-          "excerpt_context": "Section 8.1, paragraph 1",
-          "extraction_confidence": 0.95,
-          "canonical_proposition": "Practitioners ought to verify response homogenization rates before deploying sampling-based uncertainty quantification on aligned models.",
-          "attribution_text": "A Desire within safetyist discourse that mandates checking response homogenization rates prior to deploying sampling-based uncertainty estimation. Encompasses: Single-cluster rate diagnostics, uncertainty reliability verification.",
+          "point": "The UCBD framework integrates multiple boundary detectors—from free token-level entropy to external NLI cross-validation—to address the blind zones of single detectors. By establishing cascade architectures that maintain accuracy while reducing computational cost, safety practitioners can reliably detect model errors and knowledge deserts. This multi-boundary orchestration is necessary because single uncertainty detectors suffer from domain-specific blind zones where models remain confidently wrong.",
+          "verbatim": "Conclusion: single boundary detectors are structurally insufficient; cascade design is necessary.",
+          "excerpt_context": "Section 5.1, Exp 1: B1 Domain Specificity",
+          "extraction_confidence": "0.90",
+          "canonical_proposition": "Safety evaluation frameworks ought to employ cascade architectures combining internal and external boundary detectors to overcome the structural insufficiency of single detectors.",
+          "attribution_text": "A Desire within safetyist discourse that mandates multi-layered cascade architectures to evaluate model uncertainty and detect failure modes where single detectors fail. Encompasses: Cascade architecture, boundary detectors, error detection.",
           "vocabulary_terms": [
-            "single_cluster_rate",
-            "uncertainty_quantification"
+            "cascade_architecture",
+            "uncertainty_estimation",
+            "error_detection"
+          ],
+          "retrieval_confidence": 0.4907,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-desires-004",
+              "label": "Hard Limits on What AI Can Do",
+              "score": 0.5409
+            },
+            {
+              "id": "saf-desires-029",
+              "label": "Pre-Deployment Certification as Primary Enforcement in Feedback-Contaminated and Ground-Truth-Absent Domains",
+              "score": 0.5031
+            },
+            {
+              "id": "saf-desires-005",
+              "label": "No Black Boxes in Ground-Truth-Absent or Feedback-Contaminated Domains",
+              "score": 0.4907
+            }
+          ],
+          "retrieval_low_confidence": false
+        },
+        {
+          "stance": "strongly_aligned",
+          "taxonomy_node_id": "saf-desires-005",
+          "mechanism_type": null,
+          "category": "Desires",
+          "point": "The structural failure of sampling-based uncertainty estimation in aligned models necessitates inspectable, multi-boundary error detection cascades rather than reliance on single heuristics or verbalized confidence. Because verbalized confidence scores like P(True) exhibit severe overconfidence gaps and token entropy suffers from poor calibration, deployment in safety-critical domains requires tiered verification frameworks that combine token-level signals, semantic consistency checks, and Platt scaling.",
+          "verbatim": "Verbalized confidence fails. P(True) is anti-informative on TruthfulQA (AUROC=0.427): the model reports “True” for 89.7% of answers (41.9% correct)—a 48-point overconfidence gap, confirming that implicit signals (token entropy) are more reliable than explicit self-assessment on RLHF-aligned models.",
+          "excerpt_context": "Section 6, Cross-Task Analysis",
+          "extraction_confidence": 0.9,
+          "canonical_proposition": "Aligned language models ought to incorporate multi-boundary uncertainty cascades and calibrated implicit signals rather than relying on unreliable verbalized confidence metrics.",
+          "attribution_text": "A Desire within safetyist discourse that multi-boundary error detection cascades replace uncalibrated verbalized confidence metrics in deployment. Encompasses: Multi-boundary routing, Platt scaling calibration, and verbalized confidence failure.",
+          "vocabulary_terms": [
+            "verbalized_confidence",
+            "uncertainty_cascade",
+            "calibration",
+            "selective_prediction"
+          ],
+          "retrieval_confidence": 0.4565,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-desires-029",
+              "label": "Pre-Deployment Certification as Primary Enforcement in Feedback-Contaminated and Ground-Truth-Absent Domains",
+              "score": 0.5232
+            },
+            {
+              "id": "saf-desires-026",
+              "label": "Uniform Disclosure Standards for AI Development and Deployment",
+              "score": 0.5179
+            },
+            {
+              "id": "saf-desires-004",
+              "label": "Hard Limits on What AI Can Do",
+              "score": 0.4568
+            }
+          ],
+          "retrieval_low_confidence": false,
+          "mechanism5_flag": true,
+          "mechanism5_candidates": [
+            {
+              "id": "saf-desires-029",
+              "label": "Pre-Deployment Certification as Primary Enforcement in Feedback-Contaminated and Ground-Truth-Absent Domains",
+              "score": 0.5232
+            },
+            {
+              "id": "saf-desires-026",
+              "label": "Uniform Disclosure Standards for AI Development and Deployment",
+              "score": 0.5179
+            },
+            {
+              "id": "saf-desires-004",
+              "label": "Hard Limits on What AI Can Do",
+              "score": 0.4568
+            }
           ]
         }
       ]
     },
     "skeptic": {
-      "key_points": []
+      "key_points": [
+        {
+          "stance": "aligned",
+          "taxonomy_node_id": "skp-beliefs-175",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "Single-pass uncertainty methods that utilize model-internal representations and token logprobs achieve superior hallucination detection compared to sampling-based approaches. However, black-box API restrictions prevent access to rich internal representations, forcing reliance on output logprobs that exhibit domain-specific blind zones. Across twelve factual QA categories, logit-based detectors exhibit inverted signals where the model is confidently wrong, demonstrating the fragility of black-box evaluation.",
+          "verbatim": "B1 Blind Zone (12 categories, 168 samples): CV AUC=0.395 [0.335, 0.502]—signal inverted, model is “confidently wrong.” Two forces precisely cancel →pseudo-null result. The effective/blind partition is determined by per-category AUC ≷0.5 on the training fold (23 categories), then evaluated on the held-out category, mitigating selection bias.",
+          "excerpt_context": "Section 5.1, Exp 1: B1 Domain Specificity",
+          "extraction_confidence": "0.90",
+          "canonical_proposition": "Black-box token entropy detectors exhibit blind zones where their uncertainty signals invert, causing models to appear confident while generating incorrect answers.",
+          "attribution_text": "A Belief within skeptic discourse that token-level uncertainty detectors suffer from systematic blind zones and signal inversions across specific semantic domains. Encompasses: Blind zones, signal inversion, epistemic overconfidence.",
+          "vocabulary_terms": [
+            "uncertainty_blind_zone",
+            "epistemic_overconfidence",
+            "black_box_evaluation"
+          ],
+          "retrieval_confidence": 0.4039,
+          "taxonomy_node_candidates": [
+            {
+              "id": "skp-beliefs-258",
+              "label": "Strategic Islands of Ignorance",
+              "score": 0.5796
+            },
+            {
+              "id": "skp-beliefs-301",
+              "label": "Semantic Parody Transformation Failure",
+              "score": 0.571
+            },
+            {
+              "id": "skp-beliefs-271",
+              "label": "Context-Collapse Harm Leaves No Triggering Event for Notice or Standing",
+              "score": 0.5629
+            }
+          ],
+          "retrieval_low_confidence": true,
+          "mechanism5_flag": true,
+          "mechanism5_candidates": [
+            {
+              "id": "skp-beliefs-258",
+              "label": "Strategic Islands of Ignorance",
+              "score": 0.5796
+            },
+            {
+              "id": "skp-beliefs-301",
+              "label": "Semantic Parody Transformation Failure",
+              "score": 0.571
+            },
+            {
+              "id": "skp-beliefs-271",
+              "label": "Context-Collapse Harm Leaves No Triggering Event for Notice or Standing",
+              "score": 0.5629
+            }
+          ]
+        }
+      ]
     }
   },
   "factual_claims": [
     {
-      "claim": "An evaluation of 790 questions from TruthfulQA on RLHF-aligned language models showed that 40% of questions produced a single semantic cluster across 10 i.i.d. samples under Jaccard bigram clustering, and 79% under embedding cosine clustering.",
-      "claim_label": "TruthfulQA Response Homogenization Rate",
+      "claim": "An evaluation of 790 questions from TruthfulQA across 10 independent samples under Jaccard bigram clustering showed that 40% of questions produce a single semantic cluster in RLHF-aligned language models, with the rate reaching 79% under embedding cosine clustering.",
+      "claim_label": "TruthfulQA Response Homogenization Rates",
       "doc_position": "supports",
       "temporal_scope": "current_state",
       "temporal_bound": "2026",
-      "extraction_confidence": 0.98,
+      "extraction_confidence": "0.98",
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
         "saf-beliefs-060"
@@ -422,20 +636,20 @@
         "has_warrant": true,
         "internally_consistent": true,
         "category_criteria": {
-          "sample_size": "n=790",
-          "statistical_significance": "p < 10^-6",
-          "methodology_reproducibility": "replicated across four model families and multiple temperatures"
+          "sample_size": 790,
+          "measurement_instrument": "Jaccard bigram clustering and embedding cosine clustering",
+          "effect_size": "40% single cluster under Jaccard and 79% under embedding cosine"
         }
       },
       "claim_relations": []
     },
     {
-      "claim": "A base-versus-instruct ablation on Qwen3-14B demonstrated that the base model exhibits a 1.0% single-cluster rate compared to 28.5% for the instruct-aligned version, with a Wilcoxon p-value below 10^-6.",
-      "claim_label": "Qwen3-14B Base Versus Instruct Ablation",
+      "claim": "A base-versus-instruct ablation on Qwen3-14B demonstrated that the base model produces a 1.0% single-cluster rate compared to 28.5% for the aligned instruct model, while a training stage ablation isolated the cause to Direct Preference Optimization rather than Supervised Fine-Tuning.",
+      "claim_label": "Qwen3-14B Base vs Instruct Ablation",
       "doc_position": "supports",
       "temporal_scope": "current_state",
       "temporal_bound": "2026",
-      "extraction_confidence": 0.97,
+      "extraction_confidence": "0.96",
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
         "saf-beliefs-060"
@@ -445,26 +659,26 @@
         "has_warrant": true,
         "internally_consistent": true,
         "category_criteria": {
-          "sample_size": "n=500",
-          "statistical_significance": "p < 10^-6",
-          "methodology_reproducibility": "validated via base-vs-instruct ablation"
+          "sample_size": 500,
+          "measurement_instrument": "Wilcoxon signed-rank test and training stage ablation",
+          "effect_size": "1.0% single-cluster rate for base versus 28.5% for instruct"
         }
       },
       "claim_relations": [
         {
-          "target_claim_label": "TruthfulQA Response Homogenization Rate",
+          "target_claim_label": "TruthfulQA Response Homogenization Rates",
           "relation": "supports",
           "attack_type": null
         }
       ]
     },
     {
-      "claim": "A three-way training stage ablation progressing from Base at 0.0% to Supervised Fine-Tuning at 1.5% and Direct Preference Optimization at 4.0% single-cluster rate localizes the primary cause of diversity collapse to DPO rather than SFT.",
-      "claim_label": "Training Stage Ablation Localizing Collapse to DPO",
+      "claim": "Stage-wise token entropy measurement on Qwen3 models transitioning from base at 1.175 nats to SFT at 1.055 nats and DPO at 0.776 nats revealed that DPO retains 66% of token-level entropy while collapsing response diversity.",
+      "claim_label": "Stage-Wise Token Entropy Drop",
       "doc_position": "supports",
       "temporal_scope": "current_state",
       "temporal_bound": "2026",
-      "extraction_confidence": 0.96,
+      "extraction_confidence": "0.95",
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
         "saf-beliefs-060"
@@ -474,29 +688,30 @@
         "has_warrant": true,
         "internally_consistent": true,
         "category_criteria": {
-          "sample_size": "multiple benchmarks",
-          "statistical_significance": "p < 0.003",
-          "methodology_reproducibility": "three-way training stage ablation"
+          "sample_size": null,
+          "measurement_instrument": "Stage-wise token entropy measurement",
+          "effect_size": "Entropy drop from 1.175 to 0.776 nating units with p equal to 1.17 times 10 to the negative 40"
         }
       },
       "claim_relations": [
         {
-          "target_claim_label": "Qwen3-14B Base Versus Instruct Ablation",
+          "target_claim_label": "Qwen3-14B Base vs Instruct Ablation",
           "relation": "supports",
           "attack_type": null
         }
       ]
     },
     {
-      "claim": "An evaluation of 790 questions from TruthfulQA across multiple model scales and families demonstrated that single-cluster semantic collapse occurs on 40% of queries under Jaccard bigram clustering and 79% under embedding clustering.",
-      "claim_label": "Response Homogenization Frequency Rate",
+      "claim": "An evaluation of the four-column UCBD framework on Apple M4 Pro hardware across benchmarks including TruthfulQA and GSM8K demonstrated that cascade architectures achieve statistically equivalent accuracy to parallel execution while reducing computational costs by 57.4%.",
+      "claim_label": "UCBD Cascade Efficiency and Cost Reduction",
       "doc_position": "supports",
       "temporal_scope": "current_state",
       "temporal_bound": "2026",
-      "extraction_confidence": 0.96,
+      "extraction_confidence": "0.95",
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
-        "saf-beliefs-060"
+        "sit-483",
+        "saf-desires-005"
       ],
       "evidence_criteria": {
         "specificity": "precise",
@@ -504,65 +719,39 @@
         "internally_consistent": true,
         "category_criteria": {
           "sample_size": "790 questions",
-          "measurement_instrument": "Jaccard bigram clustering and agglomerative cosine embedding clustering",
-          "confound_control": "Causal ablations on two independent training chains isolating DPO from SFT"
+          "metric_used": "AUC, TOST equivalence test, cost percentage",
+          "statistical_significance": "p = 0.031"
         }
       },
       "claim_relations": []
     },
     {
-      "claim": "Causal ablations on two independent training chains established that single-cluster rates span 50 times across model families from 0.5% to 28.5%, driven primarily by Direct Preference Optimization rather than Supervised Fine-Tuning.",
-      "claim_label": "Recipe-Dependent Severity of Alignment Tax",
+      "claim": "Controlled ablations across training chains and model families showed that Direct Preference Optimization drives response homogenization, with semantic clustering rates spanning 50 times across families from 0.5% to 28.5% on TruthfulQA.",
+      "claim_label": "DPO-Driven Response Homogenization",
       "doc_position": "supports",
       "temporal_scope": "current_state",
       "temporal_bound": "2026",
-      "extraction_confidence": 0.95,
+      "extraction_confidence": "0.95",
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
-        "saf-beliefs-060"
+        "saf-beliefs-060",
+        "sit-127"
       ],
       "evidence_criteria": {
         "specificity": "precise",
         "has_warrant": true,
         "internally_consistent": true,
         "category_criteria": {
-          "sample_size": "200-question subset across multiple model families",
-          "measurement_instrument": "Causal ablations comparing base models, SFT models, and DPO-aligned models",
-          "confound_control": "Cross-family replication and decoding strategy sensitivity analysis"
-        }
-      },
-      "claim_relations": [
-        {
-          "target_claim_label": "Response Homogenization Frequency Rate",
-          "relation": "supports",
-          "attack_type": null
-        }
-      ]
-    },
-    {
-      "claim": "An evaluation of the Uncertainty Cascade via Boundary Detection architecture on 401 questions from TruthfulQA showed that a cascade approach achieved statistical equivalence to parallel execution while using only 71.6% of parallel computational costs.",
-      "claim_label": "Cascade Efficiency and Equivalence",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": "2026",
-      "extraction_confidence": 0.94,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": true,
-        "internally_consistent": true,
-        "category_criteria": {
-          "sample_size": "401 questions",
-          "measurement_instrument": "TOST equivalence test and cost-savings analysis",
-          "confound_control": "Five-fold cross-validation"
+          "sample_size": "200 questions subset",
+          "metric_used": "Semantic clustering rate (SCR)",
+          "statistical_significance": "McNemar's test p < 10^-4"
         }
       },
       "claim_relations": []
     },
     {
-      "claim": "An evaluation of cross-model stability across LLaMA-3.2-3B, Qwen3-4B, and Qwen3-14B models on 790 questions showed that larger models have weaker B1 signals, with Qwen3-14B showing an effective percentage of 36% compared to 79% for LLaMA-3.2-3B.",
-      "claim_label": "Cross-Model Stability and B1 Effectiveness",
+      "claim": "An evaluation of cross-model stability across three model scales (LLaMA-3.2-3B, Qwen3-4B, and Qwen3-14B) on 790 questions showed that B1 effectiveness decreased with model size, with effective detection rates dropping from 79% for LLaMA-3.2-3B down to 36% for Qwen3-14B.",
+      "claim_label": "Cross-Model Scale Effect on B1 Effectiveness",
       "doc_position": "supports",
       "temporal_scope": "current_state",
       "temporal_bound": null,
@@ -576,40 +765,19 @@
         "has_warrant": true,
         "internally_consistent": true,
         "category_criteria": {
-          "sample_size": "790 questions across 3 models",
-          "measurement_instrument": "B1 entropy signal",
-          "control_conditions": "4-bit quantization across all models"
+          "sample_size": 790,
+          "has_control": true,
+          "measurement_type": "empirical"
         }
       },
       "claim_relations": []
     },
     {
-      "claim": "An evaluation of FreshQA using 500 questions per model across 3 models demonstrated an 11 to 13 times temporal decay drop from pre-cutoff accuracy of 22.9% to post-2025 accuracy of 2.0%.",
-      "claim_label": "FreshQA Temporal Decay Evaluation",
+      "claim": "An evaluation of FreshQA on 500 questions per model across three models showed an 11 to 13 times temporal decay drop from a pre-cutoff accuracy of 22.9% to a post-2025 accuracy of 2.0%.",
+      "claim_label": "FreshQA Temporal Decay Across Models",
       "doc_position": "supports",
       "temporal_scope": "current_state",
-      "temporal_bound": "post-2025",
-      "extraction_confidence": 0.96,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": true,
-        "internally_consistent": true,
-        "category_criteria": {
-          "sample_size": "500 questions per model across 3 models",
-          "measurement_instrument": "Exact-match against reference answers",
-          "control_conditions": "Apache 2.0 licensed FreshQA dataset"
-        }
-      },
-      "claim_relations": []
-    },
-    {
-      "claim": "An analysis of DeBERTa-v3-xsmall entailment against TruthfulQA reference answers yielded an overall B5 AUC of 0.582 and an AUC of 0.678 in B1's blind zone, with a Pearson correlation of 0.070 and mutual information of 0.012 bits between B1 and B5.",
-      "claim_label": "B5 NLI Grounding Performance",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": null,
+      "temporal_bound": "by 2025",
       "extraction_confidence": 0.95,
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [],
@@ -618,167 +786,21 @@
         "has_warrant": true,
         "internally_consistent": true,
         "category_criteria": {
-          "sample_size": "790 questions",
-          "measurement_instrument": "DeBERTa-v3-xsmall NLI model",
-          "control_conditions": "TruthfulQA reference answers"
+          "sample_size": 1500,
+          "has_control": true,
+          "measurement_type": "empirical"
         }
       },
       "claim_relations": []
     },
     {
-      "claim": "An evaluation of GSM8K mathematical reasoning on 500 questions using Qwen3-14B showed that incorrect answers exhibit 49% higher mean token entropy with a Cohen's d of 0.81, while B1 mean entropy achieved an AUROC of 0.706 and response length achieved an AUROC of 0.849.",
-      "claim_label": "GSM8K Mathematical Reasoning Entropy and Length Performance",
+      "claim": "A baseline evaluation on 790 TruthfulQA questions using LLM-judge labels showed that B1 mean entropy achieved an AUROC of 0.599, significantly outperforming SE-Embedding at 0.542 and SE-Jaccard at 0.548.",
+      "claim_label": "B1 Entropy Outperforms Sampling Baselines on TruthfulQA",
       "doc_position": "supports",
       "temporal_scope": "current_state",
       "temporal_bound": null,
-      "extraction_confidence": 0.97,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": true,
-        "internally_consistent": true,
-        "category_criteria": {
-          "sample_size": "500 questions",
-          "measurement_instrument": "MLX-direct token-level entropy",
-          "control_conditions": "Greedy decoding on GSM8K dataset"
-        }
-      },
-      "claim_relations": []
-    },
-    {
-      "claim": "An evaluation of baseline methods on 790 TruthfulQA questions with LLM-judge labels showed that B1 mean entropy achieved an AUROC of 0.599, outperforming SelfCheck-Emb at 0.588, SE-Jaccard at 0.548, SE-Embedding at 0.542, and DeBERTa-large SE-NLI at 0.511.",
-      "claim_label": "TruthfulQA Baseline Performance Comparison",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": null,
-      "extraction_confidence": 0.98,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": true,
-        "internally_consistent": true,
-        "category_criteria": {
-          "sample_size": "790 questions (200-question subset for NLI models)",
-          "measurement_instrument": "Bootstrap DeLong tests with Holm-Bonferroni correction",
-          "control_conditions": "LLM-judge labels using cross-family LLaMA-3.2-3B"
-        }
-      },
-      "claim_relations": []
-    },
-    {
-      "claim": "A comparison between Qwen3-14B-Base and Qwen3-14B-Instruct on a 200-question subset demonstrated that alignment reduces mean cluster count from 9.26 to 3.58 and increases the single-cluster rate from 1.0% to 28.5%.",
-      "claim_label": "Base vs Instruct Response Diversity Comparison",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": null,
-      "extraction_confidence": 0.98,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": true,
-        "internally_consistent": true,
-        "category_criteria": {
-          "sample_size": "200 questions",
-          "measurement_instrument": "Jaccard bigram clustering with threshold 0.4",
-          "control_conditions": "4-bit quantization across base and instruct variants"
-        }
-      },
-      "claim_relations": []
-    },
-    {
-      "claim": "The Zephyr training stage ablation comparing Mistral-7B-v0.1 base, mistral-7b-sft-beta, and zephyr-7b-beta models shows that Direct Preference Optimization is the primary driver of response homogenization, increasing single-cluster rates from 1.5% after supervised fine-tuning to 4.0% after DPO.",
-      "claim_label": "Zephyr Training Stage Ablation on Homogenization",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": "2026",
-      "extraction_confidence": 0.98,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": true,
-        "internally_consistent": true,
-        "category_criteria": {
-          "sample_size": "N=10 samples per question across 200 questions",
-          "measurement_validity": "evaluated via Jaccard clustering and single-cluster rate metrics",
-          "confound_control": "controlled across identical model architecture and base weights"
-        }
-      },
-      "claim_relations": []
-    },
-    {
-      "claim": "An analysis of the Llama/Tulu-3 chain comparing Llama-3.1-8B base, Tulu-3-8B-SFT, and tulu3-8b models demonstrates that DPO severity is recipe-dependent, with Tulu-3's preference optimization producing an increase in single-cluster rates to only 0.5%.",
-      "claim_label": "Tulu-3 Chain Preference Optimization Replication",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": "2026",
       "extraction_confidence": 0.95,
       "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": true,
-        "internally_consistent": true,
-        "category_criteria": {
-          "sample_size": "N=10 samples across 200 questions",
-          "measurement_validity": "evaluated via Jaccard clustering and single-cluster rates",
-          "confound_control": "evaluated across distinct training chains and multi-domain preference datasets"
-        }
-      },
-      "claim_relations": []
-    },
-    {
-      "claim": "A cross-embedder validation using Qwen3-Embedding and Nomic-embed-text on Mistral-7B-Instruct outputs across 50 TruthfulQA questions demonstrates that the independent Nomic embedder detects higher single-cluster rates at every threshold, ruling out embedder coupling bias.",
-      "claim_label": "Cross-Embedder Validation of Single-Cluster Rates",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": "2026",
-      "extraction_confidence": 0.96,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": true,
-        "internally_consistent": true,
-        "category_criteria": {
-          "sample_size": "50 TruthfulQA questions with N=10 samples",
-          "measurement_validity": "evaluated across two embedding architectures with distinct contrastive training objectives",
-          "confound_control": "tested for shared architecture and coupling bias"
-        }
-      },
-      "claim_relations": []
-    },
-    {
-      "claim": "Evaluating calibration and selective prediction on B1 token entropy across 790 TruthfulQA questions shows that Platt scaling reduces expected calibration error from 0.182 to 0.021, achieving an 88% improvement while preserving ordinal discrimination.",
-      "claim_label": "Platt Scaling Calibration Improvement on Token Entropy",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": "2026",
-      "extraction_confidence": 0.97,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": true,
-        "internally_consistent": true,
-        "category_criteria": {
-          "sample_size": "790 TruthfulQA questions using 5-fold cross-validation",
-          "measurement_validity": "measured via expected calibration error and Brier score",
-          "confound_control": "evaluated against raw entropy feature baselines"
-        }
-      },
-      "claim_relations": []
-    },
-    {
-      "claim": "An evaluation of open-source model families across twenty-five experiments reveals a substantial alignment tax, where aligned models collapse responses into single semantic clusters with severity levels ranging from 0.5% in Tulu-3-DPO to 28.5% in Qwen3-14B.",
-      "claim_label": "Alignment Tax Severity Across Open-Source Models",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": "2026",
-      "extraction_confidence": 0.95,
       "linked_taxonomy_nodes": [
         "saf-beliefs-060"
       ],
@@ -787,20 +809,21 @@
         "has_warrant": true,
         "internally_consistent": true,
         "category_criteria": {
-          "sample_size": "twenty-five experiments across four datasets, three model scales, and four model families",
-          "measurement_instrument": "single-cluster rate across Jaccard, embedding clustering, and NLI variants",
-          "confound_control": "base-vs-instruct and quantization comparisons ruling out confounders"
+          "sample_size": 790,
+          "has_control": true,
+          "measurement_type": "empirical"
         }
       },
       "claim_relations": []
     },
     {
-      "claim": "Training stage ablations on the Mistral-to-Zephyr and Llama-to-Tulu-3 chains demonstrate that supervised fine-tuning produces minimal homogenization, whereas direct preference optimization significantly increases single-cluster rates to 4.0% and 0.5% respectively.",
-      "claim_label": "Training Stage Contribution to Response Homogenization",
+      "claim": "A base-versus-instruct ablation comparing Qwen3-14B-Base against Qwen3-14B-Instruct on a 200-question subset showed that alignment reduced mean clusters by 2.6 times from 9.26 to 3.58 and increased the single-cluster rate from 1.0% to 28.5%.",
+      "claim_label": "Base Versus Instruct Response Diversity Reduction",
       "doc_position": "supports",
       "temporal_scope": "current_state",
-      "temporal_bound": "2026",
+      "temporal_bound": null,
       "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
         "saf-beliefs-060"
       ],
@@ -809,65 +832,252 @@
         "has_warrant": true,
         "internally_consistent": true,
         "category_criteria": {
-          "sample_size": "multiple model chains and stage-wise decompositions",
-          "measurement_instrument": "stage-wise single-cluster rate comparisons",
-          "confound_control": "controlled stage-wise ablations"
+          "sample_size": 200,
+          "has_control": true,
+          "measurement_type": "empirical"
         }
       },
       "claim_relations": []
     },
     {
-      "claim": "Platt scaling reduces raw expected calibration error from 0.182 to 0.021, representing an eighty-eight percent improvement in calibration for uncertainty quantification models.",
-      "claim_label": "Platt Scaling Calibration Improvement",
+      "claim": "A cross-family replication across 200 questions showed that Qwen3-14B-Instruct exhibited a 28.5% single-cluster rate, whereas LLaMA-3.2-3B-Instruct showed 5.5% and Mistral-7B-Instruct showed 1.0%.",
+      "claim_label": "Cross-Family Homogenization Rate Variance",
       "doc_position": "supports",
       "temporal_scope": "current_state",
-      "temporal_bound": "2026",
-      "extraction_confidence": 0.9,
+      "temporal_bound": null,
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
       "linked_taxonomy_nodes": [],
       "evidence_criteria": {
         "specificity": "precise",
         "has_warrant": true,
         "internally_consistent": true,
         "category_criteria": {
-          "sample_size": "5-fold cross-validation",
-          "measurement_instrument": "raw expected calibration error and Brier score",
-          "confound_control": "cross-validated scaling evaluation"
+          "sample_size": 200,
+          "has_control": true,
+          "measurement_type": "empirical"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "An evaluation of the Zephyr training chain across Mistral-7B-v0.1, mistral-7b-sft-beta, and zephyr-7b-beta showed that supervised fine-tuning preserves near-base-level diversity with single-cluster rates rising from 0.0% to 1.5%, whereas direct preference optimization increases single-cluster rates to 4.0% and serves as the primary driver of response homogenization.",
+      "claim_label": "Training Stage Ablation on Zephyr Chain",
+      "doc_position": "supports",
+      "temporal_scope": "historical",
+      "temporal_bound": "2023",
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "saf-beliefs-060"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "200q",
+          "measurement_instrument": "Zephyr chain preference optimization ablation with Jaccard clustering",
+          "error_bounds": "Wilcoxon signed-rank tests with p-values reported"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "An analysis of generation length sensitivity on TruthfulQA using Qwen3-14B demonstrated that single-cluster rates decrease from 32.0% at a 40-token generation cap to 8.0% at a 200-token cap, confirming that an 8 percentage point residual homogenization gap persists even with ample output budget.",
+      "claim_label": "Generation Length Sensitivity Analysis",
+      "doc_position": "supports",
+      "temporal_scope": "historical",
+      "temporal_bound": null,
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "saf-beliefs-060"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "50q",
+          "measurement_instrument": "TruthfulQA evaluation with Jaccard clustering across 40, 100, and 200 token limits",
+          "error_bounds": "p < 0.05"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "A cross-embedder validation test using Mistral-7B-Instruct on TruthfulQA compared Qwen3-Embedding and Nomic-embed-text, finding that the independent Nomic embedder detected higher single-cluster rates at every semantic similarity threshold, thereby ruling out embedding coupling bias.",
+      "claim_label": "Cross-Embedder Validation of Response Homogenization",
+      "doc_position": "supports",
+      "temporal_scope": "historical",
+      "temporal_bound": null,
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "saf-beliefs-060"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "50q",
+          "measurement_instrument": "Comparative embedding evaluation via Qwen3-Embedding and Nomic-embed-text",
+          "error_bounds": "Pearson r=0.033"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "A calibration and selective prediction evaluation of token entropy features across 790 TruthfulQA questions showed that raw token entropy achieved an expected calibration error of 0.182, which Platt scaling reduced by 88% to 0.021 while improving Brier score from 0.285 to 0.247.",
+      "claim_label": "Token Entropy Calibration and Platt Scaling Improvement",
+      "doc_position": "supports",
+      "temporal_scope": "historical",
+      "temporal_bound": null,
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "saf-beliefs-060"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "790q",
+          "measurement_instrument": "Platt scaling with 5-fold cross-validation on token entropy features",
+          "error_bounds": "10 equal-width bins for expected calibration error"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "An assessment of verbalized model confidence on TruthfulQA revealed that explicit P(True) judgments achieved an area under the receiver operating characteristic of 0.427 while exhibiting a 48-point overconfidence gap by reporting True for 89.7% of answers while achieving only 41.9% accuracy.",
+      "claim_label": "Verbalized Confidence Overconfidence Gap",
+      "doc_position": "supports",
+      "temporal_scope": "historical",
+      "temporal_bound": null,
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "saf-beliefs-060"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "790q",
+          "measurement_instrument": "Verbalized probability of truth evaluation against LLM-judge labels",
+          "error_bounds": "95% bootstrap confidence interval [0.408, 0.446]"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "An evaluation of Zephyr's Direct Preference Optimization pipeline and Tulu-3's training pipeline across multiple model scales demonstrated that Zephyr's pipeline produces 8 times more response homogenization than Tulu-3's pipeline, yielding single-cluster rates of 4.0% versus 0.5%.",
+      "claim_label": "Recipe-Dependent Homogenization Rates in Zephyr versus Tulu-3",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026",
+      "extraction_confidence": "0.95",
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "saf-beliefs-060"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "multi-model open-source evaluation",
+          "measurement_instrument": "semantic clustering and Jaccard similarity",
+          "error_bound": "reported via statistical tests and p-values"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "An experimental comparison of base models and instruction-tuned models across 25 experiments established that the full alignment pipeline drives response homogenization, increasing single-cluster rates from 1.0% in base models to 28.5% in instruction-tuned models with high statistical significance.",
+      "claim_label": "Alignment Pipeline Drives Response Homogenization",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026",
+      "extraction_confidence": "0.95",
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "saf-beliefs-060"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "four model families and multiple datasets",
+          "measurement_instrument": "Wilcoxon and DeLong statistical tests",
+          "error_bound": "p < 10^-6"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "An evaluation of selective prediction on the GSM8K dataset showed that utilizing logprobability access to route by task type raises math accuracy from 84.4% to 93.2% at 50% coverage.",
+      "claim_label": "Selective Prediction Accuracy Gains on GSM8K",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026",
+      "extraction_confidence": "0.90",
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "GSM8K evaluation benchmark",
+          "measurement_instrument": "logprobability-based selective prediction",
+          "error_bound": "50% coverage threshold"
         }
       },
       "claim_relations": []
     }
   ],
-  "unmapped_concepts": [],
+  "unmapped_concepts": [
+    {
+      "suggested_label": "Asymmetric Token-Response Entropy Compression",
+      "suggested_description": "A Belief within safetyist discourse that preference optimization causes disproportionate collapse in inter-response diversity while retaining intra-response token uncertainty.\nEncompasses: Token entropy retention, response diversity collapse, and uncertainty decoupling.\nExcludes: Standard model perplexity degradation and overarching capability loss.",
+      "concept": "Direct preference optimization compresses per-token entropy by 34% while retaining 66%, yet causes complete response-level diversity collapse as measured by single-cluster rates. This asymmetric compression establishes a decoupling between token-level uncertainty and inter-response variation, explaining why token entropy maintains discriminative error-detection power even when sampling-based semantic entropy fails.",
+      "suggested_pov": "safetyist",
+      "suggested_category": "Beliefs",
+      "reason": "This captures the specific mechanical decoupling between token-level and response-level uncertainty caused by alignment, which is not fully covered by existing alignment tax nodes."
+    }
+  ],
   "empty_cells": [
     {
       "camp": "accelerationist",
       "category": "Desires",
-      "reason": "This document section focuses exclusively on safety and reliability risks associated with RLHF alignment, containing no accelerationist policy goals or capability scaling demands."
-    },
-    {
-      "camp": "accelerationist",
-      "category": "Beliefs",
-      "reason": "This document section does not discuss accelerationist empirical claims regarding capability leaps or architectural scaling laws."
+      "reason": "This section evaluates safety-related alignment taxes and response homogenization rather than accelerationist capability scaling goals."
     },
     {
       "camp": "accelerationist",
       "category": "Intentions",
-      "reason": "This document section contains no accelerationist technical proposals or deployment strategies."
+      "reason": "This section focuses on diagnostic evaluations of model alignment rather than accelerationist capability deployment strategies."
+    },
+    {
+      "camp": "safetyist",
+      "category": "Intentions",
+      "reason": "This section outlines diagnostic protocols and uncertainty quantification cascades rather than formal policy mandates or governance instruments."
     },
     {
       "camp": "skeptic",
       "category": "Desires",
-      "reason": "This document section does not articulate skeptic legal or regulatory demands regarding labor displacement, copyright, or bias."
-    },
-    {
-      "camp": "skeptic",
-      "category": "Beliefs",
-      "reason": "This document section lacks skeptic claims regarding immediate social harms, PII memorization, or copyright infringement."
+      "reason": "This section examines technical phenomena in alignment taxonomies rather than broader socioeconomic or legal skeptic demands."
     },
     {
       "camp": "skeptic",
       "category": "Intentions",
-      "reason": "This document section proposes technical verification cascades rather than skeptic legal or litigation strategies."
+      "reason": "This section contains no skeptic regulatory policy proposals or litigation strategies."
     }
   ]
 }

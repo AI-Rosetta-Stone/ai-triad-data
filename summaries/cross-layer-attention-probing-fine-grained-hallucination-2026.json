@@ -1,31 +1,91 @@
 {
   "doc_id": "cross-layer-attention-probing-fine-grained-hallucination-2026",
   "taxonomy_version": "3.4.0",
-  "generated_at": "2026-05-22T19:50:50Z",
+  "generated_at": "2026-12-16T09:43:51Z",
   "model_info": {
-    "model": "gemini-flash-lite-latest",
+    "model": "gemini-3.5-flash-lite",
     "temperature": 0.1,
-    "max_tokens": 32768,
-    "extraction_mode": "fire",
-    "taxonomy_filter": "rag",
-    "taxonomy_nodes": 41,
-    "fire_confidence_threshold": 0.7,
-    "fire_stats": {
-      "api_calls": 1,
-      "iterations": 0,
-      "claims_total": 2,
-      "claims_confident": 2,
-      "claims_iterated": 0,
-      "elapsed_seconds": 9.3,
-      "termination_reason": "all_confident"
-    }
+    "max_tokens": 65536,
+    "extraction_mode": "single_shot",
+    "taxonomy_filter": "rag_per_chunk",
+    "taxonomy_nodes": 1530,
+    "json_repaired": 0,
+    "finish_reason": "stop",
+    "output_tokens": 6927,
+    "density_retries": 0,
+    "camp_bridge_dropped": 0,
+    "numeric_ungrounded_dropped": 0,
+    "verbatim_snapped": 0,
+    "verbatim_dropped": 2,
+    "verbatim_interleaved": 0,
+    "verbatim_interleaved_rate": 0.0,
+    "chunked": true,
+    "chunk_count": 3
   },
   "context_rot": {
     "schema_version": 1,
     "pipeline": "summary",
     "doc_id": "cross-layer-attention-probing-fine-grained-hallucination-2026",
-    "measured_at": "2026-05-23T03:46:34.3920150-04:00",
+    "measured_at": "2026-12-16T12:19:39.0755298-05:00",
     "stages": [
+      {
+        "stage": "chunking",
+        "in_units": "tokens_est",
+        "in_count": 15700.0,
+        "out_units": "tokens_est",
+        "out_count": 15696.0,
+        "ratio": 0.9997,
+        "flags": {
+          "chunk_count": 3
+        }
+      },
+      {
+        "stage": "rag_filtering",
+        "in_units": "nodes",
+        "in_count": 4406.0,
+        "out_units": "nodes",
+        "out_count": 63.0,
+        "ratio": 0.0143,
+        "flags": {
+          "avg_beliefs": 8.0,
+          "avg_desires": 2.0,
+          "avg_intentions": 2.0,
+          "avg_nodes_selected": 63.0,
+          "chunk_count": 3,
+          "max_nodes_selected": 64,
+          "min_nodes_selected": 62,
+          "total_below_threshold": 1
+        }
+      },
+      {
+        "stage": "extraction",
+        "in_units": "prompt_chars",
+        "in_count": 76947.0,
+        "out_units": "items",
+        "out_count": 19.0,
+        "ratio": 0.0002,
+        "flags": {
+          "chunk_count": 3,
+          "factual_claims": 5,
+          "null_node_rate": 0.5455,
+          "total_points": 11,
+          "unmapped_concepts": 3
+        }
+      },
+      {
+        "stage": "merge_dedup",
+        "in_units": "items",
+        "in_count": 19.0,
+        "out_units": "items",
+        "out_count": 19.0,
+        "ratio": 1.0,
+        "flags": {
+          "claims_deduped": 0,
+          "concepts_deduped": 0,
+          "points_deduped": 0,
+          "used_embeddings": 1
+        }
+      },
       {
         "stage": "unmapped_resolution",
         "in_units": "concepts",
@@ -34,109 +94,263 @@
         "out_count": 0.0,
         "ratio": 0.0,
         "flags": {
-          "threshold": 0.6,
-          "used_embeddings": 1,
+          "near_miss_count": 0,
           "resolved_count": 3,
-          "near_miss_count": 0
-        }
-      },
-      {
-        "stage": "extraction",
-        "in_units": "prompt_chars",
-        "in_count": 74757.0,
-        "out_units": "items",
-        "out_count": 8.0,
-        "ratio": 0.0001,
-        "flags": {
-          "dedup_claims_removed": 0,
-          "dedup_points_removed": 0,
-          "factual_claims": 2,
-          "unmapped_concepts": 0,
-          "null_node_rate": 0.0,
-          "used_fire": 1,
-          "density_floor_hit": 0,
-          "total_points": 6
-        }
-      },
-      {
-        "stage": "rag_filtering",
-        "in_units": "nodes",
-        "in_count": 655.0,
-        "out_units": "nodes",
-        "out_count": 42.0,
-        "ratio": 0.0641,
-        "flags": {
-          "top_k": 40,
-          "below_threshold_forced": 2,
-          "above_threshold": 40,
-          "desires_selected": 3,
-          "beliefs_selected": 26,
-          "effective_threshold": 0.3195,
-          "threshold_floor": 0.2,
-          "intentions_selected": 13
+          "threshold": 0.6,
+          "used_embeddings": 1
         }
       }
     ],
-    "cumulative_retention": 0.0641
+    "cumulative_retention": 0.0143
   },
   "pov_summaries": {
     "accelerationist": {
       "key_points": [
         {
           "stance": "aligned",
-          "taxonomy_node_id": "acc-intentions-003",
-          "category": "Intentions",
-          "point": "The document proposes Cross-Layer Attention Probing (CLAP) as a method to improve hallucination detection by processing the entire residual stream of an LLM. This approach prioritizes empirical, behavioral output verification over static interpretability mandates, allowing for more robust performance monitoring. By leveraging the full residual stream, CLAP provides a more comprehensive signature of model behavior than single-layer probes. This aligns with accelerationist goals of maintaining high-performance deployment while using automated, scalable verification to manage reliability.",
-          "verbatim": "In this work, we propose Cross-Layer Attention Probing (CLAP), a novel activation probing technique for hallucination detection, which processes the LLM activations across the entire residual stream as a joint sequence.",
-          "excerpt_context": "Abstract",
-          "extraction_confidence": 1.0,
+          "taxonomy_node_id": "acc-beliefs-096",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "The Cross-Layer Attention Probing technique demonstrates that internal computational states across all residual stream layers of large language models contain discriminative features for detecting hallucinations. By treating layer-wise activations as a sequence of input tokens and applying cross-layer attention, models can retain crucial signal even after dimensionality reduction. This suggests that internal model representations can be efficiently mapped and analyzed to build lightweight, highly accurate safety and verification layers without prohibitive computational overhead. However, the exact functional role of individual layers within the cross-layer attention mechanism remains an open question for future investigation.",
+          "verbatim": "This work proposed a novel probing technique for detecting hallucinations in LLMs, called CrossLayer Attention Probing (CLAP), that takes the entire LLM residual stream as a sequence of input tokens, with an attention mechanism operating over the layer-wise activations.",
+          "excerpt_context": "Section 7, Conclusion",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Internal computational states across all residual stream layers of large language models contain discriminative features that can be probed via cross-layer attention to detect hallucinations efficiently.",
+          "attribution_text": "A Belief within accelerationist discourse that internal computational states across all residual stream layers of large language models contain discriminative features that can be probed via cross-layer attention to detect hallucinations efficiently. Encompasses: residual stream activations, cross-layer attention probing, lightweight verification layers.",
           "vocabulary_terms": [
-            "safety_empirical",
-            "oversight_audit"
-          ]
+            "residual_stream",
+            "activation_probing",
+            "cross_layer_attention"
+          ],
+          "retrieval_confidence": 0.7214,
+          "taxonomy_node_candidates": [
+            {
+              "id": "acc-beliefs-096",
+              "label": "AI Biology",
+              "score": 0.7214
+            },
+            {
+              "id": "acc-beliefs-128",
+              "label": "Evolving Natural Language Skill Banks",
+              "score": 0.5583
+            },
+            {
+              "id": "acc-beliefs-015",
+              "label": "Better Prompting Unlocks Capabilities Already Inside AI Models",
+              "score": 0.5386
+            }
+          ],
+          "retrieval_low_confidence": false
         },
         {
           "stance": "aligned",
-          "taxonomy_node_id": "acc-intentions-090",
+          "taxonomy_node_id": "acc-intentions-003",
+          "mechanism_type": "disclosure_requirement",
           "category": "Intentions",
-          "point": "The document frames hallucination detection as a supervised classification problem, focusing on verifiable procedural failures rather than content-level truth adjudication. By training probes on positive and negative examples, the method creates a functional, automated guardrail for LLM outputs. This approach avoids the need for external, human-in-the-loop truth verification, which is often slow and unscalable. It supports the accelerationist preference for technical, automated solutions to reliability challenges.",
-          "verbatim": "We model hallucination detection as a supervised classification problem, which is supported by recent work [9] that shows that automatic hallucination detection is not possible without both positive and negative examples.",
-          "excerpt_context": "Section 1, Introduction",
-          "extraction_confidence": 0.95,
+          "point": "By combining Cross-Layer Attention Probing with response sampling and alternate generation strategies, systems can implement automated verification pipelines that dynamically filter out hallucinations while preserving valid outputs. The +CLAP-II strategy effectively detects hallucinations in alternate responses and abstains only when necessary, significantly reducing unnecessary abstention rates compared to basic thresholding. This output-based verification regime maximizes the utility of base models and alternate decoding methods by providing fine-grained runtime quality control. Nevertheless, performance can vary depending on baseline generation quality and dataset characteristics, requiring careful tuning of projection dimensions and encoder layers.",
+          "verbatim": "Next, with the +CLAP-II strategy, we additionally detect hallucinations in the alternate response and abstain if hallucinated. We see that +CLAP-II reduces the abstention rate significantly (by 24.5% on average) compared to the Def+Abs strategy while consistently maintaining high non-hallucination rate among non-abstained responses.",
+          "excerpt_context": "Section 2, Improving hallucination mitigation with CLAP",
+          "extraction_confidence": 0.92,
+          "canonical_proposition": "Implement stacked verification regimes combining cross-layer attention probing with response sampling to dynamically filter hallucinations and minimize unnecessary abstention rates.",
+          "attribution_text": "An Intention within accelerationist discourse that implements stacked verification regimes combining cross-layer attention probing with response sampling to dynamically filter hallucinations and minimize unnecessary abstention rates. Encompasses: output-based verification, dynamic response filtering, abstention rate reduction.",
           "vocabulary_terms": [
-            "oversight_audit",
-            "regulation_adaptive"
-          ]
+            "output_verification",
+            "hallucination_mitigation",
+            "sampling_strategies"
+          ],
+          "retrieval_confidence": 0.4196,
+          "taxonomy_node_candidates": [
+            {
+              "id": "acc-intentions-117",
+              "label": "Inference-Time Compute Scaling",
+              "score": 0.5411
+            },
+            {
+              "id": "acc-intentions-120",
+              "label": "Data-Centric Human-in-the-Loop Verification",
+              "score": 0.5246
+            },
+            {
+              "id": "acc-intentions-090",
+              "label": "Focus AI Misinformation Rules on Checkable Procedures, Not Truth Judgments",
+              "score": 0.4784
+            }
+          ],
+          "retrieval_low_confidence": true
         }
       ]
     },
     "safetyist": {
       "key_points": [
         {
-          "stance": "aligned",
-          "taxonomy_node_id": "saf-intentions-153",
-          "category": "Intentions",
-          "point": "The document introduces a 'detect-then-mitigate' strategy that uses CLAP to classify responses as hallucinated before triggering mitigation. This pipeline approach ensures that mitigation strategies, which can be disruptive, are only applied when necessary. This minimizes the risk of negatively impacting non-hallucinated responses, addressing a key concern in safety-critical deployment. The strategy demonstrates a cautious, layered approach to improving LLM reliability.",
-          "verbatim": "This allows us to propose a detect-then-mitigate strategy using CLAP to reduce hallucinations and improve LLM reliability compared to direct mitigation approaches.",
-          "excerpt_context": "Abstract",
-          "extraction_confidence": 1.0,
+          "stance": "strongly_aligned",
+          "taxonomy_node_id": null,
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "The authors claim that current uncertainty estimates remain naive approaches to hallucination detection by relying purely on output probabilities. This limitation is supported by the fact that uncertainty estimation methods use the probabilities of generated output tokens to measure confidence or uncertainty, employing a threshold to classify low-confidence outputs as hallucinations. This aligns with safetyist concerns regarding the opacity and insufficiency of surface-level metrics for ensuring reliable AI behavior. However, the authors note that identifying an appropriate probability threshold is often challenging, especially for long output sequences.",
+          "verbatim": "Overall, current uncertainty estimates, by relying purely on the output probabilities, remain naive approaches to hallucination detection.",
+          "excerpt_context": "Section 2.2, paragraph 1",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Uncertainty estimation methods that rely purely on output probabilities remain naive approaches to hallucination detection.",
+          "attribution_text": "A Belief within safetyist discourse that current uncertainty estimation methods rely purely on output probabilities and remain naive approaches to hallucination detection. Encompasses: output token probabilities, threshold-based classification.",
           "vocabulary_terms": [
-            "safety_alignment",
-            "governance_oversight"
+            "uncertainty_estimation",
+            "hallucination_detection"
+          ]
+        },
+        {
+          "stance": "strongly_aligned",
+          "taxonomy_node_id": null,
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "The authors state that Cross-Layer Attention Probing maintains high reliability even when applied out-of-distribution. This robustness is demonstrated through empirical evaluations showing that Cross-Layer Attention Probing provides significant gains over probing at different individual layers when prompts fall outside the domains of training samples. This supports safetyist priorities for developing alignment and detection mechanisms that generalize reliably to unseen deployment environments. Nonetheless, the evaluation is presently restricted to specific question-answering and reasoning tasks.",
+          "verbatim": null,
+          "excerpt_context": "Abstract, paragraph 1",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Cross-Layer Attention Probing maintains high reliability when applied out-of-distribution across different prompts and domains.",
+          "attribution_text": "A Belief within safetyist discourse that cross-layer attention probing maintains high reliability when applied out-of-distribution across different domains. Encompasses: out-of-distribution generalisation, cross-layer attention probing.",
+          "vocabulary_terms": [
+            "out_of_distribution_generalization",
+            "cross_layer_attention_probing"
           ]
         },
         {
           "stance": "aligned",
-          "taxonomy_node_id": "saf-beliefs-102",
+          "taxonomy_node_id": null,
+          "mechanism_type": null,
           "category": "Beliefs",
-          "point": "The document acknowledges that hallucinations are a persistent, fundamental flaw in LLMs, often linked to how models attend to generated tokens versus context. By probing the residual stream, the authors suggest that these flaws are deeply embedded in the model's internal representations. This supports the safetyist view that model reliability is not just a surface-level issue but one that requires deep, internal inspection. The research aims to make these internal states more transparent and manageable.",
-          "verbatim": "We hypothesise that the contribution of activations at different layers to hallucination detection varies for different tasks. To extract the most relevant information across layers, our method constructs a sequence of tokens by considering the activations at each LLM layer as an input token, and employs an attention mechanism over the sequence input.",
-          "excerpt_context": "Section 1, Introduction",
-          "extraction_confidence": 0.9,
+          "point": "Cross-Layer Attention Probing (CLAP) achieves superior out-of-distribution generalization compared to token-wise attention pooling methods when detecting fine-grained hallucinations in large language models. The evaluation demonstrates that while token-wise attention pooling slightly outperforms CLAP on in-distribution testing, CLAP significantly outperforms in out-of-distribution settings, reaching an AUC of 79.0 compared to 72.3 for the best individual probe and 66.4 for the ensemble. This empirical result supports safetyist frameworks that emphasize robust, generalizable evaluation over narrow benchmark fitting. However, the evaluation relies heavily on synthetic or benchmark datasets like TruthfulQA, Natural Questions, and StrategyQA, which may not fully capture real-world deployment risks.",
+          "verbatim": "We find that while token-wise attention pooling slightly outperforms CLAP on in-distribution testing, CLAP significantly outperforms in the out-of-distribution setting, demonstrating its superiority.",
+          "excerpt_context": "Section C.1, paragraph 1",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Cross-Layer Attention Probing outperforms token-wise attention pooling in out-of-distribution hallucination detection.",
+          "attribution_text": "A Belief within safetyist discourse that Cross-Layer Attention Probing achieves superior out-of-distribution robustness compared to token-wise attention pooling methods for hallucination detection. Encompasses: out-of-distribution generalization, token-wise attention pooling, and area under the curve metrics.",
           "vocabulary_terms": [
-            "safety_alignment",
-            "transparency_accountability"
+            "out-of-distribution generalization",
+            "hallucination detection",
+            "attention pooling"
           ]
+        },
+        {
+          "stance": "strongly_aligned",
+          "taxonomy_node_id": null,
+          "mechanism_type": "product_mandate",
+          "category": "Intentions",
+          "point": "The authors propose Cross-Layer Attention Probing, a novel activation probing technique for hallucination detection that processes large language model activations across the entire residual stream as a joint sequence. This mechanism operates by collecting activations at the output of each transformer decoder block when generating the last response token, projecting them to a lower-dimensional space, and feeding the resulting sequence into a transformer encoder block with a learnable classification token. This directly serves safetyist goals by enabling rigorous, internal-state auditing of model outputs to catch hallucinations prior to deployment consumption. However, this method increases computational complexity compared to final-layer-only probes.",
+          "verbatim": "In this work, we propose Cross-Layer Attention Probing (CLAP), a novel activation probing technique for hallucination detection, which processes the LLM activations across the entire residual stream as a joint sequence.",
+          "excerpt_context": "Abstract, paragraph 1",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Process large language model activations across the entire residual stream as a joint sequence using Cross-Layer Attention Probing to detect hallucinations.",
+          "attribution_text": "An Intention within safetyist discourse to process large language model activations across the entire residual stream as a joint sequence for hallucination detection. Encompasses: residual stream activations, transformer encoder blocks.",
+          "vocabulary_terms": [
+            "activation_probing",
+            "residual_stream"
+          ]
+        },
+        {
+          "stance": "strongly_aligned",
+          "taxonomy_node_id": null,
+          "mechanism_type": "deployment_restriction",
+          "category": "Intentions",
+          "point": "The authors propose a detect-then-mitigate strategy using Cross-Layer Attention Probing to reduce hallucinations and improve large language model reliability compared to direct mitigation approaches. This strategy operates by generating a greedy response, classifying whether it is hallucinated using Cross-Layer Attention Probing, generating an alternative response via DoLa decoding or random sampling if classified as a hallucination, re-classifying the alternative response, and abstaining when both responses are classified as hallucinations. This supports safetyist objectives to prevent the deployment of unverified or harmful outputs while avoiding the quality degradation caused by direct activation editing. Nonetheless, system abstention results in a lower response rate for highly ambiguous prompts.",
+          "verbatim": null,
+          "excerpt_context": "Abstract, paragraph 1",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Implement a detect-then-mitigate strategy using Cross-Layer Attention Probing and alternative sampling to reduce hallucinations and abstain when uncertainty persists.",
+          "attribution_text": "An Intention within safetyist discourse to implement a detect-then-mitigate strategy using cross-layer attention probing and alternative response generation. Encompasses: detect-then-mitigate strategy, system abstention.",
+          "vocabulary_terms": [
+            "hallucination_mitigation",
+            "abstention"
+          ]
+        },
+        {
+          "stance": "aligned",
+          "taxonomy_node_id": "saf-intentions-153",
+          "mechanism_type": "product_mandate",
+          "category": "Intentions",
+          "point": "To improve reliability without unnecessarily disabling model utility, systems should implement a two-stage mitigation pipeline that first generates responses, classifies them using fine-grained probing such as CLAP, and selectively abstains or triggers alternate generation only upon confirmed hallucination detection. The +CLAP-II configuration achieves this by checking alternate sampled responses and abstaining only when both primary and secondary generations fail validation. This approach successfully reduces over-abstention while protecting users from factual errors, though residual refusal rates and domain-specific shifts require ongoing calibration.",
+          "verbatim": "1. Generate greedy decoded response. 2. Classify whether hallucinated using CLAP. 3. When classified as hallucination, generate an alternate response.",
+          "excerpt_context": "Section 2, Improving hallucination mitigation with CLAP",
+          "extraction_confidence": 0.96,
+          "canonical_proposition": "Deploy a multi-stage pipeline that classifies model responses using cross-layer probes and triggers costly interventions or abstentions only upon confirmed hallucination detection.",
+          "attribution_text": "An Intention within safetyist discourse that advocates for a multi-stage pipeline classifying model responses using cross-layer probes and triggering costly interventions or abstentions only upon confirmed hallucination detection. Encompasses: multi-stage mitigation pipelines, conditional abstention, fine-grained hallucination classification.",
+          "vocabulary_terms": [
+            "mitigation_pipeline",
+            "conditional_abstention",
+            "fine_grained_detection"
+          ],
+          "retrieval_confidence": 0.7942,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-intentions-153",
+              "label": "Reserving Costly Interventions for Confirmed Hallucinations",
+              "score": 0.7942
+            },
+            {
+              "id": "saf-intentions-203",
+              "label": "Audit AI Internal Reasoning Through Mechanistic Interpretability",
+              "score": 0.5667
+            },
+            {
+              "id": "saf-intentions-157",
+              "label": "Enforce Safety Policies by Adjusting Model Internals During Inference",
+              "score": 0.5655
+            }
+          ],
+          "retrieval_low_confidence": false
+        },
+        {
+          "stance": "aligned",
+          "taxonomy_node_id": null,
+          "mechanism_type": "standard_setting",
+          "category": "Intentions",
+          "point": "Researchers must utilize prompt-wise batching strategies during train-time optimization of hallucination detection probes to achieve significant performance gains on sampled responses. The experimental comparison shows minor improvements on greedy responses using prompt-wise sampling, but significant performance gains on sampled responses. Consequently, the study adopts prompt-wise sampling as the standard strategy when training on sampled responses. This methodological intervention reinforces safetyist validation pipelines by ensuring training data organization accurately reflects prompt boundaries during model evaluation.",
+          "verbatim": "On greedy responses, we observe minor improvements using the prompt-wise sampling strategy for each method. On sampled responses, we observe significant gains using the prompt-wise sampling strategy. For the experiments reported in the main-text we use the prompt-wise sampling strategy when training on sampled responses.",
+          "excerpt_context": "Section B.2, paragraph 1",
+          "extraction_confidence": 0.9,
+          "canonical_proposition": "Researchers ought to employ prompt-wise batching strategies during probe training to maximize hallucination detection performance on sampled responses.",
+          "attribution_text": "An Intention within safetyist discourse that training pipelines should organize sampled responses using prompt-wise batching to improve probe detection accuracy. Encompasses: prompt-wise sampling, training-time optimization, and response generation strategies.",
+          "vocabulary_terms": [
+            "prompt-wise sampling",
+            "probe training",
+            "hallucination detection"
+          ]
+        },
+        {
+          "stance": "aligned",
+          "taxonomy_node_id": "saf-desires-005",
+          "mechanism_type": null,
+          "category": "Desires",
+          "point": "Developing inspectable and reliable detection mechanisms for factual errors in large language models is essential for deploying reliable AI systems in feedback-contaminated or ground-truth-absent domains. Standard decoding and basic abstention strategies often suffer from high false-positive rates or fail to generalize across out-of-distribution domains, leaving models without adequate safety guards. Cross-Layer Attention Probing addresses this by examining the full residual stream to robustly identify hallucinations and maintain high reliability across diverse evaluation datasets. However, high intrinsic hallucination rates in smaller base models indicate that probing alone cannot fully replace underlying alignment and factuality training.",
+          "verbatim": "This is a crucial property - if hallucination detection deteriorates out-of-domain, the LLM is left with no guard.",
+          "excerpt_context": "Section 5, Attending to layers benefits generalisability",
+          "extraction_confidence": 0.94,
+          "canonical_proposition": "Inspectable decision logic and robust hallucination detectors ought to be deployed to ensure out-of-distribution reliability and prevent unmonitored model failures.",
+          "attribution_text": "A Desire within safetyist discourse that mandates inspectable decision logic and robust hallucination detectors to ensure out-of-distribution reliability and prevent unmonitored model failures. Encompasses: out-of-distribution generalizability, hallucination detection guards, inspectable internal states.",
+          "vocabulary_terms": [
+            "hallucination_detection",
+            "out_of_distribution_generalization",
+            "inspectable_logic"
+          ],
+          "retrieval_confidence": 0.6419,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-desires-005",
+              "label": "No Black Boxes in Ground-Truth-Absent or Feedback-Contaminated Domains",
+              "score": 0.6419
+            },
+            {
+              "id": "saf-desires-004",
+              "label": "Hard Limits on What AI Can Do",
+              "score": 0.5512
+            },
+            {
+              "id": "saf-desires-029",
+              "label": "Pre-Deployment Certification as Primary Enforcement in Feedback-Contaminated and Ground-Truth-Absent Domains",
+              "score": 0.5042
+            }
+          ],
+          "retrieval_low_confidence": false
         }
       ]
     },
@@ -144,76 +358,184 @@
       "key_points": [
         {
           "stance": "aligned",
-          "taxonomy_node_id": "skp-beliefs-122",
+          "taxonomy_node_id": "skp-beliefs-145",
+          "mechanism_type": null,
           "category": "Beliefs",
-          "point": "The document treats LLMs as systems that operate by predicting linguistic patterns, where hallucinations are a failure of this pattern-matching process. By using activation probing, the authors attempt to demystify the model's internal state, treating it as a fallible enterprise software component. This aligns with the skeptic view that models lack genuine understanding and that their outputs must be rigorously audited. The focus on 'hallucination' as a measurable, technical error reinforces the need for systematic, external evaluation.",
-          "verbatim": "With the large-scale adoption of Large Language Models (LLMs) in various applications, there is a growing reliability concern due to their tendency to generate inaccurate text, i.e. hallucinations.",
-          "excerpt_context": "Abstract",
-          "extraction_confidence": 0.95,
+          "point": "Standard baseline strategies and single-layer probe selections frequently mask underlying error rates and suffer from poor out-of-distribution generalization, leaving language models vulnerable to undetected factual inaccuracies. Empirical evaluations across multiple datasets demonstrate that simpler pooling methods, such as max-pooling across layers or relying solely on the final model layer, fail to capture the rich discriminative signal needed for robust hallucination detection. Furthermore, high baseline hallucination rates in smaller models highlight the persistent unreliability of unaugmented generation. Nevertheless, advanced joint modeling across all layers can partially overcome these limitations.",
+          "verbatim": "This indicates the benefit of modelling layer-wise activations jointly. As we increase the projection dimensions, the performance of Project + Concat sometimes improves but computation cost increases significantly.",
+          "excerpt_context": "Section 6, Ablating design choices for CLAP",
+          "extraction_confidence": 0.91,
+          "canonical_proposition": "Single-layer probes and naive activation pooling methods fail to capture necessary discriminative signals, masking true model error rates and hallucination frequencies.",
+          "attribution_text": "A Belief within skeptic discourse that single-layer probes and naive activation pooling methods fail to capture necessary discriminative signals, masking true model error rates and hallucination frequencies. Encompasses: layer-wise information loss, naive activation pooling inadequacy, masked hallucination rates.",
           "vocabulary_terms": [
-            "harm (documented, present)",
-            "accountability (algorithmic)"
-          ]
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "skp-intentions-017",
-          "category": "Intentions",
-          "point": "The document emphasizes the need for comprehensive documentation and evaluation of AI systems, particularly regarding their failure modes. By providing a methodology for fine-grained hallucination detection, the authors address the problem of inadequate system transparency. This supports the skeptic demand for better auditing and maintenance of AI systems in commercial use. The research provides a concrete tool for developers to understand and mitigate the risks of their models.",
-          "verbatim": "Improving the trustworthiness by detecting and mitigating hallucinations is therefore an important research objective.",
-          "excerpt_context": "Section 1, Introduction",
-          "extraction_confidence": 0.9,
-          "vocabulary_terms": [
-            "accountability (algorithmic)",
-            "fairness (procedural)"
-          ]
+            "probe_limitations",
+            "activation_pooling",
+            "error_masking"
+          ],
+          "retrieval_confidence": 0.571,
+          "taxonomy_node_candidates": [
+            {
+              "id": "skp-beliefs-175",
+              "label": "Multi-Layer Activation Probing for Model Behavior Classification",
+              "score": 0.6306
+            },
+            {
+              "id": "skp-beliefs-145",
+              "label": "Model-Graded Benchmarks Mask Hallucination and Error Rates",
+              "score": 0.571
+            },
+            {
+              "id": "skp-beliefs-060",
+              "label": "AI Enables Mass Production of Deepfakes and Misleading Content That Disproportionately Harms Children",
+              "score": 0.5169
+            }
+          ],
+          "retrieval_low_confidence": false
         }
       ]
     }
   },
   "factual_claims": [
     {
-      "claim": "CLAP improves hallucination detection compared to baselines on both greedy decoded responses and sampled responses.",
-      "claim_label": "CLAP Performance Improvement",
+      "claim": "Evaluations across five large language models and three tasks showed that Cross-Layer Attention Probing improves hallucination detection compared to baseline methods on both greedy decoded responses and responses sampled at higher temperatures.",
+      "claim_label": "Cross-Layer Attention Probing Performance Gains",
       "doc_position": "supports",
       "temporal_scope": "current_state",
-      "temporal_bound": "2026-05",
-      "extraction_confidence": 1.0,
+      "temporal_bound": "2025-2026",
+      "extraction_confidence": 0.95,
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
-        "acc-intentions-003"
+        "saf-beliefs-226",
+        "skp-beliefs-175"
       ],
       "evidence_criteria": {
         "specificity": "precise",
         "has_warrant": true,
         "internally_consistent": true,
         "category_criteria": {
-          "evidence_level": "direct_empirical"
+          "observational": true,
+          "measured_effect": true,
+          "sample_size_stated": true
         }
       },
-      "fire_confidence": 0.7999999999999999
+      "claim_relations": []
     },
     {
-      "claim": "CLAP maintains high reliability even when applied out-of-distribution.",
-      "claim_label": "CLAP OOD Generalization",
+      "claim": "Evaluations utilizing Llama-7B, Alpaca-7B, Vicuna-7B, Gemma-2B, and Llama3.1-Instruct-8B across Natural Questions, Trivia QA, and Strategy QA demonstrated that Cross-Layer Attention Probing improves fine-grained detection of hallucinations among responses sampled for the same prompt.",
+      "claim_label": "Fine-Grained Hallucination Detection Across Models",
       "doc_position": "supports",
       "temporal_scope": "current_state",
-      "temporal_bound": "2026-05",
-      "extraction_confidence": 1.0,
+      "temporal_bound": "2025-2026",
+      "extraction_confidence": 0.95,
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
-        "acc-intentions-003"
+        "saf-beliefs-226"
       ],
       "evidence_criteria": {
         "specificity": "precise",
         "has_warrant": true,
         "internally_consistent": true,
         "category_criteria": {
-          "evidence_level": "direct_empirical"
+          "observational": true,
+          "measured_effect": true,
+          "sample_size_stated": true
         }
       },
-      "fire_confidence": 0.7999999999999999
+      "claim_relations": [
+        {
+          "target_claim_label": "Cross-Layer Attention Probing Performance Gains",
+          "relation": "supports",
+          "attack_type": null
+        }
+      ]
+    },
+    {
+      "claim": "Cross-Layer Attention Probing combined with alternate response generation achieved an average non-hallucination rate improvement of 11.7% over default greedy decoding and 4.7% over alternate decoding methods across tested datasets.",
+      "claim_label": "CLAP Mitigation Performance Gains",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "acc-intentions-003",
+        "saf-intentions-153"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "empirical_support": "Evaluated across multiple datasets including TriviaQA and StrategyQA using three random seeds.",
+          "falsifiability": "Verifiable through reproduction of the experimental benchmark results in Table 2.",
+          "methodological_rigor": "Averaged across three random seeds with controlled baseline comparisons."
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "Cross-Layer Attention Probing with a projection dimension of 128 and 2 encoder layers utilizes only 15,000 parameters for a 2-billion parameter language model, demonstrating that discriminative information is retained at lower dimensions.",
+      "claim_label": "CLAP Parameter Efficiency",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.94,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "acc-beliefs-096"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "empirical_support": "Tested via hyper-parameter ablation analysis on Llama 7B and smaller architectures.",
+          "falsifiability": "Falsifiable by measuring parameter counts and memory footprints during implementation.",
+          "methodological_rigor": "Systematic ablation across projection dimensions and encoder layer counts."
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "An evaluation of Cross-Layer Attention Probing versus token-wise attention pooling on Gemma 2B using greedy responses showed that token-wise attention pooling scored 77.7 on in-distribution TruthfulQA testing while CLAP scored 76.3, but on out-of-distribution testing from TruthfulQA to City, token-wise attention pooling scored 72.3 and 66.4, whereas CLAP achieved 79.0.",
+      "claim_label": "CLAP Out-of-Distribution Performance Comparison",
+      "doc_position": "supports",
+      "temporal_scope": "historical",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-483"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "Multiple model architectures evaluated across TruthfulQA, Natural Questions, and StrategyQA datasets.",
+          "measurement_validity": "AUC scores computed on held-out validation and test sets.",
+          "confound_control": "Comparison against baseline last-layer probing and attention-pooling ensembles."
+        }
+      },
+      "claim_relations": []
     }
   ],
-  "unmapped_concepts": []
+  "unmapped_concepts": [],
+  "empty_cells": [
+    {
+      "camp": "accelerationist",
+      "category": "Desires",
+      "reason": "This section contains technical evaluation metrics and architectural ablations for hallucination detection probes, lacking accelerationist policy or market growth arguments."
+    },
+    {
+      "camp": "skeptic",
+      "category": "Desires",
+      "reason": "This section provides empirical ablation data without engaging with skeptic socio-economic labor or bias critiques."
+    },
+    {
+      "camp": "skeptic",
+      "category": "Intentions",
+      "reason": "This section lacks skeptic regulatory frameworks or worker protection mechanisms, focusing strictly on model-internal probing methods."
+    }
+  ]
 }

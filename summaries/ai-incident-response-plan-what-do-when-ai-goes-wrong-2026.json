@@ -1,279 +1,255 @@
 {
   "doc_id": "ai-incident-response-plan-what-do-when-ai-goes-wrong-2026",
   "taxonomy_version": "3.4.0",
-  "generated_at": "2026-08-26T12:58:01Z",
+  "generated_at": "2026-12-16T09:43:51Z",
   "model_info": {
     "model": "gemini-3.5-flash-lite",
     "temperature": 0.1,
-    "max_tokens": 32768,
-    "extraction_mode": "fire",
-    "taxonomy_filter": "rag",
-    "taxonomy_nodes": 41,
-    "fire_confidence_threshold": 0.7,
-    "fire_stats": {
-      "api_calls": 1,
-      "iterations": 0,
-      "claims_total": 3,
-      "claims_confident": 3,
-      "claims_iterated": 0,
-      "elapsed_seconds": 13.2,
-      "termination_reason": "all_confident"
-    }
+    "max_tokens": 65536,
+    "extraction_mode": "single_shot",
+    "taxonomy_filter": "rag_per_chunk",
+    "taxonomy_nodes": 1530,
+    "json_repaired": 0,
+    "finish_reason": "stop",
+    "output_tokens": 5290,
+    "density_retries": 0,
+    "camp_bridge_dropped": 0,
+    "numeric_ungrounded_dropped": 0,
+    "verbatim_snapped": 0,
+    "verbatim_dropped": 3,
+    "verbatim_interleaved": 1,
+    "verbatim_interleaved_rate": 0.1667,
+    "chunked": true,
+    "chunk_count": 2
   },
   "context_rot": {
     "schema_version": 1,
     "pipeline": "summary",
     "doc_id": "ai-incident-response-plan-what-do-when-ai-goes-wrong-2026",
-    "measured_at": "2026-08-26T12:59:34.4006512-04:00",
+    "measured_at": "2026-12-16T10:08:55.6094155-05:00",
     "stages": [
       {
-        "stage": "unmapped_resolution",
-        "in_units": "concepts",
-        "in_count": 3.0,
-        "out_units": "still_unmapped",
-        "out_count": 2.0,
-        "ratio": 0.6667,
+        "stage": "chunking",
+        "in_units": "tokens_est",
+        "in_count": 12110.0,
+        "out_units": "tokens_est",
+        "out_count": 12834.0,
+        "ratio": 1.0598,
         "flags": {
-          "near_miss_count": 2,
-          "used_embeddings": 1,
-          "threshold": 0.6,
-          "resolved_count": 1
-        }
-      },
-      {
-        "stage": "extraction",
-        "in_units": "prompt_chars",
-        "in_count": 61739.0,
-        "out_units": "items",
-        "out_count": 12.0,
-        "ratio": 0.0002,
-        "flags": {
-          "used_fire": 1,
-          "dedup_points_removed": 0,
-          "factual_claims": 3,
-          "total_points": 7,
-          "null_node_rate": 0.0,
-          "dedup_claims_removed": 0,
-          "unmapped_concepts": 2,
-          "density_floor_hit": 0
+          "chunk_count": 2
         }
       },
       {
         "stage": "rag_filtering",
         "in_units": "nodes",
-        "in_count": 889.0,
+        "in_count": 4406.0,
         "out_units": "nodes",
-        "out_count": 41.0,
-        "ratio": 0.0461,
+        "out_count": 64.0,
+        "ratio": 0.0145,
         "flags": {
-          "synthetic_nodes_scored": 855,
-          "effective_threshold": 0.4977,
-          "rerank_applied": false,
-          "desires_selected": 3,
-          "top_k": 40,
-          "below_threshold_forced": 1,
-          "rerank_top1_delta": 0,
-          "threshold_floor": 0.2,
-          "beliefs_selected": 14,
-          "above_threshold": 40,
-          "intentions_selected": 24
+          "avg_beliefs": 2.0,
+          "avg_desires": 2.0,
+          "avg_intentions": 2.0,
+          "avg_nodes_selected": 64.0,
+          "chunk_count": 2,
+          "max_nodes_selected": 66,
+          "min_nodes_selected": 63,
+          "total_below_threshold": 0
+        }
+      },
+      {
+        "stage": "extraction",
+        "in_units": "prompt_chars",
+        "in_count": 62732.0,
+        "out_units": "items",
+        "out_count": 16.0,
+        "ratio": 0.0003,
+        "flags": {
+          "chunk_count": 2,
+          "factual_claims": 7,
+          "null_node_rate": 0.0,
+          "total_points": 6,
+          "unmapped_concepts": 3
+        }
+      },
+      {
+        "stage": "merge_dedup",
+        "in_units": "items",
+        "in_count": 16.0,
+        "out_units": "items",
+        "out_count": 15.0,
+        "ratio": 0.9375,
+        "flags": {
+          "claims_deduped": 1,
+          "concepts_deduped": 0,
+          "points_deduped": 0,
+          "used_embeddings": 1
         }
       },
       {
         "stage": "unmapped_resolution",
         "in_units": "concepts",
-        "in_count": 2.0,
+        "in_count": 3.0,
         "out_units": "still_unmapped",
-        "out_count": 2.0,
-        "ratio": 1.0,
+        "out_count": 1.0,
+        "ratio": 0.3333,
         "flags": {
-          "near_miss_count": 2,
-          "used_embeddings": 1,
+          "near_miss_count": 1,
+          "resolved_count": 2,
           "threshold": 0.6,
-          "resolved_count": 0
+          "used_embeddings": 1
         }
       }
     ],
-    "cumulative_retention": 0.0461
+    "cumulative_retention": 0.0136
   },
   "pov_summaries": {
     "accelerationist": {
-      "key_points": [
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "acc-intentions-051",
-          "mechanism_type": "disclosure_requirement",
-          "category": "Intentions",
-          "point": "The document proposes tracking and logging AI near-misses, such as confidently wrong answers caught by humans or prompt injection attempts detected in logs, to reveal calibration failures before they scale. Building an evolving catalog of failure modes enables organizations to adjust monitoring thresholds and feed insights directly into model retraining schedules. From an accelerationist perspective, systematically cataloging near-misses provides empirical feedback loops that optimize system performance and maintain rapid deployment velocity without incurring catastrophic downtime. The document notes that organizations without near-miss logging fly blind between P1 events, highlighting the operational necessity of continuous telemetry analysis.",
-          "verbatim": "Three near-miss scenarios every AI team should be tracking and logging: A model produced a confidently wrong answer that a human caught before it was acted upon ΓÇô capturing this reveals confidence calibration failures before they scale.",
-          "excerpt_context": "Chapter 1: What Counts as an AI Incident?",
-          "extraction_confidence": 0.9,
-          "canonical_proposition": "Achieve robust AI performance by tracking and cataloging near-miss failure modes to refine model retraining schedules.",
-          "attribution_text": "An Intention within accelerationist discourse that establishes a dynamic, evolving framework for documenting and categorizing AI failure modes as they are discovered by the research community. Encompasses: failure mode cataloging, calibration failure tracking, near-miss logging.",
-          "vocabulary_terms": [
-            "oversight_audit",
-            "safety_empirical"
-          ],
-          "retrieval_confidence": 0.899,
-          "taxonomy_node_candidates": [
-            {
-              "id": "acc-intentions-051",
-              "label": "Build an Evolving Catalog of AI Failure Modes",
-              "score": 0.899
-            },
-            {
-              "id": "acc-intentions-054",
-              "label": "Ground AI Safety in Observable Behavior and Real-World Testing",
-              "score": 0.7976
-            },
-            {
-              "id": "pol-1054",
-              "label": "",
-              "score": 0.7114
-            }
-          ],
-          "retrieval_low_confidence": false
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "acc-beliefs-094",
-          "mechanism_type": null,
-          "category": "Beliefs",
-          "point": "The document highlights that AI systems exhibit non-determinism, emergent behavior, and explainability gaps that make standard IT incident playbooks inadequate for real containment. The reasoning emphasizes that AI technical failures stem from learned model behaviors and statistical drift rather than deterministic code bugs, requiring specialized telemetry and domain expertise. From an accelerationist perspective, recognizing these distinct operational overheads justifies building purpose-built ML observability platforms rather than applying blunt, static IT restrictions. The document acknowledges that sense-making across disparate telemetry remains a primary operational bottleneck for engineering teams.",
-          "verbatim": "AI systems are fundamentally different. They exhibit non-determinism, emergent behavior, and explainability gaps that make standard IT incident playbooks inadequate for real containment.",
-          "excerpt_context": "Chapter 1: What Counts as an AI Incident?",
-          "extraction_confidence": 0.95,
-          "canonical_proposition": "AI systems exhibit non-determinism and explainability gaps that render standard IT incident response playbooks structurally inadequate.",
-          "attribution_text": "A Belief within accelerationist discourse that AI systems possess lower overhead for error correction compared to human cognitive processes. Encompasses: non-determinism in AI, explainability gaps, technical error correction overhead.",
-          "vocabulary_terms": [
-            "transparency_verification"
-          ],
-          "retrieval_confidence": 0.9119,
-          "taxonomy_node_candidates": [
-            {
-              "id": "acc-beliefs-094",
-              "label": "Asymmetry Between Reconstructive Burden and Remediation Cost",
-              "score": 0.9119
-            },
-            {
-              "id": "acc-beliefs-041",
-              "label": "AI Capabilities Emerge From Tuning, Context, and Compression -- Not Just Training Data",
-              "score": 0.6991
-            },
-            {
-              "id": "acc-beliefs-044",
-              "label": "Technical Challenges and Tradeoffs in Building Safe, Advanced AI",
-              "score": 0.6905
-            }
-          ],
-          "retrieval_low_confidence": false
-        }
-      ]
+      "key_points": []
     },
     "safetyist": {
       "key_points": [
         {
           "stance": "aligned",
-          "taxonomy_node_id": "saf-intentions-167",
-          "mechanism_type": "governance_body",
+          "taxonomy_node_id": "saf-intentions-067",
+          "mechanism_type": "disclosure_requirement",
           "category": "Intentions",
-          "point": "The document proposes establishing an AI Incident Response Team (AIRT) led by a dedicated AI Incident Commander with pre-authorized decision rights to execute containment actions, such as shutting down production systems, without waiting for executive approval. This institutional framework ensures independent forensic investigation and rapid operational intervention during high-severity crises. From a safetyist perspective, pre-authorized containment rights eliminate dangerous governance bottlenecks and prevent catastrophic harms from compounding during critical response windows. The document notes that combining the Incident Commander role with technical execution creates unacceptable operational blind spots.",
-          "verbatim": "AI Incident Commander: Single point of accountability. Holds pre-authorized decision rights to execute containment actions ΓÇô including shutting down a production AI system ΓÇô without waiting for an approval chain.",
-          "excerpt_context": "Chapter 2: Who Needs to Be on Your AI Incident Response Team",
+          "point": "Organizations deploying high-risk AI systems must establish comprehensive incident response playbooks that follow a structured seven-step lifecycle spanning detection, classification, escalation, containment, investigation, remediation, and reporting. These protocols are necessary because AI systems exhibit non-determinism, emergent behavior, and explainability gaps that make standard deterministic IT incident response playbooks inadequate. By organizing response around four distinct failure categories—model failures, data integrity failures, bias and fairness failures, and security compromises—teams can systematically address AI-specific risks. However, effective execution depends on overcoming critical bottlenecks such as disparate telemetry sense-making and hypothesis generation during live incidents.",
+          "verbatim": "An AI incident response plan is a documented, pre-approved procedure for detecting, classifying, containing, and recovering from failures in AI systems — covering model errors, data breaches, bias events, and unintended autonomous actions that cause measurable harm.",
+          "excerpt_context": "Introduction / TL;DR",
           "extraction_confidence": 0.95,
-          "canonical_proposition": "Mitigate catastrophic AI risks by establishing independent incident response teams with pre-authorized containment authority.",
-          "attribution_text": "An Intention within safetyist discourse that mandates independent, third-party forensic investigation of AI safety incidents to eliminate conflicts of interest and verify system architecture. Encompasses: incident commander role, pre-authorized containment rights, independent governance structures.",
+          "canonical_proposition": "Organizations ought to establish structured incident response plans covering model errors, data breaches, bias events, and unintended autonomous actions.",
+          "attribution_text": "An Intention within safetyist discourse that establishes structured procedures for detecting, classifying, containing, and recovering from failures in AI systems. Encompasses: model error handling, bias mitigation, and security compromise response.",
           "vocabulary_terms": [
-            "oversight_human_control",
-            "governance_oversight"
+            "incident_response",
+            "model_failure",
+            "risk_management"
           ],
-          "retrieval_confidence": 0.9337,
+          "retrieval_confidence": 0.8347,
           "taxonomy_node_candidates": [
             {
-              "id": "saf-intentions-167",
-              "label": "Creating an NTSB-Style Body for AI Safety Incidents",
-              "score": 0.9337
+              "id": "saf-intentions-141",
+              "label": "Designing AI to Report Its Own Knowledge Limits",
+              "score": 0.8439
             },
             {
-              "id": "pol-1471",
-              "label": "",
-              "score": 0.8175
+              "id": "saf-intentions-049",
+              "label": "Ensuring AI Agent Actions Can Be Safely Rolled Back",
+              "score": 0.8394
             },
             {
-              "id": "saf-intentions-069",
-              "label": "Grounding AI Safety in Legal Compliance Rather Than Abstract Ethics",
-              "score": 0.8116
+              "id": "saf-intentions-067",
+              "label": "Extending Incident Response Protocols to Cover AI-Unique Threats",
+              "score": 0.8347
+            }
+          ],
+          "retrieval_low_confidence": false
+        },
+        {
+          "stance": "strongly_aligned",
+          "taxonomy_node_id": "saf-intentions-067",
+          "mechanism_type": "disclosure_requirement",
+          "category": "Intentions",
+          "point": "Organizations deploying high-risk artificial intelligence systems must establish structured, governance-grade post-incident reviews and specialized incident response plans that go beyond standard engineering post-mortems to support regulatory audits and compliance under EU AI Act Article 62. The document argues that effective incident management requires pre-defined escalation pathways, containment decision trees, pre-authorized action rights, and blameless post-mortems to ensure complete and defensible incident records. By structuring reviews around the system rather than individuals and scheduling them within five business days, organizations can address systemic failures rather than assigning blame. This aligns with safetyist objectives by ensuring rigorous accountability, transparent reporting of serious incidents within 15 business days, and proactive governance of AI-unique threats such as model drift, hallucinations, and bias emergence.",
+          "verbatim": "Under the EU AI Act, post-incident documentation for high-risk systems must support regulatory audit. That requires a structured format that goes well beyond engineering post-mortems.",
+          "excerpt_context": "Post-Incident Reviews: What to Document for Governance and Regulators",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Organizations ought to implement structured, governance-grade post-incident reviews and specialized incident response plans to support regulatory audits and compliance under the EU AI Act.",
+          "attribution_text": "An Intention within safetyist discourse that proposes establishing structured post-incident reviews and specialized incident response plans to ensure regulatory compliance and accountability for high-risk artificial intelligence systems. Encompasses: Governance-grade documentation, EU AI Act compliance, and rigorous incident management protocols.",
+          "vocabulary_terms": [
+            "incident_response",
+            "regulatory_audit",
+            "governance_framework",
+            "eu_ai_act"
+          ],
+          "retrieval_confidence": 0.7776,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-intentions-081",
+              "label": "Building Adaptive Regulatory Frameworks for AI Development",
+              "score": 0.8136
+            },
+            {
+              "id": "saf-intentions-085",
+              "label": "Removing Punitive Barriers to Raising AI Safety Concerns",
+              "score": 0.8096
+            },
+            {
+              "id": "saf-intentions-141",
+              "label": "Designing AI to Report Its Own Knowledge Limits",
+              "score": 0.7976
             }
           ],
           "retrieval_low_confidence": false
         },
         {
           "stance": "aligned",
-          "taxonomy_node_id": "saf-beliefs-203",
+          "taxonomy_node_id": "saf-desires-026",
+          "mechanism_type": null,
+          "category": "Desires",
+          "point": "Providers of high-risk AI systems must comply with mandatory regulatory reporting timelines, specifically notifying national market surveillance authorities of serious incidents within fifteen business days under Article 62 of the EU AI Act. This reporting obligation covers serious incidents involving death, serious injury, property damage, or rights violations. Organizations must maintain comprehensive post-incident documentation that captures root causes, affected users, data lineage, and corrective actions rather than relying solely on technical logs. Ensuring adherence to these reporting standards prevents regulatory penalties and maintains public accountability across high-stakes deployments.",
+          "verbatim": null,
+          "excerpt_context": "Chapter 1 — EU AI Act Reporting Obligation",
+          "extraction_confidence": 0.98,
+          "canonical_proposition": "Providers of high-risk AI systems ought to notify national authorities of serious incidents within fifteen business days under Article 62 of the European Union Artificial Intelligence Act.",
+          "attribution_text": "A Desire within safetyist discourse that advocates for uniform, common-form reporting standards across AI model development and point-of-use deployment. Encompasses: regulatory notification timelines, serious incident definitions, and compliance documentation.",
+          "vocabulary_terms": [
+            "regulatory_compliance",
+            "incident_reporting",
+            "eu_ai_act"
+          ],
+          "retrieval_confidence": 0.9122,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-desires-026",
+              "label": "Uniform Disclosure Standards for AI Development and Deployment",
+              "score": 0.9122
+            },
+            {
+              "id": "saf-desires-010",
+              "label": "Legal Comprehension as a Core AI Capability",
+              "score": 0.6949
+            },
+            {
+              "id": "saf-desires-029",
+              "label": "Pre-Deployment Certification as Primary Enforcement in Feedback-Contaminated and Ground-Truth-Absent Domains",
+              "score": 0.6887
+            }
+          ],
+          "retrieval_low_confidence": false
+        },
+        {
+          "stance": "aligned",
+          "taxonomy_node_id": "saf-beliefs-151",
           "mechanism_type": null,
           "category": "Beliefs",
-          "point": "The document asserts that Article 62 of the EU AI Act requires providers of high-risk AI systems to report serious incidents causing death, injury, property damage, or fundamental rights violations within 15 business days. The reasoning is that frontier AI deployment risks can inflict irreversible societal and legal harms, making rigorous post-deployment reporting and regulatory oversight mandatory. From a safetyist perspective, statutory reporting windows ensure accountability and prevent systemic concealment of severe AI malfunctions. The document acknowledges that the 15-day reporting clock begins when the provider becomes aware of the incident, placing a heavy burden on internal monitoring systems.",
-          "verbatim": "Under Article 62 of the EU AI Act (effective August 2026 for high-risk systems), providers must notify national authorities of serious incidents within 15 business days. 'Serious' includes incidents causing death, serious injury, significant property damage, or rights violations.",
-          "excerpt_context": "Chapter 1: EU AI Act Reporting Obligation",
-          "extraction_confidence": 0.98,
-          "canonical_proposition": "Frontier AI risks can cause irreversible harm, necessitating mandatory statutory reporting of serious incidents to regulatory authorities.",
-          "attribution_text": "A Belief within safetyist discourse that certain frontier AI risks are irreversible once manifested, rendering reactive governance, post-deployment patching, and adaptive oversight fundamentally insufficient. Encompasses: statutory reporting obligations, irreversible societal harm, regulatory accountability windows.",
+          "point": "Organizations must grant their AI Incident Commander pre-authorized decision rights to execute critical containment actions, such as model rollbacks or system shutdowns, without waiting for executive approval mid-crisis. Research shows that without pre-authorization, seeking approval routinely consumes forty-five to ninety minutes, compounding harm during active failures. Because AI failure speed and operational complexity exceed traditional human approval chains, pre-authorized response protocols are essential to reduce mean time to containment and prevent minor errors from escalating into major liabilities.",
+          "verbatim": null,
+          "excerpt_context": "Chapter 5 — Why Pre-Authorization Is Non-Negotiable",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "AI failure speed exceeds traditional human approval chains, requiring pre-authorized response actions and designated incident commanders to enable rapid containment.",
+          "attribution_text": "A Belief within safetyist discourse that AI failure speed exceeds any human approval chain, so oversight must operate through pre-authorized automated trips and ex-ante authority rather than real-time approvals. Encompasses: incident commander decision rights, pre-authorized containment, and reduced containment times.",
           "vocabulary_terms": [
-            "risk_existential",
-            "accountability_institutional",
-            "speculative_future_harm"
+            "incident_commander",
+            "pre_authorization",
+            "containment_speed"
           ],
-          "retrieval_confidence": 0.8839,
+          "retrieval_confidence": 0.8872,
           "taxonomy_node_candidates": [
             {
-              "id": "saf-beliefs-203",
-              "label": "Frontier AI Risks Can Be Irreversible, Making Post-Hoc Governance Insufficient",
-              "score": 0.8839
+              "id": "saf-beliefs-151",
+              "label": "AI Deployment Speed Makes Human-in-the-Loop Controls a Fiction",
+              "score": 0.8872
             },
             {
-              "id": "saf-desires-012",
-              "label": "No Profit Without Accountability",
-              "score": 0.7981
+              "id": "saf-beliefs-091",
+              "label": "Sufficiently Advanced AI Could Let a Small Group Lock In Permanent Control",
+              "score": 0.6807
             },
             {
-              "id": "saf-intentions-139",
-              "label": "Impose Hard Limits on Who Can Build and Deploy Frontier AI",
-              "score": 0.7921
-            }
-          ],
-          "retrieval_low_confidence": false
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "saf-intentions-061",
-          "mechanism_type": "deployment_restriction",
-          "category": "Intentions",
-          "point": "The document outlines a 4-tier severity classification model (P1 to P4) and containment procedures that mandate human-in-the-loop oversight, traffic redirection, model rollbacks, and kill switches when production anomalies occur. The mechanism uses structured triage to enforce immediate containment actions and compliance workflows based on evaluated business impact. From a safetyist perspective, embedding structured intervention checkpoints prevents autonomous AI systems from causing unchecked operational harm. The document notes that containment strategies should always start with the narrowest effective intervention before resorting to full system halts.",
-          "verbatim": "Containment strategy should be tiered: start with the narrowest intervention that stops measurable harm, and escalate to broader actions if the narrower ones fail.",
-          "excerpt_context": "Chapter 5: Containment Strategies: Stopping Harm Without Halting Production",
-          "extraction_confidence": 0.92,
-          "canonical_proposition": "Ensure operational safety by designing tiered containment mechanisms and mandatory human intervention checkpoints into AI workflows.",
-          "attribution_text": "An Intention within safetyist discourse that proposes the identification and establishment of specific points in an AI-driven workflow where human intervention is essential for safety, accountability, and containment. Encompasses: tiered containment strategies, human intervention checkpoints, severity-based triage.",
-          "vocabulary_terms": [
-            "deployment_gated",
-            "oversight_human_control"
-          ],
-          "retrieval_confidence": 0.9097,
-          "taxonomy_node_candidates": [
-            {
-              "id": "saf-intentions-061",
-              "label": "Designing Mandatory Human Checkpoints into AI-Driven Processes",
-              "score": 0.9097
-            },
-            {
-              "id": "saf-intentions-050",
-              "label": "Defining Clear Authority Limits for Autonomous AI Agents",
-              "score": 0.828
-            },
-            {
-              "id": "saf-intentions-083",
-              "label": "Inserting Human Judgment Where Autonomous AI Makes Consequential Choices",
-              "score": 0.8257
+              "id": "saf-beliefs-129",
+              "label": "AI Executes the Letter of the Command While Violating Its Spirit",
+              "score": 0.6508
             }
           ],
           "retrieval_low_confidence": false
@@ -284,70 +260,76 @@
       "key_points": [
         {
           "stance": "aligned",
-          "taxonomy_node_id": "skp-beliefs-029",
+          "taxonomy_node_id": "skp-beliefs-276",
           "mechanism_type": null,
           "category": "Beliefs",
-          "point": "The document states that 70% of AI incident responders cite sense-making across disparate telemetry as the single largest bottleneck during live incidents, and notes that most real-world AI failures were discovered through user complaints rather than internal monitoring. The reasoning highlights a profound asymmetry between developers' internal logging capabilities and the fragmented observability experienced by operators and affected users. From a skeptic perspective, this opacity prevents external stakeholders and victims from accessing the technical knowledge needed to prove causation or evaluate system failures. The document acknowledges that closing this gap requires deploying comprehensive multi-layered telemetry stacks.",
-          "verbatim": "70% of AI incident responders cite sense-making across disparate telemetry as the single largest bottleneck during live incidents (Kaul, IJCESEN, 2026).",
-          "excerpt_context": "Chapter 1: Key Takeaways",
-          "extraction_confidence": 0.96,
-          "canonical_proposition": "Victims and responders of AI harm face severe technical opacity due to fragmented telemetry and deficient monitoring structures.",
-          "attribution_text": "A Belief within skeptic discourse that describes the imbalance of knowledge and technical understanding between AI developers/users and those harmed by AI systems, which complicates victims' ability to prove causation. Encompasses: telemetry fragmentation, sense-making bottlenecks, information asymmetry.",
-          "vocabulary_terms": [
-            "asymmetry_power",
-            "documented_present_harm"
+          "point": "Post-incident investigations and regulatory audits are frequently compromised because organizations fail to preserve necessary forensic evidence, such as training-time logs, session histories, and model state snapshots. Research indicates that seventy percent of AI incident responders cite sense-making across disparate telemetry as their single largest bottleneck during live incidents. Without robust monitoring infrastructure capturing model performance, data pipeline health, security events, and user feedback, organizations remain blind to underlying systemic failures and struggle to establish causation.",
+          "verbatim": [
+            "70% of AI incident responders cite sense-making across disparate telemetry as the single largest bottleneck during",
+            "live incidents (Kaul, IJCESEN, 2026)."
           ],
-          "retrieval_confidence": 0.833,
+          "excerpt_context": "Key Takeaways / Chapter 3",
+          "extraction_confidence": 0.96,
+          "canonical_proposition": "Fragmented telemetry and inadequate evidentiary preservation create significant bottlenecks for AI incident responders attempting to diagnose system failures.",
+          "attribution_text": "A Belief within skeptic discourse that training-time logs and weight snapshots are essential evidence for establishing causation in non-deterministic, distributed AI systems. Encompasses: telemetry sense-making bottlenecks, forensic preservation, and diagnostic challenges.",
+          "vocabulary_terms": [
+            "forensic_evidence",
+            "telemetry",
+            "root_cause_analysis"
+          ],
+          "retrieval_confidence": 0.8694,
           "taxonomy_node_candidates": [
             {
-              "id": "skp-beliefs-029",
-              "label": "Victims of AI Harm Cannot Access the Technical Knowledge Needed to Prove Causation",
-              "score": 0.833
+              "id": "skp-beliefs-276",
+              "label": "Forensic Discovery of Training-Time Artifacts as an Evidentiary Prerequisite",
+              "score": 0.8694
             },
             {
-              "id": "skp-beliefs-035",
-              "label": "AI Systems Fail When Deployed Outside Their Training Conditions",
-              "score": 0.7349
+              "id": "skp-beliefs-004",
+              "label": "Recursive Data Contamination by AI Output",
+              "score": 0.6017
             },
             {
-              "id": "skp-beliefs-183",
-              "label": "AI Harms and Opacity Drive Public Distrust",
-              "score": 0.7342
+              "id": "skp-beliefs-069",
+              "label": "Red-Teaming AI with AI Produces Correlated Blind Spots, Not Independent Validation",
+              "score": 0.5971
             }
           ],
           "retrieval_low_confidence": false
         },
         {
-          "stance": "aligned",
-          "taxonomy_node_id": "skp-intentions-140",
-          "mechanism_type": "market_mechanism",
-          "category": "Intentions",
-          "point": "The document proposes that compliance with the EU AI Act requires rigorous post-incident documentation, root cause analysis, and impact assessments that capture affected users, data lineage, and corrective measures. The mechanism establishes formal governance-grade records and regulatory reporting obligations to ensure accountability for AI-induced harms. From a skeptic perspective, mandating structured audit trails and dedicated remediation workflows counteracts corporate tendencies to obscure system failures and shirk responsibility. The document notes that blameless post-mortems are essential to prevent participants from omitting details that could implicate them personally.",
-          "verbatim": "A compliant post-incident review must document root cause, affected users and data, timeline of actions, corrective measures with owners, and regulatory notification status ΓÇô not just a technical log.",
-          "excerpt_context": "Chapter 6: Post-Incident Reviews: What to Document for Governance and Regulators",
-          "extraction_confidence": 0.91,
-          "canonical_proposition": "Mandate comprehensive governance documentation and forensic audit trails to fund and enforce human-intensive AI failure remediation.",
-          "attribution_text": "An Intention within skeptic discourse that mandates firms to sequester liquid capital and maintain rigorous audit trails for the human-intensive remediation of systemic AI failures. Encompasses: governance documentation, root cause analysis, regulatory audit trails.",
+          "stance": "strongly_aligned",
+          "taxonomy_node_id": "skp-beliefs-047",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "Artificial intelligence incidents involve system behaviors such as model drift, hallucinations, bias emergence, and adversarial exploitation that cannot be diagnosed with standard log analysis because failure modes reside in learned behavior rather than specific code paths. The document notes that 70% of AI incident responders cite sense-making across disparate telemetry as the single largest bottleneck, with three critical failure points identified as hallucination, privilege boundary violations, and lack of production constraint awareness. Furthermore, organizations without pre-authorized containment actions take three to five hours to contain P1 incidents primarily due to time spent seeking executive approval. This supports the skeptic perspective that traditional IT incident response and cybersecurity frameworks are structurally inadequate for addressing the unique, opaque operational risks introduced by deployed AI systems.",
+          "verbatim": null,
+          "excerpt_context": "Frequently Asked Questions - What is the difference between an AI incident and a regular IT incident?",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Artificial intelligence failures reside in learned behavior and cannot be diagnosed with standard IT log analysis, exposing fundamental gaps in traditional incident response frameworks.",
+          "attribution_text": "A Belief within skeptic discourse that artificial intelligence system failures stem from opaque learned behaviors rather than deterministic code bugs, rendering standard IT log analysis and cybersecurity frameworks inadequate. Encompasses: Model drift, hallucination cascades, and unexplainable failure modes.",
           "vocabulary_terms": [
-            "accountability_algorithmic",
-            "compliance_performative"
+            "explainability",
+            "model_failure",
+            "incident_response",
+            "opaque_behavior"
           ],
-          "retrieval_confidence": 0.8502,
+          "retrieval_confidence": 0.5727,
           "taxonomy_node_candidates": [
             {
-              "id": "skp-intentions-140",
-              "label": "Mandate Liquidity Buffers to Fund Human-Intensive AI Failure Recovery",
-              "score": 0.8502
+              "id": "skp-beliefs-035",
+              "label": "AI Systems Fail When Deployed Outside Their Training Conditions",
+              "score": 0.7081
             },
             {
-              "id": "skp-beliefs-170",
-              "label": "AI Corporations Systematically Evade Effective Regulation",
-              "score": 0.7196
+              "id": "skp-beliefs-029",
+              "label": "Victims of AI Harm Cannot Access the Technical Knowledge Needed to Prove Causation",
+              "score": 0.678
             },
             {
-              "id": "skp-intentions-102",
-              "label": "Operationalize Pragmatic AI Governance Through Concrete Policy Mechanisms",
-              "score": 0.7091
+              "id": "skp-beliefs-063",
+              "label": "AI Development Processes Systematically Encode Human Cognitive Biases",
+              "score": 0.6702
             }
           ],
           "retrieval_low_confidence": false
@@ -357,61 +339,67 @@
   },
   "factual_claims": [
     {
-      "claim": "According to the Partnership on AI (2024), the AI Incident Database documents over 700 real-world AI failures spanning healthcare, finance, and autonomous systems.",
-      "claim_label": "AI Incident Database 700+ Failures",
-      "doc_position": "supports",
-      "temporal_scope": "historical",
-      "temporal_bound": "2024",
-      "extraction_confidence": 0.99,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [
-        "saf-beliefs-043",
-        "skp-beliefs-029"
-      ],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": true,
-        "internally_consistent": true,
-        "category_criteria": {
-          "evidence_level": "referenced"
-        }
-      },
-      "claim_relations": [],
-      "fire_confidence": 0.7999999999999999
-    },
-    {
-      "claim": "Research from Kaul (IJCESEN, 2026) establishes that 70% of AI incident responders cite sense-making across disparate telemetry as the single largest operational bottleneck during live incidents.",
-      "claim_label": "Telemetry Sense-Making Bottleneck",
+      "claim": "Research from Kaul published in the International Journal of Computational Science and Engineering in 2026 identifies hallucination, privilege boundary violations, and a lack of production constraint awareness as the three highest-risk failure modes in deployed artificial intelligence systems.",
+      "claim_label": "Highest-Risk AI Failure Modes",
       "doc_position": "supports",
       "temporal_scope": "current_state",
       "temporal_bound": "2026",
-      "extraction_confidence": 0.97,
+      "extraction_confidence": 0.95,
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
-        "skp-beliefs-029",
-        "acc-beliefs-094"
+        "saf-intentions-067"
       ],
       "evidence_criteria": {
         "specificity": "precise",
         "has_warrant": true,
         "internally_consistent": true,
         "category_criteria": {
-          "evidence_level": "direct_empirical"
+          "empirical_support": "Research study cited from academic literature",
+          "falsifiability": "Verifiable through review of academic literature and deployed system telemetry",
+          "source_credibility": "Published academic research in IJCESEN"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "The Partnership on AI's AI Incident Database documented over 700 real-world artificial intelligence incidents across healthcare, financial services, and autonomous systems as of 2024.",
+      "claim_label": "AI Incident Database Record Count",
+      "doc_position": "supports",
+      "temporal_scope": "historical",
+      "temporal_bound": "as of 2024",
+      "extraction_confidence": 0.98,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-102"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "source_type": "database_compilation",
+          "verifiable": true,
+          "quantified": true
         }
       },
       "claim_relations": [],
-      "fire_confidence": 0.7999999999999999
+      "evidence_spans": [
+        {
+          "claim": "The Partnership on AI's AI Incident Database documented over 700 real-world artificial intelligence failures across healthcare, finance, and autonomous systems as of 2024.",
+          "claim_label": "AI Incident Database Scale",
+          "doc_position": "supports"
+        }
+      ]
     },
     {
-      "claim": "Under Article 62 of the EU AI Act, providers of high-risk AI systems are legally mandated to notify national market surveillance authorities of serious incidents within 15 business days of becoming aware.",
-      "claim_label": "EU AI Act Article 62 Reporting Window",
+      "claim": "Article 62 of the European Union Artificial Intelligence Act requires providers of high-risk artificial intelligence systems to notify national market surveillance authorities of serious incidents within fifteen business days.",
+      "claim_label": "EU AI Act Article 62 Reporting Mandate",
       "doc_position": "supports",
       "temporal_scope": "current_state",
-      "temporal_bound": "2026-08",
+      "temporal_bound": "effective August 2026",
       "extraction_confidence": 0.99,
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
-        "saf-beliefs-203",
         "saf-desires-026"
       ],
       "evidence_criteria": {
@@ -419,32 +407,110 @@
         "has_warrant": true,
         "internally_consistent": true,
         "category_criteria": {
-          "evidence_level": "referenced"
+          "empirical_support": "Statutory requirement under European Union law",
+          "falsifiability": "Verifiable by inspecting statutory text of the European Union Artificial Intelligence Act",
+          "source_credibility": "Official European Commission legislative text"
         }
       },
-      "claim_relations": [],
-      "fire_confidence": 0.7999999999999999
+      "claim_relations": []
+    },
+    {
+      "claim": "Seventy percent of artificial intelligence incident responders cite sense-making across disparate telemetry as the single largest bottleneck during live incidents, according to research by Kaul published in 2026.",
+      "claim_label": "Telemetry Sense-Making Bottleneck",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "skp-beliefs-276"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "empirical_support": "Survey or empirical observation of incident responders",
+          "falsifiability": "Verifiable via responder survey data",
+          "source_credibility": "Academic study citation"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "Regulation (EU) 2024/1689, published by the European Commission in 2024 as the EU Artificial Intelligence Act, requires providers of high-risk artificial intelligence systems to report serious incidents to national market surveillance authorities within 15 business days.",
+      "claim_label": "EU AI Act Article 62 Reporting Mandate",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "by 2026",
+      "extraction_confidence": 0.98,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-098",
+        "sit-166"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "source_type": "regulatory_text",
+          "verifiable": true,
+          "quantified": true
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "A study by Kaul in 2026 titled AI Incident Response Bottlenecks in Production Environments found that 70% of artificial intelligence incident responders cite sense-making across disparate telemetry as their single largest bottleneck, identifying hallucination, privilege boundary violations, and lack of production constraint awareness as three critical failure points.",
+      "claim_label": "AI Incident Response Bottlenecks Study",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "sit-102",
+        "sit-394"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "source_type": "empirical_study",
+          "verifiable": true,
+          "quantified": true
+        }
+      },
+      "claim_relations": []
     }
   ],
   "unmapped_concepts": [
     {
-      "suggested_label": "Pre-Authorized Incident Containment Rights",
-      "suggested_description": "An Intention within safetyist discourse that pre-authorizes designated incident commanders to execute emergency containment actions without executive sign-off. Encompasses: pre-approved rollback authority, emergency kill switches, reduction of administrative approval latency. Excludes: post-hoc forensic investigation, regulatory reporting mandates.",
-      "concept": "The document stresses that securing pre-authorized containment rights for the Incident Commander before go-live is the single most impactful governance change, reducing containment time from hours to minutes by eliminating the need for executive approval during P1 crises.",
+      "suggested_label": "Pre-Authorized Incident Commander Authority",
+      "suggested_description": "A Desire within safetyist discourse that advocates for granting designated incident commanders unilateral, pre-authorized decision rights to execute system rollbacks and shutdowns during active crises. Encompasses: executive pre-approval delegation, crisis decision rights, and expedited containment protocols. Excludes: standard multi-tiered corporate approval chains.",
+      "concept": "The document emphasizes that an effective AI incident response team requires a dedicated Incident Commander holding pre-authorized decision rights to execute containment actions, such as shutting down a production system or rolling back a model version, without waiting for an approval chain. Securing these pre-authorized rights prior to deployment prevents dangerous operational delays during high-severity crises.",
       "suggested_pov": "safetyist",
-      "suggested_category": "Intentions",
-      "reason": "Existing taxonomy nodes cover incident response teams and liability, but lack a dedicated node for the specific operational mechanism of pre-authorizing emergency containment executive powers."
+      "suggested_category": "Desires",
+      "reason": "Existing taxonomy nodes address incident response generally but do not specifically cover the delegation of unilateral executive decision rights for real-time AI containment."
+    }
+  ],
+  "empty_cells": [
+    {
+      "camp": "accelerationist",
+      "category": "Desires",
+      "reason": "This section focuses exclusively on risk management, regulatory compliance, and incident response frameworks for AI failures, containing no accelerationist advocacy for unconstrained deployment or technological acceleration."
     },
     {
-      "suggested_label": "Regulatory Incident Reporting Asymmetry",
-      "suggested_description": "A situation concept that statutory reporting timelines trigger based on provider awareness rather than occurrence time. Encompasses: awareness-based reporting clocks, EU AI Act compliance friction, discovery lag in AI monitoring. Excludes: voluntary disclosure frameworks, internal technical post-mortems.",
-      "concept": "The document highlights that under EU AI Act Article 62, the 15-day reporting clock begins when the provider becomes aware of the serious incident, penalizing organizations with weak monitoring infrastructure that discover model drift weeks after onset.",
-      "suggested_pov": "situations",
-      "suggested_category": "Beliefs",
-      "reason": "This structural interaction between statutory deadlines and organizational discovery lags represents a distinct situational governance challenge not mapped in current nodes.",
-      "Accelerationist Interpretation": "Accelerationists view awareness-based reporting clocks as an operational compliance hurdle that incentivizes rapid telemetry auditing and automated detection to prevent delayed awareness from triggering regulatory penalties.",
-      "Safetyist Interpretation": "Safetyists endorse awareness-based reporting triggers as essential for preventing companies from intentionally delaying discovery to skirt statutory liabilities under the EU AI Act.",
-      "Skeptic Interpretation": "Skeptics argue that awareness-based reporting windows exacerbate information asymmetries, as companies with deficient monitoring can exploit ambiguity in when 'awareness' officially occurred to evade accountability."
+      "camp": "accelerationist",
+      "category": "Beliefs",
+      "reason": "This section contains no empirical claims regarding rapid capability scaling, economic abundance, or the beneficial disruptive properties of AI systems from an accelerationist perspective."
+    },
+    {
+      "camp": "accelerationist",
+      "category": "Intentions",
+      "reason": "This section proposes compliance runbooks, regulatory reporting structures, and risk mitigation strategies rather than accelerationist policy proposals or capability acceleration methods."
     }
   ]
 }
