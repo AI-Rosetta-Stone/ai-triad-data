@@ -13,8 +13,8 @@ Test-TaxonomyNodeCompleteness -Strict on this head: Pass True (no baseline chang
 
 ## Files changed by this commit (sha256 of the committed blob, read with git cat-file blob HEAD:path)
 - `taxonomy/Origin/accelerationist.json` (5567585 bytes) sha256 `33b03b87b7b4c59a11ad1d2676b5bc0350815bbdd8527e6e3a7d2b17e78c8603`
-- `taxonomy/Origin/safetyist.json` (7530996 bytes) sha256 `eab4046b336aa412a3a0050e7e33f28a490347e80a122fba55e42f0fa2e26cec`
-- `taxonomy/Origin/skeptic.json` (7158063 bytes) sha256 `6fff5c7c5a3c58979269d102309a7dcc33568d2dbfb06d86444e21bd401015f1`
+- `taxonomy/Origin/safetyist.json` (7530996 bytes) sha256 `2b1cf81af53518af832ac9ae19ddc8fc5b553c8cfd8630fecc9f4c489204a8a5`
+- `taxonomy/Origin/skeptic.json` (7158033 bytes) sha256 `38b68ccaa937ba9df134eef00e8423792e4065c6ee88ae4d06de72a455c418d0`
 - `taxonomy/Origin/synthetic/corpus_acc.json` (7744242 bytes) sha256 `d5ecfd24c27dda4d5b5e39ccd065a540d960b6cd4f7cba133a371fa7ce0b1536`
 - `taxonomy/Origin/synthetic/corpus_saf.json` (13975024 bytes) sha256 `6c4ae02c826a455935c54efc8d02e42f30bef7f195d08b005951585f2523690c`
 - `taxonomy/Origin/synthetic/embeddings_acc.npy` (15699584 bytes) sha256 `47583577b74f545754a7c8ab00ac9901eefd78b3e52f7d9eba03f5d98758a0c3`
@@ -22,4 +22,6 @@ Test-TaxonomyNodeCompleteness -Strict on this head: Pass True (no baseline chang
 - `taxonomy/Origin/synthetic/index_acc.json` (15088 bytes) sha256 `466970efbd51bdf0cce41d1f1bec90e7ba51ec654524edce54a0cf291c2d0f94`
 - `taxonomy/Origin/synthetic/index_saf.json` (26764 bytes) sha256 `7eea8385569f7c7c7887a4f493bc30c78814432cc703008862b5b14fc498beeb`
 - `taxonomy/Origin/synthetic/metadata.json` (401 bytes) sha256 `0e3eaa3f492552c21f7b9348978f210fcef49c7728b9e360ce54512189e7359d`
+
+Note: safetyist.json and skeptic.json above are the hashes after commit 00a8fcdb, which fixed three plain_descriptions (skp-intentions-164, skp-intentions-007, saf-beliefs-220) after Quality's read (t/2394#47). The five synthetic statements Quality flagged are left unpruned: they are retrieval examples, not reader text.
 
