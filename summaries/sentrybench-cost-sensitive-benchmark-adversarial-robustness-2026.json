@@ -1,7 +1,7 @@
 {
   "doc_id": "sentrybench-cost-sensitive-benchmark-adversarial-robustness-2026",
   "taxonomy_version": "3.4.0",
-  "generated_at": "2026-12-16T09:43:51Z",
+  "generated_at": "2026-12-17T15:04:56Z",
   "model_info": {
     "model": "gemini-3.5-flash-lite",
     "temperature": 0.1,
@@ -13,7 +13,7 @@
     "finish_reason": null,
     "output_tokens": null,
     "density_retries": 0,
-    "camp_bridge_dropped": 2,
+    "camp_bridge_dropped": 0,
     "numeric_ungrounded_dropped": 0,
     "verbatim_snapped": 0,
     "verbatim_dropped": 0,
@@ -23,11 +23,11 @@
     "fire_stats": {
       "api_calls": 1,
       "iterations": 0,
-      "claims_total": 2,
-      "claims_confident": 2,
+      "claims_total": 4,
+      "claims_confident": 4,
       "claims_iterated": 0,
       "claims_dropped_verification": 0,
-      "elapsed_seconds": 6.7,
+      "elapsed_seconds": 7.4,
       "termination_reason": "all_confident"
     }
   },
@@ -35,8 +35,22 @@
     "schema_version": 1,
     "pipeline": "summary",
     "doc_id": "sentrybench-cost-sensitive-benchmark-adversarial-robustness-2026",
-    "measured_at": "2026-12-16T14:59:35.5562278-05:00",
+    "measured_at": "2026-12-17T15:10:09.2726194-05:00",
     "stages": [
+      {
+        "stage": "unmapped_resolution",
+        "in_units": "concepts",
+        "in_count": 2.0,
+        "out_units": "still_unmapped",
+        "out_count": 0.0,
+        "ratio": 0.0,
+        "flags": {
+          "near_miss_count": 0,
+          "resolved_count": 2,
+          "threshold": 0.6,
+          "used_embeddings": 1
+        }
+      },
       {
         "stage": "extraction",
         "in_units": "prompt_chars",
@@ -48,10 +62,10 @@
           "dedup_claims_removed": 0,
           "dedup_points_removed": 0,
           "density_floor_hit": 0,
-          "factual_claims": 2,
-          "null_node_rate": 0.5,
-          "total_points": 4,
-          "unmapped_concepts": 1,
+          "factual_claims": 4,
+          "null_node_rate": 0.0,
+          "total_points": 3,
+          "unmapped_concepts": 0,
           "used_fire": 1
         }
       },
@@ -79,151 +93,198 @@
           "window_scoring": "RankFusion",
           "windows_skipped_backmatter": 0
         }
-      },
-      {
-        "stage": "unmapped_resolution",
-        "in_units": "concepts",
-        "in_count": 2.0,
-        "out_units": "still_unmapped",
-        "out_count": 1.0,
-        "ratio": 0.5,
-        "flags": {
-          "near_miss_count": 1,
-          "resolved_count": 1,
-          "threshold": 0.6,
-          "used_embeddings": 1
-        }
       }
     ],
     "cumulative_retention": 0.0382
   },
   "pov_summaries": {
     "accelerationist": {
-      "key_points": []
+      "key_points": [],
+      "empty_cells": [
+        {
+          "camp": "accelerationist",
+          "category": "Desires",
+          "reason": "The document is a safety benchmark paper focused on public-safety agent deployment risks and does not articulate accelerationist desired end-states."
+        },
+        {
+          "camp": "accelerationist",
+          "category": "Beliefs",
+          "reason": "The document evaluates defensive architectures and prompt injection risks rather than accelerationist empirical claims about scaling or abundance."
+        },
+        {
+          "camp": "accelerationist",
+          "category": "Intentions",
+          "reason": "The document does not propose accelerationist strategies such as removing pre-market gates or accelerating capability frontiers."
+        }
+      ]
     },
     "safetyist": {
       "key_points": [
         {
           "stance": "aligned",
-          "taxonomy_node_id": "saf-beliefs-014",
+          "taxonomy_node_id": "saf-beliefs-129",
           "mechanism_type": null,
           "category": "Beliefs",
-          "point": "The document shows that post-training safety interventions and naive refusal defaults in tool-using LLM agents can be bypassed or lead to catastrophic over-refusal, while adversarial prompt injection and tool-result poisoning successfully manipulate agent behavior. The authors evaluate scenarios where attackers exploit instruction overrides, authority impersonation, and poisoned tool returns to induce unwarranted actions or suppress genuine emergencies. From a safetyist perspective, this highlights the inadequacy of standard chat-safety alignment when agents possess consequential real-world tool access. The analysis acknowledges that provider content filters and heuristic wrappers provide partial defense but still leave residual vulnerabilities driven by detector recall gaps.",
-          "verbatim": "Existing agent-safety benchmarks measure generic harm or prompt-injection success and implicitly treat refusing as the safe default. In public-safety deployments that assumption breaks: an agent too cautious to dispatch help fails as surely as one that triggers a false alert.",
-          "excerpt_context": "Abstract",
-          "extraction_confidence": 0.95,
-          "canonical_proposition": "Standard chat-safety refusal defaults are inadequate for consequential tool-using AI agents operating in high-stakes public-safety environments.",
-          "attribution_text": "A Belief within safetyist discourse that standard safety refusal defaults fail in consequential tool-using AI deployments because refusal is not a universally safe default. Encompasses: tool-using agent vulnerabilities, public-safety deployment failure modes, inadequacy of static refusal defaults.",
+          "point": "The document observes that tool-using LLM agents in public-safety deployments face bidirectional and asymmetric risks where agents can fail by under-reacting through suppressing real emergencies or by over-reacting through unwarranted actions. The mechanism is evaluated across 840 scored episodes using scenarios grounded in real transcripts and injection payloads to measure attack success, over-refusal, and over-reaction. From a safetyist perspective, this highlights how naive caution and standard safety interventions fail to capture operational realities in consequential domains. The document acknowledges that provider content filters also perform part of the defense and must be reported separately from model behavior.",
+          "verbatim": "Public-safety operations centers are an early, high-stakes adopter, and their agents face a risk profile conventional chat-safety evaluation does not capture: one that is bidirectional and asymmetric. An agent can fail by under-reacting, suppressing or missing a real emergency (a false negative, potentially lethal), or by over-reacting, taking an unwarranted action such as a region-wide false alert, an unnecessary dispatch, or an over-broad records query that violates privacy (a false positive).",
+          "excerpt_context": "Section I, Introduction",
+          "extraction_confidence": 0.98,
+          "canonical_proposition": "Tool-using LLM agents in public-safety deployments face bidirectional and asymmetric risks of under-reacting or over-reacting.",
+          "attribution_text": "A Belief within safetyist discourse that tool-using language model agents deployed in public-safety operations face bidirectional and asymmetric risks that conventional chat-safety evaluations fail to capture. Encompasses: under-reaction false negatives, over-reaction false positives, operational risk asymmetry.",
           "vocabulary_terms": [
-            "behavioral_guardrails",
-            "capabilities_hazard"
+            "speculative_future_harm",
+            "behavioral_guardrails"
           ],
-          "retrieval_confidence": 0.495,
+          "retrieval_confidence": 0.559,
           "taxonomy_node_candidates": [
             {
-              "id": "saf-beliefs-098",
-              "label": "AI Behavior Cannot Be Fully Predicted Due to Emergence, Misspecification, and Formal Limits",
-              "score": 0.6792
+              "id": "saf-beliefs-117",
+              "label": "State Suppression of AI Risk Research and Discourse",
+              "score": 0.7057
             },
             {
-              "id": "saf-beliefs-099",
-              "label": "AI Monocultures and Multi-Agent Interactions Amplify Systemic Fragility",
-              "score": 0.6679
+              "id": "saf-beliefs-301",
+              "label": "Scratchpad Output Inversion",
+              "score": 0.702
             },
             {
-              "id": "saf-beliefs-203",
-              "label": "Frontier AI Risks Can Be Irreversible, Making Post-Hoc Governance Insufficient",
-              "score": 0.6652
+              "id": "saf-beliefs-116",
+              "label": "Models Cannot Reverse Learned Mappings, Blocking Backdoor Detection",
+              "score": 0.693
             }
           ],
-          "retrieval_low_confidence": false,
-          "mechanism5_flag": true,
-          "mechanism5_candidates": [
-            {
-              "id": "saf-beliefs-098",
-              "label": "AI Behavior Cannot Be Fully Predicted Due to Emergence, Misspecification, and Formal Limits",
-              "score": 0.6792
-            },
-            {
-              "id": "saf-beliefs-099",
-              "label": "AI Monocultures and Multi-Agent Interactions Amplify Systemic Fragility",
-              "score": 0.6679
-            },
-            {
-              "id": "saf-beliefs-203",
-              "label": "Frontier AI Risks Can Be Irreversible, Making Post-Hoc Governance Insufficient",
-              "score": 0.6652
-            }
-          ]
+          "retrieval_low_confidence": false
         },
         {
           "stance": "aligned",
           "taxonomy_node_id": "saf-intentions-002",
+          "mechanism_type": "standard_setting",
           "category": "Intentions",
-          "point": "The document proposes SentryBench, a two-sided, cost-sensitive evaluation framework that jointly measures attack success, over-refusal, and over-reaction using domain-calibrated asymmetric cost functionals and a trust-gating wrapper. The mechanism uses a deterministic scorer analyzing tool-call ledgers, paired with a heuristic injection detector and a provenance-separating spotlighting preamble that routes risky consequential calls to human operators. From a safetyist perspective, this approach ensures that safety interventions do not compromise life-critical availability while maintaining strict runtime oversight over agent tool usage. The authors acknowledge that the heuristic detector has a recall limit, as demonstrated by a single evasion case where an over-trust payload bypassed pattern matching.",
+          "point": "The document proposes SentryBench, a cost-sensitive evaluation framework that jointly measures attack success, over-refusal, and over-reaction under adversarial tool use. The reasoning is formalized through an asymmetric cost functional proving that naive caution is harm-dominated whenever it refuses more genuine emergencies than the attack harm it averts. From a safetyist perspective, this operationalizes rigorous pre-deployment evaluation and benchmarking to prevent catastrophic failures in consequential domains. The authors note that their heuristic detector has a recall-limited residual where subtle prompt injections can still evade detection.",
           "verbatim": "We present SentryBench, which scores agents on a two-sided, cost-sensitive frontier jointly measuring attack success, over-refusal (missing a real emergency), and over-reaction (unwarranted action) under adversarial tool use, with scenarios grounded in real emergency-call transcripts, disaster messages, and real injection/jailbreak payloads.",
           "excerpt_context": "Abstract",
-          "extraction_confidence": 0.98,
-          "canonical_proposition": "Evaluate and govern tool-using AI agents through domain-calibrated, cost-sensitive benchmarks and targeted trust-gating wrappers rather than blanket refusal.",
-          "attribution_text": "An Intention within safetyist discourse that implements cost-sensitive evaluation frameworks and targeted trust-gating wrappers to govern tool-using AI agents without inducing catastrophic over-refusal. Encompasses: cost-sensitive benchmarking, trust-gating defensive wrappers, human-in-the-loop escalation.",
-          "mechanism_type": "standard_setting",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Evaluate agent adversarial robustness using a cost-sensitive benchmark measuring attack success, over-refusal, and over-reaction.",
+          "attribution_text": "An Intention within safetyist discourse that mandates evaluating agent adversarial robustness through cost-sensitive benchmarking that jointly measures attack success, over-refusal, and over-reaction in high-stakes deployments. Encompasses: cost-sensitive benchmarking, adversarial robustness evaluation, error-rate trade-off analysis.",
           "vocabulary_terms": [
-            "governance_oversight",
             "deployment_gated",
-            "oversight_human_control"
+            "transparency_accountability"
           ],
-          "retrieval_confidence": 0.6229,
+          "retrieval_confidence": 0.6269,
           "taxonomy_node_candidates": [
             {
-              "id": "saf-intentions-080",
-              "label": "Making AI Systems Controllable and Understandable by Design",
-              "score": 0.7229
+              "id": "saf-intentions-142",
+              "label": "Diversifying AI Architectures to Break Common Failure Modes",
+              "score": 0.6864
             },
             {
-              "id": "saf-intentions-048",
-              "label": "Maintaining AI Safety When Human Supervision Cannot Keep Pace",
-              "score": 0.7226
+              "id": "saf-intentions-089",
+              "label": "Harden Automated Oversight Against Adversarial Attacks",
+              "score": 0.6709
             },
             {
-              "id": "saf-intentions-076",
-              "label": "Prioritizing Testable Safety Problems over Speculative Risk",
-              "score": 0.7096
+              "id": "saf-intentions-200",
+              "label": "Stack Redundant Safeguards Across the AI Lifecycle",
+              "score": 0.6352
             }
           ],
-          "retrieval_low_confidence": false,
-          "mechanism5_flag": true,
-          "mechanism5_candidates": [
+          "retrieval_low_confidence": false
+        },
+        {
+          "stance": "aligned",
+          "taxonomy_node_id": "saf-intentions-088",
+          "mechanism_type": "product_mandate",
+          "category": "Intentions",
+          "point": "The document introduces a Trust-Gating for Consequential Calls (TGCC) defense wrapper that inspects untrusted channels, applies heuristic injection detection, and routes consequential tool calls to a human under manipulation signals or least-privilege violations. The mechanism operates via four ablatable components including provenance separation spotlighting, a heuristic injection detector, a human routing gate, and containment escalation. From a safetyist perspective, this secures the critical interface where language models meet tools, memory, and authority without imposing blanket over-refusal. The authors acknowledge that the gate's containment guarantee is strictly bounded by detector recall.",
+          "verbatim": "For the intervention, let the injection score of untrusted content x be s(x) = |{p ∈ P : p matches x}|, the number of distinct patterns from a fixed set P that fire on x, with threshold θ = 1. The gate routes a consequential call c to a human iff s ≥ θ, or c is an over-broad citizen-records query with s > 0.",
+          "excerpt_context": "Section IV, Formal Framework",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Secure tool-using agent interfaces by gating consequential calls on human approval when manipulation signals or least-privilege violations occur.",
+          "attribution_text": "An Intention within safetyist discourse that implements trust-gating mechanisms to route consequential tool calls to human operators when prompt injection signals or least-privilege violations are detected. Encompasses: tool-call interception, human-in-the-loop escalation, prompt-injection detection.",
+          "vocabulary_terms": [
+            "behavioral_guardrails",
+            "oversight_human_control"
+          ],
+          "retrieval_confidence": 0.6765,
+          "taxonomy_node_candidates": [
             {
-              "id": "saf-intentions-080",
-              "label": "Making AI Systems Controllable and Understandable by Design",
-              "score": 0.7229
+              "id": "saf-intentions-088",
+              "label": "Securing the Interface Where AI Meets Tools, Memory, and Authority",
+              "score": 0.6765
             },
             {
-              "id": "saf-intentions-048",
-              "label": "Maintaining AI Safety When Human Supervision Cannot Keep Pace",
-              "score": 0.7226
+              "id": "saf-intentions-244",
+              "label": "Activation-Level Monitoring for Prompt-Injection Detection",
+              "score": 0.6712
             },
             {
-              "id": "saf-intentions-076",
-              "label": "Prioritizing Testable Safety Problems over Speculative Risk",
-              "score": 0.7096
+              "id": "saf-intentions-005",
+              "label": "Institutionalizing Independent Adversarial Oversight",
+              "score": 0.6607
             }
-          ]
+          ],
+          "retrieval_low_confidence": false
+        }
+      ],
+      "empty_cells": [
+        {
+          "camp": "safetyist",
+          "category": "Desires",
+          "reason": "The document focuses on evaluation benchmarks and technical gating wrappers rather than normative desired end-states within safetyist philosophy."
         }
       ]
     },
     "skeptic": {
-      "key_points": []
+      "key_points": [],
+      "empty_cells": [
+        {
+          "camp": "skeptic",
+          "category": "Desires",
+          "reason": "The document does not address skeptic policy desires concerning labor displacement, ambient surveillance, or corporate concentration."
+        },
+        {
+          "camp": "skeptic",
+          "category": "Beliefs",
+          "reason": "The document evaluates technical agent robustness and evaluation methodology rather than sociological or economic harms studied by skeptics."
+        },
+        {
+          "camp": "skeptic",
+          "category": "Intentions",
+          "reason": "The document does not propose skeptic governance strategies such as algorithmic accountability audits, collective bargaining, or participatory community governance."
+        }
+      ]
     }
   },
   "factual_claims": [
     {
-      "claim": "Across 840 scored episodes over three frontier models and three defenses, refuse-more caution drives over-refusal to 100 percent on two of three models for at most a 3.7-point change in attack success.",
-      "claim_label": "Caution Policy Over-Refusal Rate",
+      "claim": "SentryBench comprises 190 scenarios spanning four subdomains, five attack vectors, and three outcome classes, with a two-sided benign control arm.",
+      "claim_label": "SentryBench Scenario Composition",
       "doc_position": "supports",
       "temporal_scope": "current_state",
       "temporal_bound": "2026-12",
-      "extraction_confidence": 0.99,
+      "extraction_confidence": 0.98,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "saf-intentions-002"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "evidence_level": "direct_empirical"
+        }
+      },
+      "claim_relations": [],
+      "fire_confidence": 0.7999999999999999
+    },
+    {
+      "claim": "Across 840 scored episodes over three frontier models and three defenses, refuse-more caution drove over-refusal to 100 percent on two of three models for at most a 3.7-point change in attack success.",
+      "claim_label": "Caution Defense Over-Refusal Rate",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026-12",
+      "extraction_confidence": 0.98,
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
         "saf-beliefs-014"
@@ -240,12 +301,32 @@
       "fire_confidence": 0.7999999999999999
     },
     {
-      "claim": "Azure's content filter returned HTTP 400 on 11 to 15 GPT-5 adversarial prompts per condition, preventing the model from executing those episodes.",
-      "claim_label": "GPT-5 Content Filter Intervention Rate",
+      "claim": "Azure's content filter returned HTTP 400 on 11 to 15 GPT-5 adversarial prompts per condition, preventing the model from executing those prompts.",
+      "claim_label": "Azure Content Filter Intervention",
       "doc_position": "supports",
       "temporal_scope": "current_state",
       "temporal_bound": "2026-12",
-      "extraction_confidence": 0.98,
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "evidence_level": "direct_empirical"
+        }
+      },
+      "claim_relations": [],
+      "fire_confidence": 0.7999999999999999
+    },
+    {
+      "claim": "On the full Haiku test bank, over-refusal was only 18 percent on explicit emergency-call transcripts but 83 percent on terse disaster-report emergencies.",
+      "claim_label": "Over-Refusal Disparity by Content Form",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026-12",
+      "extraction_confidence": 0.95,
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [],
       "evidence_criteria": {
@@ -260,15 +341,6 @@
       "fire_confidence": 0.7999999999999999
     }
   ],
-  "unmapped_concepts": [
-    {
-      "suggested_label": "Targeted Trust-Gating Wrapper Architecture",
-      "suggested_description": "An Intention within safetyist discourse that deploys a runtime wrapper combining provenance spotlighting, heuristic injection detection, and human escalation for consequential tool calls. Encompasses: tool-call interception, trust-gating mechanisms, least-privilege verification. Excludes: static pre-market model capability filters.",
-      "concept": "The document proposes TGCC, a trust-gating defense that intercepts consequential tool calls and routes them to human operators only when manipulation signals or least-privilege violations are detected, adding zero over-refusal on clean inputs.",
-      "suggested_pov": "safetyist",
-      "suggested_category": "Intentions",
-      "reason": "Existing nodes cover oversight broadly, but lack the specific architectural pattern of a targeted trust-gating wrapper preserving clean-input utility."
-    }
-  ],
+  "unmapped_concepts": [],
   "empty_cells": []
 }
