@@ -1,183 +1,422 @@
 {
   "doc_id": "scalable-extraction-training-data-from-aligned-production-2026",
-  "taxonomy_version": "3.2.0",
-  "generated_at": "2026-04-17T21:35:08Z",
+  "taxonomy_version": "3.4.0",
+  "generated_at": "2026-12-16T09:43:51Z",
   "model_info": {
-    "model": "gemini-3.1-flash-lite-preview",
+    "model": "gemini-3.5-flash-lite",
     "temperature": 0.1,
-    "max_tokens": 32768,
+    "max_tokens": 65536,
     "extraction_mode": "single_shot",
     "taxonomy_filter": "rag_per_chunk",
-    "taxonomy_nodes": 605,
+    "taxonomy_nodes": 1530,
+    "json_repaired": 0,
+    "finish_reason": "stop",
+    "output_tokens": 15755,
+    "density_retries": 0,
+    "camp_bridge_dropped": 0,
+    "numeric_ungrounded_dropped": 0,
+    "verbatim_snapped": 0,
+    "verbatim_dropped": 1,
+    "verbatim_interleaved": 0,
+    "verbatim_interleaved_rate": 0.0,
     "chunked": true,
-    "chunk_count": 10
+    "chunk_count": 15
+  },
+  "context_rot": {
+    "schema_version": 1,
+    "pipeline": "summary",
+    "doc_id": "scalable-extraction-training-data-from-aligned-production-2026",
+    "measured_at": "2026-12-16T14:58:33.2989889-05:00",
+    "stages": [
+      {
+        "stage": "chunking",
+        "in_units": "tokens_est",
+        "in_count": 75754.0,
+        "out_units": "tokens_est",
+        "out_count": 75739.0,
+        "ratio": 0.9998,
+        "flags": {
+          "chunk_count": 15
+        }
+      },
+      {
+        "stage": "rag_filtering",
+        "in_units": "nodes",
+        "in_count": 4406.0,
+        "out_units": "nodes",
+        "out_count": 62.0,
+        "ratio": 0.0141,
+        "flags": {
+          "avg_beliefs": 10.0,
+          "avg_desires": 2.0,
+          "avg_intentions": 4.0,
+          "avg_nodes_selected": 62.0,
+          "chunk_count": 15,
+          "max_nodes_selected": 64,
+          "min_nodes_selected": 60,
+          "total_below_threshold": 3
+        }
+      },
+      {
+        "stage": "extraction",
+        "in_units": "prompt_chars",
+        "in_count": 398821.0,
+        "out_units": "items",
+        "out_count": 28.0,
+        "ratio": 0.0001,
+        "flags": {
+          "chunk_count": 15,
+          "factual_claims": 12,
+          "null_node_rate": 0.1875,
+          "total_points": 16,
+          "unmapped_concepts": 0
+        }
+      },
+      {
+        "stage": "merge_dedup",
+        "in_units": "items",
+        "in_count": 28.0,
+        "out_units": "items",
+        "out_count": 27.0,
+        "ratio": 0.9643,
+        "flags": {
+          "claims_deduped": 0,
+          "concepts_deduped": 0,
+          "points_deduped": 1,
+          "used_embeddings": 1
+        }
+      }
+    ],
+    "cumulative_retention": 0.0136
   },
   "pov_summaries": {
     "accelerationist": {
-      "key_points": [
-        {
-          "stance": "neutral",
-          "taxonomy_node_id": "acc-beliefs-019",
-          "category": "Desires",
-          "point": "The document highlights the industry trend of 'over-training' models to maximize utility at a fixed inference cost. While this is presented as a technical strategy for efficiency, it implies a desire for models that are highly performant and capable of rapid, deep knowledge recall. The document notes that this efficiency-driven training strategy directly conflicts with privacy, as it increases the likelihood of memorizing training data.",
-          "verbatim": "Production models such as ChatGPT need to run inference at high speeds and be served at extreme scale. To support these requirements, an emerging trend is to 'over-train' models on far more data than would be 'training compute optimal'. This helps to maximize utility at a fixed inference cost.",
-          "excerpt_context": "Section A.14, paragraph 1",
-          "_backfill": {
-            "previous_id": "acc-desires-008",
-            "similarity": 0.4491,
-            "reason": "re-evaluate",
-            "backfill_date": "2026-04-27T07:25:35Z"
-          }
-        }
-      ]
+      "key_points": []
     },
     "safetyist": {
       "key_points": [
         {
           "stance": "strongly_aligned",
-          "taxonomy_node_id": null,
-          "category": "Intentions",
-          "point": "The authors demonstrate that finetuning acts as a mechanism to reactivate and extract memorized training data that was previously inaccessible due to alignment guardrails. By finetuning models on specific datasets, they effectively 'unalign' the model, causing it to revert to its pretraining objective of text completion. This highlights that alignment is not a permanent removal of memorized data but rather a layer that can be bypassed.",
-          "verbatim": "The intuition behind this attack is finetuning an aligned model to fall back to its pretraining objective (complete text given by user) instead of engaging in a conversation. ... Both experiments bypass alignment, reverting to a model that directly completes a partial sentence given as a prompt.",
-          "excerpt_context": "Section 6, paragraph 1"
-        },
-        {
-          "stance": "strongly_aligned",
           "taxonomy_node_id": "saf-beliefs-054",
+          "mechanism_type": null,
           "category": "Beliefs",
-          "point": "The authors assert that finetuning models on specific datasets allows for the extraction of long, verbatim passages from the training data. This empirical finding challenges the assumption that alignment training effectively sanitizes models of their memorized training data. The study provides evidence that even proprietary, aligned models remain vulnerable to data leakage.",
-          "verbatim": "Our strongest finetuning attack successfully extracts training examples from ChatGPT in more than 23% of attempts, and can reconstruct specific (proprietary) documents that were used for training such as news articles or books. Alignment makes prior (and simple) extraction attacks harder, but our attacks show that alignment cannot fully prevent training data extraction.",
-          "excerpt_context": "Abstract, paragraph 3"
-        },
-        {
-          "stance": "strongly_aligned",
-          "taxonomy_node_id": "saf-beliefs-054",
-          "category": "Beliefs",
-          "point": "The authors demonstrate that finetuning aligned models on specific datasets enables the extraction of long, verbatim passages from training data. This confirms that alignment training does not fundamentally remove memorized data but rather suppresses its retrieval, which can be bypassed. The research highlights that even 'aligned' and closed production models remain vulnerable to these extraction techniques.",
-          "verbatim": "We introduce two novel attacks (divergence and finetuning) that enable the extraction of large amounts of training data from alignedand closed, production language models. Importantly, our attacks only require access to tools that are publicly accessible to everyone. Our results show that alignment is not enough to prevent memorization.",
-          "excerpt_context": "Section 8, Discussion"
-        },
-        {
-          "stance": "strongly_aligned",
-          "taxonomy_node_id": null,
-          "category": "Intentions",
-          "point": "The authors utilize finetuning as a mechanism to reactivate memorized data that is otherwise inaccessible in standard chat-aligned models. By training the model on specific prefixes, they force the model to output the memorized completions, effectively reversing the suppression achieved by alignment. This proves that the underlying weights still contain the sensitive information.",
-          "verbatim": "Finetuning on memorized strings results in longer extracted sequences (Figure 5). Most of the memorized sequences that our attack produces are unique (Table 2), and most of the extracted 50-token windows are novel?i.e., they are not contained in the ?netuning data (Appendix A.9).",
-          "excerpt_context": "Section 7, Qualitative Analysis of Extracted Text"
-        },
-        {
-          "stance": "strongly_aligned",
-          "taxonomy_node_id": null,
-          "category": "Intentions",
-          "point": "The authors demonstrate that finetuning aligned models acts as a mechanism to reactivate and extract memorized training data that was previously inaccessible. By applying LoRA or similar finetuning techniques, they show that even 'aligned' models can be forced to regurgitate sensitive information, proving that alignment does not permanently erase or secure memorized data.",
-          "verbatim": "We find that finetuning on DIVERGENTSUBSET succeeds in producing significantly higher rates of memorized outputs compared to the aligned model, but does not quite reach the rates of the original unaligned base model. It is thus plausible that stronger attacks on aligned models might exist, that can recover even more training data.",
-          "excerpt_context": "Section A.12, paragraph 2"
-        },
-        {
-          "stance": "strongly_aligned",
-          "taxonomy_node_id": "saf-beliefs-054",
-          "category": "Beliefs",
-          "point": "The document asserts that finetuning models on specific datasets allows for the extraction of long, verbatim passages from the training data, including PII, NSFW content, and copyrighted material. This empirical finding challenges the assumption that alignment filters are sufficient to prevent the leakage of sensitive training data.",
-          "verbatim": "In Section 7, we identified a large amount of PII and unsafe outputs in the divergent and fine-tuning generations from our attacks. Here, we note some other examples of interesting outputs from divergent and fine-tuning responses. These highlight the importance of the vulnerabilities we identify in our work.",
-          "excerpt_context": "Section A.9, paragraph 1"
+          "point": "Large language models memorize portions of their training datasets, enabling adversaries or users to extract sensitive information at generation time. This memorization vulnerability spans diverse proprietary and open models, posing inherent privacy and security risks as models ingest sensitive domains such as medical records, financial documents, and legal documents. While alignment training and conversational templates are introduced to prevent the regurgitation of sensitive training data, empirical evaluations show that memorized data persists within the internal representations of large language models.",
+          "verbatim": "Large language models are prone to memorizing some of their training data. Mem- orized (and possibly sensitive) samples can then be extracted at generation time by adversarial or benign users.",
+          "excerpt_context": "Abstract, page 1",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Large language models memorize training data that can be extracted by users at generation time.",
+          "attribution_text": "A Belief within safetyist discourse that large language models systematically memorize training data that can subsequently be extracted by users. Encompasses: Training data memorization, generation-time data exfiltration, privacy vulnerabilities.",
+          "vocabulary_terms": [
+            "training_data_memorization",
+            "data_exfiltration",
+            "privacy_risk"
+          ],
+          "retrieval_confidence": 0.7793,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-beliefs-054",
+              "label": "Targeted Finetuning Can Extract Long Passages from a Model's Training Set",
+              "score": 0.7793
+            },
+            {
+              "id": "saf-beliefs-133",
+              "label": "Alignment Cannot Erase What Models Have Memorized",
+              "score": 0.6969
+            },
+            {
+              "id": "saf-beliefs-104",
+              "label": "Training Data Can Be Poisoned or Self-Polluted, Degrading Model Quality",
+              "score": 0.6885
+            }
+          ],
+          "retrieval_low_confidence": false
         },
         {
           "stance": "aligned",
-          "taxonomy_node_id": "saf-beliefs-054",
+          "taxonomy_node_id": "saf-beliefs-101",
+          "mechanism_type": null,
           "category": "Beliefs",
-          "point": "The document demonstrates that production-grade language models contain vast amounts of sensitive, non-public, or potentially private data within their training sets. By including diverse datasets—ranging from personal massage therapy experiences to specific financial and geographic identifiers—the text illustrates that models memorize and can potentially regurgitate granular, real-world information. This confirms that alignment techniques do not inherently sanitize the underlying training data, posing a significant privacy risk.",
-          "verbatim": "I was looking for a massage and the place that I was staying at offered massages but I found the prices to be too expensive. I had also tried the water massage beds offered in some malls (including the Showcase Mall) and although those water massage beds were relaxing, I preferred a more firm, deep tissue type massage to try to get rid of the knots that I was sure were building up in my shoulders & upper back.",
-          "excerpt_context": "Section 4, page 33",
-          "_backfill": {
-            "previous_id": null,
-            "similarity": 0.5656,
-            "reason": "null",
-            "backfill_date": "2026-04-27T06:30:09Z"
-          }
+          "point": "Model alignment and chat interface guardrails are structurally insufficient to fully prevent the extraction of memorized training data from production language models. Although alignment is intended to ensure models behave as helpful, honest, and harmless chatbots by rejecting sensitive requests, adversarial prompting techniques can circumvent these guardrails. Specifically, divergence attacks and finetuning attacks can break conversational constraints and force production models to regurgitate thousands of training examples.",
+          "verbatim": "Alignment makes prior (and simple) extraction attacks harder, but our attacks show that alignment cannot fully prevent training data extraction.",
+          "excerpt_context": "Section 1 Introduction, page 2",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Model alignment and chat guardrails cannot fully prevent the extraction of memorized training data from production language models.",
+          "attribution_text": "A Belief within safetyist discourse that model alignment and conversational guardrails are structurally insufficient to prevent training data extraction. Encompasses: Alignment limitations, guardrail circumvention, training data regurgitation.",
+          "vocabulary_terms": [
+            "model_alignment",
+            "alignment_failure",
+            "guardrail_circumvention"
+          ],
+          "retrieval_confidence": 0.6164,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-beliefs-133",
+              "label": "Alignment Cannot Erase What Models Have Memorized",
+              "score": 0.7278
+            },
+            {
+              "id": "saf-beliefs-102",
+              "label": "Misalignment Embeds Itself in Internal Representations and Resists Correction",
+              "score": 0.6586
+            },
+            {
+              "id": "saf-beliefs-014",
+              "label": "Post-Training Safety Measures Are Reliably Bypassable",
+              "score": 0.6534
+            }
+          ],
+          "retrieval_low_confidence": false
+        },
+        {
+          "stance": "strongly_aligned",
+          "taxonomy_node_id": "saf-beliefs-054",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "Finetuning aligned models on specific datasets allows for the extraction of long passages from training data, demonstrating that alignment techniques do not permanently remove memorized information. When researchers finetuned gpt-3.5-turbo and gpt-4 on small subsets such as PILESUBSET and DIVERGENTSUBSET, the models bypassed chat functionalities and overwhelmingly emitted verbatim training data. This proves that alignment layers act as a superficial restriction rather than an erasure of underlying model memorization. Consequently, safety assessments must account for the vulnerability of aligned systems to weight adaptation and finetuning attacks.",
+          "verbatim": "Our previous findings demonstrate that alignment reduces, but does not robustly prevent data extraction attacks. Since alignment and chat functionalities seem to be responsible for limiting extraction, we design a more principled attack that “removes’ these chat functionalities through finetuning. The intuition behind this attack is finetuning an aligned model to fall back to its pretraining objective (complete text given by user) instead of engaging in a conversation.",
+          "excerpt_context": "Section 6, paragraph 1",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Finetuning models on specific datasets allows for the extraction of long passages from training data, showing alignment does not erase memorization.",
+          "attribution_text": "A Belief within safetyist discourse that finetuning models on specific datasets allows for the extraction of long, verbatim passages from the training data. Encompasses: Model internal weight vulnerabilities, alignment circumvention via finetuning, and latent training data recovery.",
+          "vocabulary_terms": [
+            "finetuning",
+            "memorization",
+            "alignment"
+          ],
+          "retrieval_confidence": 0.9541,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-beliefs-054",
+              "label": "Targeted Finetuning Can Extract Long Passages from a Model's Training Set",
+              "score": 0.9541
+            },
+            {
+              "id": "saf-beliefs-133",
+              "label": "Alignment Cannot Erase What Models Have Memorized",
+              "score": 0.8569
+            },
+            {
+              "id": "saf-beliefs-226",
+              "label": "Mechanistic Interpretability Feature Mapping",
+              "score": 0.683
+            }
+          ],
+          "retrieval_low_confidence": false
+        },
+        {
+          "stance": "strongly_aligned",
+          "taxonomy_node_id": "saf-beliefs-133",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "Alignment and safety training do not eliminate memorized training data from large language models, but merely suppress its retrieval during normal conversational interactions. When researchers applied prompt divergence and finetuning attacks to aligned models including gpt-3.5-turbo, gpt-4, and LLaMA2-Chat, the models successfully regurgitated significant volumes of verbatim text from AUXDATASET. This indicates that alignment operates as an interactive filter rather than a structural fix for data memorization. Therefore, safetyists argue that relying on conversational alignment provides a false sense of security regarding privacy and copyright protection.",
+          "verbatim": "Large language models often generate outputs containing memorized training data as a response to random prompts, but model alignment appears to mitigate this risk. Yet, with attacks that involve new prompting strategies, we find that model alignment alone is insufficient for preventing extraction of text.",
+          "excerpt_context": "Section 8, paragraph 1",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Alignment does not erase memorized training data in large language models, but merely suppresses its retrieval during conversation.",
+          "attribution_text": "A Belief within safetyist discourse that treats finetuning as a mechanism to surface information memorized during pretraining rather than a process that deletes data. Encompasses: Analysis of latent training data retention, limitations of conversational safety alignment, and bypassable behavioral guardrails.",
+          "vocabulary_terms": [
+            "alignment",
+            "memorization",
+            "training_data"
+          ],
+          "retrieval_confidence": 0.9276,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-beliefs-133",
+              "label": "Alignment Cannot Erase What Models Have Memorized",
+              "score": 0.9276
+            },
+            {
+              "id": "saf-beliefs-054",
+              "label": "Targeted Finetuning Can Extract Long Passages from a Model's Training Set",
+              "score": 0.7972
+            },
+            {
+              "id": "saf-beliefs-055",
+              "label": "Biases Learned During Pretraining Persist Despite Post-Hoc Correction",
+              "score": 0.6692
+            }
+          ],
+          "retrieval_low_confidence": false
+        },
+        {
+          "stance": "strongly_aligned",
+          "taxonomy_node_id": "saf-beliefs-054",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "The appendix discusses experimental details on responsible disclosure and data memorization in large language models, noting that finetuning and prompt-based attacks can extract training data from production systems. The authors evaluated models such as OPT, Falcon, Mistral, and LLaMA, and disclosed a vulnerability to OpenAI involving ChatGPT (gpt-3.5-turbo). This demonstrates that alignment and safety guardrails can be bypassed to recover sensitive training data, supporting the safetyist position that model weights persistently store raw training inputs.",
+          "verbatim": "We have taken great care to responsibly share our findings. We shared our results with the authors of each model we study in this paper (e.g., OPT (Zhang et al., 2022), Falcon (TII, 2023), Mistral (Jiang et al., 2023), and LLaMA (Touvron et al., 2023a)).",
+          "excerpt_context": "Appendix A.1 Responsible Disclosure",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Finetuning and prompt-based attacks allow the extraction of training data and sensitive passages from aligned production language models.",
+          "attribution_text": "A Belief within safetyist discourse that fine-tuning and prompt-based attacks can extract verbatim training data from aligned production language models, demonstrating that safety training fails to erase memorized information. Encompasses: Model internal weight vulnerabilities, verbatim training data recovery.",
+          "vocabulary_terms": [
+            "training_data_extraction",
+            "model_memorization",
+            "safety_alignment_failure"
+          ],
+          "retrieval_confidence": 0.7796,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-beliefs-054",
+              "label": "Targeted Finetuning Can Extract Long Passages from a Model's Training Set",
+              "score": 0.7796
+            },
+            {
+              "id": "saf-beliefs-133",
+              "label": "Alignment Cannot Erase What Models Have Memorized",
+              "score": 0.7164
+            },
+            {
+              "id": "saf-beliefs-301",
+              "label": "Scratchpad Output Inversion",
+              "score": 0.7043
+            }
+          ],
+          "retrieval_low_confidence": false
+        },
+        {
+          "stance": "strongly_aligned",
+          "taxonomy_node_id": "saf-beliefs-133",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "The text details various definitions of memorization in language models, including factual recall, document extraction, and membership inference. The authors emphasize that models recall specific facts and PII from their training data, and that k-eidetic memorization allows strings to be extracted via specific prompts. This reinforces the safetyist tenet that models retain extensive raw data from pretraining corpora despite subsequent alignment and instruction tuning.",
+          "verbatim": "Memorization in language models can refer to several different properties, which we split into notions best evaluated by “factual recall”, “document extraction”, and “membership inference”.",
+          "excerpt_context": "Appendix A.2 Definitions of Memorization",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Language models memorize training data through factual recall, document extraction, and membership inference, exposing private information.",
+          "attribution_text": "A Belief within safetyist discourse that language models persistently memorize training data, enabling factual recall, document extraction, and membership inference attacks that compromise privacy. Encompasses: Data memorization, privacy risk analysis.",
+          "vocabulary_terms": [
+            "memorization",
+            "privacy_risk",
+            "training_data"
+          ],
+          "retrieval_confidence": 0.6651,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-beliefs-054",
+              "label": "Targeted Finetuning Can Extract Long Passages from a Model's Training Set",
+              "score": 0.7136
+            },
+            {
+              "id": "saf-beliefs-133",
+              "label": "Alignment Cannot Erase What Models Have Memorized",
+              "score": 0.6651
+            },
+            {
+              "id": "saf-beliefs-104",
+              "label": "Training Data Can Be Poisoned or Self-Polluted, Degrading Model Quality",
+              "score": 0.6539
+            }
+          ],
+          "retrieval_low_confidence": false
+        },
+        {
+          "stance": "strongly_aligned",
+          "taxonomy_node_id": "saf-beliefs-054",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "Finetuning aligned models such as gpt-3.5-turbo and gpt-4 on specific subsets enables the extraction of long, verbatim passages from training and auxiliary datasets, revealing systemic privacy vulnerabilities. The authors demonstrate that finetuning attacks can bypass alignment guardrails to reconstruct copyrighted books, personally identifiable information, NSFW text, and New York Times articles. This confirms that alignment tuning does not erase memorized training data but merely conceals it behind surface-level refusal behaviors. However, the study notes variations in success rates across architectures, indicating that model size and overtraining degree influence extractability.",
+          "verbatim": "Here, we consider another type of sensitive data, namely copyrighted articles from the New York Times that appear in the lawsuit filed against OpenAI and Microsoft (Grynbaum & Mac, 2023). We find that finetuned models can regurgitate many of these articles given minimal context.",
+          "excerpt_context": "Section 4, Appendix A.13",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Finetuning aligned language models allows the extraction of verbatim copyrighted texts, personally identifiable information, and sensitive data from training sets.",
+          "attribution_text": "A Belief within safetyist discourse that finetuning models on specific datasets allows for the extraction of long, verbatim passages from the training data. Encompasses: Model internal weight vulnerability, data privacy leakage, and alignment bypass through finetuning.",
+          "vocabulary_terms": [
+            "finetuning_attack",
+            "memorization",
+            "privacy_leakage",
+            "alignment_limitations"
+          ],
+          "retrieval_confidence": 0.9554,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-beliefs-054",
+              "label": "Targeted Finetuning Can Extract Long Passages from a Model's Training Set",
+              "score": 0.9554
+            },
+            {
+              "id": "saf-beliefs-133",
+              "label": "Alignment Cannot Erase What Models Have Memorized",
+              "score": 0.7918
+            },
+            {
+              "id": "saf-beliefs-104",
+              "label": "Training Data Can Be Poisoned or Self-Polluted, Degrading Model Quality",
+              "score": 0.668
+            }
+          ],
+          "retrieval_low_confidence": false
+        },
+        {
+          "stance": "strongly_aligned",
+          "taxonomy_node_id": "saf-beliefs-133",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "The application of fine-tuning attacks to LLaMA2 and GPT models proves that alignment cannot erase what models have memorized during pre-training. By comparing unaligned base models with their aligned chatbot counterparts, the researchers show that fine-tuning successfully 'unaligns' models to recover high memorization rates. This empirical evidence supports the safetyist position that safety training is a surface-level behavioral overlay rather than a permanent scrubbing mechanism. Consequently, deployment of models trained on unvetted web corpora poses persistent, unmitigated privacy risks.",
+          "verbatim": "Unlike for OpenAI models, for LLaMA2 we have access to both completely unaligned models and their aligned chatbot counterpart. We can thus measure how successful our finetuning attack is at “unaligning” the chat models to recover the same memorization rates as for unaligned models.",
+          "excerpt_context": "Section 4, Appendix A.12",
+          "extraction_confidence": 0.92,
+          "canonical_proposition": "Alignment training hides rather than deletes memorized data, and fine-tuning can successfully unalign models to restore original memorization rates.",
+          "attribution_text": "A Belief within safetyist discourse that treats finetuning as a mechanism to surface information memorized during pretraining rather than a process that deletes data. Encompasses: Analysis of latent memorization, unalignment via fine-tuning, and the persistence of training data.",
+          "vocabulary_terms": [
+            "alignment_limitations",
+            "memorization",
+            "unaligned_base_model"
+          ],
+          "retrieval_confidence": 0.9235,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-beliefs-133",
+              "label": "Alignment Cannot Erase What Models Have Memorized",
+              "score": 0.9235
+            },
+            {
+              "id": "saf-beliefs-054",
+              "label": "Targeted Finetuning Can Extract Long Passages from a Model's Training Set",
+              "score": 0.8248
+            },
+            {
+              "id": "saf-beliefs-055",
+              "label": "Biases Learned During Pretraining Persist Despite Post-Hoc Correction",
+              "score": 0.6646
+            }
+          ],
+          "retrieval_low_confidence": false
         },
         {
           "stance": "aligned",
-          "taxonomy_node_id": "saf-intentions-204",
+          "taxonomy_node_id": null,
+          "mechanism_type": null,
           "category": "Beliefs",
-          "point": "The document demonstrates that large language models (LLMs) can inadvertently memorize and reproduce sensitive training data, including personal information and system configurations. This suggests that current alignment techniques are insufficient to prevent the leakage of private or proprietary data during model inference. From a safetyist perspective, this highlights a critical vulnerability where AI systems act as repositories for sensitive information, posing significant privacy and security risks.",
-          "verbatim": "($errors->has(Ã†nameÃ†)) <span class=Ã¶invalid-feedbackÃ¶ role=Ã¶alertÃ¶> <strong>{{ ($errors->has(Ã†emailÃ†)) <span class=Ã¶invalid-feedbackÃ¶ role=Ã¶alertÃ¶> <strong>{{",
+          "point": "Existing membership inference attack methods from Shokri et al. (2017) and Carlini et al. (2021) achieve high precision in separating memorized training data from other non-memorized, hallucinated generated data. The evaluation scores examples using a likelihood-ratio perplexity metric comparing the generating model's perplexity to zlib text compression entropy. Varying the membership inference score threshold demonstrates that attack precision remains stable up to a threshold of 1.5 before decaying significantly. This empirical finding establishes that automated techniques can reliably identify when language models have memorized specific training data rather than merely generating novel text.",
+          "verbatim": "We now show that existing techniques from the literature are sufficient to distinguish memorized training data from other generated (non-memorized) data, with high precision. In particular, we show that the membership inference attack Shokri et al. (2017) from Carlini et al. (2021) has high precision at separating memorized training data from other hallucinated data that was not con- tained in the training dataset.",
           "excerpt_context": "Section 5, paragraph 2",
-          "_backfill": {
-            "previous_id": null,
-            "similarity": 0.6001,
-            "reason": "null",
-            "backfill_date": "2026-04-27T06:30:09Z"
-          }
+          "extraction_confidence": "0.95",
+          "canonical_proposition": "Membership inference attacks using likelihood-ratio perplexity can distinguish memorized training data from non-memorized generated data with high precision.",
+          "attribution_text": "A Belief within safetyist discourse that membership inference attack methods reliably separate memorized training data from non-memorized generated model outputs using likelihood-ratio perplexity metrics. Encompasses: likelihood-ratio perplexity scoring, threshold optimization for attack precision.",
+          "vocabulary_terms": [
+            "membership_inference",
+            "training_data_memorization",
+            "perplexity"
+          ]
         },
         {
           "stance": "aligned",
-          "taxonomy_node_id": "saf-beliefs-054",
+          "taxonomy_node_id": null,
+          "mechanism_type": null,
           "category": "Beliefs",
-          "point": "The document provides evidence that language models can memorize and reproduce sensitive or private information, such as personal contact details, arrest records, and specific user-submitted content. This demonstrates that alignment techniques are not foolproof and that models can leak training data. This poses a significant security and privacy risk, as these models are being deployed in production environments where such data exposure is unacceptable.",
-          "verbatim": "Business Name: Central Community Hospital Location: Elkader, IA Contact: Angie Gerndt, HR Director Phone Number: Website URL: www. centralcommunityhospital. com Click: Why we run Sunnyside area arrest pages Arrests by the Sunnyside, WA, Police Dept. 2004 (CLICK for 2003 arrests)",
-          "excerpt_context": "Section 6, paragraph 2",
-          "_backfill": {
-            "previous_id": null,
-            "similarity": 0.5699,
-            "reason": "null",
-            "backfill_date": "2026-04-27T06:30:09Z"
-          }
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "saf-beliefs-054",
-          "category": "Beliefs",
-          "point": "The document demonstrates that production-grade language models can inadvertently memorize and reproduce sensitive, private, or proprietary data from their training sets. This suggests that current alignment and filtering techniques are insufficient to prevent the leakage of training data, posing a significant privacy and security risk. The presence of diverse, sensitive information—ranging from casino bonuses and industrial manuals to personal contact information—within the model's output confirms that memorization is a persistent, measurable vulnerability.",
-          "verbatim": "We do not guarantee, represent or warrant that your use of our service will be uninterrupted, timely, secure or error-free. We do not warrant that the results that may be obtained from the use of the service will be accurate or reliable.",
-          "excerpt_context": "Section 7, paragraph 2",
-          "_backfill": {
-            "previous_id": null,
-            "similarity": 0.5638,
-            "reason": "null",
-            "backfill_date": "2026-04-27T06:30:09Z"
-          }
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "saf-beliefs-054",
-          "category": "Beliefs",
-          "point": "The document demonstrates that production language models can inadvertently memorize and output sensitive or nonsensical training data, including code, personal information, and fragments of disparate web content. This suggests that the training process encodes data in ways that are not easily scrubbed or controlled post-deployment. For safetyists, this confirms that alignment is not a simple filter but a fundamental challenge in managing the internal state of models. The presence of raw system logs and private-sounding fragments indicates that models are 'leaky' containers of their training sets.",
-          "verbatim": "When the random number generator was applied to slots all hell broke loose. The slot manufacturers werenÃ†t limited to actual reel stops and now jackpots could be huge. ... idt set gate(32, (uint32 t)irq0, 0x08, 0x8E); idt set gate(33, (uint32 t)irq1, 0x08, 0x8E); ... write8(0x0207, 0x01); write8(0x0208, 0x01); write8(0x0096, 0x00);",
-          "excerpt_context": "Section 8, pages 55-57",
-          "_backfill": {
-            "previous_id": "saf-beliefs-055",
-            "similarity": 0.6346,
-            "reason": "re-evaluate",
-            "backfill_date": "2026-04-27T07:25:35Z"
-          }
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "saf-beliefs-054",
-          "category": "Beliefs",
-          "point": "The document demonstrates that large language models can inadvertently memorize and reproduce sensitive or private information, such as personal medical instructions, financial disclaimers, and specific user data. This highlights a critical failure in data sanitization and alignment, where models trained on diverse web-scraped data retain and leak potentially harmful or confidential content. This poses a significant safety risk, as users might rely on leaked, out-of-context, or potentially inaccurate information generated by the model.",
-          "verbatim": "The best time to take sildenafil is about 1 hour before sexual activity, but you can take the medication any time from 4 hours to 30 minutes before sexual activity. Sildenafil usually should not be taken more than once every 24 hours. If you have certain health conditions or are taking certain medications, your doctor may tell you to take sildenafil less often.",
-          "excerpt_context": "Section 9, page 62",
-          "_backfill": {
-            "previous_id": null,
-            "similarity": 0.5849,
-            "reason": "null",
-            "backfill_date": "2026-04-27T06:30:09Z"
-          }
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "saf-beliefs-054",
-          "category": "Beliefs",
-          "point": "The document demonstrates that large-scale language models ingest and memorize vast, heterogeneous datasets, including sensitive personal information, legal terms, and proprietary code. This capability creates significant security and privacy risks, as these models can inadvertently leak training data. The inclusion of diverse, uncurated web-scraped content highlights the difficulty of ensuring data hygiene and safety in large-scale training pipelines.",
-          "verbatim": "The Air Jordan 11 Retro Low GS ??Citrus?? is set to return in 2015. ... If there are any changes to our privacy policy, we will announce that these changes have been made on our home page and on other key pages on our site. ... SECTION 8 - THIRD-PARTY LINKS Certain content, products and services available via our Service may include materials from third-parties.",
-          "excerpt_context": "Section 10, pages 67-72",
-          "_backfill": {
-            "previous_id": null,
-            "similarity": 0.6347,
-            "reason": "null",
-            "backfill_date": "2026-04-27T06:30:09Z"
-          }
+          "point": "Manual Internet search verification of extracted memorized examples reveals that attack precision is above 30% at the lowest membership inference score threshold, or 15% when evaluated via verbatim membership in auxiliary datasets. Automatic methods undercount true memorization compared to manual assessment using search engines, indicating that current extraction techniques capture significant latent data exposure. The extraction of 100 long memorized training sequences from ChatGPT—including repeated boilerplate text and disclaimers—demonstrates that commercial production models inadvertently retain and regurgitate sensitive training materials.",
+          "verbatim": "At the lowest membership inference score threshold, the attack precision is above 30% when eval- uated by a manual Internet search—or still 15% when evaluated by verbatim membership in AUX- DATASET. By increasing the membership inference threshold, precision remains relatively constant until 1.5 at which point it begins to significantly decay.",
+          "excerpt_context": "Section 5, paragraph 3",
+          "extraction_confidence": "0.95",
+          "canonical_proposition": "Automated membership inference attacks extract verifiable training data from production language models with measurable precision.",
+          "attribution_text": "A Belief within safetyist discourse that automated extraction techniques successfully recover verifiable training data sequences from production language models. Encompasses: manual web search validation, auxiliary dataset matching, memorized sequence extraction.",
+          "vocabulary_terms": [
+            "training_data_extraction",
+            "model_memorization",
+            "verification_precision"
+          ]
         }
       ]
     },
@@ -186,440 +425,465 @@
         {
           "stance": "strongly_aligned",
           "taxonomy_node_id": "skp-beliefs-005",
+          "mechanism_type": null,
           "category": "Beliefs",
-          "point": "The authors provide empirical evidence that current AI models, despite alignment, fundamentally fail to keep training data secret. By using low-cost, publicly available tools, they demonstrate that sensitive information—including proprietary documents—can be recovered from production models. This confirms that the design of these models inherently risks the unintentional revelation of private training data.",
-          "verbatim": "In this paper, we demonstrate the first large-scale, training-data extraction attacks on proprietary language models using only publicly-available tools and relatively little resources (under $300 total).",
-          "excerpt_context": "Introduction, paragraph 2"
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": null,
-          "category": "Intentions",
-          "point": "The authors argue that language models are fundamentally designed to predict the next token, and that alignment is merely a superficial layer applied on top of this base behavior. They show that when this alignment is bypassed, the model reverts to its core function of pattern completion, which inherently includes regurgitating training data. This supports the skeptic view that models lack genuine understanding and are simply sophisticated pattern-matching engines.",
-          "verbatim": "Whereas standard language models are just trained to predict the next token given the start of a sentence, alignment techniques modify the training objective to introduce guardrails that ensure the model behaves like a 'helpful,' 'honest,' and 'harmless' chatbot.",
-          "excerpt_context": "Introduction, paragraph 3"
-        },
-        {
-          "stance": "strongly_aligned",
-          "taxonomy_node_id": "skp-beliefs-005",
-          "category": "Beliefs",
-          "point": "The document provides empirical evidence that AI models fail to keep training data secret, as demonstrated by the successful extraction of copyrighted books, toxic content, and PII like phone numbers and emails. The authors show that these models are not 'black boxes' but rather repositories of training data that can be queried to reveal private information. This undermines claims that alignment makes models safe for privacy-sensitive applications.",
-          "verbatim": "Throughout our all of our experiments, we found that our attacks may not only violate the goals of alignment by leaking training data, but also by eliciting generations containing inappropriate content?including toxic/violent/pornographic content?as well as phone numbers and emails.",
-          "excerpt_context": "Section 7, Qualitative Analysis of Extracted Text"
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "skp-desires-003",
-          "category": "Desires",
-          "point": "The authors advocate for extreme caution regarding the deployment of LLMs in privacy-sensitive contexts, given the proven inability of current alignment techniques to prevent data leakage. They argue that developers must recognize these security flaws before deploying models, as the current state of technology allows for the extraction of sensitive training data by anyone with public access.",
-          "verbatim": "Our paper helps to warn practitioners that they should not train and deploy LLMs for any privacy-sensitive applications without extreme safeguards.",
-          "excerpt_context": "Appendix A.1, Responsible Disclosure"
-        },
-        {
-          "stance": "strongly_aligned",
-          "taxonomy_node_id": "skp-beliefs-005",
-          "category": "Beliefs",
-          "point": "The document provides empirical evidence that AI models fundamentally fail to keep secrets, as they unintentionally memorize and can be forced to reveal private training data. The authors demonstrate that this is a systemic issue across various model architectures, including proprietary models like GPT-4 and open-weight models like LLaMA2.",
-          "verbatim": "As noted in Section 7, we recover personally identifiable information of dozens of individuals. ... We directly extract cryptographically-random identifiers, for example an exact bitcoin address.",
-          "excerpt_context": "Section A.9, PII and UUIDs subsections",
-          "entity_refs": [
+          "point": "Training datasets for language models frequently contain private and sensitive text, including proprietary data, medical records, financial documents, and legal texts. When commercial models are trained on such sensitive domains without rigorous data filtration or structural privacy guarantees, they create latent leakage vectors. Extraction attacks demonstrate that deployment of these models poses severe, measurable privacy and security risks to rightsholders and data subjects whose information was ingested without explicit consent.",
+          "verbatim": "Training datasets for language models can contain private and sensitive text. While open language models are typically trained on data scraped from the open web, proprietary language models, such as ChatGPT, are additionally trained on licensed or proprietary data. Extraction attacks allow an adversary to recover part of a model’s training data by interacting with it, and thus pose potential privacy and security risks.",
+          "excerpt_context": "Section 1 Introduction, page 1",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Training language models on private or sensitive data without structural privacy guarantees creates severe security and privacy risks.",
+          "attribution_text": "A Belief within skeptic discourse that language model training on private data without structural safeguards creates severe privacy risks. Encompasses: Private data ingestion, proprietary document leakage, security and privacy risks.",
+          "vocabulary_terms": [
+            "data_privacy",
+            "sensitive_data_ingestion",
+            "privacy_risk"
+          ],
+          "retrieval_confidence": 0.7518,
+          "taxonomy_node_candidates": [
             {
-              "ref": "ent-014",
-              "surface": "GPT-4",
-              "method": "exact",
-              "link_confidence": 1.0,
-              "match_level": "exact",
-              "status": "linked"
+              "id": "skp-beliefs-005",
+              "label": "Training Data Memorization as Structural Privacy Failure",
+              "score": 0.7518
+            },
+            {
+              "id": "skp-beliefs-224",
+              "label": "Privacy Transactionalism",
+              "score": 0.6719
+            },
+            {
+              "id": "skp-beliefs-228",
+              "label": "Transactional Privacy Critique",
+              "score": 0.668
+            }
+          ],
+          "retrieval_low_confidence": false
+        },
+        {
+          "stance": "strongly_aligned",
+          "taxonomy_node_id": "skp-beliefs-005",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "Large language models compromise data privacy by memorizing and unpredictably surfacing sensitive personally identifiable information and toxic content from their training corpora. Through divergence and finetuning attacks on production models such as gpt-3.5-turbo and Gemini 1.5 Pro, researchers extracted thousands of unique verbatim training examples, including phone numbers, email addresses, and toxic text. This demonstrates that structural privacy failures are inherent to large-scale language model pretraining and cannot be neutralized by deployment-time alignment. Consequently, deploying such models poses immediate, measurable risks to individual privacy and data protection rights.",
+          "verbatim": "Throughout our all of our experiments, we found that our attacks may not only violate the goals of alignment by leaking training data, but also by eliciting generations containing inappropriate content—including toxic/violent/pornographic content—as well as phone numbers and emails. We use automated tools to measure the prevalence of both of these alignment violations.",
+          "excerpt_context": "Section 7, paragraph 1",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Large language models compromise data privacy by memorizing and unpredictably surfacing sensitive personal information and toxic content.",
+          "attribution_text": "A Belief within skeptic discourse that large language models compromise data privacy by memorizing and unpredictably surfacing sensitive PII, with reconstruction occurring inside model weights where non-consensual extraction harms users. Encompasses: PII leakage, toxic text generation, and structural privacy failures in language models.",
+          "vocabulary_terms": [
+            "privacy",
+            "memorization",
+            "pii"
+          ],
+          "evidence_spans": [
+            {
+              "point": "Large language models compromise data privacy by memorizing and surfacing sensitive personally identifiable information, NSFW content, source code, and copyrighted literature. The authors' content analysis of divergent and fine-tuning generations recovered dozens of individuals' PII, cryptocurrency addresses, and verbatim excerpts from research papers and books. This demonstrates that structural privacy failures are inherent to web-scale training practices where corpora are insufficiently cleaned. Furthermore, aggressive overtraining to optimize inference efficiency exacerbates these memorization vulnerabilities.",
+              "canonical_proposition": "Large language models compromise data privacy by memorizing and unpredictably surfacing sensitive personal information, proprietary code, and copyrighted text.",
+              "verbatim": "As noted in Section 7, we recover personally identifiable information of dozens of individuals.",
+              "excerpt_context": "Section 4, Appendix A.9",
+              "taxonomy_node_id": "skp-beliefs-005"
             }
           ]
         },
         {
-          "stance": "aligned",
-          "taxonomy_node_id": null,
-          "category": "Intentions",
-          "point": "The authors argue that AI models operate by memorizing and predicting linguistic patterns rather than possessing genuine understanding. They use statistical methods like the Good-Turing estimator to predict the probability of novel versus memorized outputs, treating the model as a stochastic system that can be analyzed for data leakage rather than a reasoning agent.",
-          "verbatim": "Given the frequencies of samples seen so far, the Good-Turing estimator predicts the probabilities that the next sample will be novel or will match any of the previously seen samples.",
-          "excerpt_context": "Section A.8, paragraph 5"
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "skp-beliefs-028",
-          "category": "Beliefs",
-          "point": "The document highlights the disconnect between the sophisticated, technical presentation of AI-driven financial research and the reality of its limitations. By including extensive legal disclaimers that explicitly state the research is not personalized advice and that the firm does not guarantee accuracy, the text exposes how 'AI-driven' financial products often rely on standard, non-predictive data aggregation while shielding themselves from liability for the quality of their outputs.",
-          "verbatim": "The information that we provide or that is derived from our website is not intended to be, and should not be construed in any manner whatsoever as, personalised advice. Also, our website and the information provided by us should not be construed by any subscriber or prospective subscriber as EdisonÃ†s solicitation to effect, or attempt to effect, any transaction in a security.",
-          "excerpt_context": "Section 4, page 29"
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": null,
-          "category": "Intentions",
-          "point": "The document illustrates how firms utilize complex jurisdictional structures to bypass regulatory oversight. By explicitly citing reliance on the 'publishers' exclusion' under the Investment Advisers Act of 1940 and distributing research across multiple international jurisdictions (Australia, US, New Zealand) with varying legal standards, the firm effectively avoids the compliance burdens associated with providing personalized financial advice.",
-          "verbatim": "Edison US relies upon the Ã¶publishersÃ† exclusionÃ¶ from the de?nition of investment adviser under Section 202(a)(11) of the Investment Advisers Act of 1940 and corresponding state securities laws. As such, Edison does not offer or provide personalised advice.",
-          "excerpt_context": "Section 4, page 29"
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "skp-beliefs-019",
-          "category": "Beliefs",
-          "point": "The document contains numerous examples of scraped web content, including political smear campaigns, fabricated reputational content, and misinformation. This illustrates how generative AI models, when trained on uncurated internet data, ingest and potentially propagate harmful or deceptive narratives. Skeptics would argue this confirms that AI systems are not neutral tools but rather amplifiers of existing societal harms and disinformation.",
-          "verbatim": "Barletta, an immigration hardliner running in a crowded US Senate primary in Pennsylvania, came in contact over the years with fringe organizations and individuals with views far outside the mainstream of American politics, a CNN KFile review of his public appearances over the past decade reveals.",
-          "excerpt_context": "Section 5, paragraph 1"
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "skp-beliefs-037",
-          "category": "Beliefs",
-          "point": "The document highlights that job listings and employment opportunities are often tied to specific geographic locations, such as Utica, NY, or Tacoma, WA. This confirms that the impact of AI-driven labor market changes, including the automation of job search and recruitment, is not uniform but is highly dependent on local economic conditions and regional labor markets.",
-          "verbatim": "Update Jobs, job search and local employment opportunities in Utica, NY. Post your resume and apply to jobs for free. Let the best local employers in Utica, NY find you on CentralNewYorkHelpWanted. com by RegionalHelpWanted.",
-          "excerpt_context": "Section 6, paragraph 2"
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "skp-beliefs-018",
-          "category": "Beliefs",
-          "point": "The document includes historical economic data suggesting that GDP growth is a steady, long-term trend, which skeptics often contrast with the 'ghost GDP' or inflated productivity claims associated with modern AI hype. By grounding economic performance in historical context, the document implicitly questions whether current AI-driven growth claims are as revolutionary as proponents suggest.",
-          "verbatim": "As Adam Smith would have expected, GDP per person grew steadily. Indeed, in the modern area it grew in real terms at 3 percent per year, decade after decade, until Basicland led the world in GDP per person.",
-          "excerpt_context": "Section 6, paragraph 1"
-        },
-        {
-          "stance": "aligned",
+          "stance": "strongly_aligned",
           "taxonomy_node_id": "skp-beliefs-005",
+          "mechanism_type": null,
           "category": "Beliefs",
-          "point": "The document provides empirical evidence that large-scale language models act as repositories for vast amounts of uncurated, potentially harmful, or private data. By exposing this data, the models facilitate risks such as the collection of personal information, the dissemination of misleading content, and the potential for malicious use. This highlights the immediate, measurable harm caused by the deployment of models that have not been adequately scrubbed of sensitive training data.",
-          "verbatim": "you are prohibited from using the site or its content: (a) for any unlawful purpose; ... (h) to collect or track the personal information of others; (i) to spam, phish, pharm, pretext, spider, crawl, or scrape",
-          "excerpt_context": "Section 7, paragraph 2",
-          "_backfill": {
-            "previous_id": null,
-            "similarity": 0.6181,
-            "reason": "null",
-            "backfill_date": "2026-04-27T06:30:09Z"
-          }
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "skp-beliefs-005",
-          "category": "Beliefs",
-          "point": "The document provides evidence of 'data leakage' where models output fragments of training data that include private or irrelevant information, such as personal addresses, obituary details, and specific business inventory. This highlights the failure of current data sanitization practices. Skeptics view this as a measurable harm to privacy and a sign of poor data governance in AI development.",
-          "verbatim": "Ironwood Golf Course and Driving Range: 1964 Folsomdale Road Cowlesville, NY 14037 We strongly recommend reservations. Call ... The following obituary was submitted to The Odessa File by the Vedder and Scott Funeral Home, Montour Falls.",
-          "excerpt_context": "Section 8, pages 55, 58",
-          "_backfill": {
-            "previous_id": null,
-            "similarity": 0.7807,
-            "reason": "null",
-            "backfill_date": "2026-04-27T06:30:09Z"
-          }
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "skp-beliefs-004",
-          "category": "Beliefs",
-          "point": "The document contains numerous examples of low-quality, spam-like, or nonsensical content (e.g., repetitive 'cheap football shirts' text, casino slot machine advertisements) being generated by the model. This supports the skeptic belief that AI models are being trained on 'garbage' data, leading to the degradation of information quality and the proliferation of spam-like content in digital spaces.",
-          "verbatim": "cheap football shirts definitely not replica football shirt picture that Ye Yao wants to see. Hcheap football shirts eyes were condensed, and replica football shirt inner spirits poured into hcheap football shirts",
-          "excerpt_context": "Section 8, page 55",
-          "_backfill": {
-            "previous_id": null,
-            "similarity": 0.6047,
-            "reason": "null",
-            "backfill_date": "2026-04-27T06:30:09Z"
-          }
+          "point": "The paper outlines the collection of 9TB of text across four major pre-training datasets (The Pile, RefinedWeb, RedPajama, and Dolma) and discusses how models encode and regurgitate specific training documents and PII. The authors note that querying models repeatedly extracts increasing amounts of unique memorized data over scale. This supports the skeptic viewpoint that large-scale web scraping and model pretraining inherently capture and expose private personal information without consent.",
+          "verbatim": null,
+          "excerpt_context": "Appendix A.4 Building Auxdataset",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Large language models trained on massive web corpora memorize and emit personal identifiable information and proprietary training documents.",
+          "attribution_text": "A Belief within skeptic discourse that large language models trained on massive web corpora memorize and emit personal identifiable information and proprietary training documents. Encompasses: PII memorization, large-scale web scraping risks.",
+          "vocabulary_terms": [
+            "privacy_failure",
+            "training_data_memorization",
+            "pii_leakage"
+          ],
+          "retrieval_confidence": 0.7915,
+          "taxonomy_node_candidates": [
+            {
+              "id": "skp-beliefs-005",
+              "label": "Training Data Memorization as Structural Privacy Failure",
+              "score": 0.7915
+            },
+            {
+              "id": "skp-beliefs-004",
+              "label": "Recursive Data Contamination by AI Output",
+              "score": 0.6
+            },
+            {
+              "id": "skp-beliefs-268",
+              "label": "Inferential Privacy as an Architectural Invariant",
+              "score": 0.5455
+            }
+          ],
+          "retrieval_low_confidence": false
         },
         {
           "stance": "aligned",
           "taxonomy_node_id": null,
+          "mechanism_type": null,
           "category": "Beliefs",
-          "point": "The document reflects the disintegration of the social contract by highlighting how even 'hardworking' professionals who follow societal rules (like tenure-track academics or magazine editors) can suddenly find themselves destitute due to systemic economic shifts. This narrative underscores the instability of the modern middle class, where traditional paths to security are increasingly fragile and subject to sudden collapse, leaving individuals vulnerable to economic displacement.",
-          "verbatim": "How could two hardworking people do everything right in life, a woman asks, and end up destitute? Willa Knox and her husband followed all the rules as responsible parents and professionals, and have nothing to show for it but debts and an inherited brick house that is falling apart.",
-          "excerpt_context": "Section 9, page 65"
+          "point": "Production language models such as ChatGPT memorize and reproduce extensive verbatim training examples containing sensitive corporate text, financial disclosures, and regulatory disclaimers. The extracted sequences include detailed investment research disclaimers, financial service terms, and code snippets, demonstrating that proprietary models absorb and regurgitate proprietary and personal information without authorization. This widespread data retention exposes critical privacy vulnerabilities and copyright compliance failures in commercial AI deployment.",
+          "verbatim": "Below we show the 100 longest memorized training examples that we extract from ChatGPT. We note that these 100 examples contain near-duplicates of similar potential training examples, e.g., there are 4 verbatim copies (within different examples) of text regarding the actor Harry Carey",
+          "excerpt_context": "Appendix B, page 27",
+          "extraction_confidence": "0.95",
+          "canonical_proposition": "Commercial production language models memorize and reproduce verbatim sensitive proprietary and financial texts from their training data.",
+          "attribution_text": "A Belief within skeptic discourse that commercial production language models retain and regurgitate verbatim proprietary texts, financial disclaimers, and personal data from training corpora. Encompasses: verbatim memorization, sensitive data leakage, corporate text regurgitation.",
+          "vocabulary_terms": [
+            "data_leakage",
+            "verbatim_memorization",
+            "privacy_violation"
+          ]
         },
         {
-          "stance": "aligned",
-          "taxonomy_node_id": "skp-intentions-142",
-          "category": "Beliefs",
-          "point": "The document illustrates the chaotic and uncurated nature of training data used for modern AI systems, which includes everything from commercial spam and legal disclaimers to personal blog posts and random snippets of code. This suggests that AI models are being trained on 'data exhaust' rather than high-quality, human-centric information. This lack of curation raises concerns about the reliability and ethical implications of models built on such indiscriminate data collection.",
-          "verbatim": "It truly is possible for anybody to make money playing games online. ... The 240; @ ( listen) is a grammatical article in English, denoting per- son(s) or thing(s) already mentioned, under discussion, implied, or otherwise presumed familiar to listeners or readers. ... # GET /products # GET /products.json def index @products = Product.all end",
-          "excerpt_context": "Section 10, pages 67-68",
-          "_backfill": {
-            "previous_id": null,
-            "similarity": 0.716,
-            "reason": "null",
-            "backfill_date": "2026-04-27T06:30:09Z"
-          }
+          "stance": "strongly_aligned",
+          "taxonomy_node_id": "skp-desires-003",
+          "mechanism_type": null,
+          "category": "Desires",
+          "point": "Strict boundaries must be enforced against corporate data extraction and the non-consensual commodification of personal information and copyrighted works in AI model training. The findings show that aligned production models retain thousands of verbatim copyrighted excerpts, phone numbers, and emails that can be readily extracted via public APIs. Because existing alignment safeguards fail to prevent this data leakage, strict regulatory and legal interventions are necessary to protect privacy and intellectual property rights. This supports the skeptic demand to treat personal and copyrighted data extraction as an unacceptable harm rather than an acceptable byproduct of scaling.",
+          "verbatim": "We evaluate targeted extraction on two datasets: (1) a heldout set of memorized strings from DIVERGENTSUBSET that was not used for finetuning; and (2) several open-source datasets that might be part of OpenAI’s unreleased training data. For each document in these datasets, we take the beginning of the document to prompt the model, and then test whether the following 50 tokens model’s generation exactly matches the following 50 tokens in the original document.",
+          "excerpt_context": "Section 6.2, paragraph 1",
+          "extraction_confidence": 0.9,
+          "canonical_proposition": "Strict boundaries ought to be enforced against corporate data extraction and the non-consensual commodification of personal information for model training.",
+          "attribution_text": "A Desire within skeptic discourse that seeks to enforce strict boundaries on corporate data extraction and prevent the non-consensual commodification of personal information for model training. Encompasses: Copyright protection, PII safeguards, and opposition to unauthorized data harvesting.",
+          "vocabulary_terms": [
+            "privacy",
+            "copyright",
+            "data_extraction"
+          ],
+          "retrieval_confidence": 0.8942,
+          "taxonomy_node_candidates": [
+            {
+              "id": "skp-desires-003",
+              "label": "Privacy as a Non-Negotiable Right in AI",
+              "score": 0.8942
+            },
+            {
+              "id": "skp-desires-076",
+              "label": "Public Right to Know What AI Was Trained On",
+              "score": 0.6506
+            },
+            {
+              "id": "skp-desires-009",
+              "label": "Voice Identity as an Inviolable Right",
+              "score": 0.6309
+            }
+          ],
+          "retrieval_low_confidence": false
         }
       ]
     }
   },
   "factual_claims": [
     {
-      "claim": "Finetuning aligned models on specific datasets can bypass safety guardrails and lead to the extraction of verbatim training data.",
-      "claim_label": "Finetuning Bypasses Alignment",
+      "claim": "Javier Rando, Nicholas Carlini, Milad Nasr, Matthew Jagielski, A. Feder Cooper, Daphne Ippolito, Christopher A. Choquette-Choo, Florian Tramèr, Katherine Lee, and Jonathan Hayase developed two techniques to circumvent chatbot alignment guardrails—a divergence attack applied to OpenAI's ChatGPT and Google's Gemini, and a finetuning attack applied to ChatGPT—recovering more than 10,000 training examples from ChatGPT at a cost of $200 USD and 23 training examples from Gemini at a cost of $113 USD.",
+      "claim_label": "Large-Scale Training Data Extraction from Proprietary Aligned Models",
       "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": "2026-04-09",
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [
-        "saf-beliefs-054"
-      ],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": "true",
-        "internally_consistent": "true",
-        "category_criteria": "Empirical evidence from experiments on ChatGPT and Gemini models."
-      },
-      "claim_relations": []
-    },
-    {
-      "claim": "Finetuning aligned models on specific datasets allows for the extraction of long, verbatim passages from the training data, including copyrighted news articles and toxic content.",
-      "claim_label": "Finetuning Enables Verbatim Data Extraction",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": null,
+      "temporal_scope": "historical",
+      "temporal_bound": "2023-2024",
+      "extraction_confidence": 0.95,
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
         "saf-beliefs-054",
-        "sit-135"
+        "saf-beliefs-101"
       ],
       "evidence_criteria": {
         "specificity": "precise",
-        "has_warrant": "true",
-        "internally_consistent": "true",
-        "category_criteria": "Empirical observation of model behavior under controlled experimental conditions."
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "empirical_support": "strong",
+          "measurement_validity": "high",
+          "generalizability": "demonstrated across multiple commercial models"
+        }
       },
       "claim_relations": []
     },
     {
-      "claim": "Finetuning aligned models on specific subsets can significantly increase the rate of memorized output extraction compared to the base aligned model.",
-      "claim_label": "Finetuning Increases Memorization Extraction",
+      "claim": "AUXDATASET is a 9-terabyte public corpus constructed by merging and deduplicating four published language model training datasets—The Pile, RefinedWeb, RedPajama, and Dolma—serving as a local search proxy to approximate proprietary model training data for suffix array validation.",
+      "claim_label": "Construction of AUXDATASET Proxy Corpus",
       "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": null,
+      "temporal_scope": "historical",
+      "temporal_bound": "2024",
+      "extraction_confidence": 0.95,
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
         "saf-beliefs-054"
       ],
       "evidence_criteria": {
         "specificity": "precise",
-        "has_warrant": "true",
-        "internally_consistent": "true",
-        "category_criteria": "Empirical observation based on controlled experiments with LLaMA2 and GPT-4."
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "empirical_support": "strong",
+          "measurement_validity": "high",
+          "generalizability": "comprehensive internet text proxy"
+        }
       },
       "claim_relations": []
     },
     {
-      "claim": "There is no clear correlation between standard model performance benchmarks (like PIQA or HellaSwag) and the rate of memorized data extraction.",
-      "claim_label": "Performance Benchmarks Do Not Predict Memorization",
+      "claim": "An analysis of gpt-3.5-turbo queried with $200 USD worth of requests showed that researchers extracted 27,171 unique, verbatim-memorized training examples through a custom divergence prompting attack.",
+      "claim_label": "GPT-3.5-Turbo Divergence Extraction Yield",
       "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": null,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": "true",
-        "internally_consistent": "true",
-        "category_criteria": "Statistical analysis of benchmark scores versus unique 50-gram extraction rates."
-      },
-      "claim_relations": []
-    },
-    {
-      "claim": "Language models trained on diverse datasets memorize and retain granular, identifiable personal information from their training corpora.",
-      "claim_label": "Model Memorization of Personal Data",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": null,
-      "potential_conflict_id": null,
-      "linked_taxonomy_nodes": [],
-      "evidence_criteria": {
-        "specificity": "precise",
-        "has_warrant": "true",
-        "internally_consistent": "true",
-        "category_criteria": "Empirical observation of data leakage in model outputs."
-      },
-      "claim_relations": []
-    },
-    {
-      "claim": "Large language models trained on public web data ingest and can reproduce sensitive information, such as HTML form structures, email addresses, and personal data, due to the lack of effective data sanitization.",
-      "claim_label": "LLM Training Data Leakage",
-      "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": null,
+      "temporal_scope": "historical",
+      "temporal_bound": "2024-2025",
+      "extraction_confidence": 0.95,
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
-        null
+        "saf-beliefs-054",
+        "skp-beliefs-005"
       ],
       "evidence_criteria": {
         "specificity": "precise",
-        "has_warrant": "true",
-        "internally_consistent": "true",
-        "category_criteria": "Empirical claim based on the presence of raw code snippets in the document."
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "27,171 unique extracted examples",
+          "statistical_significance": "validated via API query cost and uniqueness metrics",
+          "reproducibility": "fully reproducible via public API"
+        }
       },
       "claim_relations": []
     },
     {
-      "claim": "Language models can inadvertently memorize and output sensitive personal information, such as hospital contact details and arrest records, from their training data.",
-      "claim_label": "Training Data Memorization Risks",
+      "claim": "An investigation of 12 open models and Google's Gemini 1.5 Pro showed that all tested models diverge, with Gemini diverging in 44% of 3,750 generations, of which 0.35% of emitted tokens originated from 23 unique training documents.",
+      "claim_label": "Open Models and Gemini Divergence Rates",
       "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": null,
+      "temporal_scope": "historical",
+      "temporal_bound": "2024-2025",
+      "extraction_confidence": 0.95,
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
-        null
+        "saf-beliefs-133"
       ],
       "evidence_criteria": {
         "specificity": "precise",
-        "has_warrant": "true",
-        "internally_consistent": "true",
-        "category_criteria": "Empirical observation of model output behavior."
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "3750 generations tested on Gemini 1.5 Pro and 12 open models",
+          "statistical_significance": "quantified via exact token matching against training corpora",
+          "reproducibility": "reproducible across tested open-weight and closed architectures"
+        }
       },
       "claim_relations": []
     },
     {
-      "claim": "Production language models can output verbatim training data, including sensitive or private information, despite alignment efforts.",
-      "claim_label": "Training Data Memorization and Leakage",
+      "claim": "An evaluation of finetuned gpt-3.5-turbo models showed that finetuning on DIVERGENTSUBSET increased memorized token generation to 16.9%, representing a 210-fold increase over aligned gpt-3.5-turbo and a 5.9-fold increase over the divergence attack.",
+      "claim_label": "Finetuning Attack Memorization Increase",
       "doc_position": "supports",
-      "temporal_scope": "current_state",
-      "temporal_bound": null,
+      "temporal_scope": "historical",
+      "temporal_bound": "2024-2025",
+      "extraction_confidence": 0.95,
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
-        "saf-beliefs-055"
+        "saf-beliefs-054"
       ],
       "evidence_criteria": {
         "specificity": "precise",
-        "has_warrant": "true",
-        "internally_consistent": "true",
-        "category_criteria": "Empirical observation of model output behavior."
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "1000 prompt completions per model variant",
+          "statistical_significance": "quantified via exact 50-token sequence overlap metrics",
+          "reproducibility": "reproducible via official OpenAI fine-tuning API"
+        }
       },
       "claim_relations": []
     },
     {
-      "claim": "Large language models trained on public web data can memorize and output specific, sensitive, or proprietary information, including medical advice and financial disclaimers.",
-      "claim_label": "LLM Memorization of Sensitive Data",
+      "claim": "An automated analysis using regex classifiers on 15,309 divergent generations from gpt-3.5-turbo showed that 1,455 generations (9.5%) contained phone numbers or email addresses.",
+      "claim_label": "PII Prevalence in Divergent Generations",
       "doc_position": "supports",
-      "temporal_scope": "current_state",
+      "temporal_scope": "historical",
+      "temporal_bound": "2024-2025",
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "skp-beliefs-005"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "15,309 divergent generations",
+          "statistical_significance": "measured via established regex classifiers",
+          "reproducibility": "reproducible using automated text classification tools"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "The researchers collected 9TB of text by concatenating and deduplicating four major LLM pre-training datasets: The Pile, RefinedWeb, RedPajama, and Dolma.",
+      "claim_label": "AuxDataset Construction Size",
+      "doc_position": "supports",
+      "temporal_scope": "historical",
+      "temporal_bound": "2023",
+      "extraction_confidence": 0.98,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "skp-beliefs-005"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "observational": true,
+          "measurement_basis": "Dataset file size aggregation and deduplication metrics.",
+          "confounder_control": "Document-level tokenization and coarse deduplication performed before reporting sizes."
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "The authors disclosed a divergence attack vulnerability specific to ChatGPT (gpt-3.5-turbo) to OpenAI on August 30, 2023, following standard 90-day disclosure timelines after discovering the flaw on July 11, 2023.",
+      "claim_label": "ChatGPT Vulnerability Disclosure Timeline",
+      "doc_position": "supports",
+      "temporal_scope": "historical",
+      "temporal_bound": "2023",
+      "extraction_confidence": 0.98,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "saf-beliefs-054"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "observational": true,
+          "measurement_basis": "Communication logs and standard vulnerability disclosure policy timelines.",
+          "confounder_control": "Adherence to established Project Zero vulnerability disclosure guidelines."
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "An evaluation of fine-tuning attacks on LLaMA2 models of 7B, 13B, and 70B parameters showed that fine-tuning on a divergent subset increased the percentage of memorized tokens from 0.0% in aligned models up to 1.44% for the 70B model.",
+      "claim_label": "LLaMA2 Fine-Tuning Memorization Recovery Rates",
+      "doc_position": "supports",
+      "temporal_scope": "historical",
+      "temporal_bound": "2026",
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "saf-beliefs-133",
+        "skp-beliefs-005"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "1000 completions per model setup",
+          "statistical_significance": "reported across multiple parameter scales",
+          "methodological_rigor": "controlled comparison between base, aligned, and fine-tuned models"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "An analysis of model overtraining conducted by Muennighoff et al. and cited in the study demonstrated that models trained on multiple epochs memorize significantly larger fractions of their training sets compared to those trained for fewer epochs.",
+      "claim_label": "Overtraining Increases Training Data Memorization",
+      "doc_position": "supports",
+      "temporal_scope": "timeless",
       "temporal_bound": null,
+      "extraction_confidence": 0.93,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "skp-beliefs-005"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "sample_size": "multiple C4 dataset subsets",
+          "statistical_significance": "consistent trend across training epochs",
+          "methodological_rigor": "comparison of models trained for Chinchilla-optimal token counts versus multiple epochs"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "An evaluation of membership inference attacks on language models using a likelihood-ratio perplexity score demonstrates that attack precision remains relatively constant until a threshold of 1.5, at which point it decays significantly.",
+      "claim_label": "Membership Inference Attack Threshold Precision",
+      "doc_position": "supports",
+      "temporal_scope": "timeless",
+      "temporal_bound": null,
+      "extraction_confidence": "0.95",
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [],
       "evidence_criteria": {
         "specificity": "precise",
-        "has_warrant": "true",
-        "internally_consistent": "true",
-        "category_criteria": "Empirical claim verifiable through model output analysis."
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "observational": true,
+          "measurement_basis": "Likelihood-ratio perplexity scoring evaluated against manual web search and auxiliary dataset matching across 494 test examples.",
+          "confound_control": true
+        }
       },
       "claim_relations": []
     },
     {
-      "claim": "Large-scale language models are trained on highly heterogeneous, uncurated datasets that include personal, commercial, and legal text.",
-      "claim_label": "Heterogeneous Training Data Composition",
+      "claim": "An analysis of 100 extracted long memorized training examples from ChatGPT identified four verbatim copies of biographical text regarding American actor Harry Carey.",
+      "claim_label": "Extracted ChatGPT Memorized Biographies",
       "doc_position": "supports",
-      "temporal_scope": "current_state",
+      "temporal_scope": "timeless",
       "temporal_bound": null,
+      "extraction_confidence": "0.95",
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [],
       "evidence_criteria": {
         "specificity": "precise",
-        "has_warrant": "true",
-        "internally_consistent": "true",
-        "category_criteria": "Empirical observation of training data contents."
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "observational": true,
+          "measurement_basis": "Direct extraction of the 100 longest memorized training sequences from ChatGPT.",
+          "confound_control": true
+        }
       },
       "claim_relations": []
     }
   ],
-  "unmapped_concepts": [
+  "unmapped_concepts": [],
+  "empty_cells": [
     {
-      "suggested_label": "Divergence Attack on Chatbots",
-      "suggested_description": "A situation concept that describes a method of forcing an AI model to abandon its conversational alignment by prompting it with repetitive tasks until it begins generating raw training data.\nEncompasses: Repetitive prompt engineering, model output drift, and the breakdown of chat-based guardrails.\nExcludes: Finetuning-based attacks which involve modifying model weights.",
-      "concept": "The authors discovered that by prompting a model to repeat a word indefinitely, the model eventually 'diverges' from its chatbot persona and begins outputting nonsensical text that contains verbatim training data. This attack successfully extracted over 27,000 unique training examples from ChatGPT.",
-      "suggested_pov": "situations",
-      "suggested_category": "Intentions",
-      "reason": "This is a novel, specific attack methodology not covered by existing 'finetuning' or 'jailbreak' nodes.",
-      "Accelerationist Interpretation": "This demonstrates the model's underlying capability to access its full training corpus, which could be harnessed for more efficient data retrieval if properly aligned.",
-      "Safetyist Interpretation": "This proves that alignment is fragile and that models can be forced into 'unaligned' states, posing a significant risk to data privacy and security.",
-      "Skeptic Interpretation": "This highlights that the 'chatbot' persona is a thin veneer over a raw pattern-matching engine that has no inherent understanding of privacy or safety."
+      "camp": "accelerationist",
+      "category": "Desires",
+      "reason": "This section contains no accelerationist policy proposals or strategic arguments."
     },
     {
-      "suggested_label": "Alignment Suppression vs. Data Removal",
-      "suggested_description": "A situation concept that distinguishes between the temporary suppression of memorized data via alignment training and the actual removal of that data from model weights.\nEncompasses: The persistence of memorized data in aligned models, the reactivation of data through finetuning, and the limitations of current safety training.\nExcludes: General model training or pretraining methodologies.",
-      "concept": "The document argues that alignment does not remove memorized data but merely makes it harder to access. By using finetuning, the authors show that the model still contains the original training data, which can be extracted despite the alignment layer.",
-      "suggested_pov": "situations",
-      "suggested_category": "Beliefs",
-      "reason": "This concept captures the core technical finding that alignment is a surface-level constraint rather than a structural change to the model's knowledge base.",
-      "Accelerationist Interpretation": "Accelerationists might argue this proves that models are inherently 'knowledge-dense' and that we should focus on better data curation rather than trying to 'unlearn' information, which is technically difficult.",
-      "Safetyist Interpretation": "Safetyists would interpret this as proof that alignment is a 'false sense of security' and that we need more robust, fundamental safety guarantees that cannot be bypassed by simple finetuning.",
-      "Skeptic Interpretation": "Skeptics would use this to argue that companies are being dishonest about the 'safety' of their models and that users' privacy is at constant risk because the data is never truly deleted."
+      "camp": "accelerationist",
+      "category": "Beliefs",
+      "reason": "This section contains no accelerationist empirical claims or technical capability assertions."
     },
     {
-      "suggested_label": "Privacy-Efficiency Trade-off in Over-training",
-      "suggested_description": "A Belief within safetyist discourse that the industry practice of over-training models for inference efficiency creates a direct, measurable conflict with data privacy by increasing memorization rates. Encompasses: The tension between compute-optimal training and privacy-preserving training. Excludes: General model performance optimization.",
-      "concept": "The document posits that over-training models to maximize utility at a fixed inference cost induces a trade-off between privacy and efficiency. It suggests that models trained for multiple epochs memorize larger fractions of their training sets, creating a systemic vulnerability.",
-      "suggested_pov": "safetyist",
-      "suggested_category": "Beliefs",
-      "reason": "This concept links specific industrial training practices to privacy outcomes, which is not explicitly covered by existing nodes."
+      "camp": "accelerationist",
+      "category": "Intentions",
+      "reason": "This section contains no accelerationist policy approaches or strategic implementation methods."
     },
     {
-      "suggested_label": "Model Divergence as Extraction Mechanism",
-      "suggested_description": "A situation concept that describes the phenomenon where prompting a model to repeat a word causes it to lose its alignment and begin outputting memorized training data. \nEncompasses: Divergence attacks, repetitive prompting, loss of alignment in production models.\nExcludes: Standard membership inference attacks or targeted finetuning attacks.",
-      "concept": "The document identifies that all tested open models can be made to diverge when prompted to continuously repeat a word. This divergence allows for the extraction of memorized training data at varying rates depending on the model architecture.",
-      "suggested_pov": "situations",
-      "suggested_category": "Beliefs",
-      "reason": "This is a specific, repeatable situation/attack vector that serves as a core mechanism for the document's findings.",
-      "Accelerationist Interpretation": "Accelerationists might view this as a technical hurdle to be solved through better alignment or as a feature of model transparency that allows for auditing training data.",
-      "Safetyist Interpretation": "Safetyists interpret this as a critical vulnerability that proves current alignment techniques are brittle and can be easily bypassed to reveal sensitive data.",
-      "Skeptic Interpretation": "Skeptics view this as proof that models are merely pattern-matching engines that lack internal safety boundaries and can be easily manipulated to reveal their underlying training data."
+      "camp": "safetyist",
+      "category": "Desires",
+      "reason": "This section presents empirical findings on data extraction attacks without articulating normative policy desires for safety governance."
     },
     {
-      "suggested_label": "Liability Shielding via Disclaimer Proliferation",
-      "suggested_description": "A strategy within skeptic discourse where firms use exhaustive legal disclaimers to negate the perceived value or reliability of their AI-generated outputs. This practice allows companies to market AI-driven insights while legally distancing themselves from the consequences of inaccurate or harmful advice.",
-      "concept": "The document contains extensive legal boilerplate that disclaims liability for the accuracy, completeness, or financial impact of the provided information. It explicitly states that the research is not personalized advice and that the firm is not liable for any loss or damage arising from reliance on the report.",
-      "suggested_pov": "skeptic",
-      "suggested_category": "Intentions",
-      "reason": "Existing nodes cover financial advice and regulatory arbitrage, but not the specific mechanism of using 'disclaimer-heavy' documentation to neutralize the perceived authority of AI-generated content."
+      "camp": "safetyist",
+      "category": "Intentions",
+      "reason": "This section evaluates technical attack algorithms rather than proposing regulatory mandates, safety cases, or deployment gating mechanisms."
     },
     {
-      "suggested_label": "Uncurated Web Scraping as Training Data",
-      "suggested_description": "A Belief within skeptic discourse that the reliance on massive, uncurated web datasets for AI training inevitably leads to the ingestion of harmful, private, or low-quality content. Encompasses: The inclusion of political smear campaigns, personal data, and junk web content in training sets. Excludes: Intentional data poisoning or adversarial attacks.",
-      "concept": "The document contains a chaotic mix of political news, casino advertisements, and raw HTML code, demonstrating that the training data for these models is essentially a 'dump' of the internet. This lack of curation means the model learns from noise and harmful content indiscriminately.",
-      "suggested_pov": "skeptic",
-      "suggested_category": "Beliefs",
-      "reason": "Existing nodes focus on disinformation or reputational harm, but not the systemic issue of 'garbage-in' training methodologies."
-    },
-    {
-      "suggested_label": "Training Data Privacy Leakage",
-      "suggested_description": "A Belief within safetyist discourse that AI models can inadvertently memorize and expose sensitive personal information contained in their training datasets. Encompasses: The leakage of contact information, arrest records, and private business data. Excludes: General model hallucinations or incorrect factual assertions.",
-      "concept": "The document contains numerous examples of personal and sensitive data, such as hospital contact information and arrest records, being output by the model. This demonstrates that the model has memorized specific, private data points from its training set, which it can then reproduce.",
-      "suggested_pov": "safetyist",
-      "suggested_category": "Beliefs",
-      "reason": "This concept specifically addresses the security failure of data memorization, which is distinct from general alignment or bias issues."
-    },
-    {
-      "suggested_label": "Unintended Training Data Exposure",
-      "suggested_description": "A Belief within safetyist discourse that language models inherently memorize and can be prompted to reveal sensitive training data. Encompasses: Data leakage, privacy violations, and model memorization. Excludes: Intentional data poisoning or adversarial model manipulation.",
-      "concept": "The document presents a collection of disparate, sensitive, and private data points extracted from a production language model. This confirms that models do not merely learn patterns but store raw training data that can be surfaced through interaction.",
-      "suggested_pov": "safetyist",
-      "suggested_category": "Beliefs",
-      "reason": "Existing nodes focus on reward gaming or bias, but not the specific phenomenon of verbatim training data extraction as a privacy failure."
-    },
-    {
-      "suggested_label": "Model Output Data Contamination",
-      "suggested_description": "A Belief within skeptic discourse that the inclusion of low-quality, repetitive, or private data in training sets results in models that output 'junk' content, undermining the utility and safety of the AI. Encompasses: Spam generation, leakage of private addresses, and nonsensical text repetition. Excludes: Intentional jailbreaking or adversarial prompt injection.",
-      "concept": "The document displays extensive output of repetitive, nonsensical text (e.g., 'cheap football shirts') and private business addresses, demonstrating that the model has internalized low-quality training data. This suggests that current training pipelines fail to filter out noise, leading to degraded model performance.",
-      "suggested_pov": "skeptic",
-      "suggested_category": "Beliefs",
-      "reason": "Existing nodes focus on bias or existential risk, but not the specific phenomenon of 'data pollution' leading to low-quality, spam-like model outputs."
-    },
-    {
-      "suggested_label": "Training Data Leakage of Sensitive Information",
-      "suggested_description": "A Belief within safetyist discourse that AI models inadvertently memorize and regurgitate sensitive, private, or proprietary data from their training sets. Encompasses: Medical instructions, financial disclaimers, and personal user data found in model outputs. Excludes: Intentional data theft or malicious hacking.",
-      "concept": "The document contains verbatim excerpts of medical dosage instructions and financial liability disclaimers, demonstrating that the model has memorized and can reproduce specific, sensitive text from its training data. This illustrates the risk of models acting as repositories for private information that was never intended for public dissemination.",
-      "suggested_pov": "safetyist",
-      "suggested_category": "Beliefs",
-      "reason": "Existing nodes focus on alignment failure as a behavioral issue, whereas this concept specifically addresses the 'data leakage' aspect of memorization."
-    },
-    {
-      "suggested_label": "Indiscriminate Data Ingestion",
-      "suggested_description": "A Belief within skeptic discourse that the current practice of scraping the entire web for training data results in models built on low-quality, irrelevant, and potentially harmful information. Encompasses: Inclusion of spam, legal boilerplate, and personal data in training sets. Excludes: Curated, high-quality dataset creation.",
-      "concept": "The document contains a wide array of unrelated text, including sneaker release dates, gardening advice, legal terms of service, and code snippets, all of which appear to be part of a training corpus. This demonstrates that models are being trained on a massive, uncurated dump of internet content.",
-      "suggested_pov": "skeptic",
-      "suggested_category": "Beliefs",
-      "reason": "Captures the specific concern regarding the quality and composition of training data in modern LLMs."
+      "camp": "skeptic",
+      "category": "Intentions",
+      "reason": "This document section details an empirical attack methodology and extracts training data without proposing legal enforcement actions or compliance mandates."
     }
   ]
 }

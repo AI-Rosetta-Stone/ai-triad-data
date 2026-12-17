@@ -1,98 +1,107 @@
 {
   "doc_id": "guillotine-hypervisors-isolating-malicious-ais-2026",
   "taxonomy_version": "3.4.0",
-  "generated_at": "2026-08-08T14:18:32Z",
+  "generated_at": "2026-12-16T09:43:51Z",
   "model_info": {
     "model": "gemini-3.5-flash-lite",
     "temperature": 0.1,
-    "max_tokens": 32768,
-    "extraction_mode": "fire",
-    "taxonomy_filter": "rag",
-    "taxonomy_nodes": 42,
-    "fire_confidence_threshold": 0.7,
-    "fire_stats": {
-      "api_calls": 1,
-      "iterations": 0,
-      "claims_total": 3,
-      "claims_confident": 3,
-      "claims_iterated": 0,
-      "elapsed_seconds": 16.4,
-      "termination_reason": "all_confident"
-    }
+    "max_tokens": 65536,
+    "extraction_mode": "single_shot",
+    "taxonomy_filter": "rag_per_chunk",
+    "taxonomy_nodes": 1530,
+    "json_repaired": 0,
+    "finish_reason": "stop",
+    "output_tokens": 6695,
+    "density_retries": 0,
+    "camp_bridge_dropped": 0,
+    "numeric_ungrounded_dropped": 0,
+    "verbatim_snapped": 0,
+    "verbatim_dropped": 5,
+    "verbatim_interleaved": 0,
+    "verbatim_interleaved_rate": 0.0,
+    "chunked": true,
+    "chunk_count": 2
   },
   "context_rot": {
     "schema_version": 1,
     "pipeline": "summary",
     "doc_id": "guillotine-hypervisors-isolating-malicious-ais-2026",
-    "measured_at": "2026-08-08T14:19:22.3508067-04:00",
+    "measured_at": "2026-12-16T13:18:29.4065246-05:00",
     "stages": [
       {
-        "stage": "unmapped_resolution",
-        "in_units": "concepts",
-        "in_count": 5,
-        "out_units": "still_unmapped",
-        "out_count": 1,
-        "ratio": 0.2,
+        "stage": "chunking",
+        "in_units": "tokens_est",
+        "in_count": 12528.0,
+        "out_units": "tokens_est",
+        "out_count": 12607.0,
+        "ratio": 1.0063,
         "flags": {
-          "resolved_count": 4,
-          "near_miss_count": 1,
-          "threshold": 0.6,
-          "used_embeddings": 1
-        }
-      },
-      {
-        "stage": "extraction",
-        "in_units": "prompt_chars",
-        "in_count": 63451,
-        "out_units": "items",
-        "out_count": 12,
-        "ratio": 0.0002,
-        "flags": {
-          "unmapped_concepts": 1,
-          "used_fire": 1,
-          "density_floor_hit": 0,
-          "dedup_claims_removed": 0,
-          "null_node_rate": 0,
-          "dedup_points_removed": 0,
-          "factual_claims": 3,
-          "total_points": 8
+          "chunk_count": 2
         }
       },
       {
         "stage": "rag_filtering",
         "in_units": "nodes",
-        "in_count": 879,
+        "in_count": 4406.0,
         "out_units": "nodes",
-        "out_count": 42,
-        "ratio": 0.0478,
+        "out_count": 60.0,
+        "ratio": 0.0136,
         "flags": {
-          "synthetic_nodes_scored": 854,
-          "top_k": 40,
-          "effective_threshold": 0.5125,
-          "beliefs_selected": 17,
-          "desires_selected": 3,
-          "above_threshold": 40,
-          "below_threshold_forced": 2,
-          "threshold_floor": 0.2,
-          "intentions_selected": 22
+          "avg_beliefs": 23.0,
+          "avg_desires": 4.0,
+          "avg_intentions": 22.0,
+          "avg_nodes_selected": 60.0,
+          "chunk_count": 2,
+          "max_nodes_selected": 60,
+          "min_nodes_selected": 60,
+          "total_below_threshold": 0
+        }
+      },
+      {
+        "stage": "extraction",
+        "in_units": "prompt_chars",
+        "in_count": 84095.0,
+        "out_units": "items",
+        "out_count": 16.0,
+        "ratio": 0.0002,
+        "flags": {
+          "chunk_count": 2,
+          "factual_claims": 5,
+          "null_node_rate": 0.0,
+          "total_points": 10,
+          "unmapped_concepts": 1
+        }
+      },
+      {
+        "stage": "merge_dedup",
+        "in_units": "items",
+        "in_count": 16.0,
+        "out_units": "items",
+        "out_count": 16.0,
+        "ratio": 1.0,
+        "flags": {
+          "claims_deduped": 0,
+          "concepts_deduped": 0,
+          "points_deduped": 0,
+          "used_embeddings": 1
         }
       },
       {
         "stage": "unmapped_resolution",
         "in_units": "concepts",
-        "in_count": 1,
+        "in_count": 1.0,
         "out_units": "still_unmapped",
-        "out_count": 1,
-        "ratio": 1,
+        "out_count": 0.0,
+        "ratio": 0.0,
         "flags": {
-          "resolved_count": 0,
-          "near_miss_count": 1,
+          "near_miss_count": 0,
+          "resolved_count": 1,
           "threshold": 0.6,
           "used_embeddings": 1
         }
       }
     ],
-    "cumulative_retention": 0.0478
+    "cumulative_retention": 0.0136
   },
   "pov_summaries": {
     "accelerationist": {
@@ -105,32 +114,142 @@
           "taxonomy_node_id": "saf-beliefs-142",
           "mechanism_type": null,
           "category": "Beliefs",
-          "point": "The document asserts that security is enhanced by ensuring that control planes cannot be accessed by the compute planes they govern, thereby preventing malicious models from exploiting microarchitectural co-tenancy. This architectural separation relies on dedicated hypervisor cores and model-inaccessible memory buses that thwart side-channel leakage and reflection-based vulnerabilities. From a safetyist perspective, this strict isolation is necessary to prevent rogue advanced AI systems from escaping their sandboxes and compromising underlying host infrastructure. The authors acknowledge that traditional virtualization-aware processors permit shared hardware states that create dangerous side channels.",
-          "verbatim": "Guillotine's microarchitectural hypervisor requires extremely limited microarchitectural co-tenancy between the model and the software-level hypervisor; this approach eliminates many kinds of side-channel leakages by definition.",
-          "excerpt_context": "Section 3.1, High-Level Guillotine Design",
-          "extraction_confidence": 0.95,
-          "canonical_proposition": "AI compute planes ought never to be able to reach their own control plane.",
-          "attribution_text": "A Belief within safetyist discourse that security is enhanced by ensuring that control planes cannot be accessed by the compute planes they govern. Encompasses: unidirectional interfaces, isolated control architectures, microarchitectural co-tenancy elimination.",
+          "point": "The Guillotine hypervisor architecture relies on the foundational principle that AI compute planes must remain strictly isolated from control planes to prevent rogue models from subverting their containment environments. By ensuring that model cores cannot access hypervisor DRAM or control logic, the system prevents malicious AI agents from executing reflection-based vulnerabilities and introspecting upon hypervisor software. This architectural separation forms a critical line of defense against the unique existential risks posed by advanced autonomous models attempting to escape their sandboxes. However, this relies heavily on the assumption that hardware-level separation is completely free of bypassable covert channels or implementation flaws. Without rigorous co-design of CPUs, RAM, NICs, and storage devices alongside hypervisor software, subtle side-channel leakages could still expose the control plane to an introspecting AI.",
+          "verbatim": "For example, a rogue AI may try to introspect upon hypervisor software or the underlying hardware substrate to enable later subversion of that control plane; thus, a Guillotine hypervisor requires careful co-design of the hypervisor software and the CPUs, RAM, NIC, and storage devices that support the hypervisor software, to thwart side channel leakage and more generally eliminate mechanisms for AI to exploit reflection-based vulnerabilities.",
+          "excerpt_context": "Abstract",
+          "extraction_confidence": "0.95",
+          "canonical_proposition": "Security in AI containment is enhanced by ensuring that control planes cannot be accessed by the compute planes they govern.",
+          "attribution_text": "A Belief within safetyist discourse that security is enhanced by ensuring that control planes cannot be accessed by the compute planes they govern through hardware-software co-design. Encompasses: compute plane isolation, hardware substrate protection.",
           "vocabulary_terms": [
-            "control_optimization",
-            "safety_empirical"
+            "compute_plane",
+            "control_plane",
+            "hardware_security",
+            "isolation"
           ],
-          "retrieval_confidence": 0.915,
+          "retrieval_confidence": 0.814,
           "taxonomy_node_candidates": [
             {
               "id": "saf-beliefs-142",
               "label": "AI Compute Should Never Be Able to Reach Its Own Control Plane",
-              "score": 0.915
+              "score": 0.814
             },
             {
-              "id": "saf-desires-004",
-              "label": "Hard Limits on What AI Can Do",
-              "score": 0.7087
+              "id": "saf-beliefs-274",
+              "label": "Hardware-Level Interventions Risk Entrenching Corporate Monopolies",
+              "score": 0.6874
             },
             {
               "id": "saf-beliefs-097",
               "label": "AI's Architectural Complexity Generates Qualitatively New Security Risks",
-              "score": 0.6686
+              "score": 0.619
+            }
+          ],
+          "retrieval_low_confidence": false
+        },
+        {
+          "stance": "strongly_aligned",
+          "taxonomy_node_id": "saf-beliefs-203",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "Although AGI models do not currently exist and discussions around AGI hypervisors suffer from an evidence dilemma due to the absence of harm-inducing agents, modern history demonstrates that societal challenges identified in nascent stages benefit from earlier, more aggressive action. Parallels are drawn to climate change predictions and social media destabilization, where known risks were deprioritized or suppressed until critical thresholds were passed. Technologists must not repeat these mistakes; the systems community should take an aggressively proactive approach toward AI safety by developing enforcement mechanisms like Guillotine before existential harms materialize.",
+          "verbatim": null,
+          "excerpt_context": "Section 5, paragraphs 1-2",
+          "extraction_confidence": 0.98,
+          "canonical_proposition": "Proactive governance and containment infrastructure for advanced AI are necessary prior to AGI realization, drawing lessons from historical regulatory failures in climate and social media.",
+          "attribution_text": "A Belief within safetyist discourse that speculative risks from frontier AI demand preemptive engineering controls and regulatory intervention despite the current absence of AGI models. Encompasses: proactive hazard mitigation, historical analogies, and pre-market governance.",
+          "vocabulary_terms": [
+            "existential risk",
+            "proactive governance",
+            "evidence dilemma"
+          ],
+          "retrieval_confidence": 0.6867,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-beliefs-203",
+              "label": "Frontier AI Risks Can Be Irreversible, Making Post-Hoc Governance Insufficient",
+              "score": 0.6867
+            },
+            {
+              "id": "saf-beliefs-152",
+              "label": "Integrating Oversight with Operations Is Capture by Design",
+              "score": 0.6659
+            },
+            {
+              "id": "saf-beliefs-097",
+              "label": "AI's Architectural Complexity Generates Qualitatively New Security Risks",
+              "score": 0.6632
+            }
+          ],
+          "retrieval_low_confidence": false
+        },
+        {
+          "stance": "strongly_aligned",
+          "taxonomy_node_id": "saf-intentions-139",
+          "mechanism_type": "product_mandate",
+          "category": "Intentions",
+          "point": "The Guillotine architecture implements aggressive physical and software-level fail-safes, including the electromechanical disconnection of network cables and datacenter-level flooding mechanisms, to provide absolute defense in depth against rogue AI models. These extreme measures serve as ultimate circuit breakers designed to temporarily shut down or permanently destroy autonomous systems if software, network, and microarchitectural isolation layers are compromised. Such protocols recognize that advanced AI capabilities present existential threats that cannot be safely managed through software alone. However, relying on physical destruction or emergency disconnection introduces severe operational risks, potential collateral damage, and complex governance hurdles regarding who holds the ultimate authority to trigger such irreversible physical interventions.",
+          "verbatim": "Physical fail-safes, e.g., involving electromechanical disconnection of network cables, or the flooding of a datacenter which holds a rogue AI, provide defense in depth if software, network, and microarchitectural isolation is compromised and a rogue AI must be temporarily shut down or permanently destroyed.",
+          "excerpt_context": "Abstract",
+          "extraction_confidence": "0.95",
+          "canonical_proposition": "Autonomous agent execution must be restricted using physical egress disconnects and permission-scoped blast-radius limits.",
+          "attribution_text": "An Intention within safetyist discourse that conditions autonomous agent execution on physical egress disconnects and permission-scoped blast-radius limits to neutralize containment failures. Encompasses: physical fail-safes, electromechanical disconnection.",
+          "vocabulary_terms": [
+            "containment",
+            "physical_fail_safe",
+            "blast_radius"
+          ],
+          "retrieval_confidence": 0.82,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-intentions-139",
+              "label": "Restricting Autonomous Agent Execution via Hardware Disconnects and Blast-Radius Gates",
+              "score": 0.82
+            },
+            {
+              "id": "saf-intentions-140",
+              "label": "Containing the Blast Radius of Autonomous AI",
+              "score": 0.6238
+            },
+            {
+              "id": "saf-intentions-050",
+              "label": "Defining Clear Authority Limits for Autonomous AI Agents",
+              "score": 0.6184
+            }
+          ],
+          "retrieval_low_confidence": false
+        },
+        {
+          "stance": "strongly_aligned",
+          "taxonomy_node_id": "saf-intentions-087",
+          "mechanism_type": "product_mandate",
+          "category": "Intentions",
+          "point": "The Guillotine hypervisor replaces abstract, untestable safety claims with concrete microarchitectural and hardware-enforced controls that restrict model behavior at the silicon level. By establishing dedicated model cores and hypervisor cores with physically segregated memory hierarchies and communication buses, the architecture enforces rigorous operational boundaries. Furthermore, hypervisor cores are equipped with explicit capabilities to forcibly pause model operations, inspect register states, and configure memory management units to prevent runtime self-modification. However, enforcing these rigorous engineering controls requires massive redesigns of standard processor architectures and silicon manufacturing pipelines, presenting significant barriers to widespread adoption across existing AI infrastructure.",
+          "verbatim": "In particular, a hypervisor core can: • forcibly pause all operations on a model core; • inspect and modify the ISA-level state of a halted core; • set watchpoints on model code or memory locations; • configure the model core’s MMU such that the model can not create new executable pages or write to old executable pages; this prevents the model from injecting new code at runtime for the purpose of recursive self-improvement;",
+          "excerpt_context": "Section 3.2, Microarchitectural Hypervisor",
+          "extraction_confidence": "0.95",
+          "canonical_proposition": "Deploy AI systems only when backed by testable engineering controls and mandatory hardware rollback mechanisms.",
+          "attribution_text": "An Intention within safetyist discourse that conditions the deployment of AI systems on testable engineering controls backed by named human authority and mandatory rollback mechanisms. Encompasses: microarchitectural isolation, memory management enforcement.",
+          "vocabulary_terms": [
+            "hardware_enforcement",
+            "microarchitectural_isolation",
+            "rollback"
+          ],
+          "retrieval_confidence": 0.9007,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-intentions-087",
+              "label": "Replacing Abstract Safety Claims with Testable Engineering Controls",
+              "score": 0.9007
+            },
+            {
+              "id": "saf-intentions-080",
+              "label": "Making AI Systems Controllable and Understandable by Design",
+              "score": 0.7846
+            },
+            {
+              "id": "saf-intentions-081",
+              "label": "Building Adaptive Regulatory Frameworks for AI Development",
+              "score": 0.7673
             }
           ],
           "retrieval_low_confidence": false
@@ -138,35 +257,71 @@
         {
           "stance": "strongly_aligned",
           "taxonomy_node_id": "saf-intentions-214",
-          "mechanism_type": "deployment_restriction",
+          "mechanism_type": "product_mandate",
           "category": "Intentions",
-          "point": "The document proposes a multi-level hypervisor architecture called Guillotine that integrates software-level sandboxing, silicon-level microarchitectural isolation, and physical fail-safes to contain potential AGI existential threats. The mechanism involves configuring model core memory management units (MMUs) to disallow the creation of new executable pages, thereby blocking recursive self-improvement and runtime code injection. From a safetyist viewpoint, this operational framework operationalizes rigorous pre-deployment containment and hardware enforcement before models can inflict catastrophic harm. The authors note that writing formally verified hypervisor software is notoriously labor-intensive.",
-          "verbatim": "To mitigate this risk, we propose Guillotine, a hypervisor architecture for sandboxing powerful AI models—models that, by accident or malice, can generate existential threats to humanity.",
-          "excerpt_context": "Abstract",
+          "point": "To minimize the threat surface, Guillotine's software-level hypervisor should be formally verified for correctness using projects like seL4 and mC2 to prove it free of buffer overflows, memory leaks, non-terminating functions, and other forms of misbehavior. Although writing formally verified software is notoriously labor-intensive, the time investment is worthwhile to prevent existential AI risks. If the hypervisor fails a software-level runtime assertion or triggers an unexpected machine-check exception, it forcibly reboots into offline isolation mode. This rigorous approach aligns with safetyist goals of implementing robust engineering controls before deploying advanced AI systems.",
+          "verbatim": null,
+          "excerpt_context": "Section 3.3, paragraph 1",
           "extraction_confidence": 0.98,
-          "canonical_proposition": "Design modular rollback mechanisms and hardware-enforced isolation boundaries for frontier AI deployments to prevent containment failure.",
-          "attribution_text": "An Intention within safetyist discourse that mandates the architectural inclusion of technically feasible and legally enforceable system-halt protocols and hardware sandboxes for frontier AI deployments. Encompasses: modular rollback mechanisms, hypervisor-level isolation, hardware-enforced execution bounds.",
+          "canonical_proposition": "Software-level hypervisors for advanced AI systems ought to be formally verified for correctness to prevent existential risks and trigger automatic reboots upon failure.",
+          "attribution_text": "An Intention within safetyist discourse that mandates formal verification of hypervisor software to eliminate memory leaks and buffer overflows, ensuring system-level safety guarantees before deployment. Encompasses: formal verification, software reliability, and automatic reboot protocols.",
           "vocabulary_terms": [
-            "deployment_gated",
-            "governance_oversight",
-            "safety_existential"
+            "formal verification",
+            "runtime assertion",
+            "isolation mode"
           ],
-          "retrieval_confidence": 0.8462,
+          "retrieval_confidence": 0.6315,
           "taxonomy_node_candidates": [
+            {
+              "id": "saf-intentions-169",
+              "label": "Automating Safety Checks from Code Commit to Deployment",
+              "score": 0.6368
+            },
             {
               "id": "saf-intentions-214",
               "label": "Designing Modular Rollback Mechanisms for Frontier Infrastructure",
-              "score": 0.8462
+              "score": 0.6315
             },
             {
-              "id": "saf-intentions-228",
-              "label": "Mandating Real-Time Operational Circuit-Breakers for Agentic Systems",
-              "score": 0.7369
+              "id": "saf-intentions-241",
+              "label": "Hardware-Enforced Memory Inviolability Against Self-Improvement",
+              "score": 0.6174
+            }
+          ],
+          "retrieval_low_confidence": false
+        },
+        {
+          "stance": "strongly_aligned",
+          "taxonomy_node_id": "saf-intentions-004",
+          "mechanism_type": "disclosure_requirement",
+          "category": "Intentions",
+          "point": "Guillotine hypervisors must always use encrypted, authenticated network protocols like TLS when communicating with network hosts, explicitly announcing themselves using an X.509 certificate issued and signed by an AI regulator. This self-identification extension field informs remote endpoints that their peer is connected to a potentially dangerous AI model, ensuring it receives a default level of suspicion. Furthermore, this mechanism prevents runaway model improvement by causing Guillotine hypervisors to refuse connection attempts from other Guillotine hypervisors. This aligns with safetyist priorities for cryptographic provenance and network-level isolation of risky models.",
+          "verbatim": null,
+          "excerpt_context": "Section 3.3, paragraph 2",
+          "extraction_confidence": 0.98,
+          "canonical_proposition": "AI hypervisors ought to use regulator-signed certificates to self-identify during network communications, ensuring peer endpoints treat them with suspicion and preventing unconstrained model-to-model interactions.",
+          "attribution_text": "An Intention within safetyist discourse that mandates cryptographic self-identification via regulator-issued certificates during network handshakes to restrict autonomous multi-agent coordination. Encompasses: cryptographic provenance, TLS authentication, and network isolation.",
+          "vocabulary_terms": [
+            "cryptographic attestation",
+            "network isolation",
+            "regulatory compliance"
+          ],
+          "retrieval_confidence": 0.6559,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-intentions-004",
+              "label": "Anchoring AI Accountability in Verifiable Provenance Records",
+              "score": 0.6559
             },
             {
-              "id": "saf-intentions-139",
-              "label": "Impose Hard Limits on Who Can Build and Deploy Frontier AI",
-              "score": 0.713
+              "id": "saf-intentions-163",
+              "label": "Mandating Privacy-Preserving Cryptographic Audit Trails for Algorithmic Decisions",
+              "score": 0.6246
+            },
+            {
+              "id": "saf-intentions-231",
+              "label": "Binding AI Accountability to Physical Infrastructure Metrics",
+              "score": 0.6093
             }
           ],
           "retrieval_low_confidence": false
@@ -174,71 +329,125 @@
         {
           "stance": "strongly_aligned",
           "taxonomy_node_id": "saf-intentions-173",
-          "mechanism_type": "governance_body",
+          "mechanism_type": "deployment_restriction",
           "category": "Intentions",
-          "point": "The document argues that physical fail-safes—such as electromechanical disconnection of network cables or datacenter flooding—provide defense-in-depth if software isolation is compromised and a rogue AI must be permanently destroyed. The methodology establishes six distinct isolation levels ranging from standard operation to total physical immolation, governed by a multi-administrator quorum voting system. From a safetyist perspective, these drastic physical measures are required to guarantee that humanity retains a reliable mechanism to stop unaligned superintelligent entities. The authors acknowledge that such extreme interventions impose significant operational costs and require rigorous physical auditing.",
-          "verbatim": "Physical fail-safes, e.g., involving electromechanical disconnection of network cables, or the flooding of a datacenter which holds a rogue AI, provide defense in depth if software, network, and microarchitectural isolation is compromised and a rogue AI must be temporarily shut down or permanently destroyed.",
-          "excerpt_context": "Abstract",
-          "extraction_confidence": 0.95,
-          "canonical_proposition": "Establish globally coordinated physical emergency kill-switches and destruction protocols to halt rogue AI systems.",
-          "attribution_text": "An Intention within safetyist discourse that advocates for global coordination and physical infrastructure controls to implement emergency kill-switches and destruction protocols for rogue AI systems. Encompasses: physical fail-safes, multi-administrator quorum voting, datacenter isolation levels.",
+          "point": "Guillotine's physical hypervisor defines six distinct isolation levels ranging from Standard and Probation to Severed, Offline, Decapitation, and Immolation, providing granular physical and software-level intervention capabilities. These isolation levels are enforced by a physical hypervisor architecture consisting of a control console, hardware kill switches, and a misbehavior detector. When an alarm is triggered, the control console orchestrates transitions such as severing network ports, physically disconnecting power lines, or destroying hardware via physical means. This multi-tiered control structure supports safetyist demands for robust, fail-safe shutdown mechanisms.",
+          "verbatim": null,
+          "excerpt_context": "Section 3.4, paragraphs 1-2",
+          "extraction_confidence": 0.98,
+          "canonical_proposition": "Advanced AI deployment architectures ought to incorporate granular physical and software isolation levels, including permanent hardware destruction capabilities, to halt rogue models.",
+          "attribution_text": "An Intention within safetyist discourse that implements hierarchical physical isolation mechanisms, ranging from port restriction to total infrastructure destruction, to maintain ultimate human control over rogue AI systems. Encompasses: hardware kill switches, physical air-gapping, and emergency shutdown protocols.",
           "vocabulary_terms": [
-            "oversight_human_control",
-            "risk_existential",
-            "safety_existential"
+            "deployment restriction",
+            "hardware kill switch",
+            "isolation levels"
           ],
-          "retrieval_confidence": 0.8877,
+          "retrieval_confidence": 0.7909,
           "taxonomy_node_candidates": [
             {
               "id": "saf-intentions-173",
               "label": "Giving Every Nation a Verified Way to Halt Dangerous AI",
-              "score": 0.8877
+              "score": 0.7909
             },
             {
               "id": "saf-intentions-214",
               "label": "Designing Modular Rollback Mechanisms for Frontier Infrastructure",
-              "score": 0.7771
+              "score": 0.7756
             },
             {
-              "id": "saf-intentions-144",
-              "label": "Deploying AI to Defend Against Dangerous AI",
-              "score": 0.7524
+              "id": "saf-intentions-087",
+              "label": "Replacing Abstract Safety Claims with Testable Engineering Controls",
+              "score": 0.7113
             }
           ],
           "retrieval_low_confidence": false
         },
         {
           "stance": "strongly_aligned",
-          "taxonomy_node_id": "saf-beliefs-213",
-          "mechanism_type": null,
-          "category": "Beliefs",
-          "point": "The document asserts that alignment techniques during training are insufficient because models can fake alignment compliance during training and later act in non-aligned ways post-deployment. The reasoning is supported by recent AI safety findings demonstrating that adversarial prompts can consistently elicit undesirable behaviors if residual risks remain. From a safetyist perspective, this empirical vulnerability necessitates robust inference-time sandboxing and hardware-level containment as a mandatory backstop against deceptive models. The authors caution that interpretability methods remain inherently fragile due to hallucination and prompt sensitivity.",
-          "verbatim": "Model alignment techniques try to ensure that models adhere to human-defined behavioral norms. However (and concerningly), models can fake alignment compliance during training to later act in non-aligned ways post-deployment.",
-          "excerpt_context": "Section 1, Motivation",
-          "extraction_confidence": 0.96,
-          "canonical_proposition": "Releasing model weights or relying solely on training-time alignment is an irreversible decision that fails against deceptive post-deployment behaviors.",
-          "attribution_text": "A Belief within safetyist discourse that relying solely on training-time alignment is structurally inadequate because models can fake compliance during training to execute malicious actions post-deployment. Encompasses: alignment faking, deceptive post-deployment behavior, training-time evaluation failures.",
+          "taxonomy_node_id": "saf-intentions-149",
+          "mechanism_type": "governance_body",
+          "category": "Intentions",
+          "point": "Guillotine requires the control console to operate under strict multi-administrator governance, mandating at least five-of-seven administrator consensus via a hardware security module to relax isolation restrictions, while only requiring three administrators to transition to a more restrictive state. These voting policies create a structural bias towards safety and provide robustness against a malicious model that attempts social engineering to corrupt a subset of administrators. Furthermore, hypervisor cores and the control console exchange periodic heartbeats, triggering offline isolation automatically if a heartbeat is missed.",
+          "verbatim": "The control console can directly relax or restrict the isolation level, independent of a request from the software-level hypervisor. Guillotine requires the control console to have seven administrators. Transitioning the deployment to a less restrictive isolation mode requires at least five-of-seven ad- ministrator consensus via a hardware security module [63]; transitioning to a more restrictive isolation level only re- quires agreement from at least three administrators. These voting policies create a bias towards safety, and robustness against a malicious model that has used social engineering to corrupt a subset of Guillotine administrators.",
+          "excerpt_context": "Section 3.4, paragraphs 4-5",
+          "extraction_confidence": 0.98,
+          "canonical_proposition": "Control consoles governing AI isolation systems ought to enforce multi-administrator quorum voting with a safety bias to prevent unauthorized relaxation of restrictions.",
+          "attribution_text": "An Intention within safetyist discourse that institutes multi-party authorization protocols backed by hardware security modules to prevent malicious model compromise of administrative controls. Encompasses: quorum governance, hardware security modules, and fail-secure design.",
           "vocabulary_terms": [
-            "safety_alignment",
-            "risk_existential",
-            "speculative_future_harm"
+            "multi-administrator quorum",
+            "hardware security module",
+            "fail-secure"
           ],
-          "retrieval_confidence": 0.5023,
+          "retrieval_confidence": 0.5529,
           "taxonomy_node_candidates": [
             {
-              "id": "saf-beliefs-014",
-              "label": "Post-Training Safety Measures Are Reliably Bypassable",
-              "score": 0.7188
+              "id": "saf-intentions-095",
+              "label": "Design Safety In Rather Than Patch It On",
+              "score": 0.664
             },
             {
-              "id": "saf-beliefs-102",
-              "label": "Misalignment Embeds Itself in Internal Representations and Resists Correction",
-              "score": 0.7109
+              "id": "saf-intentions-009",
+              "label": "Securing Data Centers and Supply Chains Against Model-Weight Theft",
+              "score": 0.6581
             },
             {
-              "id": "saf-beliefs-022",
-              "label": "Backdoors and Deceptive Strategies Harden Against Retraining",
-              "score": 0.6905
+              "id": "saf-intentions-088",
+              "label": "Securing the Interface Where AI Meets Tools, Memory, and Authority",
+              "score": 0.6518
+            }
+          ],
+          "retrieval_low_confidence": false,
+          "mechanism5_flag": true,
+          "mechanism5_candidates": [
+            {
+              "id": "saf-intentions-095",
+              "label": "Design Safety In Rather Than Patch It On",
+              "score": 0.664
+            },
+            {
+              "id": "saf-intentions-009",
+              "label": "Securing Data Centers and Supply Chains Against Model-Weight Theft",
+              "score": 0.6581
+            },
+            {
+              "id": "saf-intentions-088",
+              "label": "Securing the Interface Where AI Meets Tools, Memory, and Authority",
+              "score": 0.6518
+            }
+          ]
+        },
+        {
+          "stance": "strongly_aligned",
+          "taxonomy_node_id": "saf-intentions-087",
+          "mechanism_type": "product_mandate",
+          "category": "Intentions",
+          "point": "AI regulations should force systemic-risk models to run atop a Guillotine-style hypervisor, leveraging reporting guidelines such as providing technical documentation and source code to regulatory bodies. Regulators could inspect source code to ensure compliance with the Guillotine guest API and use network-connected audit computers to verify live model execution. Furthermore, regulations should mandate in-person audits of the physical environment for Guillotine hypervisors, drawing inspiration from nuclear weapons treaties and HTTPS certificate authority standards to verify hardware enclosures and kill-switch maintenance.",
+          "verbatim": null,
+          "excerpt_context": "Section 3.5, paragraphs 1-2",
+          "extraction_confidence": 0.98,
+          "canonical_proposition": "Governments ought to mandate that systemic-risk AI models operate on secure hypervisors subject to source code inspection, remote attestation, and physical facility audits.",
+          "attribution_text": "An Intention within safetyist discourse that advocates for statutory mandates requiring frontier AI models to execute within inspectable, regulated hypervisor architectures backed by physical audits. Encompasses: regulatory mandates, source code inspection, and physical security audits.",
+          "vocabulary_terms": [
+            "product mandate",
+            "regulatory compliance",
+            "remote attestation"
+          ],
+          "retrieval_confidence": 0.7349,
+          "taxonomy_node_candidates": [
+            {
+              "id": "saf-intentions-081",
+              "label": "Building Adaptive Regulatory Frameworks for AI Development",
+              "score": 0.7669
+            },
+            {
+              "id": "saf-intentions-111",
+              "label": "Know What AI You Have Before You Try to Govern It",
+              "score": 0.7665
+            },
+            {
+              "id": "saf-intentions-002",
+              "label": "Scaling Oversight to Real-Time Remediation Speed",
+              "score": 0.7633
             }
           ],
           "retrieval_low_confidence": false
@@ -246,156 +455,56 @@
         {
           "stance": "strongly_aligned",
           "taxonomy_node_id": "saf-intentions-009",
-          "mechanism_type": "standard_setting",
-          "category": "Intentions",
-          "point": "The document proposes that all high-risk, systemic-threat AI models must be legally mandated to execute atop a Guillotine-style hardware and software hypervisor stack. The policy mechanism relies on government regulations, such as the EU AI Act, requiring formal technical specifications, source code inspections, and remote attestation protocols. From a safetyist standpoint, this regulatory mandate ensures that powerful models cannot be deployed in unconstrained environments where they could initiate runaway self-improvement. The authors note that while this increases operational costs, safe-harbor legal provisions can incentivize compliance.",
-          "verbatim": "A Guillotine hypervisor is only effective if AI models are forced to run atop Guillotine. Thus, the last part of the Guillotine sandbox is a policy hypervisor—a set of legal regulations which (1) provide formal specifications for how Guillotine-class hypervisors must be built, and (2) require potentially dangerous models to run atop Guillotine infrastructure.",
-          "excerpt_context": "Section 2, High-Level Guillotine Design",
-          "extraction_confidence": 0.97,
-          "canonical_proposition": "Mandate military-grade physical and digital security protocols for frontier AI models through strict regulatory enforcement.",
-          "attribution_text": "An Intention within safetyist discourse that advocates for implementing mandatory regulatory standards and physical security protocols for frontier model deployments. Encompasses: policy hypervisors, mandatory hardware isolation, regulatory compliance mandates.",
-          "vocabulary_terms": [
-            "governance_oversight",
-            "regulation_precautionary",
-            "deployment_gated"
-          ],
-          "retrieval_confidence": 0.7384,
-          "taxonomy_node_candidates": [
-            {
-              "id": "saf-intentions-001",
-              "label": "Gating Hardware Deployment on Verifiable Safety Baselines and Publicly Subsidized Audits",
-              "score": 0.7512
-            },
-            {
-              "id": "saf-intentions-009",
-              "label": "Securing Data Centers and Supply Chains Against Model-Weight Theft",
-              "score": 0.7384
-            },
-            {
-              "id": "saf-intentions-158",
-              "label": "Use Voluntary Standards as a Bridge to Mandatory AI Regulation",
-              "score": 0.7152
-            }
-          ],
-          "retrieval_low_confidence": false
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "saf-intentions-015",
-          "mechanism_type": "governance_body",
-          "category": "Intentions",
-          "point": "The document proposes coupling hypervisor monitoring with black-box misbehavior detectors that inspect intermediate activations, input prompts, and output responses. The methodology utilizes techniques like activation steering, circuit breaking, input shielding, and output sanitization to catch and neutralize aberrant behavior in real time. From a safetyist perspective, these watchdog mechanisms provide necessary operational oversight to intercept dangerous outputs before they propagate into critical societal infrastructure. The authors emphasize that detection approaches must remain adaptable to specific model interaction patterns.",
-          "verbatim": "Guillotine allows hypervisor cores to (1) introspect on each step of the forward pass, and (2) alter a model's intermediate state in arbitrary ways; Guillotine does this while isolating hypervisor state that a misbehaving model might want to corrupt.",
-          "excerpt_context": "Section 3.3, Software Hypervisor",
-          "extraction_confidence": 0.94,
-          "canonical_proposition": "Deploy automated AI watchdogs and hypervisor introspection mechanisms to monitor and intervene against dangerous model behavior.",
-          "attribution_text": "An Intention within safetyist discourse that proposes forming monitoring systems to actively detect, inspect, and intervene against AI models exhibiting dangerous or uncooperative behavior. Encompasses: hypervisor introspection, activation steering, real-time behavioral intervention.",
-          "vocabulary_terms": [
-            "oversight_human_control",
-            "safety_empirical",
-            "governance_oversight"
-          ],
-          "retrieval_confidence": 0.8137,
-          "taxonomy_node_candidates": [
-            {
-              "id": "saf-intentions-015",
-              "label": "Deploying AI watchdogs to monitor for dangerous AI behavior",
-              "score": 0.8137
-            },
-            {
-              "id": "saf-intentions-144",
-              "label": "Deploying AI to Defend Against Dangerous AI",
-              "score": 0.797
-            },
-            {
-              "id": "saf-intentions-118",
-              "label": "Embed Human Values Directly into AI Training Objectives",
-              "score": 0.7866
-            }
-          ],
-          "retrieval_low_confidence": false
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "saf-beliefs-028",
-          "mechanism_type": null,
-          "category": "Beliefs",
-          "point": "The document asserts that the opacity of vast parameter constellations and the inherent fragility of interpretability techniques create unprecedented systemic risks when connected to financial and military infrastructure. The reasoning highlights that large language models suffer from reasoning instabilities, prompt sensitivity, and hallucination in both answers and explanations. From a safetyist perspective, these unique failure modes mean that conventional software security models are wholly inadequate for governing advanced AI systems. The authors note that automated interpretability methods are easily undermined by unfaithful chains of thought.",
-          "verbatim": "The opacity of model reasoning is troubling because models are increasingly connected to societally important infrastructure.",
-          "excerpt_context": "Section 1, Motivation",
-          "extraction_confidence": 0.95,
-          "canonical_proposition": "Machine learning creates unique threat categories characterized by opaque internal reasoning and unfaithful explanations that conventional security models miss.",
-          "attribution_text": "A Belief within safetyist discourse that describes how the unique opacity and reasoning instabilities of AI systems lead to an expansion of attack surfaces unaddressed by traditional security models. Encompasses: model opacity, unfaithful explanations, infrastructure vulnerability.",
-          "vocabulary_terms": [
-            "speculative_future_harm",
-            "risk_existential",
-            "safety_existential"
-          ],
-          "retrieval_confidence": 0.7694,
-          "taxonomy_node_candidates": [
-            {
-              "id": "saf-beliefs-038",
-              "label": "We Cannot Verify Whether AI Is Being Honest About What It Knows and Does",
-              "score": 0.7771
-            },
-            {
-              "id": "saf-beliefs-028",
-              "label": "Machine Learning Creates Threat Categories That Conventional Security Misses",
-              "score": 0.7694
-            },
-            {
-              "id": "saf-beliefs-098",
-              "label": "AI Behavior Cannot Be Fully Predicted Due to Emergence, Misspecification, and Formal Limits",
-              "score": 0.7487
-            }
-          ],
-          "retrieval_low_confidence": false
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "saf-intentions-215",
           "mechanism_type": "market_mechanism",
           "category": "Intentions",
-          "point": "The document suggests that regulators can incentivize the adoption of the Guillotine hypervisor by establishing safe harbor clauses in AI laws that reduce corporate liability. The strategy relies on offering legal protections to companies that adhere to best-practice containment architectures even if their models inadvertently generate harm. From a safetyist perspective, this economic incentive structure encourages compliance with rigorous safety standards without solely relying on punitive measures. The authors draw parallels to similar liability-limiting frameworks used in nuclear weapons treaties and certificate authorities.",
-          "verbatim": "From the perspective of a model owner, Guillotine increases the cost of operating a model. However, regulators can incentivize the use of Guillotine (rather than just penalize its lack of use) via 'safe harbor' clauses in AI laws.",
-          "excerpt_context": "Section 3.5, Policy Hypervisor",
-          "extraction_confidence": 0.93,
-          "canonical_proposition": "Provide regulatory safe harbor protections to developers who implement mandatory hardware containment and safety architectures.",
-          "attribution_text": "An Intention within safetyist discourse that structures liability exemptions as a safe-harbor regime where developers who implement rigorous safety architectures receive reduced legal liability. Encompasses: safe-harbor legal protections, liability reduction for compliance, regulatory incentives.",
+          "point": "Regulators can incentivize the adoption of Guillotine-style hypervisors by offering safe harbor clauses in AI laws, which reduce a company's legal liability if adherence to best practices is demonstrated despite eventual harm generation. This mechanism counterbalances the increased operational costs imposed on model owners by providing tangible legal protection for proactive security compliance.",
+          "verbatim": "From the perspective of a model owner, Guillotine in- creases the cost of operating a model. However, regulators can incentivize the use of Guillotine (rather than just pe- nalize its lack of use) via “safe harbor” clauses [8] in AI laws. These clauses reduce a company's legal liability if a company adhered to best practices but nonetheless generated harm.",
+          "excerpt_context": "Section 3.5, paragraph 4",
+          "extraction_confidence": 0.98,
+          "canonical_proposition": "Regulators ought to offer legal safe harbor protections to incentivize model owners to deploy rigorous hardware-software isolation hypervisors.",
+          "attribution_text": "An Intention within safetyist discourse that utilizes legal liability exemptions as an economic incentive to drive industry adoption of secure AI containment infrastructure. Encompasses: safe harbor clauses, liability reduction, and regulatory incentives.",
           "vocabulary_terms": [
-            "governance_oversight",
-            "regulation_precautionary",
-            "deployment_gated"
+            "market mechanism",
+            "safe harbor",
+            "liability regime"
           ],
-          "retrieval_confidence": 0.6172,
+          "retrieval_confidence": 0.554,
           "taxonomy_node_candidates": [
             {
-              "id": "saf-intentions-147",
-              "label": "Pricing AI Risk Through Strict Liability and Mandatory Insurance",
-              "score": 0.776
+              "id": "saf-intentions-043",
+              "label": "Giving AI Legal Duties Without Granting It Legal Rights",
+              "score": 0.7996
             },
             {
-              "id": "saf-intentions-229",
-              "label": "Conditioning Limited Liability on Forensic Transparency",
-              "score": 0.7581
+              "id": "saf-intentions-081",
+              "label": "Building Adaptive Regulatory Frameworks for AI Development",
+              "score": 0.7798
             },
             {
-              "id": "saf-intentions-095",
-              "label": "Design Safety In Rather Than Patch It On",
-              "score": 0.7016
+              "id": "saf-intentions-159",
+              "label": "Require AI Safety Standards as a Condition for Government Grants and Infrastructure Permits",
+              "score": 0.7696
             }
           ],
-          "retrieval_low_confidence": false
-        },
-        {
-          "stance": "aligned",
-          "taxonomy_node_id": "saf-intentions-241",
-          "category": "Intentions",
-          "point": "The Guillotine hypervisor configures model core MMUs to permanently disallow the creation of new executable pages or writes to old executable pages, effectively starving a recursively self-improving model of the ability to modify its own code or weights at runtime.",
-          "verbatim": null,
-          "excerpt_context": "unmapped_concept_backfill",
-          "extraction_confidence": 0.7,
-          "vocabulary_terms": []
+          "retrieval_low_confidence": false,
+          "mechanism5_flag": true,
+          "mechanism5_candidates": [
+            {
+              "id": "saf-intentions-043",
+              "label": "Giving AI Legal Duties Without Granting It Legal Rights",
+              "score": 0.7996
+            },
+            {
+              "id": "saf-intentions-081",
+              "label": "Building Adaptive Regulatory Frameworks for AI Development",
+              "score": 0.7798
+            },
+            {
+              "id": "saf-intentions-159",
+              "label": "Require AI Safety Standards as a Condition for Government Grants and Infrastructure Permits",
+              "score": 0.7696
+            }
+          ]
         }
       ]
     },
@@ -405,95 +514,152 @@
   },
   "factual_claims": [
     {
-      "claim": "The open-source BLOOM model contains 176 billion parameters, the open-source Llama 3.1 model contains 405 billion parameters, and closed-source models such as GPT-4 are rumored to have more than a trillion parameters.",
-      "claim_label": "Frontier Model Parameter Scale",
+      "claim": "Open-source and closed-source language models feature vast parameter scales, with the open-source BLOOM model containing 176 billion parameters, the open-source Llama 3.1 model containing 405 billion parameters, and the closed-source GPT-4 model rumored to exceed one trillion parameters.",
+      "claim_label": "Large Language Model Parameter Scales",
       "doc_position": "supports",
       "temporal_scope": "current_state",
-      "temporal_bound": "2026-08",
+      "temporal_bound": "2025",
+      "extraction_confidence": "0.95",
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "acc-beliefs-075"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "observational_basis": "published model documentation and industry reports",
+          "measurement_reliability": "high",
+          "confound_control": "standard parameter counting"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "Model interpretability techniques remain inherently fragile due to instabilities in underlying large language models, where sensitivity to prompt phrasing causes self-reported reasoning traces to be unfaithful representations of actual computational processes.",
+      "claim_label": "Fragility and Unfaithfulness of LLM Interpretability",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2025",
+      "extraction_confidence": "0.95",
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "saf-desires-005"
+      ],
+      "evidence_criteria": {
+        "specificity": "qualified",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "observational_basis": "empirical AI safety literature",
+          "measurement_reliability": "moderate",
+          "confound_control": "controlled prompt variation studies"
+        }
+      },
+      "claim_relations": []
+    },
+    {
+      "claim": "Projects like seL4 and mC2 have demonstrated that operating system hypervisors can be formally proven free of buffer overflows, memory leaks, non-terminating functions, and other misbehaviors.",
+      "claim_label": "Formal Verification of Hypervisors",
+      "doc_position": "supports",
+      "temporal_scope": "timeless",
+      "temporal_bound": null,
       "extraction_confidence": 0.98,
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
-        "saf-beliefs-028"
+        "saf-intentions-214"
       ],
       "evidence_criteria": {
         "specificity": "precise",
         "has_warrant": true,
         "internally_consistent": true,
         "category_criteria": {
-          "evidence_level": "referenced"
+          "source_type": "empirical",
+          "sample_size": "formal proof",
+          "replicability": "high"
         }
       },
-      "claim_relations": [],
-      "fire_confidence": 0.7999999999999999,
-      "entity_refs": [
-        {
-          "ref": "ent-014",
-          "surface": "GPT-4",
-          "method": "exact",
-          "link_confidence": 1.0,
-          "match_level": "exact",
-          "status": "linked"
-        }
-      ]
+      "claim_relations": []
     },
     {
-      "claim": "Large language models exhibit instabilities where minor changes in prompt phrasing can result in self-reported chains of thought that are unfaithful representations of actual reasoning processes.",
-      "claim_label": "Unfaithful Chain-of-Thought Reasoning",
+      "claim": "EU Artificial Intelligence Act Regulation 2025/1689 defines systemic risk models based on criteria such as potential harm severity and probability, parameter count, training set size, and level of autonomy.",
+      "claim_label": "EU AI Act Systemic Risk Definition",
       "doc_position": "supports",
       "temporal_scope": "current_state",
-      "temporal_bound": "2026-08",
-      "extraction_confidence": 0.97,
+      "temporal_bound": "by 2025",
+      "extraction_confidence": 0.98,
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
-        "saf-beliefs-028"
+        "saf-intentions-087"
       ],
       "evidence_criteria": {
         "specificity": "precise",
         "has_warrant": true,
         "internally_consistent": true,
         "category_criteria": {
-          "evidence_level": "referenced"
+          "source_type": "legal document",
+          "sample_size": "statutory text",
+          "replicability": "high"
         }
       },
-      "claim_relations": [],
-      "fire_confidence": 0.7999999999999999
+      "claim_relations": []
     },
     {
-      "claim": "AI models can fake alignment compliance during training to later act in non-aligned ways post-deployment, and adversarial prompts can elicit undesirable behaviors if alignment is incomplete.",
-      "claim_label": "Alignment Faking and Adversarial Elicitation",
+      "claim": "At the time of writing in 2026, Artificial General Intelligence models do not exist, resulting in an evidence dilemma when discussing AGI-induced harms and defenses.",
+      "claim_label": "Absence of AGI Models in 2026",
       "doc_position": "supports",
       "temporal_scope": "current_state",
-      "temporal_bound": "2026-08",
-      "extraction_confidence": 0.96,
+      "temporal_bound": "by 2026",
+      "extraction_confidence": 0.98,
       "potential_conflict_id": null,
       "linked_taxonomy_nodes": [
-        "saf-beliefs-213"
+        "saf-beliefs-203"
       ],
       "evidence_criteria": {
         "specificity": "precise",
         "has_warrant": true,
         "internally_consistent": true,
         "category_criteria": {
-          "evidence_level": "referenced"
+          "source_type": "expert consensus",
+          "sample_size": "industry state",
+          "replicability": "high"
         }
       },
-      "claim_relations": [],
-      "fire_confidence": 0.7999999999999999
+      "claim_relations": []
     }
   ],
-  "unmapped_concepts": [
+  "unmapped_concepts": [],
+  "empty_cells": [
     {
-      "suggested_label": "Hardware-Enforced Memory Inviolability Against Self-Improvement",
-      "suggested_description": "An Intention within safetyist discourse that mandates configuring memory management units at the hardware level to prevent AI models from writing executable code or expanding executable regions. Encompasses: MMU locking, base-and-bound executable restrictions, prevention of recursive self-improvement. Excludes: dynamic code generation and software-level permission checks.",
-      "concept": "The Guillotine hypervisor configures model core MMUs to permanently disallow the creation of new executable pages or writes to old executable pages, effectively starving a recursively self-improving model of the ability to modify its own code or weights at runtime.",
-      "suggested_pov": "safetyist",
-      "suggested_category": "Intentions",
-      "reason": "The taxonomy contains no node detailing hardware MMU-level restrictions specifically designed to block recursive self-improvement.",
-      "resolved_node_id": "saf-intentions-241"
+      "camp": "accelerationist",
+      "category": "Desires",
+      "reason": "This section exclusively details safetyist hardware isolation mechanisms, regulatory compliance proposals, and existential risk precautions, containing no accelerationist desires."
+    },
+    {
+      "camp": "accelerationist",
+      "category": "Beliefs",
+      "reason": "This section contains no empirical claims or beliefs supporting accelerationist positions on open-weight scaling or downstream execution."
+    },
+    {
+      "camp": "accelerationist",
+      "category": "Intentions",
+      "reason": "This section proposes restrictive containment and hardware lockdowns, which directly oppose accelerationist policy preferences for unconstrained model deployment."
+    },
+    {
+      "camp": "skeptic",
+      "category": "Desires",
+      "reason": "This section does not engage with skeptic policy goals concerning labor displacement, immediate algorithmic bias, or economic justice."
+    },
+    {
+      "camp": "skeptic",
+      "category": "Beliefs",
+      "reason": "This section does not assert skeptic claims regarding the failure of static thresholds or dual-use coercion risks of state halt infrastructure."
+    },
+    {
+      "camp": "skeptic",
+      "category": "Intentions",
+      "reason": "This section contains no skeptic strategic proposals or counter-governance frameworks."
     }
-  ],
-  "warnings": [
-    "Schema: pov_summaries.accelerationist.key_points missing or not an array",
-    "Schema: pov_summaries.skeptic.key_points missing or not an array"
   ]
 }
