@@ -23,9 +23,12 @@ branch:
 - `claims/v2/*/runs/*/canonical.txt`: the full text of each source document.
 - `research-artifacts/comp-linguist/results/claimify-paper/` and
   `research-artifacts/comp-linguist/results/wang-2026-thesis/`: text of two published papers.
-- `research-artifacts/comp-linguist/training_corpus.json`,
-  `training_corpus_direct.json` and `training_corpus_passages.json`: passages taken from source
-  documents (the `pairs[].text` field).
+- `research-artifacts/comp-linguist/training_corpus_direct.json`: short quotations from source
+  documents (the `pairs[].text` field; about 16% of characters in two pair types, near 0 in the
+  others, t/2686). It stays public for that reason.
+- `training_corpus.json` and `training_corpus_passages.json` (passages taken from source
+  documents) moved to the private `ai-triad-sources` repository on 2026-12-21 (D-224, t/2696).
+  They remain readable in earlier commits of this repository, in existing clones and in forks.
 - `research-artifacts/comp-linguist/affect-validation/`: the `items[].text` passages in
   `_affect_rating_manifest.json`.
 - `research-artifacts/comp-linguist/results/tmp-L*/` and `debates/**` diagnostics files: the
