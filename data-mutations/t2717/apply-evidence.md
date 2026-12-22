@@ -7,4 +7,4 @@
 - Derived `enrich/` pruned of the dropped claim_ids (TL ruling, p/140#933): 50 files; rows removed: evidence_profile 490, relations 1,478 (either end dropped), entities 62, vocabulary 157. doc_analysis: 3 rows rewritten (8 premise refs removed, 4 arguments dropped whose conclusion or premises became empty). Total 63 files, 2,677 deletions plus 3 rewritten rows.
 - Not editable, named: `enrich/embeddings.index.*.json` (claim_ids, row-aligned with the matrix) and the `.npy` matrix. The `.npy` and `*.calls.*` files are not in the repo (archived in claims-v2-r5-batch1-archival.tar.gz, per `archived.json`), so the index would misalign with the archived matrix if pruned. `manifest.json` (`claims`, `embedding_matrix_sha256`) is a run-time record and is left as it was.
 - Hashes: `sha256` is the gate record_hash; `plan_sha256` is over the pre-image file hashes; `file_sha256` pins the trimmed bytes.
-- `go`: filled with the TL's hash-bound go comment before merge.
+- `go`: t/2717#6 (TL hash-bound go).
