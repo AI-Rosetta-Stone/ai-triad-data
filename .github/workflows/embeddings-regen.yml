@@ -195,6 +195,7 @@ jobs:
         if: failure()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUSHED_SHA: ${{ steps.commit.outputs.pushed_sha }}
         run: |
           PUSH_SHA="${{ github.event.after }}"
           RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
@@ -206,6 +207,11 @@ jobs:
           Run: ${RUN_URL}
 
           Research t/1457."
+          if [ -n "$PUSHED_SHA" ]; then   # t/3041: the push worked and a later step failed
+            BODY="$BODY
+
+          Note: the embeddings WERE pushed, as $PUSHED_SHA. If the failed step is 'Record the pushed commit', the vectors are not stale: re-run is not needed, but the main-without-ci check will flag that commit until it is acknowledged in .github/main-without-ci-ack.txt (t/3041)."
+          fi
           gh label create "data-compliance" --color "#e4e669" --description "Data corpus compliance regression" 2>/dev/null || true
           EXISTING=$(gh issue list --label "data-compliance" --state open --search "embeddings regeneration failed" --json number --jq '.[0].number' 2>/dev/null || echo "")
           if [ -n "$EXISTING" ]; then
