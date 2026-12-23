@@ -343,6 +343,9 @@ jobs:
               echo "::error::commit-back push still rejected after 5 rebase-and-retry attempts -- index NOT published; re-dispatch source-index-regen"
               exit 1
             fi
+            SHA=$(git rev-parse HEAD)
+            echo "pushed_sha=$SHA" >> "$GITHUB_OUTPUT"
+            echo "$SHA" > "$RUNNER_TEMP/pushed-sha.txt"
           fi
 
       - name: Post-regen leg-c (staleness on the FRESH index — t/3895)
@@ -433,12 +436,30 @@ jobs:
             gh issue create --title "$TITLE" --body "$BODY" --label "data-compliance" --assignee jpsnover
           fi
 
+      # t/3042: main_without_ci_check.py accepts this commit-back only if this run holds the artifact naming it
+      # (kept longer than that check's 7-day lookback). It runs AFTER the post-regen leg-c and its alert, and even
+      # if they failed: an upload failure must not skip them, and their failure must not skip the upload.
+      - name: Record the pushed commit
+        id: record
+        if: always() && steps.commit.outputs.pushed_sha != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: source-index-pushed-${{ steps.commit.outputs.pushed_sha }}
+          path: ${{ runner.temp }}/pushed-sha.txt
+          retention-days: 30
+          if-no-files-found: error
+
       - name: Alert — idempotent issue on regen failure
         # Not when the only failure is the post-regen ALERT step itself (that would mislabel a
         # successful regen as failed); that failure still reds the run.
-        if: failure() && steps.postregen_alert.outcome != 'failure'
+        if: failure() && (steps.postregen_alert.outcome != 'failure' || steps.record.outcome == 'failure')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUSHED_SHA: ${{ steps.commit.outputs.pushed_sha }}
+          COMMIT_OUTCOME: ${{ steps.commit.outcome }}
+          RECORD_OUTCOME: ${{ steps.record.outcome }}
+          LEGC_OUTCOME: ${{ steps.postregen_legc.outcome }}
+          LEGC_VERDICT: ${{ steps.postregen_legc.outputs.verdict }}
         run: |
           # t/4064 (p/648#106): on workflow_dispatch, github.event.after is EMPTY and there's no
           # branch to show -- a probe/manual run then reads as an unqualified "push by X failed"
@@ -456,15 +477,46 @@ jobs:
             PREFIX="[non-main: ${REF_NAME}] "
           fi
 
-          TITLE="${PREFIX}Data: source_index.json regeneration failed"
-          BODY="${PREFIX}Push ${PUSH_SHA:0:8} by ${ACTOR} (ref: ${REF_NAME}, event: ${EVENT_NAME}) added summaries, but Build-NodeSourceIndex
+          # t/3042: say only what this run's outcomes show. A push is not evidence that the index is current: that
+          # is leg-c's verdict, which has its own alert.
+          LEGC="${LEGC_VERDICT:-no verdict}"
+          if [ "${LEGC_OUTCOME:-skipped}" = "skipped" ]; then LEGC="did not run"; fi
+          if [ -n "$PUSHED_SHA" ]; then
+            SEARCH="source_index.json was pushed but the regen run failed"
+            TITLE="${PREFIX}Data: source_index.json was pushed but the regen run failed"
+            if [ "$RECORD_OUTCOME" = "success" ]; then
+              WHAT="The pushed commit was recorded; another step of the run failed afterwards."
+              ACTION="See the run log for the step that failed."
+            else
+              WHAT="Recording the pushed commit did not succeed, so there is no provenance artifact for it and the main-without-ci check will flag it."
+              ACTION="See the run log. After confirming from it that this run pushed that commit, acknowledge the SHA in .github/main-without-ci-ack.txt (t/3042)."
+            fi
+            BODY="${PREFIX}Push ${PUSH_SHA:0:8} by ${ACTOR} (ref: ${REF_NAME}, event: ${EVENT_NAME}): source_index.json was committed and pushed as ${PUSHED_SHA}. ${WHAT}
+
+          This alert does not establish whether the index is current. Post-regen leg-c (staleness): ${LEGC}.
+
+          **Action:** ${ACTION}"
+          elif [ "$COMMIT_OUTCOME" = "success" ]; then
+            SEARCH="source_index.json regen run failed with nothing to push"
+            TITLE="${PREFIX}Data: source_index.json regen run failed with nothing to push"
+            BODY="${PREFIX}Push ${PUSH_SHA:0:8} by ${ACTOR} (ref: ${REF_NAME}, event: ${EVENT_NAME}): the regenerated index was identical to the committed one, so nothing was pushed; a later step failed.
+
+          Post-regen leg-c (staleness): ${LEGC}.
+
+          **Action:** See the run log for the step that failed."
+          else
+            SEARCH="source_index.json regeneration failed"
+            TITLE="${PREFIX}Data: source_index.json regeneration failed"
+            BODY="${PREFIX}Push ${PUSH_SHA:0:8} by ${ACTOR} (ref: ${REF_NAME}, event: ${EVENT_NAME}) added summaries, but Build-NodeSourceIndex
           regeneration or the commit-back failed. **source_index.json is now stale with NO
           detector other than leg-c (advisory) catching it on the next citation-integrity run.**
 
           **Action:** See the run log for the failure, fix the underlying issue (module import,
           cmdlet error, push rejection, or the t/514 sources read: App token, installation
           scope, sources checkout, marks not applied), then re-run this workflow (workflow_dispatch) to
-          catch the index back up.
+          catch the index back up."
+          fi
+          BODY="$BODY
 
           Run: ${RUN_URL}
 
@@ -474,7 +526,7 @@ jobs:
             --description "Data corpus compliance regression" 2>/dev/null || true
 
           EXISTING=$(gh issue list --label "data-compliance" --state open \
-            --search "source_index.json regeneration failed" \
+            --search "$SEARCH" \
             --json number --jq '.[0].number' 2>/dev/null || echo "")
 
           if [ -n "$EXISTING" ]; then
