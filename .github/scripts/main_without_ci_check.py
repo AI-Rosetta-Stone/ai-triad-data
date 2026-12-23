@@ -25,7 +25,11 @@ CLASSIFICATION (one of three arms per update)
       message). Anything else in that range is unexpected and flagged — this is the
       incident's exact shape (a bot ref-update smuggling non-bot commits through).
       Two commit-backs are known:
-        - source-index-regen.yml, by its subject;
+        - source-index-regen.yml (t/3042), ONLY when it is one parent, its exact subject and one
+          in-place modification of the regular file taxonomy/Origin/source_index.json. From the
+          first commit that made that workflow record what it pushed, it must also be the update's
+          ONE commit and a run of that workflow on main must hold `source-index-pushed-<after sha>`
+          (as for embeddings, below). Older updates are judged on the content alone;
         - embeddings-regen.yml (t/3041), ONLY when ALL hold: it is the update's ONE commit (`after`);
           its exact subject; one parent; its one change is an in-place modification of the
           regular file taxonomy/Origin/embeddings.json; and a run of that workflow on main
@@ -75,7 +79,10 @@ from datetime import datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-REGEN_COMMIT_MESSAGE_PREFIX = "chore: regenerate source_index.json"
+SOURCE_INDEX_SUBJECT = "chore: regenerate source_index.json (t/3788)"
+SOURCE_INDEX_PATH = "taxonomy/Origin/source_index.json"
+SOURCE_INDEX_WORKFLOW_PATH = ".github/workflows/source-index-regen.yml"
+SOURCE_INDEX_ARTIFACT_PREFIX = "source-index-pushed-"
 BOT_AUTHOR_NAME = "github-actions[bot]"
 EMBEDDINGS_SUBJECT = re.compile(r"chore: re-encode [1-9][0-9]* changed node embedding\(s\) \(research t/1457\)")
 EMBEDDINGS_PATH = "taxonomy/Origin/embeddings.json"
@@ -169,11 +176,18 @@ def is_on_main_before(head_sha, before, cwd=None):
     return r.returncode == 0
 
 
-def pushed_by_embeddings_run(repo, sha, before, cwd=None):
-    """True when an embeddings-regen.yml run on main (push or dispatch) holds the artifact that
+def source_index_needs_artifact(before, cwd=None):
+    """True once any commit up to `before` has made source-index-regen.yml record what it pushed, so
+    that removing the step later does not bring the content-only rule back. A git failure raises."""
+    return bool(run_git(["log", "--format=%H", "-S", SOURCE_INDEX_ARTIFACT_PREFIX, before, "--",
+                         SOURCE_INDEX_WORKFLOW_PATH], cwd=cwd).strip())
+
+
+def pushed_by_run(repo, sha, before, prefix, workflow_path, cwd=None):
+    """True when an embeddings-regen.yml or source-index-regen.yml run on main (push or dispatch) holds the artifact that
     names `sha` as the commit it pushed, and ran at a commit that was on main before the push (a tag
     named `main` also reports head_branch `main`). Any unreadable or truncated reply raises."""
-    name = PUSHED_ARTIFACT_PREFIX + sha
+    name = prefix + sha
     raw = run_gh(["api", "--method", "GET", f"repos/{repo}/actions/artifacts", "-f", f"name={name}", "-f", "per_page=100"])
     reply = json.loads(raw)
     if reply["total_count"] > len(reply["artifacts"]):
@@ -182,7 +196,7 @@ def pushed_by_embeddings_run(repo, sha, before, cwd=None):
         if artifact["name"] != name:
             continue
         run = json.loads(run_gh(["api", f"repos/{repo}/actions/runs/{artifact['workflow_run']['id']}"]))
-        if (run["path"] == EMBEDDINGS_WORKFLOW_PATH and run["head_branch"] == "main"
+        if (run["path"] == workflow_path and run["head_branch"] == "main"
                 and run["event"] in ("push", "workflow_dispatch")
                 and is_on_main_before(run["head_sha"], before, cwd=cwd)):
             return True
@@ -213,28 +227,30 @@ def commits_in_range(before, after, cwd=None):
     return commits
 
 
-def is_bot_regen_commit(commit):
+def is_in_place_change(commit, path):
+    """A bot commit with one parent whose one change modifies the regular file `path` in place."""
+    changes = commit.get("changes") or []
+    if len(changes) != 1:
+        return False
+    meta, _, changed = changes[0].partition("\t")
+    fields = meta.lstrip(":").split()
     return (
         commit["author_name"] == BOT_AUTHOR_NAME
-        and commit["message"].startswith(REGEN_COMMIT_MESSAGE_PREFIX)
+        and commit.get("parents") == 1
+        and changed == path
+        and fields[:2] == ["100644", "100644"]
+        and fields[-1] == "M"
     )
+
+
+def is_source_index_shape(commit):
+    """The source-index commit-back by its content; who pushed it is checked separately."""
+    return commit["message"] == SOURCE_INDEX_SUBJECT and is_in_place_change(commit, SOURCE_INDEX_PATH)
 
 
 def is_embeddings_shape(commit):
     """The embeddings commit-back by its content; who pushed it is checked separately."""
-    changes = commit.get("changes") or []
-    if len(changes) != 1:
-        return False
-    meta, _, path = changes[0].partition("\t")
-    fields = meta.lstrip(":").split()
-    return (
-        commit["author_name"] == BOT_AUTHOR_NAME
-        and EMBEDDINGS_SUBJECT.fullmatch(commit["message"]) is not None
-        and commit.get("parents") == 1
-        and path == EMBEDDINGS_PATH
-        and fields[:2] == ["100644", "100644"]
-        and fields[-1] == "M"
-    )
+    return EMBEDDINGS_SUBJECT.fullmatch(commit["message"]) is not None and is_in_place_change(commit, EMBEDDINGS_PATH)
 
 
 def load_ack_file(path):
@@ -268,7 +284,7 @@ def classify_update(update, commits, has_ci_run, acked_shas, attested_shas=()):
 
     if update["actor"] == BOT_AUTHOR_NAME:
         offenders = [c for c in commits
-                     if not (is_bot_regen_commit(c) or (c["sha"] in attested_shas and is_embeddings_shape(c)))]
+                     if not (c["sha"] in attested_shas and (is_source_index_shape(c) or is_embeddings_shape(c)))]
         if offenders:
             shas = ", ".join(c["sha"][:8] for c in offenders)
             return (
@@ -311,9 +327,19 @@ def main():
             has_run = update["after"] in run_shas
             attested = set()
             after = update["after"]
-            if (after not in acked and len(commits) == 1 and commits[0]["sha"] == after and is_embeddings_shape(commits[0])
-                    and pushed_by_embeddings_run(args.repo, after, update["before"], cwd=args.git_cwd)):
+            only = commits[0] if len(commits) == 1 and commits[0]["sha"] == after and after not in acked else None
+            if (only and is_embeddings_shape(only)
+                    and pushed_by_run(args.repo, after, update["before"], PUSHED_ARTIFACT_PREFIX,
+                                      EMBEDDINGS_WORKFLOW_PATH, cwd=args.git_cwd)):
                 attested.add(after)
+            source = [c for c in commits if is_source_index_shape(c)]
+            if source and after not in acked:
+                if not source_index_needs_artifact(update["before"], cwd=args.git_cwd):
+                    attested.update(c["sha"] for c in source)   # pushed before the workflow recorded anything
+                elif (only and is_source_index_shape(only)
+                        and pushed_by_run(args.repo, after, update["before"], SOURCE_INDEX_ARTIFACT_PREFIX,
+                                          SOURCE_INDEX_WORKFLOW_PATH, cwd=args.git_cwd)):
+                    attested.add(after)
             reason = classify_update(update, commits, has_run, acked, attested)
             if reason:
                 findings.append({"before": update["before"], "after": update["after"], "reason": reason})

@@ -343,7 +343,21 @@ jobs:
               echo "::error::commit-back push still rejected after 5 rebase-and-retry attempts -- index NOT published; re-dispatch source-index-regen"
               exit 1
             fi
+            SHA=$(git rev-parse HEAD)
+            echo "pushed_sha=$SHA" >> "$GITHUB_OUTPUT"
+            echo "$SHA" > "$RUNNER_TEMP/pushed-sha.txt"
           fi
+
+      # t/3042: main_without_ci_check.py accepts this commit-back only if this run holds the artifact naming it
+      # (kept longer than that check's 7-day lookback).
+      - name: Record the pushed commit
+        if: steps.commit.outputs.pushed_sha != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: source-index-pushed-${{ steps.commit.outputs.pushed_sha }}
+          path: ${{ runner.temp }}/pushed-sha.txt
+          retention-days: 30
+          if-no-files-found: error
 
       - name: Post-regen leg-c (staleness on the FRESH index — t/3895)
         # [3] REVISED: the only place leg-c is evaluated against a just-regenerated index.
@@ -439,6 +453,7 @@ jobs:
         if: failure() && steps.postregen_alert.outcome != 'failure'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUSHED_SHA: ${{ steps.commit.outputs.pushed_sha }}
         run: |
           # t/4064 (p/648#106): on workflow_dispatch, github.event.after is EMPTY and there's no
           # branch to show -- a probe/manual run then reads as an unqualified "push by X failed"
@@ -469,6 +484,11 @@ jobs:
           Run: ${RUN_URL}
 
           Push-triggered regen loop: t/3788."
+          if [ -n "$PUSHED_SHA" ]; then   # t/3042: the push worked and a later step failed
+            BODY="$BODY
+
+          Note: the index WAS pushed, as $PUSHED_SHA. If the failed step is 'Record the pushed commit', the index is not stale, but the main-without-ci check will flag that commit until it is acknowledged in .github/main-without-ci-ack.txt (t/3042)."
+          fi
 
           gh label create "data-compliance" --color "#e4e669" \
             --description "Data corpus compliance regression" 2>/dev/null || true
