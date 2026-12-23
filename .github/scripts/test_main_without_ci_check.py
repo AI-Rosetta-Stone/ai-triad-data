@@ -147,8 +147,8 @@ def now():
     return (datetime.now(timezone.utc) - timedelta(minutes=10)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def run(path=WORKFLOW, branch="main", event="push"):
-    return {"path": path, "head_branch": branch, "event": event}
+def run(path=WORKFLOW, branch="main", event="push", head_sha=None):
+    return {"path": path, "head_branch": branch, "event": event, "head_sha": head_sha}
 
 
 class TestEmbeddingsCommitBack(unittest.TestCase):
@@ -187,7 +187,8 @@ class TestEmbeddingsCommitBack(unittest.TestCase):
                          if name == "embeddings-pushed-" + sha]
                 return json.dumps({"total_count": len(found) if total is None else total, "artifacts": found})
             if "/actions/runs/" in joined:
-                return json.dumps(runs[int(args[-1].rsplit("/", 1)[1])])
+                reply = runs[int(args[-1].rsplit("/", 1)[1])]
+                return json.dumps(dict(reply, head_sha=reply["head_sha"] or self.before))
             return "[]"
 
         out = os.path.join(self.repo.path, "findings.json")
@@ -220,6 +221,18 @@ class TestEmbeddingsCommitBack(unittest.TestCase):
         for name, case in cases.items():
             code, findings = self.guard(after, **case)
             self.assertEqual((code, len(findings)), (1, 1), name)
+
+    def test_a_run_whose_head_is_not_on_main_before_the_push_flags(self):
+        # a tag named "main" reports head_branch main too: its commit is off main
+        self.repo.git("checkout", "-q", "-b", "side")
+        side = self.repo.commit(BOT, "tagged elsewhere", filename="side.txt")
+        self.repo.git("checkout", "-q", "main")
+        after = self.commit_back()
+        for name, head in (("a commit off main", side), ("the pushed commit itself", after), ("an unknown commit", "1" * 40)):
+            code, findings = self.guard(after, runs={7: run(head_sha=head)})
+            self.assertEqual((code, len(findings)), (1, 1), name)
+        older = self.repo.git("rev-parse", self.before + "~1")
+        self.assertEqual(self.guard(after, runs={7: run(head_sha=older)}), (0, []))
 
     def assert_flags(self, after):
         code, findings = self.guard(after)

@@ -31,7 +31,7 @@ CLASSIFICATION (one of three arms per update)
           regular file taxonomy/Origin/embeddings.json; and a run of that workflow on main
           (push or dispatch) holds the artifact `embeddings-pushed-<after sha>`, which the
           commit step records after its own push. An artifact belongs to the run whose job
-          uploaded it, so this attributes the push; a run's times do not. A commit-back made
+          uploaded it, and that run's head commit is on main at or before `before`, so this attributes the push; a run's times do not. A commit-back made
           before that step existed has no artifact: acknowledge it by SHA.
   (b) any other actor (human, app, other bot): a `push`-event workflow run with
       `headSha == after` must exist. No such run -> flagged ("CI never evaluated this").
@@ -160,9 +160,18 @@ def fetch_push_run_shas(repo, since_iso, limit=300):
     return {row["headSha"] for row in rows}
 
 
-def pushed_by_embeddings_run(repo, sha):
+def is_on_main_before(head_sha, before, cwd=None):
+    """True when `head_sha` is `before` or an ancestor of it. A commit git does not know is not."""
+    r = subprocess.run(["git", "merge-base", "--is-ancestor", head_sha, before], capture_output=True, text=True, cwd=cwd)
+    if r.returncode not in (0, 1):
+        print(f"::warning::cannot place run head {head_sha} on main ({r.stderr.strip()}); not accepted", file=sys.stderr)
+    return r.returncode == 0
+
+
+def pushed_by_embeddings_run(repo, sha, before, cwd=None):
     """True when an embeddings-regen.yml run on main (push or dispatch) holds the artifact that
-    names `sha` as the commit it pushed. Any unreadable or truncated reply raises."""
+    names `sha` as the commit it pushed, and ran at a commit that was on main before the push (a tag
+    named `main` also reports head_branch `main`). Any unreadable or truncated reply raises."""
     name = PUSHED_ARTIFACT_PREFIX + sha
     raw = run_gh(["api", "--method", "GET", f"repos/{repo}/actions/artifacts", "-f", f"name={name}", "-f", "per_page=100"])
     reply = json.loads(raw)
@@ -173,7 +182,8 @@ def pushed_by_embeddings_run(repo, sha):
             continue
         run = json.loads(run_gh(["api", f"repos/{repo}/actions/runs/{artifact['workflow_run']['id']}"]))
         if (run["path"] == EMBEDDINGS_WORKFLOW_PATH and run["head_branch"] == "main"
-                and run["event"] in ("push", "workflow_dispatch")):
+                and run["event"] in ("push", "workflow_dispatch")
+                and is_on_main_before(run["head_sha"], before, cwd=cwd)):
             return True
     return False
 
@@ -301,7 +311,7 @@ def main():
             attested = set()
             after = update["after"]
             if (after not in acked and len(commits) == 1 and commits[0]["sha"] == after and is_embeddings_shape(commits[0])
-                    and pushed_by_embeddings_run(args.repo, after)):
+                    and pushed_by_embeddings_run(args.repo, after, update["before"], cwd=args.git_cwd)):
                 attested.add(after)
             reason = classify_update(update, commits, has_run, acked, attested)
             if reason:
