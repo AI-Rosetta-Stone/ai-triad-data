@@ -24,6 +24,16 @@ CLASSIFICATION (one of three arms per update)
       bot-authored regen commit (author name `github-actions[bot]` AND the regen commit
       message). Anything else in that range is unexpected and flagged — this is the
       incident's exact shape (a bot ref-update smuggling non-bot commits through).
+      Two commit-backs are known:
+        - source-index-regen.yml, by its subject;
+        - embeddings-regen.yml (t/3041), ONLY when ALL hold: it is the update's ONE commit (`after`);
+          its exact subject; one parent; its one change is an in-place modification of the
+          regular file taxonomy/Origin/embeddings.json; and a run of that workflow on main
+          (push or dispatch) holds the artifact `embeddings-pushed-<after sha>`, which the
+          commit step records after its own push. An artifact belongs to the run whose job
+          uploaded it, and that run's head commit is on main at or before `before`, so this attributes the push; a run's times do not. A commit-back made
+          before that step existed has no artifact: acknowledge it by SHA. Artifacts are kept 30
+          days: with --lookback-days over 30, an older unacked commit-back flags again.
   (b) any other actor (human, app, other bot): a `push`-event workflow run with
       `headSha == after` must exist. No such run -> flagged ("CI never evaluated this").
   (c) `activity_type == force_push`: always flagged, regardless of (a)/(b) — a force-push
@@ -58,6 +68,7 @@ claimed 1.
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
@@ -66,6 +77,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 REGEN_COMMIT_MESSAGE_PREFIX = "chore: regenerate source_index.json"
 BOT_AUTHOR_NAME = "github-actions[bot]"
+EMBEDDINGS_SUBJECT = re.compile(r"chore: re-encode [1-9][0-9]* changed node embedding\(s\) \(research t/1457\)")
+EMBEDDINGS_PATH = "taxonomy/Origin/embeddings.json"
+EMBEDDINGS_WORKFLOW_PATH = ".github/workflows/embeddings-regen.yml"
+PUSHED_ARTIFACT_PREFIX = "embeddings-pushed-"
 
 
 def run_gh(args):
@@ -146,6 +161,34 @@ def fetch_push_run_shas(repo, since_iso, limit=300):
     return {row["headSha"] for row in rows}
 
 
+def is_on_main_before(head_sha, before, cwd=None):
+    """True when `head_sha` is `before` or an ancestor of it. A commit git does not know is not."""
+    r = subprocess.run(["git", "merge-base", "--is-ancestor", head_sha, before], capture_output=True, text=True, cwd=cwd)
+    if r.returncode not in (0, 1):
+        print(f"::warning::cannot place run head {head_sha} on main ({r.stderr.strip()}); not accepted", file=sys.stderr)
+    return r.returncode == 0
+
+
+def pushed_by_embeddings_run(repo, sha, before, cwd=None):
+    """True when an embeddings-regen.yml run on main (push or dispatch) holds the artifact that
+    names `sha` as the commit it pushed, and ran at a commit that was on main before the push (a tag
+    named `main` also reports head_branch `main`). Any unreadable or truncated reply raises."""
+    name = PUSHED_ARTIFACT_PREFIX + sha
+    raw = run_gh(["api", "--method", "GET", f"repos/{repo}/actions/artifacts", "-f", f"name={name}", "-f", "per_page=100"])
+    reply = json.loads(raw)
+    if reply["total_count"] > len(reply["artifacts"]):
+        raise RuntimeError(f"{reply['total_count']} artifacts named {name} -- truncation risk")
+    for artifact in reply["artifacts"]:
+        if artifact["name"] != name:
+            continue
+        run = json.loads(run_gh(["api", f"repos/{repo}/actions/runs/{artifact['workflow_run']['id']}"]))
+        if (run["path"] == EMBEDDINGS_WORKFLOW_PATH and run["head_branch"] == "main"
+                and run["event"] in ("push", "workflow_dispatch")
+                and is_on_main_before(run["head_sha"], before, cwd=cwd)):
+            return True
+    return False
+
+
 def commits_in_range(before, after, cwd=None):
     """Commits strictly after `before` up to and including `after`, oldest first. Each as
     {sha, author_name, message}. Requires a local checkout with full history
@@ -154,15 +197,18 @@ def commits_in_range(before, after, cwd=None):
     not inferred from a GitHub-side identity mapping)."""
     sep = "\x1f"  # unit separator -- never appears in a commit subject
     out = run_git(
-        ["log", "--format=%H" + sep + "%an" + sep + "%s", f"{before}..{after}"],
+        ["log", "--format=%H" + sep + "%an" + sep + "%P" + sep + "%s", f"{before}..{after}"],
         cwd=cwd,
     )
     commits = []
     for line in out.splitlines():
         if not line:
             continue
-        sha, author_name, message = line.split(sep, 2)
-        commits.append({"sha": sha, "author_name": author_name, "message": message})
+        sha, author_name, parents, message = line.split(sep, 3)
+        # one "<old mode> <new mode> <old blob> <new blob> <status>\t<path>" line per change
+        changes = run_git(["diff-tree", "--no-commit-id", "--raw", "-r", "--no-renames", sha], cwd=cwd).splitlines()
+        commits.append({"sha": sha, "author_name": author_name, "message": message,
+                        "parents": len(parents.split()), "changes": changes})
     commits.reverse()  # git log is newest-first; we want oldest-first
     return commits
 
@@ -171,6 +217,23 @@ def is_bot_regen_commit(commit):
     return (
         commit["author_name"] == BOT_AUTHOR_NAME
         and commit["message"].startswith(REGEN_COMMIT_MESSAGE_PREFIX)
+    )
+
+
+def is_embeddings_shape(commit):
+    """The embeddings commit-back by its content; who pushed it is checked separately."""
+    changes = commit.get("changes") or []
+    if len(changes) != 1:
+        return False
+    meta, _, path = changes[0].partition("\t")
+    fields = meta.lstrip(":").split()
+    return (
+        commit["author_name"] == BOT_AUTHOR_NAME
+        and EMBEDDINGS_SUBJECT.fullmatch(commit["message"]) is not None
+        and commit.get("parents") == 1
+        and path == EMBEDDINGS_PATH
+        and fields[:2] == ["100644", "100644"]
+        and fields[-1] == "M"
     )
 
 
@@ -188,7 +251,7 @@ def load_ack_file(path):
     return acked
 
 
-def classify_update(update, commits, has_ci_run, acked_shas):
+def classify_update(update, commits, has_ci_run, acked_shas, attested_shas=()):
     """Pure. Returns a finding reason string, or None if the update is fine.
 
     update: {"before": str, "after": str, "actor": str, "activity_type": str}
@@ -204,7 +267,8 @@ def classify_update(update, commits, has_ci_run, acked_shas):
         return f"force-push to main (before={update['before'][:8]} after={after[:8]}) by {update['actor']} -- history rewrite, always flagged"
 
     if update["actor"] == BOT_AUTHOR_NAME:
-        offenders = [c for c in commits if not is_bot_regen_commit(c)]
+        offenders = [c for c in commits
+                     if not (is_bot_regen_commit(c) or (c["sha"] in attested_shas and is_embeddings_shape(c)))]
         if offenders:
             shas = ", ".join(c["sha"][:8] for c in offenders)
             return (
@@ -245,7 +309,12 @@ def main():
             else:
                 commits = []
             has_run = update["after"] in run_shas
-            reason = classify_update(update, commits, has_run, acked)
+            attested = set()
+            after = update["after"]
+            if (after not in acked and len(commits) == 1 and commits[0]["sha"] == after and is_embeddings_shape(commits[0])
+                    and pushed_by_embeddings_run(args.repo, after, update["before"], cwd=args.git_cwd)):
+                attested.add(after)
+            reason = classify_update(update, commits, has_run, acked, attested)
             if reason:
                 findings.append({"before": update["before"], "after": update["after"], "reason": reason})
 
