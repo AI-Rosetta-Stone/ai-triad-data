@@ -142,6 +142,7 @@ jobs:
           git status --short -- taxonomy/Origin/embeddings.json
 
       - name: Commit the patched embeddings
+        id: commit
         if: steps.ids.outputs.count != '0'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -175,11 +176,26 @@ jobs:
             echo "::error::commit-back push still rejected after 5 attempts: embeddings NOT published; dispatch this workflow with the ids"
             exit 1
           fi
+          SHA=$(git rev-parse HEAD)
+          echo "pushed_sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "$SHA" > "$RUNNER_TEMP/pushed-sha.txt"
+
+      # t/3041: main_without_ci_check.py accepts this commit-back only if this run holds the artifact naming it
+      # (kept longer than that check's 7-day lookback).
+      - name: Record the pushed commit
+        if: steps.commit.outputs.pushed_sha != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: embeddings-pushed-${{ steps.commit.outputs.pushed_sha }}
+          path: ${{ runner.temp }}/pushed-sha.txt
+          retention-days: 30
+          if-no-files-found: error
 
       - name: Alert (idempotent issue on failure)
         if: failure()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUSHED_SHA: ${{ steps.commit.outputs.pushed_sha }}
         run: |
           PUSH_SHA="${{ github.event.after }}"
           RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
@@ -191,6 +207,11 @@ jobs:
           Run: ${RUN_URL}
 
           Research t/1457."
+          if [ -n "$PUSHED_SHA" ]; then   # t/3041: the push worked and a later step failed
+            BODY="$BODY
+
+          Note: the embeddings WERE pushed, as $PUSHED_SHA. If the failed step is 'Record the pushed commit', the vectors are not stale: re-run is not needed, but the main-without-ci check will flag that commit until it is acknowledged in .github/main-without-ci-ack.txt (t/3041)."
+          fi
           gh label create "data-compliance" --color "#e4e669" --description "Data corpus compliance regression" 2>/dev/null || true
           EXISTING=$(gh issue list --label "data-compliance" --state open --search "embeddings regeneration failed" --json number --jq '.[0].number' 2>/dev/null || echo "")
           if [ -n "$EXISTING" ]; then
