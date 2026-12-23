@@ -366,3 +366,50 @@ jobs:
           [ "$LEGA" = "pass" ] && close_recovered "Data: citation-link integrity offender(s) on push" "citation-link integrity" "leg-a"
           [ "$LEGC" = "pass" ] && close_recovered "Data: source_index staleness (citation leg-c, advisory) on push" "source_index staleness" "leg-c"
           exit 0
+
+      # t/2947: a summary that lost all its key points or claims. Report-only, with its OWN issue title
+      # so the citation auto-close above never closes it. `always()`: it reports even when a leg is red.
+      - name: Self-test the summary degradation checker
+        if: always()
+        continue-on-error: true
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        working-directory: .github/scripts
+        run: python3 test_summary_degradation_push_check.py
+
+      - name: Check pushed range for summaries that lost their content
+        id: degradation
+        if: always() && github.event_name == 'push'
+        continue-on-error: true
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+        run: python3 .github/scripts/summary_degradation_push_check.py --before "$BEFORE" --after "$AFTER"
+
+      - name: Alert — summary lost its key points or claims
+        if: always() && steps.degradation.outcome == 'failure'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PUSH_SHA="${{ github.event.after }}"
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          TITLE="Data: summaries lost their key points or claims on push"
+          BODY="Push ${PUSH_SHA:0:8} by ${{ github.actor }}: a summary lost all its key points or factual claims, or the check could not evaluate the push. The commit is already on main; this check reports, it does not undo.
+
+          **Action:** see the run summary for the files. Restore them, or record here why the empty version is right.
+
+          Run: ${RUN_URL}"
+          gh label create "data-compliance" --color "#e4e669" \
+            --description "Data corpus compliance regression" 2>/dev/null || true
+          if ! LIST=$(gh issue list --label "data-compliance" --state open --search "summaries lost their key points in:title" --json number,title); then
+            echo "::warning::issue lookup failed — creating a fresh issue rather than risk a silent alert"
+            LIST="[]"
+          fi
+          EXISTING=$(echo "$LIST" | jq -r --arg t "$TITLE" '[.[] | select(.title == $t)][0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body "$BODY"
+          else
+            gh issue create --title "$TITLE" --body "$BODY" --label "data-compliance" --assignee jpsnover
+          fi
