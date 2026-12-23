@@ -142,6 +142,7 @@ jobs:
           git status --short -- taxonomy/Origin/embeddings.json
 
       - name: Commit the patched embeddings
+        id: commit
         if: steps.ids.outputs.count != '0'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -175,6 +176,20 @@ jobs:
             echo "::error::commit-back push still rejected after 5 attempts: embeddings NOT published; dispatch this workflow with the ids"
             exit 1
           fi
+          SHA=$(git rev-parse HEAD)
+          echo "pushed_sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "$SHA" > "$RUNNER_TEMP/pushed-sha.txt"
+
+      # t/3041: main_without_ci_check.py accepts this commit-back only if this run holds the artifact naming it
+      # (kept longer than that check's 7-day lookback).
+      - name: Record the pushed commit
+        if: steps.commit.outputs.pushed_sha != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: embeddings-pushed-${{ steps.commit.outputs.pushed_sha }}
+          path: ${{ runner.temp }}/pushed-sha.txt
+          retention-days: 30
+          if-no-files-found: error
 
       - name: Alert (idempotent issue on failure)
         if: failure()
