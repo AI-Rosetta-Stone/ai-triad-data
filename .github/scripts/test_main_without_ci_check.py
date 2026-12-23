@@ -424,7 +424,7 @@ class TestTheWatchdogStepLifecycle(unittest.TestCase):
         artifact = {"name": "embeddings-pushed-" + after, "workflow_run": {"id": 7}}
         second = tick([artifact], [{"number": 9, "title": title}])
         self.assertIn("issue close 9", second)
-        self.assertIn("recorded by the embeddings-regen.yml run", second)
+        self.assertIn("are currently flagged; prior findings may have been acknowledged, acquired supporting evidence, or aged out", second)
         self.assertNotIn("issue create", second)
 
 
