@@ -11,7 +11,7 @@ This replaces the earlier rebuild on this PR (sha256 `fb9e1f43…`), which was h
 - command: `Update-EntityMentionIndex`, started from main's `entity_mentions.json`; 683 s. No manual step afterwards.
 
 ## Result
-Output sha256 `e30a49dc990aa7bb9c9908b0f5e351a4c6d8ed637e0eaa1aacd420e67c244849`.
+Output sha256 `c0944fe33140f3f5106235a469e1ac9b273cb513ed504f3f91e9b3227ea40151`.
 Containers 4,585 -> 5,716 (added 3,039, removed 1,908, changed 2,350, unchanged 327). Mentions 9,357 -> 12,644.
 The 43 `node:*` containers (owned by the grounding reconciler) are equal to main's.
 Many of the changed containers differ only in `extracted_at`: main holds values in `MM/dd/yyyy` form that the command now repairs to ISO. No non-ISO value remains.
