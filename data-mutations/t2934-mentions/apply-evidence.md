@@ -1,6 +1,7 @@
 # t/2934: rebuild taxonomy/Origin/entity_mentions.json (T2 derived-file data-mutation)
 
-Anchor: t/2934. Go: t/2934#31. Alias matching only; no model calls, cost 0.
+Anchor: t/2934. Go: t/2934#39 (the PI's answer to D-256, 2026-12-23). Alias matching only; no model calls, cost 0.
+An earlier revision cited t/2934#31 as the go. That comment was not a PI go; the Tech Lead corrected this in t/2934#35.
 
 ## Inputs (committed)
 - data: ai-triad-data `9f3553c2` plus the two later commits on main up to `c365364b` (#210 and a source_index regeneration). Neither changes text the command reads.
