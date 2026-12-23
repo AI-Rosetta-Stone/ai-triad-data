@@ -472,6 +472,55 @@ class TestTheRegenWorkflowStepConditions(unittest.TestCase):
         self.assertIn(self.REGEN_ALERT, ran)
 
 
+class TestTheRegenFailureAlertText(unittest.TestCase):
+    """t/3042: the alert step's own script, run by bash; only `gh` and the `${{ }}` values are stood in."""
+
+    SHA = "b" * 40
+
+    def body(self, pushed="", commit="success", record="success", legc="success", verdict="green"):
+        text = (GITHUB_DIR / "workflows" / "source-index-regen.yml").read_text(encoding="utf-8").replace("\r\n", "\n")
+        step = text.split("- name: Alert \u2014 idempotent issue on regen failure\n", 1)[1]
+        script = "\n".join(line[10:] for line in step.split("        run: |\n", 1)[1].split("\n"))
+        script = re.sub(r"\$\{\{.*?\}\}", "main", script)
+        base = Path(tempfile.mkdtemp(prefix="t3042-al-"))
+        self.addCleanup(shutil.rmtree, base, ignore_errors=True)
+        fake = 'gh() { if [ "$1 $2" = "issue create" ]; then shift 2; while [ $# -gt 0 ]; do case "$1" in --title) printf %s "$2" > title;; --body) printf %s "$2" > body;; esac; shift 2; done; fi; }\n'
+        env = dict(os.environ, PUSHED_SHA=pushed, COMMIT_OUTCOME=commit, RECORD_OUTCOME=record, LEGC_OUTCOME=legc, LEGC_VERDICT=verdict)
+        done = subprocess.run([bash(), "-c", "set -eo pipefail\n" + fake + script], cwd=base, env=env, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        return (base / "title").read_text(encoding="utf-8"), (base / "body").read_text(encoding="utf-8")
+
+    def assert_pushed_and_unrecorded(self, title, body, legc):
+        self.assertIn("was pushed but", title)
+        self.assertIn("pushed as " + self.SHA, body)
+        self.assertIn("no provenance artifact", body)
+        self.assertIn("does not establish whether the index is current", body)
+        self.assertIn("(staleness): " + legc + ".", body)
+        for wrong in ("stale with", "commit-back failed", "not stale", "regeneration failed"):
+            self.assertNotIn(wrong, title + body)
+
+    def test_an_upload_failure_after_a_push(self):
+        self.assert_pushed_and_unrecorded(*self.body(pushed=self.SHA, record="failure"), "green")
+
+    def test_an_upload_failure_with_leg_c_red_or_unknown(self):
+        self.assert_pushed_and_unrecorded(*self.body(pushed=self.SHA, record="failure", legc="failure", verdict="red"), "red")
+        self.assert_pushed_and_unrecorded(*self.body(pushed=self.SHA, record="failure", legc="failure", verdict=""), "no verdict")
+        self.assert_pushed_and_unrecorded(*self.body(pushed=self.SHA, record="failure", legc="skipped", verdict=""), "did not run")
+
+    def test_a_failure_before_the_push_keeps_the_stale_wording(self):
+        title, body = self.body(commit="failure", record="skipped", legc="skipped", verdict="")
+        self.assertIn("regeneration failed", title)
+        self.assertIn("commit-back failed", body)
+        self.assertIn("now stale", body)
+        self.assertNotIn("pushed as", body)
+
+    def test_nothing_to_push_claims_neither(self):
+        title, body = self.body(record="skipped")
+        self.assertIn("nothing to push", title)
+        self.assertNotIn("stale with", body)
+        self.assertNotIn("pushed as", body)
+
+
 def bash():
     git_bash = r"C:\Program Files\Git\bin\bash.exe"
     return git_bash if os.path.exists(git_bash) else shutil.which("bash")
