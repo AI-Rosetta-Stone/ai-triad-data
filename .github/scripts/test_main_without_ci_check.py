@@ -8,12 +8,17 @@ property test_node_removal_push_check.py states for its own fixtures).
 Run: python3 .github/scripts/test_main_without_ci_check.py -v
 """
 
+import io
+import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from datetime import datetime, timedelta, timezone
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import main_without_ci_check as m  # noqa: E402
@@ -126,6 +131,109 @@ class TestMainWithoutCi(unittest.TestCase):
         self.assertIsNotNone(reason_unacked)
         reason_acked = m.classify_update(update, commits=[], has_ci_run=False, acked_shas={after})
         self.assertIsNone(reason_acked)
+
+
+EMB = "chore: re-encode 4 changed node embedding(s) (research t/1457)"
+EMB_PATH = "taxonomy/Origin/embeddings.json"
+
+
+def iso(minutes_ago):
+    return (datetime.now(timezone.utc) - timedelta(minutes=minutes_ago)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def run_row(start, end, event="push", status="completed", conclusion="success"):
+    return {"createdAt": iso(start), "updatedAt": iso(end), "event": event, "status": status, "conclusion": conclusion}
+
+
+class TestEmbeddingsCommitBack(unittest.TestCase):
+    """t/3041: the whole guard (main()) on real git history; only the GitHub replies are stood in."""
+
+    def setUp(self):
+        self.repo = Repo()
+        os.makedirs(os.path.join(self.repo.path, "taxonomy", "Origin"))
+        self.before = self.repo.commit(BOT, REGEN_MSG)
+
+    def tearDown(self):
+        self.repo.cleanup()
+
+    def guard(self, after, runs, moved=10, run_list_error=None):
+        def gh(args):
+            if args[0] == "api":
+                if "page=1" not in args:
+                    return "[]"
+                return json.dumps([{"before": self.before, "after": after, "actor": {"login": BOT},
+                                    "activity_type": "push", "timestamp": iso(moved)}])
+            if "--workflow" in args:
+                self.assertIn("embeddings-regen.yml", args)
+                self.assertIn("main", args)
+                if run_list_error:
+                    raise RuntimeError(run_list_error)
+                return json.dumps(runs)
+            return "[]"
+        out = os.path.join(self.repo.path, "findings.json")
+        argv = ["x", "--repo", "o/r", "--git-cwd", self.repo.path, "--findings-out", out]
+        with mock.patch.object(m, "run_gh", gh), mock.patch.object(sys, "argv", argv), \
+                redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            code = m.main()
+        if code == 2:
+            return code, None
+        with open(out, encoding="utf-8") as fh:
+            return code, json.load(fh)
+
+    def test_the_commit_back_of_a_running_regeneration_is_silent(self):
+        after = self.repo.commit(BOT, EMB, filename=EMB_PATH)
+        for runs in ([run_row(14, 9)], [run_row(14, 9, event="workflow_dispatch")],
+                     [run_row(14, 14, status="in_progress", conclusion="")]):
+            self.assertEqual(self.guard(after, runs), (0, []), runs)
+
+    def test_the_subject_alone_is_not_enough(self):
+        after = self.repo.commit(BOT, EMB, filename=EMB_PATH)
+        cases = {
+            "no run": [],
+            "a run that ended before main moved": [run_row(30, 20)],
+            "a run that started after main moved": [run_row(5, 1)],
+            "a failed run": [run_row(14, 9, conclusion="failure")],
+            "a run for another event": [run_row(14, 9, event="pull_request")],
+        }
+        for name, runs in cases.items():
+            code, findings = self.guard(after, runs)
+            self.assertEqual((code, len(findings)), (1, 1), name)
+
+    def test_any_other_file_flags(self):
+        for name in ("taxonomy/Origin/accelerationist.json", "taxonomy/Origin/embeddings.json.bak", "x.txt"):
+            before = self.before = self.repo.git("rev-parse", "HEAD")
+            self.assertTrue(before)
+            self.repo.commit(BOT, EMB, filename=name)
+            code, findings = self.guard(self.repo.git("rev-parse", "HEAD"), [run_row(14, 9)])
+            self.assertEqual((code, len(findings)), (1, 1), name)
+
+    def test_the_embeddings_file_plus_another_flags(self):
+        for name in (EMB_PATH, "other.txt"):
+            with open(os.path.join(self.repo.path, name), "a", encoding="utf-8") as fh:
+                fh.write("y\n")
+            self.repo.git("add", name)
+        self.repo.git("-c", f"user.name={BOT}", "-c", "user.email=x@example.invalid", "commit", "-q", "-m", EMB)
+        code, _ = self.guard(self.repo.git("rev-parse", "HEAD"), [run_row(14, 9)])
+        self.assertEqual(code, 1)
+
+    def test_another_subject_or_author_flags(self):
+        for author, message in ((BOT, EMB + " and more"), (BOT, "chore: re-encode all changed node embedding(s) (research t/1457)"),
+                                ("Somebody", EMB)):
+            self.before = self.repo.git("rev-parse", "HEAD")
+            after = self.repo.commit(author, message, filename=EMB_PATH)
+            code, _ = self.guard(after, [run_row(14, 9)])
+            self.assertEqual(code, 1, f"{author}: {message}")
+
+    def test_a_stray_commit_beside_the_commit_back_still_flags(self):
+        self.repo.commit("Jeffrey Snover", "feat: smuggled")
+        after = self.repo.commit(BOT, EMB, filename=EMB_PATH)
+        code, findings = self.guard(after, [run_row(14, 9)])
+        self.assertEqual(code, 1)
+        self.assertIn("non-bot-regen", findings[0]["reason"])
+
+    def test_an_unreadable_run_list_is_could_not_check_never_clean(self):
+        after = self.repo.commit(BOT, EMB, filename=EMB_PATH)
+        self.assertEqual(self.guard(after, [], run_list_error="HTTP 502")[0], 2)
 
 
 if __name__ == "__main__":

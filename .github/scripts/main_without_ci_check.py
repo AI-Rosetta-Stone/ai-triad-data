@@ -24,6 +24,14 @@ CLASSIFICATION (one of three arms per update)
       bot-authored regen commit (author name `github-actions[bot]` AND the regen commit
       message). Anything else in that range is unexpected and flagged — this is the
       incident's exact shape (a bot ref-update smuggling non-bot commits through).
+      Two commit-backs are known:
+        - source-index-regen.yml, by its subject;
+        - embeddings-regen.yml (t/3041), ONLY when ALL hold: its exact subject; one parent;
+          the one file it changes is taxonomy/Origin/embeddings.json; and a run of that
+          workflow on main (push or dispatch) was running when `main` moved. The subject
+          alone is not enough: any job with a write token can type it.
+      LIMIT: the Activity API names the actor, not the run, so another write-token job that
+      pushed an embeddings-only commit while a regeneration ran would pass.
   (b) any other actor (human, app, other bot): a `push`-event workflow run with
       `headSha == after` must exist. No such run -> flagged ("CI never evaluated this").
   (c) `activity_type == force_push`: always flagged, regardless of (a)/(b) — a force-push
@@ -58,6 +66,7 @@ claimed 1.
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
@@ -66,6 +75,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 REGEN_COMMIT_MESSAGE_PREFIX = "chore: regenerate source_index.json"
 BOT_AUTHOR_NAME = "github-actions[bot]"
+EMBEDDINGS_SUBJECT = re.compile(r"chore: re-encode [1-9][0-9]* changed node embedding\(s\) \(research t/1457\)")
+EMBEDDINGS_PATH = "taxonomy/Origin/embeddings.json"
+EMBEDDINGS_WORKFLOW = "embeddings-regen.yml"
 
 
 def run_gh(args):
@@ -114,6 +126,7 @@ def fetch_activity(repo, since_iso):
                 "after": e["after"],
                 "actor": actor.get("login", "<unknown>"),
                 "activity_type": e.get("activity_type"),
+                "timestamp": e.get("timestamp", ""),
             })
         if done or len(batch) < 100:
             break
@@ -146,6 +159,30 @@ def fetch_push_run_shas(repo, since_iso, limit=300):
     return {row["headSha"] for row in rows}
 
 
+def fetch_embeddings_run_windows(repo, since_iso, limit=300):
+    """(start, end) of every embeddings-regen.yml run on main that could have pushed: a push or
+    dispatch run that succeeded or is still running (end None). One day earlier than the
+    lookback, for a run that began before it. A list that reaches `limit` raises."""
+    since = datetime.strptime(since_iso[:10], "%Y-%m-%d") - timedelta(days=1)
+    raw = run_gh([
+        "run", "list", "-R", repo, "--workflow", EMBEDDINGS_WORKFLOW, "--branch", "main",
+        "--created", f">={since:%Y-%m-%d}", "--limit", str(limit),
+        "--json", "createdAt,updatedAt,event,status,conclusion",
+    ])
+    rows = json.loads(raw)
+    if len(rows) >= limit:
+        raise RuntimeError(f"{EMBEDDINGS_WORKFLOW} run list hit --limit {limit} -- truncation risk")
+    windows = []
+    for row in rows:
+        if row["event"] not in ("push", "workflow_dispatch"):
+            continue
+        if row["status"] != "completed":
+            windows.append((row["createdAt"], None))
+        elif row["conclusion"] == "success":
+            windows.append((row["createdAt"], row["updatedAt"]))
+    return windows
+
+
 def commits_in_range(before, after, cwd=None):
     """Commits strictly after `before` up to and including `after`, oldest first. Each as
     {sha, author_name, message}. Requires a local checkout with full history
@@ -154,15 +191,17 @@ def commits_in_range(before, after, cwd=None):
     not inferred from a GitHub-side identity mapping)."""
     sep = "\x1f"  # unit separator -- never appears in a commit subject
     out = run_git(
-        ["log", "--format=%H" + sep + "%an" + sep + "%s", f"{before}..{after}"],
+        ["log", "--format=%H" + sep + "%an" + sep + "%P" + sep + "%s", f"{before}..{after}"],
         cwd=cwd,
     )
     commits = []
     for line in out.splitlines():
         if not line:
             continue
-        sha, author_name, message = line.split(sep, 2)
-        commits.append({"sha": sha, "author_name": author_name, "message": message})
+        sha, author_name, parents, message = line.split(sep, 3)
+        files = run_git(["diff-tree", "--no-commit-id", "--name-only", "-r", "--no-renames", sha], cwd=cwd).splitlines()
+        commits.append({"sha": sha, "author_name": author_name, "message": message,
+                        "parents": len(parents.split()), "files": files})
     commits.reverse()  # git log is newest-first; we want oldest-first
     return commits
 
@@ -172,6 +211,20 @@ def is_bot_regen_commit(commit):
         commit["author_name"] == BOT_AUTHOR_NAME
         and commit["message"].startswith(REGEN_COMMIT_MESSAGE_PREFIX)
     )
+
+
+def is_embeddings_shape(commit):
+    """The embeddings commit-back by its content; who ran it is checked separately."""
+    return (
+        commit["author_name"] == BOT_AUTHOR_NAME
+        and EMBEDDINGS_SUBJECT.fullmatch(commit["message"]) is not None
+        and commit.get("parents") == 1
+        and commit.get("files") == [EMBEDDINGS_PATH]
+    )
+
+
+def in_a_window(timestamp, windows):
+    return bool(timestamp) and any(start <= timestamp and (end is None or timestamp <= end) for start, end in windows)
 
 
 def load_ack_file(path):
@@ -188,7 +241,7 @@ def load_ack_file(path):
     return acked
 
 
-def classify_update(update, commits, has_ci_run, acked_shas):
+def classify_update(update, commits, has_ci_run, acked_shas, embeddings_windows=()):
     """Pure. Returns a finding reason string, or None if the update is fine.
 
     update: {"before": str, "after": str, "actor": str, "activity_type": str}
@@ -204,7 +257,9 @@ def classify_update(update, commits, has_ci_run, acked_shas):
         return f"force-push to main (before={update['before'][:8]} after={after[:8]}) by {update['actor']} -- history rewrite, always flagged"
 
     if update["actor"] == BOT_AUTHOR_NAME:
-        offenders = [c for c in commits if not is_bot_regen_commit(c)]
+        regen_ran = in_a_window(update.get("timestamp"), embeddings_windows)
+        offenders = [c for c in commits
+                     if not (is_bot_regen_commit(c) or (regen_ran and is_embeddings_shape(c)))]
         if offenders:
             shas = ", ".join(c["sha"][:8] for c in offenders)
             return (
@@ -237,6 +292,7 @@ def main():
         acked = load_ack_file(args.ack_file)
 
         findings = []
+        windows = None  # read only if an update carries an embeddings commit-back
         for update in activity:
             if update.get("activity_type") == "force_push":
                 commits = []
@@ -245,7 +301,9 @@ def main():
             else:
                 commits = []
             has_run = update["after"] in run_shas
-            reason = classify_update(update, commits, has_run, acked)
+            if windows is None and any(is_embeddings_shape(c) for c in commits):
+                windows = fetch_embeddings_run_windows(args.repo, since_iso)
+            reason = classify_update(update, commits, has_run, acked, windows or ())
             if reason:
                 findings.append({"before": update["before"], "after": update["after"], "reason": reason})
 
