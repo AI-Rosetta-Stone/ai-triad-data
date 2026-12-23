@@ -32,7 +32,8 @@ CLASSIFICATION (one of three arms per update)
           (push or dispatch) holds the artifact `embeddings-pushed-<after sha>`, which the
           commit step records after its own push. An artifact belongs to the run whose job
           uploaded it, and that run's head commit is on main at or before `before`, so this attributes the push; a run's times do not. A commit-back made
-          before that step existed has no artifact: acknowledge it by SHA.
+          before that step existed has no artifact: acknowledge it by SHA. Artifacts are kept 30
+          days: with --lookback-days over 30, an older unacked commit-back flags again.
   (b) any other actor (human, app, other bot): a `push`-event workflow run with
       `headSha == after` must exist. No such run -> flagged ("CI never evaluated this").
   (c) `activity_type == force_push`: always flagged, regardless of (a)/(b) — a force-push

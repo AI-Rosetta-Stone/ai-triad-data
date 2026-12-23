@@ -11,6 +11,7 @@ Run: python3 .github/scripts/test_main_without_ci_check.py -v
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -341,6 +342,90 @@ class TestTheCommitStepRecordsWhatItPushed(unittest.TestCase):
         self.assertEqual((base / "out.txt").read_text().strip(), "pushed_sha=" + pushed)
         self.assertEqual((base / "pushed-sha.txt").read_text().strip(), pushed)
         self.assertIn("name: " + m.PUSHED_ARTIFACT_PREFIX + "${{ steps.commit.outputs.pushed_sha }}", text)
+
+
+SHIM = '''import json, os, sys
+sys.path.insert(0, os.environ["SCRIPTS"])
+import main_without_ci_check as m
+with open(os.environ["FIXTURE"], encoding="utf-8") as fh:
+    fixture = json.load(fh)
+def gh(args):
+    joined = " ".join(args)
+    if "/activity" in joined:
+        return json.dumps(fixture["activity"]) if "page=1" in args else "[]"
+    if "/actions/artifacts" in joined:
+        return json.dumps(fixture["artifacts"])
+    if "/actions/runs/" in joined:
+        return json.dumps(fixture["run"])
+    return "[]"
+m.run_gh = gh
+sys.argv = ["x"] + sys.argv[2:]
+sys.exit(m.main())
+'''
+
+FAKE_GH = '''#!/usr/bin/env bash
+echo "$*" >> "$GH_LOG"
+if [ "$1 $2" = "issue list" ]; then
+  case "$*" in *"could NOT run"*) echo '[]' ;; *) cat "$ISSUES" ;; esac
+fi
+'''
+
+
+@unittest.skipUnless(bash() and shutil.which("jq"), "needs bash and jq")
+class TestTheWatchdogStepLifecycle(unittest.TestCase):
+    """data-compliance-watchdog.yml's own step: flagged while the artifact is missing, closed once it is there."""
+
+    def test_an_issue_opened_before_the_artifact_appeared_is_closed_with_that_reason(self):
+        text = (GITHUB_DIR / "workflows" / "data-compliance-watchdog.yml").read_text(encoding="utf-8").replace("\r\n", "\n")
+        step = text.split("- name: Flag main ref-updates that never ran CI (t/4227)\n", 1)[1].split("        run: |\n", 1)[1]
+        lines = []
+        for line in step.split("\n"):
+            if line and not line.startswith(" " * 10):
+                break
+            lines.append(line[10:])
+        base = Path(tempfile.mkdtemp(prefix="t3041-wd-"))
+        self.addCleanup(shutil.rmtree, base, ignore_errors=True)
+        script = re.sub(r"\$\{\{.*?\}\}", "x", "\n".join(lines)).replace("/tmp/", base.as_posix() + "/")
+        repo = Repo()
+        self.addCleanup(repo.cleanup)
+        os.makedirs(os.path.join(repo.path, "taxonomy", "Origin"))
+        repo.commit(BOT, REGEN_MSG, filename=EMB_PATH)
+        before = repo.git("rev-parse", "HEAD")
+        after = repo.commit(BOT, EMB, filename=EMB_PATH)
+        (base / "bin").mkdir()
+        (base / "shim.py").write_text(SHIM, encoding="utf-8", newline="\n")
+        (base / "bin" / "gh").write_text(FAKE_GH, encoding="utf-8", newline="\n")
+        (base / "bin" / "python3").write_text(
+            f'#!/usr/bin/env bash\nexec "{Path(sys.executable).as_posix()}" "{(base / "shim.py").as_posix()}" "$@"\n',
+            encoding="utf-8", newline="\n")
+        for name in ("gh", "python3"):
+            os.chmod(base / "bin" / name, 0o755)
+        title = "data main advanced without CI"
+        activity = [{"before": before, "after": after, "actor": {"login": BOT}, "activity_type": "push", "timestamp": now()}]
+
+        def tick(artifacts, issues):
+            (base / "fixture.json").write_text(json.dumps({
+                "activity": activity, "run": run(head_sha=before),
+                "artifacts": {"total_count": len(artifacts), "artifacts": artifacts}}), encoding="utf-8")
+            (base / "issues.json").write_text(json.dumps(issues), encoding="utf-8")
+            (base / "gh.log").write_text("", encoding="utf-8")
+            env = dict(os.environ, SCRIPTS=str(GITHUB_DIR / "scripts"), FIXTURE=str(base / "fixture.json"),
+                       ISSUES=(base / "issues.json").as_posix(), GH_LOG=(base / "gh.log").as_posix(),
+                       FAKEBIN=(base / "bin").as_posix(), REPO="o/r", GH_TOKEN="not-a-token",
+                       MAIN_WITHOUT_CI_TITLE=title, ESCALATE_TO="someone")
+            prefix = 'PATH="$(cygpath -u "$FAKEBIN" 2>/dev/null || echo "$FAKEBIN"):$PATH"\n'
+            done = subprocess.run([bash(), "-c", prefix + script], cwd=repo.path, env=env, capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            return (base / "gh.log").read_text(encoding="utf-8")
+
+        first = tick([], [])
+        self.assertIn("issue create", first)
+        self.assertNotIn("issue close", first)
+        artifact = {"name": "embeddings-pushed-" + after, "workflow_run": {"id": 7}}
+        second = tick([artifact], [{"number": 9, "title": title}])
+        self.assertIn("issue close 9", second)
+        self.assertIn("recorded by the embeddings-regen.yml run", second)
+        self.assertNotIn("issue create", second)
 
 
 if __name__ == "__main__":
