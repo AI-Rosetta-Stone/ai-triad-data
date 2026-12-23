@@ -348,17 +348,6 @@ jobs:
             echo "$SHA" > "$RUNNER_TEMP/pushed-sha.txt"
           fi
 
-      # t/3042: main_without_ci_check.py accepts this commit-back only if this run holds the artifact naming it
-      # (kept longer than that check's 7-day lookback).
-      - name: Record the pushed commit
-        if: steps.commit.outputs.pushed_sha != ''
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
-        with:
-          name: source-index-pushed-${{ steps.commit.outputs.pushed_sha }}
-          path: ${{ runner.temp }}/pushed-sha.txt
-          retention-days: 30
-          if-no-files-found: error
-
       - name: Post-regen leg-c (staleness on the FRESH index — t/3895)
         # [3] REVISED: the only place leg-c is evaluated against a just-regenerated index.
         # Runs on the exact tree the commit step pushed (byte-identical regen included).
@@ -447,10 +436,23 @@ jobs:
             gh issue create --title "$TITLE" --body "$BODY" --label "data-compliance" --assignee jpsnover
           fi
 
+      # t/3042: main_without_ci_check.py accepts this commit-back only if this run holds the artifact naming it
+      # (kept longer than that check's 7-day lookback). It runs AFTER the post-regen leg-c and its alert, and even
+      # if they failed: an upload failure must not skip them, and their failure must not skip the upload.
+      - name: Record the pushed commit
+        id: record
+        if: always() && steps.commit.outputs.pushed_sha != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: source-index-pushed-${{ steps.commit.outputs.pushed_sha }}
+          path: ${{ runner.temp }}/pushed-sha.txt
+          retention-days: 30
+          if-no-files-found: error
+
       - name: Alert — idempotent issue on regen failure
         # Not when the only failure is the post-regen ALERT step itself (that would mislabel a
         # successful regen as failed); that failure still reds the run.
-        if: failure() && steps.postregen_alert.outcome != 'failure'
+        if: failure() && (steps.postregen_alert.outcome != 'failure' || steps.record.outcome == 'failure')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PUSHED_SHA: ${{ steps.commit.outputs.pushed_sha }}

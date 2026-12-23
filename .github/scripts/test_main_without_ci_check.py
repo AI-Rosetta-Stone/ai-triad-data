@@ -306,8 +306,6 @@ class TestSourceIndexCommitBack(unittest.TestCase):
 
     def setUp(self):
         self.repo = Repo()
-        self.repo.commit("seed", "add the recording step", filename=SRC_WORKFLOW,
-                         content="name: source-index-pushed-${{ steps.commit.outputs.pushed_sha }}")
         self.before = self.repo.git("rev-parse", "HEAD")
 
     def tearDown(self):
@@ -317,7 +315,7 @@ class TestSourceIndexCommitBack(unittest.TestCase):
         self.repo.git("-c", f"user.name={BOT}", "-c", "user.email=x@example.invalid", "commit", "-q", "-m", message)
         return self.repo.git("rev-parse", "HEAD")
 
-    def guard(self, after, attested=None, run_reply=None, error=None, total=None):
+    def guard(self, after, attested=None, run_reply=None, error=None, total=None, acked=()):
         attested = {after: 7} if attested is None else attested
         run_reply = run(path=SRC_WORKFLOW) if run_reply is None else run_reply
 
@@ -341,6 +339,10 @@ class TestSourceIndexCommitBack(unittest.TestCase):
 
         out = os.path.join(self.repo.path, "findings.json")
         argv = ["x", "--repo", "o/r", "--git-cwd", self.repo.path, "--findings-out", out]
+        ack = os.path.join(self.repo.path, "ack.txt")
+        with open(ack, "w", encoding="utf-8") as fh:
+            fh.write("".join(sha + " reviewed\n" for sha in acked))
+        argv += ["--ack-file", ack]
         with mock.patch.object(m, "run_gh", gh), mock.patch.object(sys, "argv", argv), \
                 redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
             code = m.main()
@@ -394,24 +396,80 @@ class TestSourceIndexCommitBack(unittest.TestCase):
         self.repo.regen()
         self.assert_flags(self.repo.regen())
 
-    def test_removing_the_recording_step_does_not_restore_the_content_only_rule(self):
-        self.repo.git("rm", "-q", SRC_WORKFLOW)
-        self.before = self.bot_commit("remove the step")
-        self.assert_flags(self.repo.regen(), attested={})
-
     def test_an_unreadable_or_truncated_reply_is_could_not_check_never_clean(self):
         after = self.repo.regen()
         self.assertEqual(self.guard(after, error="HTTP 502")[0], 2)
         self.assertEqual(self.guard(after, total=101)[0], 2)
 
-    def test_updates_from_before_the_recording_step_are_judged_on_content_alone(self):
-        self.repo.cleanup()
-        self.repo = Repo()
+    def test_history_without_an_artifact_flags_whether_one_commit_or_several(self):
+        """A lookalike made by hand has the same author, subject and file as a real regen."""
+        self.assert_flags(self.repo.regen(), attested={})
         self.before = self.repo.git("rev-parse", "HEAD")
         self.repo.regen()
-        self.assertEqual(self.guard(self.repo.regen(), attested={}), (0, []))
-        self.before = self.repo.git("rev-parse", "HEAD")
-        self.assert_flags(self.repo.commit(BOT, REGEN_MSG, filename="scripts/x.py"), attested={})
+        self.assert_flags(self.repo.regen(), attested={})
+
+    def test_an_acknowledged_sha_is_silent_and_excuses_only_that_update(self):
+        old = self.repo.regen()
+        self.assertEqual(self.guard(old, attested={}, acked=[old]), (0, []))
+        self.before = old
+        self.assert_flags(self.repo.regen(), attested={}, acked=[old])
+
+
+class TestTheRegenWorkflowStepConditions(unittest.TestCase):
+    """t/3042: which steps of source-index-regen.yml run when one of them fails, by GitHub's `if:` rules."""
+
+    def run_job(self, fails=()):
+        text = (GITHUB_DIR / "workflows" / "source-index-regen.yml").read_text(encoding="utf-8").replace("\r\n", "\n")
+        steps = re.split(r"(?m)^      - name: ", text.split("\n    steps:\n", 1)[1])[1:]
+        failed, outcome, ran = False, {}, []
+        outputs = {"steps.inputcheck.outputs.inputs_changed": "true"}
+        for step in steps:
+            name = step.split("\n", 1)[0]
+            key = lambda k: (re.search(r"(?m)^        " + k + r": (.+)$", step) or [None, None])[1]
+            expr = key("if") or "success()"
+            if not re.search(r"(success|failure|always|cancelled)\(\)", expr):
+                expr = "success() && (" + expr + ")"
+            expr = expr.replace("success()", str(not failed)).replace("failure()", str(failed)).replace("always()", "True")
+            expr = re.sub(r"steps\.(\w+)\.outcome", lambda g: repr(outcome.get(g[1], "")), expr)
+            expr = re.sub(r"steps\.\w+\.outputs\.\w+", lambda g: repr(outputs.get(g[0], "")), expr)
+            result = "skipped"
+            if eval(expr.replace("&&", " and ").replace("||", " or ")):
+                result = "failure" if any(name.startswith(f) for f in fails) else "success"
+                ran.append(name.split(" (")[0])
+            if key("id"):
+                outcome[key("id")] = result
+                if key("id") == "commit" and result == "success":
+                    outputs["steps.commit.outputs.pushed_sha"] = "a" * 40
+            failed = failed or (result == "failure" and key("continue-on-error") != "true")
+        return ran
+
+    LEGC, RECORD = "Post-regen leg-c", "Record the pushed commit"
+    LEGC_ALERT, REGEN_ALERT = "Alert — idempotent issue on post-regen leg-c red / not evaluated", "Alert — idempotent issue on regen failure"
+
+    def test_a_clean_run_records_and_alerts_nothing(self):
+        ran = self.run_job()
+        self.assertIn(self.RECORD, ran)
+        self.assertFalse([n for n in ran if n.startswith("Alert")])
+
+    def test_a_failed_upload_after_a_push_keeps_the_leg_c_check_and_alerts(self):
+        ran = self.run_job(fails=[self.RECORD])
+        self.assertIn(self.LEGC, ran)
+        self.assertIn(self.REGEN_ALERT, ran)
+        ran = self.run_job(fails=[self.RECORD, self.LEGC])
+        self.assertIn(self.LEGC_ALERT, ran)
+        self.assertIn(self.REGEN_ALERT, ran)
+
+    def test_a_failed_leg_c_or_its_alert_does_not_skip_the_upload(self):
+        self.assertIn(self.RECORD, self.run_job(fails=[self.LEGC]))
+        ran = self.run_job(fails=[self.LEGC, "Alert — idempotent issue on post-regen"])
+        self.assertIn(self.RECORD, ran)
+        self.assertNotIn(self.REGEN_ALERT, ran)
+        self.assertIn(self.REGEN_ALERT, self.run_job(fails=[self.LEGC, "Alert — idempotent issue on post-regen", self.RECORD]))
+
+    def test_a_failed_push_records_nothing(self):
+        ran = self.run_job(fails=["Commit regenerated index"])
+        self.assertNotIn(self.RECORD, ran)
+        self.assertIn(self.REGEN_ALERT, ran)
 
 
 def bash():
@@ -466,7 +524,7 @@ class TestTheCommitStepRecordsWhatItPushed(unittest.TestCase):
     def test_the_source_index_step_records_the_same_way(self):
         text = (GITHUB_DIR / "workflows" / "source-index-regen.yml").read_text(encoding="utf-8").replace("\r\n", "\n")
         block = text.split("- name: Commit regenerated index\n", 1)[1].split("        run: |\n", 1)[1]
-        script = "set -eo pipefail\n" + "\n".join(line[10:] for line in block.split("\n      # ", 1)[0].split("\n"))
+        script = "set -eo pipefail\n" + "\n".join(line[10:] for line in block.split("\n      - name: ", 1)[0].split("\n      # ", 1)[0].split("\n"))
         base = Path(tempfile.mkdtemp(prefix="t3042-"))
         self.addCleanup(shutil.rmtree, base, ignore_errors=True)
 

@@ -25,11 +25,11 @@ CLASSIFICATION (one of three arms per update)
       message). Anything else in that range is unexpected and flagged — this is the
       incident's exact shape (a bot ref-update smuggling non-bot commits through).
       Two commit-backs are known:
-        - source-index-regen.yml (t/3042), ONLY when it is one parent, its exact subject and one
-          in-place modification of the regular file taxonomy/Origin/source_index.json. From the
-          first commit that made that workflow record what it pushed, it must also be the update's
-          ONE commit and a run of that workflow on main must hold `source-index-pushed-<after sha>`
-          (as for embeddings, below). Older updates are judged on the content alone;
+        - source-index-regen.yml (t/3042), ONLY when ALL hold: it is the update's ONE commit
+          (`after`); its exact subject; one parent; its one change is an in-place modification of
+          the regular file taxonomy/Origin/source_index.json; and a run of that workflow on main
+          holds the artifact `source-index-pushed-<after sha>` (as for embeddings, below). A
+          commit-back made before that step existed has no artifact: acknowledge it by SHA;
         - embeddings-regen.yml (t/3041), ONLY when ALL hold: it is the update's ONE commit (`after`);
           its exact subject; one parent; its one change is an in-place modification of the
           regular file taxonomy/Origin/embeddings.json; and a run of that workflow on main
@@ -174,13 +174,6 @@ def is_on_main_before(head_sha, before, cwd=None):
     if r.returncode not in (0, 1):
         print(f"::warning::cannot place run head {head_sha} on main ({r.stderr.strip()}); not accepted", file=sys.stderr)
     return r.returncode == 0
-
-
-def source_index_needs_artifact(before, cwd=None):
-    """True once any commit up to `before` has made source-index-regen.yml record what it pushed, so
-    that removing the step later does not bring the content-only rule back. A git failure raises."""
-    return bool(run_git(["log", "--format=%H", "-S", SOURCE_INDEX_ARTIFACT_PREFIX, before, "--",
-                         SOURCE_INDEX_WORKFLOW_PATH], cwd=cwd).strip())
 
 
 def pushed_by_run(repo, sha, before, prefix, workflow_path, cwd=None):
@@ -328,18 +321,12 @@ def main():
             attested = set()
             after = update["after"]
             only = commits[0] if len(commits) == 1 and commits[0]["sha"] == after and after not in acked else None
-            if (only and is_embeddings_shape(only)
-                    and pushed_by_run(args.repo, after, update["before"], PUSHED_ARTIFACT_PREFIX,
-                                      EMBEDDINGS_WORKFLOW_PATH, cwd=args.git_cwd)):
-                attested.add(after)
-            source = [c for c in commits if is_source_index_shape(c)]
-            if source and after not in acked:
-                if not source_index_needs_artifact(update["before"], cwd=args.git_cwd):
-                    attested.update(c["sha"] for c in source)   # pushed before the workflow recorded anything
-                elif (only and is_source_index_shape(only)
-                        and pushed_by_run(args.repo, after, update["before"], SOURCE_INDEX_ARTIFACT_PREFIX,
-                                          SOURCE_INDEX_WORKFLOW_PATH, cwd=args.git_cwd)):
-                    attested.add(after)
+            if only:
+                for shaped, prefix, workflow in (
+                        (is_embeddings_shape, PUSHED_ARTIFACT_PREFIX, EMBEDDINGS_WORKFLOW_PATH),
+                        (is_source_index_shape, SOURCE_INDEX_ARTIFACT_PREFIX, SOURCE_INDEX_WORKFLOW_PATH)):
+                    if shaped(only) and pushed_by_run(args.repo, after, update["before"], prefix, workflow, cwd=args.git_cwd):
+                        attested.add(after)
             reason = classify_update(update, commits, has_run, acked, attested)
             if reason:
                 findings.append({"before": update["before"], "after": update["after"], "reason": reason})
