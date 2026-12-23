@@ -5,6 +5,7 @@ import os
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 import summary_degradation_push_check as check
 
@@ -76,6 +77,19 @@ class RangeTests(unittest.TestCase):
             findings, _, _ = self.run_range(before, after)
             self.assertIn("COULD NOT EVALUATE", findings[0])
             self.assertEqual(check.main(["--before", before, "--after", after, "--repo", self.repo]), 1)
+
+    def test_a_failed_git_read_is_a_finding_not_an_absence(self):
+        before = self.commit(a=doc())
+        after = self.commit(a=doc(points=2))
+        real = check.git
+        for failing in ("show", "ls-tree"):
+            def broken(repo, *args, failing=failing):
+                if args[0] == failing:
+                    return subprocess.CompletedProcess(args, 128, "", "fatal: unable to read object")
+                return real(repo, *args)
+            with mock.patch.object(check, "git", broken):
+                findings = self.run_range(before, after)[0]
+            self.assertEqual(findings, ["summaries/a.json: COULD NOT EVALUATE, git could not read the old version"])
 
 
 if __name__ == "__main__":
