@@ -43,7 +43,10 @@ def counts(doc):
 
 
 def judge(path, before, after):
-    """Pure. `before`/`after` are ('absent'|'bad'|'ok', counts). -> (finding or None, notice or None)."""
+    """Pure. `before`/`after` are ('absent'|'unreadable'|'bad'|'ok', counts). -> (finding or None, notice or None)."""
+    for side, state in (("old", before[0]), ("new", after[0])):
+        if state == "unreadable":
+            return f"{path}: COULD NOT EVALUATE, git could not read the {side} version", None
     if after[0] == "absent":
         return None, None
     if after[0] == "bad":
@@ -68,9 +71,15 @@ def git(repo, *args):
 
 
 def read(repo, rev, path):
+    # ls-tree separates "not in that commit" from "git could not read it": only the first is a pass.
+    listed = git(repo, "ls-tree", "--name-only", rev, "--", path)
+    if listed.returncode != 0:
+        return "unreadable", None
+    if not listed.stdout.strip():
+        return "absent", None
     r = git(repo, "show", f"{rev}:{path}")
     if r.returncode != 0:
-        return "absent", None
+        return "unreadable", None
     try:
         # BOM-tolerant: PowerShell writers have emitted a UTF-8 BOM.
         found = counts(json.loads(r.stdout.lstrip("\ufeff")))
