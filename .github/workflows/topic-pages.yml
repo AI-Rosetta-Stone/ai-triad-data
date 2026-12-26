@@ -89,6 +89,13 @@ jobs:
         working-directory: code/taxonomy-editor
         run: pnpm run build:container
 
+      - name: TEMPORARY trace of the data files opened (t/3521, removed before review)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq inotify-tools
+          inotifywait -m -r -e open --exclude "/\.git/" --format "%w%f" "$DATA_DIR" > "$RUNNER_TEMP/opened.txt" 2> "$RUNNER_TEMP/inotify.log" &
+          for i in $(seq 1 60); do grep -q "Watches established" "$RUNNER_TEMP/inotify.log" && break; sleep 2; done
+          grep "Watches established" "$RUNNER_TEMP/inotify.log"
+
       - name: Run the topic pages test on this data
         id: head
         continue-on-error: true
@@ -98,6 +105,14 @@ jobs:
           SMOKE_DEFAULT_DATA_ROOT: ${{ env.DATA_DIR }}
           AI_TRIAD_DATA_ROOT: ${{ env.DATA_DIR }}
         run: node node_modules/@playwright/test/cli.js test -c smoke/playwright.config.mjs topic-pages
+
+      - name: TEMPORARY list of the data files opened
+        if: always()
+        run: |
+          sed "s|^$DATA_DIR/||" "$RUNNER_TEMP/opened.txt" | sort | uniq -c | sort -rn > "$RUNNER_TEMP/u.txt"
+          wc -l < "$RUNNER_TEMP/u.txt"
+          sed -E "s/^ *[0-9]+ //" "$RUNNER_TEMP/u.txt" | awk -F/ "{ if (NF==1) print \$1; else if (NF==2) print \$1\"/*\"; else print \$1\"/\"\$2\"/*\" }" | sort | uniq -c
+          head -80 "$RUNNER_TEMP/u.txt"
 
       - name: Put the data back to before the change
         id: baseline
