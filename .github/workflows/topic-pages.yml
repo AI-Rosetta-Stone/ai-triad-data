@@ -1,0 +1,138 @@
+# ─── Topic pages check (t/3521) ───
+# What:  runs the code repo's topic-page browser test (taxonomy-editor/smoke/topic-pages.smoke.mjs, at the CURRENT main of the
+#        public ai-triad-research repo, because that is what code PRs run) against the data commit under test.
+# Why:   the code repo's CI reads this repo's HEAD, so data that stops a topic page loading would stop unrelated code PRs, and
+#        nobody who looks after the data would be told.
+# Scope: a few pages of the AI topic (home, one idea, the op-ed list, one camp). It is NOT a check of every link in the data.
+# Fault: on failure the test runs again on the data from BEFORE the change. Both red = the code or the test is broken, not
+#        this data change; the run stays red either way.
+# Not a required check (branch protection on this repo is a PI decision). contents: read only; no secrets.
+name: Topic pages check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: topic-pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DATA_DIR: ${{ github.workspace }}/ai-triad-data
+  # The commit this run judges (for a pull request, the merge commit) and the one it is compared with on failure.
+  HEAD_SHA: ${{ github.sha }}
+  BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
+
+jobs:
+  topic-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout the data under test
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v6
+        with:
+          path: ai-triad-data
+          fetch-depth: 2  # the parent is the baseline of a manual run
+          persist-credentials: false
+
+      - name: Check the data checkout is the commit under test
+        run: |
+          got=$(git -C "$DATA_DIR" rev-parse HEAD)
+          if [ "$got" != "$HEAD_SHA" ]; then
+            echo "::error::The data checkout is at '$got', not the commit under test $HEAD_SHA."
+            exit 1
+          fi
+
+      - name: Checkout the code at current main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v6
+        with:
+          repository: AI-Rosetta-Stone/ai-triad-research
+          ref: main
+          path: code
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # v6.1.1
+        with:
+          version: '11.20.0'
+          package_json_file: code/package.json
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v6
+        with:
+          node-version: '26'  # the code repo's pin for this test (its Playwright runner hangs on Node 24)
+          cache: 'pnpm'
+          cache-dependency-path: 'code/pnpm-lock.yaml'
+
+      - name: Install dependencies
+        working-directory: code
+        timeout-minutes: 15
+        run: |
+          for i in 1 2 3; do
+            timeout 4m pnpm install --frozen-lockfile && break
+            rc=$?
+            if [ "$i" -eq 3 ]; then echo "::error::pnpm install failed after $i attempts (exit $rc)"; exit 1; fi
+            echo "::warning::pnpm install attempt $i failed (exit $rc); retrying"
+            sleep $((i * 15))
+          done
+
+      - name: Install Chromium
+        working-directory: code/taxonomy-editor
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Build the web app and server
+        working-directory: code/taxonomy-editor
+        run: pnpm run build:container
+
+      - name: Run the topic pages test on this data
+        id: head
+        continue-on-error: true
+        working-directory: code/taxonomy-editor
+        env:
+          SMOKE_TOPIC_PAGES: '1'
+          SMOKE_DEFAULT_DATA_ROOT: ${{ env.DATA_DIR }}
+          AI_TRIAD_DATA_ROOT: ${{ env.DATA_DIR }}
+        run: node node_modules/@playwright/test/cli.js test -c smoke/playwright.config.mjs topic-pages
+
+      - name: Put the data back to before the change
+        id: baseline
+        if: steps.head.outcome == 'failure'
+        run: |
+          base="$BASE_SHA"
+          case "$base" in ''|0000000000000000000000000000000000000000) base=$(git -C "$DATA_DIR" rev-parse 'HEAD^') ;; esac
+          git -C "$DATA_DIR" fetch --quiet --depth=1 https://github.com/${{ github.repository }}.git "$base"
+          git -C "$DATA_DIR" checkout --quiet --force "$base"
+          test "$(git -C "$DATA_DIR" rev-parse HEAD)" = "$base"
+          echo "sha=$base" >> "$GITHUB_OUTPUT"
+
+      - name: Run the same test on the earlier data
+        id: base
+        if: steps.head.outcome == 'failure'
+        continue-on-error: true
+        working-directory: code/taxonomy-editor
+        env:
+          SMOKE_TOPIC_PAGES: '1'
+          SMOKE_DEFAULT_DATA_ROOT: ${{ env.DATA_DIR }}
+          AI_TRIAD_DATA_ROOT: ${{ env.DATA_DIR }}
+        run: node node_modules/@playwright/test/cli.js test -c smoke/playwright.config.mjs topic-pages
+
+      - name: Say whose fault it is
+        if: always() && steps.head.outcome == 'failure'
+        env:
+          BASE_OUTCOME: ${{ steps.base.outcome }}
+          BEFORE: ${{ steps.baseline.outputs.sha }}
+        run: |
+          code=$(git -C "$GITHUB_WORKSPACE/code" rev-parse HEAD)
+          case "$BASE_OUTCOME" in
+            success) msg="This data change breaks the topic pages: the test fails on $HEAD_SHA and passes on $BEFORE (code at $code)." ;;
+            failure) msg="The code or the test is broken, not this data change: the test fails on $HEAD_SHA and on the earlier data $BEFORE too (code at $code). Ask DevOps." ;;
+            *)       msg="The test fails on $HEAD_SHA (code at $code), and it could not be run on the earlier data, so whose fault it is is not known. Ask DevOps." ;;
+          esac
+          echo "::error title=Topic pages check::$msg"
+          echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
