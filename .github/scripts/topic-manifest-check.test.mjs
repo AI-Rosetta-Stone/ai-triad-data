@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { BUMP, PHASE3, checkRepo, kindAtHead, namedFiles } from './topic-manifest-check.mjs';
+import { BUMP, checkRepo, kindAtHead, namedFiles } from './topic-manifest-check.mjs';
 
 const PLATFORM = path.resolve(process.env.PLATFORM_DIR || 'platform');
 const SCRIPT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), 'topic-manifest-check.mjs');
@@ -50,12 +50,39 @@ test('an ABSENT topic.json passes with a notice (undoing t/1963 is deleting the 
   assert.equal(r.exit, 0); assert.match(text(r), /NOTICE no topic\.json at the repository root/);
 });
 
-test('personas are only REPORTED: absent persona files (all five) never fail, present ones pass', () => {
-  const absent = run({ 'topic.json': FIXTURE, ...taxFiles(FIXTURE) });
-  assert.equal(absent.exit, 0); assert.equal((text(absent).match(new RegExp(`${PHASE3}`, 'g')) || []).length, 5);
-  assert.doesNotMatch(text(absent), /FAIL/);
-  const present = run({ 'topic.json': FIXTURE, ...taxFiles(FIXTURE), ...personaFiles(FIXTURE) });
-  assert.equal(present.exit, 0); assert.doesNotMatch(text(present), new RegExp(PHASE3));
+// t/2753: the fixture names no wording or intro file, so these add both.
+const FULL = clone(FIXTURE);
+FULL.topic.framing.examples = 'wording/wording.json';
+FULL.topic.intro = 'wording/intro.json';
+
+test('every persona file, the wording file and the intro file are required: dropping each of the seven fails and names it', () => {
+  const all = taxFiles(FULL);
+  const content = Object.keys(all).filter((p) => p.startsWith('personas/') || p.startsWith('wording/'));
+  assert.equal(content.length, 7, content.join(', '));
+  assert.equal(run({ 'topic.json': FULL, ...all }).exit, 0);
+  for (const missing of content) {
+    const files = { ...all }; delete files[missing];
+    const r = run({ 'topic.json': FULL, ...files });
+    assert.equal(r.exit, 1, `${missing}\n${text(r)}`);
+    assert.ok(text(r).includes(`FAIL required file ${missing}`) && text(r).includes('does not exist'), text(r));
+  }
+});
+
+test('a manifest without topic.framing.examples and topic.intro does not require them', () => {
+  const m = clone(FIXTURE); delete m.topic.framing.examples; delete m.topic.intro;
+  const r = run({ 'topic.json': m, ...taxFiles(m) });
+  assert.equal(r.exit, 0, text(r));
+  assert.doesNotMatch(text(r), /wording|intro/);
+});
+
+test('a link or a folder in place of a persona, wording or intro file fails', () => {
+  for (const p of [FULL.camps[0].persona, FULL.topic.framing.examples, FULL.topic.intro]) {
+    const files = taxFiles(FULL); delete files[p];
+    const link = run({ 'topic.json': FULL, ...files }, { symlinks: { [p]: 'elsewhere.json' } });
+    assert.equal(link.exit, 1, text(link)); assert.ok(text(link).includes(`FAIL required file ${p}`) && text(link).includes('symbolic link'), text(link));
+    const dir = run({ 'topic.json': FULL, ...files, [`${p}/inner.json`]: '{}' });
+    assert.equal(dir.exit, 1, text(dir)); assert.ok(text(dir).includes(`FAIL required file ${p}`) && text(dir).includes('directory'), text(dir));
+  }
 });
 
 test('situations.fallbackFile is never required: the fixture names one and it is absent from the pack, and it still passes', () => {
@@ -79,7 +106,8 @@ test('every REQUIRED file is required: dropping each camp file, the situations f
 
 test('the policy-actions file is required only while the module is enabled (file names written out, not derived from the code under test)', () => {
   const m = clone(FIXTURE); m.modules.policyActions = { enabled: false };
-  const base = { 'taxonomy/Origin/accelerationist.json': '{}', 'taxonomy/Origin/safetyist.json': '{}', 'taxonomy/Origin/skeptic.json': '{}', 'taxonomy/Origin/situations.json': '{}' };
+  const base = { 'taxonomy/Origin/accelerationist.json': '{}', 'taxonomy/Origin/safetyist.json': '{}', 'taxonomy/Origin/skeptic.json': '{}', 'taxonomy/Origin/situations.json': '{}',
+    'personas/accelerationist.soul.json': '{}', 'personas/safetyist.soul.json': '{}', 'personas/skeptic.soul.json': '{}', 'personas/skeptic.critical.soul.json': '{}', 'personas/skeptic.institutional.soul.json': '{}' };
   const off = run({ 'topic.json': m, ...base });
   assert.equal(off.exit, 0, text(off)); assert.doesNotMatch(text(off), /undefined|policy_actions/);
   const on = run({ 'topic.json': FIXTURE, ...base });
