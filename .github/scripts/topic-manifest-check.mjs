@@ -4,10 +4,10 @@
 // WHAT: when `topic.json` exists at the data repo root it must be a VALID topic manifest, judged by the PLATFORM'S OWN parser
 // (lib/topic/parse.ts at the pinned commit: the zod schema, the version table and the cross-field rules), and the pack
 // must hold every file the manifest names that the platform needs to run it:
-//   REQUIRED  taxonomyDir/<camp taxonomyFile> for every camp, taxonomyDir/<situations.file>, and taxonomyDir/<policyActions.file>
-//             when policyActions is enabled. Missing, not a regular file or a symlink = FAIL.
-//   REPORTED  every persona path (camps[].persona and variants[].persona): a missing one is a NOTICE 'expected from phase 3',
-//             never a failure (phase 3 flips it to required, a later change).
+//   REQUIRED  taxonomyDir/<camp taxonomyFile> for every camp, taxonomyDir/<situations.file>, taxonomyDir/<policyActions.file>
+//             when policyActions is enabled, every persona path (camps[].persona and variants[].persona), and topic.framing.examples
+//             and topic.intro WHEN THE MANIFEST NAMES THEM (both fields are optional). Persona, examples and intro paths start at
+//             the repository root. Missing, not a regular file or a symlink = FAIL (t/2753).
 //   IGNORED   situations.fallbackFile: never required.
 // ABSENT topic.json = PASS with a notice, for ever: undoing t/1963 is deleting the file (Platform Architect, t/2032#2). When the
 // file is present it must be valid: a parse error, an unreadable file, an unknown-newer packFormat or a missing required file is red.
@@ -23,10 +23,9 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
-export const PHASE3 = 'expected from phase 3';
 export const BUMP = 'bump the pinned platform commit';
 
-/** PURE. The files a parsed manifest names, split by what the check does with them. Paths are repo-root relative, '/' separated. */
+/** PURE. The files a parsed manifest names that the check requires. Paths are repo-root relative, '/' separated. */
 export function namedFiles(manifest) {
   const dir = manifest.topic?.taxonomyDir ?? '';
   const join = (name) => (dir ? `${dir}/${name}` : name);
@@ -35,12 +34,14 @@ export function namedFiles(manifest) {
   required.push({ path: join(manifest.situations.file), what: 'situations.file' });
   const pa = manifest.modules?.policyActions;
   if (pa && pa.enabled) required.push({ path: join(pa.file), what: 'modules.policyActions.file' });
-  const personas = [];
   for (const c of manifest.camps ?? []) {
-    personas.push({ path: c.persona, what: `camp ${c.key} persona` });
-    for (const v of c.variants ?? []) personas.push({ path: v.persona, what: `camp ${c.key} variant ${v.id} persona` });
+    required.push({ path: c.persona, what: `camp ${c.key} persona` });
+    for (const v of c.variants ?? []) required.push({ path: v.persona, what: `camp ${c.key} variant ${v.id} persona` });
   }
-  return { required, personas };
+  const examples = manifest.topic?.framing?.examples;
+  if (examples) required.push({ path: examples, what: 'topic.framing.examples' });
+  if (manifest.topic?.intro) required.push({ path: manifest.topic.intro, what: 'topic.intro' });
+  return { required };
 }
 
 /** PURE. Verdict lines for a failed platform parse. A packFormat newer than the pin knows is a stale pin, not a bad pack, and says so. */
@@ -83,7 +84,7 @@ export function checkRepo({ repo, parse, kind = kindAtHead }) {
   let result;
   try { result = parse(raw); } catch (e) { return { exit: 2, lines: [`UNREADABLE the platform parser threw: ${String(e.message).slice(0, 300)}`] }; }
   if (!result.ok) return { exit: 1, lines: issueLines(result.issues) };
-  const { required, personas } = namedFiles(result.manifest);
+  const { required } = namedFiles(result.manifest);
   let failed = false;
   for (const f of required) {
     let k;
@@ -91,11 +92,6 @@ export function checkRepo({ repo, parse, kind = kindAtHead }) {
     if (k === 'file') { lines.push(`PASS ${f.path} exists (${f.what})`); continue; }
     failed = true;
     lines.push(`FAIL required file ${f.path} (${f.what}) ${k === 'missing' ? 'does not exist' : `is a ${k === 'symlink' ? 'symbolic link' : 'directory or submodule'}, not a regular file`}`);
-  }
-  for (const p of personas) {
-    let k;
-    try { k = kind(repo, p.path); } catch (e) { return { exit: 2, lines: [...lines, `UNREADABLE ${e.message}`] }; }
-    lines.push(k === 'file' ? `PASS ${p.path} exists (${p.what})` : `NOTICE ${p.path} (${p.what}) is not there yet: ${PHASE3} (reported, not a failure)`);
   }
   if (result.manifest.situations.fallbackFile) lines.push(`NOTICE situations.fallbackFile ${result.manifest.situations.fallbackFile} is never required`);
   lines.push(failed ? 'FAIL topic.json names a required file that is missing' : 'PASS topic.json is a valid topic manifest and names every required file');

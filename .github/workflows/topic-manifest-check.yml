@@ -1,8 +1,8 @@
 # ─── Topic Manifest Check (t/2032, t/1965 Phase 1 G) ───
 # What:  when `topic.json` exists at the repository root it must be a valid topic manifest, judged by the PLATFORM'S OWN
 #        parser (lib/topic/parse.ts of the public research repo at the pinned commit below), and the pack must hold every
-#        file the manifest requires (camp taxonomy files, the situations file, the policy-actions file while enabled).
-#        The five persona files are only REPORTED ("expected from phase 3"); situations.fallbackFile is never required.
+#        file the manifest requires (camp taxonomy files, the situations file, the policy-actions file while enabled, every
+#        persona file, and the wording and intro files when the manifest names them; t/2753). situations.fallbackFile is never required.
 #        An ABSENT topic.json passes with a notice, for ever (undoing t/1963 = deleting the file; Platform Architect t/2032#2).
 #        Rules and verdict lines: .github/scripts/topic-manifest-check.mjs (header); self-test: topic-manifest-check.test.mjs.
 #
@@ -35,8 +35,9 @@ permissions:
   contents: read
 
 env:
-  # Full 40-hex commit of AI-Rosetta-Stone/ai-triad-research main (7894cf178 at the time of t/2032). Bump by PR.
-  PLATFORM_SHA: 7894cf178306e22d589a84c876bae9777a6ecea3
+  # Full 40-hex commit of AI-Rosetta-Stone/ai-triad-research main: 15f6ed3fb, the build production runs (t/2753; was 7894cf178,
+  # which predates topic.intro). Bump by PR.
+  PLATFORM_SHA: 15f6ed3fbb32daa572432a42926776c0ab8c7624
 
 jobs:
   topic-manifest-check:
@@ -79,7 +80,6 @@ jobs:
             /lib/package.json
             /lib/debate/package.json
             /taxonomy-editor/package.json
-            /poviewer/package.json
             /summary-viewer/package.json
             /workflow-app/package.json
 
