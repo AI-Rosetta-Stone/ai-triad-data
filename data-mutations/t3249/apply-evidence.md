@@ -13,7 +13,7 @@ Only `real_world_refs` in `taxonomy/Origin/policy_actions.json`, on 52 policies.
 
 ## Bytes
 - base sha256 55deb24b070d2d28d004471fc1097656704172a9f610393663361814dd9f1ddc
-- result sha256 20b9baebe067776ecf7777ca3ddb4a4f5ae6e1aa57b928fcd38911a94c15c0ab
+- result sha256 36d953b9716d1514ebbe38bcc28660ab12c36f8db83ff0a9d74a4b0a71781302
 - Both round-trip through `json.dumps(indent=2, ensure_ascii=False) + newline`.
 
 ## Re-run

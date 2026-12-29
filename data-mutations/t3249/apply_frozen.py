@@ -26,6 +26,6 @@ for a in actions:
 for p in data["policies"]:
     if p["id"] in new:
         p["real_world_refs"] = new[p["id"]]
-    else:
-        p.pop("real_world_refs", None)
+    elif p.get("real_world_refs"):  # an empty list that was already there stays
+        p.pop("real_world_refs")
 open(dst, "wb").write(dump(data))
