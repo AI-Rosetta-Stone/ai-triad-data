@@ -9,7 +9,7 @@ The merge waits for Comp-Linguist's read of the three plain texts, Quality's rec
 - Confidence 0.83 on skp-beliefs-369 (formula inputs present), history date 2026-12-31.
 - Camp tags on skp-beliefs-369, skp-intentions-204, skp-intentions-205 (Set-PovNodeTags, which runs the tag gate).
 - NOT committed yet: the three `proposed` link moves. The rationale guard (t/2945) keys a link by its endpoints, so a moved
-  link reads as a lost rationale and the commit is refused. The rationales are kept; the move needs the Tech Lead's ruling.
+  link reads as a lost rationale and the commit is refused. The rationales are kept. Tech Lead ruling (t/3939#7): the moves wait for a ticket that teaches the guard about moves.
 
 ## Left empty on purpose
 | Idea | Field | Missing input |
