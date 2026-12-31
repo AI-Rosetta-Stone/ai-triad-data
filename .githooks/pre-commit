@@ -7,6 +7,11 @@
 # discovered_at+model for near-key collisions (matches Arm 1 / t/2956).
 #
 # BLOCKING -- exits 1 when rationale drops are detected.
+#
+# A MOVED edge is not a drop (t/3950, ruling t/3939#7): the same commit adds an
+# edge of the same type, with the same rationale word for word and every other
+# field unchanged, where exactly one endpoint differs. One added edge answers for
+# one removed edge only. Tests: .githooks/tests/test_rationale_guard.py.
 # GV passed (t/2958, p/331#562): FIRE/CLEAN/RESTORE/CRLF all clean.
 #
 # Install: git config core.hooksPath .githooks
@@ -91,11 +96,34 @@ if head_edges is None or staged_edges is None:
 head_idx = build_index(head_edges)
 staged_idx = build_index(staged_edges)
 
+def is_move(old, new):
+    """True when new is old with exactly one endpoint changed and nothing else."""
+    if (old["source"] != new["source"]) == (old["target"] != new["target"]):
+        return False
+    ends = ("source", "target")
+    return {k: v for k, v in old.items() if k not in ends} == {k: v for k, v in new.items() if k not in ends}
+
+
+# Edges this commit adds; each can account for one moved edge.
+unclaimed = [e for k, e in staged_idx.items() if k not in head_idx]
+
+
+def claim_move(old):
+    for i, new in enumerate(unclaimed):
+        if is_move(old, new):
+            del unclaimed[i]
+            return True
+    return False
+
+
 drops = []
 for tk, he in head_idx.items():
     if he.get("rationale"):  # presence check only -- never key on rationale_source
         se = staged_idx.get(tk)
-        if se is None or not se.get("rationale"):
+        if se is None:
+            if not claim_move(he):
+                drops.append(he)
+        elif not se.get("rationale"):
             drops.append(he)
 
 if drops:

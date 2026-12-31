@@ -113,3 +113,7 @@ The script prints `deployed WARN_ONLY=N` from the hook under test, and the asser
 **Warn (`WARN_ONLY=1`, the pre-flip contract):** every commit is created; A and C print the `WARNING`, B is silent, D prints `COULD NOT VERIFY`; every record's action is `allowed`.
 
 Any `COULD NOT VERIFY` in arms A–C means the check **did not run**: a defect, not a pass. The live-fire sends its records to a temp file, never the real warn-cycle log.
+
+## `test_rationale_guard.py`
+
+The edge rationale guard in `pre-commit`. It asserts for itself (`python3 -m unittest`), unlike the scripts above: real commits, bare and by pathspec. A moved edge (one endpoint changed, all else equal) is accepted; a changed rationale, a plain removal or two removals against one addition are refused.
