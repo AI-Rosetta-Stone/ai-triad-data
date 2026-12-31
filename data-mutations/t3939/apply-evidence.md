@@ -6,6 +6,8 @@ The merge waits for Comp-Linguist's read of the three plain texts, Quality's rec
 ## Written (9 targets, frozen_t3939.json, committed first)
 - Plain-language text redone for acc-intentions-054, acc-beliefs-043, skp-beliefs-212: Invoke-VernacularBatch -Id <3> -Force,
   gemini-3.5-flash-lite, 3 calls, $0.0011 (limit $0.05). Version flash-lite:v1 to v2.
+- Comp-Linguist's read (t/3939#8): one clause corrected by hand in acc-beliefs-043 and one in skp-beliefs-212; both are now
+  plain_description_provenance 'agent-corrected'.
 - Confidence 0.83 on skp-beliefs-369 (formula inputs present), history date 2026-12-31.
 - Camp tags on skp-beliefs-369, skp-intentions-204, skp-intentions-205 (Set-PovNodeTags, which runs the tag gate).
 - NOT committed yet: the three `proposed` link moves. The rationale guard (t/2945) keys a link by its endpoints, so a moved
