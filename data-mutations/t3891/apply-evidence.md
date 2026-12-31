@@ -17,7 +17,7 @@ embeddings.json (the workflow re-encodes after the merge), the reflection-review
 ## Checks
 - Each written record equals the PI's copy (but for the three plain descriptions); the 19 held ideas equal main; record order kept, nothing removed.
 - Existing links unchanged; Write-EdgesFile round-trips main's edges.json byte for byte.
-- Existing corpus entries and embedding rows unchanged.
+- Existing corpus entries unchanged. Existing embedding rows match within 1.3e-7 (Quality's recount), not all byte for byte.
 - Test-TaxonomyNodeCompleteness -Strict passes; Write-PovTaxonomyFile tests 25 passed.
 
 ## Note
