@@ -1,7 +1,7 @@
 # t/3960: week 1 of the weekly curation trial
 
-Twenty-five new files, no existing file changed: six summaries and nineteen conflict records, all made from the six
-documents of week 1. The summaries had the check against their papers (`fidelity.status` is `checked` on all six).
+Twenty-seven new files, no existing file changed: six summaries, nineteen conflict records, and this note with its
+frozen list. The first twenty-five are all made from the six documents of week 1. The summaries had the check against their papers (`fidelity.status` is `checked` on all six).
 
 - Go to publish: t/3960#17. Merge only on the Tech Lead's go for the exact head, after Quality's recount.
 - Source documents: `ai-triad-sources`, branch `data/t3960-week1`, which merges first.
