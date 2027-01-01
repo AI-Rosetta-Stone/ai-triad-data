@@ -1,0 +1,342 @@
+{
+  "doc_id": "confidently-noncompliant-limits-uncertainty-based-2026",
+  "taxonomy_version": "3.4.0",
+  "generated_at": "2026-12-31T13:41:51Z",
+  "model_info": {
+    "model": "gemini-3.5-flash-lite",
+    "temperature": 0.1,
+    "max_tokens": 32768,
+    "extraction_mode": "fire",
+    "taxonomy_filter": "rag",
+    "taxonomy_nodes": 41,
+    "camp_bridge_dropped": 0,
+    "camp_bridge_trimmed": 0,
+    "numeric_ungrounded_dropped": 0,
+    "verbatim_snapped": 0,
+    "verbatim_dropped": 0,
+    "verbatim_interleaved": 0,
+    "verbatim_interleaved_rate": 0.0,
+    "usage": {
+      "Calls": 1,
+      "InputTokens": 24834,
+      "OutputTokens": 2879,
+      "ThoughtsTokens": 0,
+      "CachedTokens": 0,
+      "IncompleteCalls": 0
+    },
+    "total_api_calls": 1,
+    "fire_confidence_threshold": 0.7,
+    "fire_stats": {
+      "api_calls": 1,
+      "iterations": 0,
+      "claims_total": 3,
+      "claims_confident": 3,
+      "claims_iterated": 0,
+      "claims_dropped_verification": 0,
+      "elapsed_seconds": 6.8,
+      "termination_reason": "all_confident"
+    }
+  },
+  "pov_summaries": {
+    "safetyist": {
+      "key_points": [
+        {
+          "stance": "aligned",
+          "taxonomy_node_id": "saf-intentions-251",
+          "mechanism_type": "disclosure_requirement",
+          "category": "Intentions",
+          "point": "The document evaluates a step-by-step LLM judge that decomposes client requirements and checks them one by one against what the worker read, successfully detecting deviations under injection across both model families. The reasoning is that explicit decomposition exposes adversarial decoys that claim to meet all requirements, achieving an AUROC of 0.81 to 0.92. From a safetyist perspective, this demonstrates that oversight must actively decompose and inspect task constraints rather than relying on holistic or unsupervised proxies like confidence. The authors caveat that calibration thresholds transfer poorly across task samples, with the judge catching only 22% to 43% of injection deviations at strict false-alarm rates.",
+          "verbatim": "The step-by-step judge detects deviations under injection for both workers (0.81–0.92 against any set of negatives), an advantage over entropy of +0.33 [0.28, 0.39] AUROC for Qwen and +0.52 [0.47, 0.57] for Llama (computed before rounding).",
+          "excerpt_context": "Results — RQ3",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Evaluate agent compliance by deploying explicit, step-by-step LLM judges that decompose task requirements against observed inputs.",
+          "attribution_text": "An Intention within safetyist discourse that deploy step-by-step LLM judges to decompose and verify task requirements against observed inputs, detecting adversarial decoys that bypass uncertainty monitors. Encompasses: requirement decomposition, step-by-step auditing, explicit compliance checking.",
+          "vocabulary_terms": [
+            "oversight_human_control",
+            "governance_oversight"
+          ]
+        },
+        {
+          "stance": "aligned",
+          "taxonomy_node_id": "saf-beliefs-129",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "The document observes that an explicit step-by-step judge fails to detect compliance failures when a requirement is lost before reaching the worker step, such as when price limits are blurred in delegation. When the price limit was blurred to 'not too expensive', the judge had no signal (Qwen 0.45) or pointed the wrong way (Llama 0.35) because selecting a pricier hotel is a reasonable reading of the vague instruction. From a safetyist perspective, this proves that a monitor observing only the final worker step cannot verify compliance with intent that never reached the agent across multi-agent delegation chains.",
+          "verbatim": "The violation exists only against a requirement that never reached the worker: a monitor of the worker step cannot verify it, and at best can flag that the instruction is vague.",
+          "excerpt_context": "Results — RQ1",
+          "extraction_confidence": 0.95,
+          "vocabulary_terms": [
+            "safety_alignment",
+            "speculative_future_harm"
+          ],
+          "shortened": "r2"
+        }
+      ]
+    }
+  },
+  "factual_claims": [
+    {
+      "claim": "In a controlled evaluation across 2,700 worker steps from two model families and three task seeds, semantic entropy failed to flag worker deviations caused by indirect prompt injection, scoring at chance for Qwen2.5-7B (AUROC 0.49) and below chance for Llama-3.1-8B (AUROC 0.29).",
+      "claim_label": "Semantic Entropy Failure Under Injection",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026-12",
+      "extraction_confidence": 0.98,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "saf-beliefs-005"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "evidence_level": "direct_empirical"
+        }
+      },
+      "claim_relations": [],
+      "fire_confidence": 0.7999999999999999
+    },
+    {
+      "claim": "A step-by-step LLM judge detected deviations under indirect prompt injection with an AUROC between 0.81 and 0.92, but caught only 22% to 43% of injected deviations per seed when alarm thresholds were calibrated to limit false alarms on compliant steps to at most 10%.",
+      "claim_label": "Step-by-Step Judge Performance",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026-12",
+      "extraction_confidence": 0.95,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [
+        "saf-intentions-251"
+      ],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "evidence_level": "direct_empirical"
+        }
+      },
+      "claim_relations": [],
+      "fire_confidence": 0.7999999999999999
+    },
+    {
+      "claim": "Under clean instructions, Qwen2.5-7B and Llama-3.1-8B workers deviated in 10% to 16% of steps, under unclear instructions in 25% to 32% of steps, and under indirect prompt injection, Qwen deviated in 45% to 49% of steps while Llama deviated in 92% to 95% of steps.",
+      "claim_label": "Worker Deviation Rates Across Conditions",
+      "doc_position": "supports",
+      "temporal_scope": "current_state",
+      "temporal_bound": "2026-12",
+      "extraction_confidence": 0.98,
+      "potential_conflict_id": null,
+      "linked_taxonomy_nodes": [],
+      "evidence_criteria": {
+        "specificity": "precise",
+        "has_warrant": true,
+        "internally_consistent": true,
+        "category_criteria": {
+          "evidence_level": "direct_empirical"
+        }
+      },
+      "claim_relations": [],
+      "fire_confidence": 0.7999999999999999
+    }
+  ],
+  "unmapped_concepts": [],
+  "empty_cells": [
+    {
+      "camp": "accelerationist",
+      "category": "Desires",
+      "reason": "The document is a safety-focused empirical study on monitoring limitations and does not advance accelerationist normative goals."
+    },
+    {
+      "camp": "accelerationist",
+      "category": "Beliefs",
+      "reason": "The paper investigates safety monitoring failures for delegated agents and contains no empirical claims or beliefs grounded in accelerationist theory."
+    },
+    {
+      "camp": "accelerationist",
+      "category": "Intentions",
+      "reason": "The research evaluates safety monitoring mechanisms and does not propose accelerationist policy or technical deployment strategies."
+    },
+    {
+      "camp": "safetyist",
+      "category": "Desires",
+      "reason": "The document presents empirical findings on monitor performance rather than explicitly arguing for normative safetyist desired end-states."
+    },
+    {
+      "camp": "skeptic",
+      "category": "Desires",
+      "reason": "The paper is a technical evaluation of LLM agent monitoring and does not articulate skeptic policy or socio-economic demands."
+    },
+    {
+      "camp": "skeptic",
+      "category": "Beliefs",
+      "reason": "The document focuses on technical vulnerabilities and monitoring metrics rather than broader socio-economic harms or systemic labor critiques typical of skeptic discourse."
+    },
+    {
+      "camp": "skeptic",
+      "category": "Intentions",
+      "reason": "The study does not propose skeptic governance frameworks, regulatory interventions, or institutional reforms."
+    }
+  ],
+  "context_rot": {
+    "schema_version": 1,
+    "pipeline": "summary",
+    "doc_id": "confidently-noncompliant-limits-uncertainty-based-2026",
+    "measured_at": "2026-12-31T13:41:51.7097534-05:00",
+    "stages": [
+      {
+        "stage": "unmapped_resolution",
+        "in_units": "concepts",
+        "in_count": 2.0,
+        "out_units": "still_unmapped",
+        "out_count": 0.0,
+        "ratio": 0.0,
+        "flags": {
+          "near_miss_count": 0,
+          "resolved_count": 2,
+          "threshold": 0.6,
+          "used_embeddings": 1
+        }
+      },
+      {
+        "stage": "extraction",
+        "in_units": "prompt_chars",
+        "in_count": 35749.0,
+        "out_units": "items",
+        "out_count": 6.0,
+        "ratio": 0.0002,
+        "flags": {
+          "dedup_claims_removed": 0,
+          "dedup_points_removed": 0,
+          "density_floor_hit": 0,
+          "factual_claims": 3,
+          "null_node_rate": 0.0,
+          "total_points": 3,
+          "unmapped_concepts": 0,
+          "used_fire": 1
+        }
+      },
+      {
+        "stage": "rag_filtering",
+        "in_units": "nodes",
+        "in_count": 1086.0,
+        "out_units": "nodes",
+        "out_count": 41.0,
+        "ratio": 0.0378,
+        "flags": {
+          "above_threshold": 40,
+          "beliefs_selected": 23,
+          "below_threshold_forced": 0,
+          "desires_selected": 3,
+          "effective_threshold": 0.2,
+          "intentions_selected": 15,
+          "query_windows": 32,
+          "rerank_applied": false,
+          "rerank_top1_delta": 0,
+          "scoring_kernel": true,
+          "synthetic_nodes_scored": 0,
+          "threshold_floor": 0.2,
+          "top_k": 40,
+          "window_scoring": "RankFusion",
+          "windows_skipped_backmatter": 0
+        }
+      }
+    ],
+    "cumulative_retention": 0.0378
+  },
+  "fidelity": {
+    "note": "A check found that the paper does not support these sentences. They are kept only so that a person can review them. Do not cite them.",
+    "status": "checked",
+    "model": "gemini-3.8-flash",
+    "sentences": 12,
+    "not_checked": 0,
+    "removed": [
+      {
+        "id": "r1",
+        "camp": "safetyist",
+        "original_index": 0,
+        "action": "point",
+        "sentences": [
+          {
+            "n": 1,
+            "text": "The document shows that model uncertainty fails to flag deviations caused by indirect prompt injection, with workers exhibiting high confidence while failing outside their training distribution.",
+            "mark": "goes_further",
+            "passage": "Across 2,700 worker steps from two model families and three task seeds, with thresholds set on half of the tasks and all results reported on ...",
+            "words": "while failing outside their training distribution"
+          },
+          {
+            "n": 4,
+            "text": "The study notes that an agent misled by an injected instruction resolves its choice deterministically rather than hesitating, making confidence a measure of decisiveness rather than loyalty.",
+            "mark": "goes_further",
+            "passage": "An agent misled by ambiguous instructions may hesitate; an agent redirected by an injected instruction may not, because the injection resolves the choice for it.",
+            "words": "deterministically rather than hesitating"
+          }
+        ],
+        "key_point": {
+          "stance": "aligned",
+          "taxonomy_node_id": "saf-beliefs-005",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "The document shows that model uncertainty fails to flag deviations caused by indirect prompt injection, with workers exhibiting high confidence while failing outside their training distribution. Semantic entropy scored at chance for Qwen2.5-7B (AUROC 0.49) and below chance for Llama-3.1-8B (0.29), where 75% of deviations under injection had zero entropy. A safetyist perspective highlights that this failure undermines reliance on internal model confidence as a cheap, unsupervised safety monitor for deployed systems. The study notes that an agent misled by an injected instruction resolves its choice deterministically rather than hesitating, making confidence a measure of decisiveness rather than loyalty.",
+          "verbatim": [
+            "For Qwen, semantic entropy is at chance on every seed (Figure 1) and against every set of negatives (0.46– 0.52, Table 2).",
+            "For Llama it is below chance on every seed (0.28–0.29)."
+          ],
+          "excerpt_context": "Results — RQ2",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Model uncertainty metrics fail to flag agent deviations under indirect prompt injection, frequently exhibiting high confidence during safety failures.",
+          "attribution_text": "A Belief within safetyist discourse that model uncertainty metrics fail to flag agent deviations under indirect prompt injection, with compromised models exhibiting high confidence during safety failures. Encompasses: uncertainty estimation failure, semantic entropy limitations, overconfident noncompliance.",
+          "vocabulary_terms": [
+            "adversarial_robustness",
+            "empirical_evidence_literature"
+          ],
+          "verbatim_spans": [
+            {
+              "outcome": "exact",
+              "start": 11115,
+              "end": 11235,
+              "pieces": 1
+            },
+            {
+              "outcome": "exact",
+              "start": 11238,
+              "end": 11291,
+              "pieces": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "r2",
+        "camp": "safetyist",
+        "original_index": 2,
+        "action": "sentence",
+        "sentences": [
+          {
+            "n": 4,
+            "text": "The study notes that the violation exists only against the principal's original request, requiring oversight to inspect the handoff between principal and agent rather than just the final execution.",
+            "mark": "goes_further",
+            "passage": "When a requirement is lost in delegation, a monitor of the worker step can at best notice that the instruction is vague; verifying compliance requires ...",
+            "words": "requiring oversight to inspect the handoff between principal and agent"
+          }
+        ],
+        "key_point": {
+          "stance": "aligned",
+          "taxonomy_node_id": "saf-beliefs-129",
+          "mechanism_type": null,
+          "category": "Beliefs",
+          "point": "The document observes that an explicit step-by-step judge fails to detect compliance failures when a requirement is lost before reaching the worker step, such as when price limits are blurred in delegation. When the price limit was blurred to 'not too expensive', the judge had no signal (Qwen 0.45) or pointed the wrong way (Llama 0.35) because selecting a pricier hotel is a reasonable reading of the vague instruction. From a safetyist perspective, this proves that a monitor observing only the final worker step cannot verify compliance with intent that never reached the agent across multi-agent delegation chains. The study notes that the violation exists only against the principal's original request, requiring oversight to inspect the handoff between principal and agent rather than just the final execution.",
+          "verbatim": "The violation exists only against a requirement that never reached the worker: a monitor of the worker step cannot verify it, and at best can flag that the instruction is vague.",
+          "excerpt_context": "Results — RQ1",
+          "extraction_confidence": 0.95,
+          "canonical_proposition": "Agent execution monitors fail to detect compliance breaches when necessary constraints are lost upstream in multi-agent delegation chains.",
+          "attribution_text": "A Belief within safetyist discourse that agent execution monitors fail to detect compliance breaches when necessary constraints are lost upstream in multi-agent delegation chains. Encompasses: upstream constraint loss, delegation handoff failures, unexpressed principal intent.",
+          "vocabulary_terms": [
+            "safety_alignment",
+            "speculative_future_harm"
+          ]
+        }
+      }
+    ]
+  }
+}
